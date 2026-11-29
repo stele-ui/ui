@@ -206,4 +206,33 @@ describe("Menubar", () => {
     expect(screen.getByRole("separator")).toHaveAttribute("data-slot", "menubar-separator");
     expect(screen.getByText("⌘N")).toHaveAttribute("data-slot", "menubar-shortcut");
   });
+
+  it("поддерживает опасный вариант и отступ под иконку", async () => {
+    render(() => (
+      <Menubar>
+        <MenubarMenu>
+          <MenubarTrigger>Файл</MenubarTrigger>
+          <MenubarContent>
+            <MenubarItem variant="destructive" data-testid="danger">
+              Удалить проект
+            </MenubarItem>
+            <MenubarItem inset data-testid="inset">
+              С отступом
+            </MenubarItem>
+          </MenubarContent>
+        </MenubarMenu>
+      </Menubar>
+    ));
+
+    fireEvent.pointerDown(screen.getByRole("menuitem", { name: "Файл" }), { button: 0 });
+    await screen.findByRole("menu");
+
+    const danger = screen.getByTestId("danger");
+    expect(danger.className).toContain("text-destructive");
+    expect(danger).toHaveAttribute("data-variant", "destructive");
+
+    const inset = screen.getByTestId("inset");
+    expect(inset.className).toContain("pl-8");
+    expect(inset).toHaveAttribute("data-inset", "");
+  });
 });

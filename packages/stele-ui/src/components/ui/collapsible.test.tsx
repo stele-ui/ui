@@ -30,7 +30,14 @@ describe("Collapsible", () => {
       </Collapsible>
     ));
 
-    expect(screen.getByText("Открыто по умолчанию")).toBeInTheDocument();
+    const trigger = screen.getByRole("button", { name: "Подробности" });
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+
+    // Область содержимого — обычный div с id: роль у Kobalte несёт только
+    // триггер, а связь держится парой aria-expanded ↔ aria-controls.
+    const content = screen.getByText("Открыто по умолчанию");
+    expect(content).toHaveAttribute("data-slot", "collapsible-content");
+    expect(trigger).toHaveAttribute("aria-controls", content.id);
   });
 
   it("не раскрывается в состоянии disabled", () => {

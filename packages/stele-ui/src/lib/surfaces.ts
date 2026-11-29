@@ -12,6 +12,8 @@
  * Здесь только классы — ни логики, ни состояния.
  */
 
+import { cva } from "class-variance-authority";
+
 /**
  * «Поверхность контрола» — общий вид всех полей ввода.
  *
@@ -76,3 +78,30 @@ export const menuItemSurface = [
   "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 ].join(" ");
+
+/**
+ * Варианты пункта меню. Живут здесь, а не в одном из компонентов: `dropdown-menu`,
+ * `context-menu` и `menubar` обязаны реагировать на `variant` и `inset`
+ * одинаково, иначе одно и то же меню выглядит по-разному в зависимости от того,
+ * чем его открыли.
+ *
+ * `destructive` — не «красный фон», а токен `--destructive`: подсветка при
+ * наведении берётся от него же с прозрачностью, чтобы пункт читался и в светлой,
+ * и в тёмной теме. `inset` сдвигает текст на место, где у соседних пунктов
+ * стоит галочка или точка (`pl-8`), — так строки в меню выравниваются по одной
+ * вертикали.
+ */
+export const menuItemVariants = cva(menuItemSurface, {
+  variants: {
+    variant: {
+      default: "",
+      destructive:
+        "text-destructive data-[highlighted]:bg-destructive/10 data-[highlighted]:text-destructive",
+    },
+    inset: {
+      true: "pl-8",
+      false: "",
+    },
+  },
+  defaultVariants: { variant: "default", inset: false },
+});

@@ -1,8 +1,13 @@
 import { splitProps, type ComponentProps, type JSX } from "solid-js";
 import { ChevronRight } from "lucide-solid";
 import { ContextMenu as KobalteContextMenu } from "@kobalte/core/context-menu";
+import type { VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
-import { menuContentSurface as contentClass, menuItemSurface as itemClass } from "../../lib/surfaces";
+import {
+  menuContentSurface as contentClass,
+  menuItemSurface as itemClass,
+  menuItemVariants,
+} from "../../lib/surfaces";
 
 /**
  * Context Menu Stele UI — меню правого клика. Раскрывается у курсора (или по
@@ -106,16 +111,19 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
   );
 }
 
-export type ContextMenuItemProps = ComponentProps<typeof KobalteContextMenu.Item>;
+export type ContextMenuItemProps = ComponentProps<typeof KobalteContextMenu.Item> &
+  VariantProps<typeof menuItemVariants> & { class?: string };
 
 /** Пункт меню. `onSelect` вызывается мышью и с клавиатуры. */
 export function ContextMenuItem(props: ContextMenuItemProps) {
-  const [local, rest] = splitProps(props, ["class"]);
+  const [local, rest] = splitProps(props, ["class", "variant", "inset"]);
 
   return (
     <KobalteContextMenu.Item
       data-slot="context-menu-item"
-      class={cn(itemClass, local.class)}
+      data-variant={local.variant ?? "default"}
+      data-inset={local.inset ? "" : undefined}
+      class={cn(menuItemVariants({ variant: local.variant, inset: local.inset }), local.class)}
       {...rest}
     />
   );

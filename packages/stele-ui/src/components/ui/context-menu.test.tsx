@@ -282,4 +282,30 @@ describe("ContextMenu", () => {
     expect(menu.className).toContain("z-(--z-popover)");
     expect(menu.closest('[aria-hidden="true"]')).toBeNull();
   });
+
+  it("поддерживает опасный вариант и отступ под иконку", async () => {
+    render(() => (
+      <ContextMenu>
+        <ContextMenuTrigger>Область предпросмотра</ContextMenuTrigger>
+        <ContextMenuContent>
+          <ContextMenuItem variant="destructive" data-testid="danger">
+            Удалить
+          </ContextMenuItem>
+          <ContextMenuItem inset data-testid="inset">
+            С отступом
+          </ContextMenuItem>
+        </ContextMenuContent>
+      </ContextMenu>
+    ));
+
+    await openMenu();
+
+    const danger = screen.getByTestId("danger");
+    expect(danger.className).toContain("text-destructive");
+    expect(danger).toHaveAttribute("data-variant", "destructive");
+
+    const inset = screen.getByTestId("inset");
+    expect(inset.className).toContain("pl-8");
+    expect(inset).toHaveAttribute("data-inset", "");
+  });
 });

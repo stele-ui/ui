@@ -5,6 +5,7 @@ import {
   PopoverClose,
   PopoverContent,
   PopoverDescription,
+  PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
 } from "./popover";
@@ -89,5 +90,24 @@ describe("Popover", () => {
     const content = await screen.findByTestId("popover");
     expect(content.className).toContain("custom-popover");
     expect(content.className).toContain("duration-fast");
+  });
+
+  it("собирает шапку из заголовка и описания", async () => {
+    render(() => (
+      <Popover defaultOpen>
+        <PopoverContent>
+          <PopoverHeader data-testid="header">
+            <PopoverTitle>Вид таблицы</PopoverTitle>
+            <PopoverDescription>Плотность строк и видимые колонки.</PopoverDescription>
+          </PopoverHeader>
+        </PopoverContent>
+      </Popover>
+    ));
+
+    const header = await screen.findByTestId("header");
+    expect(header).toHaveAttribute("data-slot", "popover-header");
+    expect(header.className).toContain("flex-col");
+    // Доступное имя панели по-прежнему приходит из заголовка внутри шапки.
+    expect(await screen.findByRole("dialog", { name: "Вид таблицы" })).toBeInTheDocument();
   });
 });

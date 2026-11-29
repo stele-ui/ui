@@ -63,7 +63,13 @@ export function TooltipTrigger(props: TooltipTriggerProps) {
 
 export type TooltipContentProps = ComponentProps<typeof KobalteTooltip.Content>;
 
-/** Содержимое подсказки: роль `tooltip` и связь `aria-describedby` — от Kobalte. */
+/**
+ * Содержимое подсказки: роль `tooltip` и связь `aria-describedby` — от Kobalte.
+ *
+ * Стрелки-хвостика нет намеренно: поверхность кита — квадратная панель с
+ * hairline-границей, как у `select` и `combobox`. Стрелка потребовала бы второй
+ * наклонной рамки и выбивалась бы из остальных слоёв.
+ */
 export function TooltipContent(props: TooltipContentProps) {
   const [local, rest] = splitProps(props, ["class", "children"]);
 

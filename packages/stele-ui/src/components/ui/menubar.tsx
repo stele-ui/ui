@@ -1,8 +1,13 @@
 import { splitProps, type ComponentProps } from "solid-js";
 import { ChevronRight } from "lucide-solid";
 import { Menubar as KobalteMenubar } from "@kobalte/core/menubar";
+import type { VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
-import { menuContentSurface as contentClass, menuItemSurface as itemClass } from "../../lib/surfaces";
+import {
+  menuContentSurface as contentClass,
+  menuItemSurface as itemClass,
+  menuItemVariants,
+} from "../../lib/surfaces";
 
 /**
  * Menubar Stele UI — строка меню одного приложения: «Файл», «Правка», «Вид».
@@ -94,14 +99,21 @@ export function MenubarContent(props: MenubarContentProps) {
   );
 }
 
-export type MenubarItemProps = ComponentProps<typeof KobalteMenubar.Item>;
+export type MenubarItemProps = ComponentProps<typeof KobalteMenubar.Item> &
+  VariantProps<typeof menuItemVariants> & { class?: string };
 
 /** Пункт меню. */
 export function MenubarItem(props: MenubarItemProps) {
-  const [local, rest] = splitProps(props, ["class"]);
+  const [local, rest] = splitProps(props, ["class", "variant", "inset"]);
 
   return (
-    <KobalteMenubar.Item data-slot="menubar-item" class={cn(itemClass, local.class)} {...rest} />
+    <KobalteMenubar.Item
+      data-slot="menubar-item"
+      data-variant={local.variant ?? "default"}
+      data-inset={local.inset ? "" : undefined}
+      class={cn(menuItemVariants({ variant: local.variant, inset: local.inset }), local.class)}
+      {...rest}
+    />
   );
 }
 

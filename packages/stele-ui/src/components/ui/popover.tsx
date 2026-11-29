@@ -105,6 +105,19 @@ export function PopoverClose(props: PopoverCloseProps) {
   );
 }
 
+/**
+ * Шапка поповера: заголовок и описание одним блоком. Нужна там, где под
+ * заголовком идёт ещё и содержимое — так отступы между шапкой и телом панели
+ * задаются в одном месте, а не подбираются классом на каждом элементе.
+ */
+export function PopoverHeader(props: ComponentProps<"div">) {
+  const [local, rest] = splitProps(props, ["class"]);
+
+  return (
+    <div data-slot="popover-header" class={cn("flex flex-col gap-1 text-sm", local.class)} {...rest} />
+  );
+}
+
 /** Заголовок поповера: смысловая шапка панели. */
 export function PopoverTitle(props: ComponentProps<typeof KobaltePopover.Title>) {
   const [local, rest] = splitProps(props, ["class"]);

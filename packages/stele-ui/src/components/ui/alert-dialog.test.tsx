@@ -8,6 +8,7 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
+  AlertDialogMedia,
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "./alert-dialog";
@@ -131,5 +132,27 @@ describe("AlertDialog", () => {
     expect(document.querySelector('[data-slot="alert-dialog-footer"]')?.className).toContain(
       "custom-footer",
     );
+  });
+
+  it("показывает медальон под иконку", async () => {
+    render(() => (
+      <AlertDialog defaultOpen>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogMedia data-testid="media" class="custom-media">
+              <span aria-hidden="true">!</span>
+            </AlertDialogMedia>
+            <AlertDialogTitle>Удалить проект?</AlertDialogTitle>
+          </AlertDialogHeader>
+        </AlertDialogContent>
+      </AlertDialog>
+    ));
+
+    const media = await screen.findByTestId("media");
+    expect(media).toHaveAttribute("data-slot", "alert-dialog-media");
+    expect(media.className).toContain("bg-muted");
+    expect(media.className).toContain("custom-media");
+    // Медальон не ломает доступное имя диалога из заголовка.
+    expect(await screen.findByRole("alertdialog", { name: "Удалить проект?" })).toBeInTheDocument();
   });
 });

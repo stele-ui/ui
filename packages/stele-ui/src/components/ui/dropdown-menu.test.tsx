@@ -279,4 +279,28 @@ describe("DropdownMenu", () => {
     // Меню — верхний слой: диалог не должен прятать его от скринридера.
     expect(menu.closest('[aria-hidden="true"]')).toBeNull();
   });
+
+  it("поддерживает опасный вариант и отступ под иконку", async () => {
+    render(() => (
+      <DropdownMenu defaultOpen>
+        <DropdownMenuContent>
+          <DropdownMenuItem variant="destructive" data-testid="danger">
+            Удалить проект
+          </DropdownMenuItem>
+          <DropdownMenuItem inset data-testid="inset">
+            С отступом
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ));
+
+    const danger = await screen.findByTestId("danger");
+    expect(danger.className).toContain("text-destructive");
+    expect(danger).toHaveAttribute("data-variant", "destructive");
+
+    // `inset` сдвигает текст на место галочки — строки в меню выравниваются.
+    const inset = screen.getByTestId("inset");
+    expect(inset.className).toContain("pl-8");
+    expect(inset).toHaveAttribute("data-inset", "");
+  });
 });

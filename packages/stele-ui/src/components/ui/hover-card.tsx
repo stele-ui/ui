@@ -59,7 +59,12 @@ export function HoverCardTrigger(props: HoverCardTriggerProps) {
 
 export type HoverCardContentProps = ComponentProps<typeof KobalteHoverCard.Content>;
 
-/** Содержимое превью: карточка на `bg-popover` с тенью `shadow-popover`. */
+/**
+ * Содержимое превью: карточка на `bg-popover` с тенью `shadow-popover`.
+ *
+ * Без стрелки-хвостика — как у `tooltip`, `select` и `combobox`: у кита одна
+ * форма всплывающей поверхности, и превью не должно выглядеть иначе.
+ */
 export function HoverCardContent(props: HoverCardContentProps) {
   const [local, rest] = splitProps(props, ["class", "children"]);
 

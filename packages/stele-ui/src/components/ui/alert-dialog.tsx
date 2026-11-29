@@ -204,6 +204,30 @@ export function AlertDialogFooter(props: ComponentProps<"div">) {
   );
 }
 
+/**
+ * Медальон под иконку или иллюстрацию — ставят над заголовком, когда у диалога
+ * есть зрительный якорь: удаление, предупреждение, отзыв доступа.
+ *
+ * Пропорции эталона сохранены (у shadcn 64px и иконка 32px), но приведены к
+ * нашей шкале: 40px и декоративная иконка 20px. Иконку помечайте
+ * `aria-hidden="true"` — смысл несёт текст диалога, а не картинка.
+ */
+export function AlertDialogMedia(props: ComponentProps<"div">) {
+  const [local, rest] = splitProps(props, ["class"]);
+
+  return (
+    <div
+      data-slot="alert-dialog-media"
+      class={cn(
+        "mb-1 inline-flex size-10 items-center justify-center rounded-md bg-muted text-muted-foreground",
+        "[&_svg:not([class*='size-'])]:size-5",
+        local.class,
+      )}
+      {...rest}
+    />
+  );
+}
+
 /** Заголовок: доступное имя диалога. */
 export function AlertDialogTitle(props: ComponentProps<typeof KobalteAlertDialog.Title>) {
   const [local, rest] = splitProps(props, ["class"]);

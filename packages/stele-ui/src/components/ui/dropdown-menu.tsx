@@ -3,7 +3,11 @@ import { ChevronRight } from "lucide-solid";
 import type { VariantProps } from "class-variance-authority";
 import { DropdownMenu as KobalteDropdownMenu } from "@kobalte/core/dropdown-menu";
 import { cn } from "../../lib/cn";
-import { menuContentSurface as contentClass, menuItemSurface as itemClass } from "../../lib/surfaces";
+import {
+  menuContentSurface as contentClass,
+  menuItemSurface as itemClass,
+  menuItemVariants,
+} from "../../lib/surfaces";
 import { buttonVariants } from "./button";
 
 /**
@@ -74,16 +78,19 @@ export function DropdownMenuContent(props: DropdownMenuContentProps) {
   );
 }
 
-export type DropdownMenuItemProps = ComponentProps<typeof KobalteDropdownMenu.Item>;
+export type DropdownMenuItemProps = ComponentProps<typeof KobalteDropdownMenu.Item> &
+  VariantProps<typeof menuItemVariants> & { class?: string };
 
 /** Пункт меню. `onSelect` вызывается и мышью, и с клавиатуры. */
 export function DropdownMenuItem(props: DropdownMenuItemProps) {
-  const [local, rest] = splitProps(props, ["class"]);
+  const [local, rest] = splitProps(props, ["class", "variant", "inset"]);
 
   return (
     <KobalteDropdownMenu.Item
       data-slot="dropdown-menu-item"
-      class={cn(itemClass, local.class)}
+      data-variant={local.variant ?? "default"}
+      data-inset={local.inset ? "" : undefined}
+      class={cn(menuItemVariants({ variant: local.variant, inset: local.inset }), local.class)}
       {...rest}
     />
   );
