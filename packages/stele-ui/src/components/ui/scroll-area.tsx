@@ -114,8 +114,8 @@ export function ScrollArea(props: ScrollAreaProps) {
           class={cn(
             "pointer-events-none absolute z-10",
             horizontal()
-              ? "inset-y-0 start-0 h-full w-scroll-fade bg-linear-to-r from-background to-transparent"
-              : "inset-x-0 top-0 h-scroll-fade w-full bg-linear-to-b from-background to-transparent",
+              ? "inset-y-0 start-0 h-full w-scroll-fade bg-linear-to-r from-(--scroll-fade-color) to-transparent"
+              : "inset-x-0 top-0 h-scroll-fade w-full bg-linear-to-b from-(--scroll-fade-color) to-transparent",
           )}
         />
       </Show>
@@ -147,8 +147,8 @@ export function ScrollArea(props: ScrollAreaProps) {
           class={cn(
             "pointer-events-none absolute z-10",
             horizontal()
-              ? "inset-y-0 end-0 h-full w-scroll-fade bg-linear-to-l from-background to-transparent"
-              : "inset-x-0 bottom-0 h-scroll-fade w-full bg-linear-to-t from-background to-transparent",
+              ? "inset-y-0 end-0 h-full w-scroll-fade bg-linear-to-l from-(--scroll-fade-color) to-transparent"
+              : "inset-x-0 bottom-0 h-scroll-fade w-full bg-linear-to-t from-(--scroll-fade-color) to-transparent",
           )}
         />
       </Show>
