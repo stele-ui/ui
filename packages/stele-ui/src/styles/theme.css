@@ -62,7 +62,11 @@
   --color-tag-foreground: var(--tag-text);
   --color-banner: var(--banner-bg);
   --color-banner-foreground: var(--banner-text);
+  --color-banner-muted: var(--banner-text-muted);
   --color-grid-line: var(--grid-line);
+
+  /* Белый поверх тёмных поверхностей: баннер, тосты, тёмные плашки, окно кода. */
+  --color-on-dark: var(--on-dark);
 
   /* Типографика */
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -97,6 +101,20 @@
   --spacing-sidebar-icon: 52px;
   --spacing-scrollbar: 6px;
   --spacing-scroll-fade: 24px;
+
+  /* Строка таблицы (56px) — семантически не то же самое,
+     что высота шапки, поэтому отдельный токен. */
+  --spacing-row: 56px;
+
+  /* Точка-индикатор: таймлайн, карусель, точки окна кода. */
+  --spacing-dot: 8px;
+
+  /* Минимальная цель нажатия по WCAG 2.2 — 24px. */
+  --spacing-control-xs: 24px;
+
+  /* Медленная пульсация для фоновых статусов: скелетон, статус-точка.
+     Дефолтные 2s Tailwind для фона слишком навязчивы. */
+  --animate-pulse-slow: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 
   /* Ширина контентного контейнера → max-w-page.
      Ширина контейнера: 1440px. */
@@ -160,8 +178,28 @@
   --tag-text: #333333;
   --banner-bg: #1c1c1e;
   --banner-text: #ffffff;
+  --banner-text-muted: rgb(255 255 255 / 0.7);
+  --on-dark: #ffffff;
   --code-border: transparent;
   --grid-line: rgb(17 17 17 / 0.05);
+
+  /* ── ОКНО КОДА ──
+     Единственная группа токенов, не зависящая от темы: окно кода всегда
+     тёмное, как в VS Code. Это осознанный перенос `.code-window` с
+     контрастным: код не должен менять контраст при переключении темы.
+     Объявлено один раз в :root, `.dark` эти значения не переопределяет. */
+  --code-bg: #1e1e1e;
+  --code-chrome: #252526;
+  --code-line: #333333;
+  --code-text: #d4d4d4;
+  --code-muted: #8a8a8a;
+  --code-tab: #cccccc;
+  --code-strong: #ffffff;
+  --code-hover: rgb(255 255 255 / 0.08);
+  --code-copied: #28c840;
+  --code-dot-red: #ff5f57;
+  --code-dot-yellow: #febc2e;
+  --code-dot-green: #28c840;
 
   --shadow-overlay-value: 0 8px 24px rgb(17 17 17 / 0.1);
   --shadow-popover-value: 0 4px 16px rgb(17 17 17 / 0.08);
@@ -180,8 +218,10 @@
   /* Шкала слоёв: один источник правды вместо магических z-50 по компонентам.
      В разметке — z-(--z-popover) и т. п. */
   --z-base: 0;
+  --z-sticky: 10;
   --z-sidebar: 40;
   --z-header: 50;
+  --z-scrim: 55;
   --z-overlay: 60;
   --z-popover: 70;
   --z-tooltip: 80;
@@ -232,6 +272,7 @@
   --tag-text: #aaaaaa;
   --banner-bg: #2f2f33;
   --banner-text: #eaeaea;
+  --banner-text-muted: rgb(234 234 234 / 0.7);
   --code-border: #3a3a3f;
   --grid-line: rgb(255 255 255 / 0.05);
 
