@@ -80,6 +80,11 @@
   --text-xs--line-height: 1.25rem;
   --text-xs--letter-spacing: 0.01em;
 
+  /* `h3` прозы — 17px. Размер живёт токеном, чтобы
+     `typography.tsx` и `prose.css` доки не дублировали магическое число. */
+  --text-h3: 1.0625rem;
+  --text-h3--line-height: 1.5;
+
   /* Радиусы. Система строго прямолинейная: 2px для плашек и тегов,
      4px для контролов и карточек, 6–10px только для крупных слоёв. */
   --radius-xs: 2px;
@@ -164,11 +169,13 @@
   --secondary-foreground: #111111;
 
   /* Дельта статусов: цвет никогда не единственный носитель смысла — рядом
-     всегда иконка и/или текст. Контраст на белом: #1a7f37 — 5.1:1,
-     #b42318 — 6.6:1 (≥ 4.5:1 для 14px). */
-  --success: #1a7f37;
+     всегда иконка и/или текст. Значения затемнены до прохождения 4.5:1 не
+     только на фоне, но и на собственной 10 %-заливке (`bg-success/10`),
+     которой пользуется `Badge`: худшая пара — 4.93:1 у success.
+     Считается и охраняется скриптом tools/check-contrast.mjs. */
+  --success: #17702f;
   --success-foreground: #ffffff;
-  --warning: #9a6700;
+  --warning: #855a00;
   --warning-foreground: #ffffff;
   --danger: #b42318;
   --destructive: #b42318;
@@ -245,7 +252,10 @@
   --popover-foreground: #eaeaea;
   --surface: #27272b;
   --muted: rgb(255 255 255 / 0.1);
-  --muted-foreground: #8e8e93;
+  /* Осветлён до #a8a8ad: прежний #8e8e93 давал 3.53–3.99:1 на
+     `muted`/`accent` — ниже порога для приглушённого текста на плашке.
+     Проверяется tools/check-contrast.mjs. */
+  --muted-foreground: #a8a8ad;
   --accent: rgb(255 255 255 / 0.1);
   --accent-foreground: #eaeaea;
   --overlay: rgb(0 0 0 / 0.6);

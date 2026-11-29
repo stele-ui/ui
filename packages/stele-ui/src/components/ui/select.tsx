@@ -16,7 +16,7 @@ import {
 } from "@kobalte/core/select";
 import { Check, ChevronDown } from "lucide-solid";
 import { cn } from "../../lib/cn";
-import { mergeDescribedBy, useField } from "./field";
+import { mergeDescribedBy, mergeLabelledBy, useField } from "./field";
 import { controlSurface, listItemSurface, popoverSurface } from "../../lib/surfaces";
 
 /**
@@ -113,6 +113,7 @@ export function SelectTrigger(props: SelectTriggerProps) {
     "disabled",
     "aria-invalid",
     "aria-describedby",
+    "aria-labelledby",
   ]);
 
   return (
@@ -121,6 +122,10 @@ export function SelectTrigger(props: SelectTriggerProps) {
       id={local.id ?? field?.controlId}
       disabled={local.disabled ?? field?.disabled()}
       aria-invalid={local["aria-invalid"] ?? (field?.invalid() || undefined)}
+      // Kobalte сам ставит сюда id значения, а `aria-labelledby` перебивает
+      // нативный `label[for]`. Без id метки поля триггер остаётся без
+      // доступного имени: скринридер читает только выбранное значение.
+      aria-labelledby={mergeLabelledBy(local["aria-labelledby"], field)}
       aria-describedby={mergeDescribedBy(local["aria-describedby"], field)}
       class={cn(
         controlSurface,

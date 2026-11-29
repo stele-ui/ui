@@ -58,4 +58,20 @@ describe("Avatar", () => {
     expect(avatar?.className).toContain("custom");
     expect(screen.getByTestId("avatar")).toHaveAttribute("data-slot", "avatar");
   });
+
+  it("у фолбэка есть доступное имя из `alt`, а не «ИП»", () => {
+    // Инициалы — графика: без имени аватар без картинки был бы для
+    // скринридера безымянной пустотой (иконки внутри `role="img"` не читаются).
+    render(() => <Avatar alt="Иван Петров" />);
+
+    const fallback = screen.getByRole("img", { name: "Иван Петров" });
+    expect(fallback).toHaveAttribute("data-slot", "avatar-fallback");
+    expect(screen.getByText("ИП")).toBe(fallback);
+  });
+
+  it("без `alt` фолбэк называет себя инициалами", () => {
+    render(() => <Avatar fallback="АП" />);
+
+    expect(screen.getByRole("img", { name: "АП" })).toHaveAttribute("data-slot", "avatar-fallback");
+  });
 });

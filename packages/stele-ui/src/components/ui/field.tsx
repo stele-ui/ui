@@ -38,6 +38,8 @@ import { cn } from "../../lib/cn";
 export type FieldContextValue = {
   /** id контрола внутри поля — на него смотрит `label[for]`. */
   controlId: string;
+  /** id метки поля — нужен контролам, которым `label[for]` не помогает (см. `SelectTrigger`). */
+  labelId: string;
   /** id подсказки; попадает в `aria-describedby`, только если подсказка отрисована. */
   descriptionId: string;
   /** id текста ошибки; попадает в `aria-describedby`, только если ошибка отрисована. */
@@ -84,6 +86,23 @@ export function mergeDescribedBy(
   return merged.length > 0 ? merged : undefined;
 }
 
+/**
+ * Склеивает внешний `aria-labelledby` с id метки поля.
+ *
+ * Нужно там, где `label[for]` не работает: примитив сам ставит контролу
+ * `aria-labelledby` на своё значение, а этот атрибут по правилам вычисления
+ * доступного имени перебивает нативную связь с `<label>`. Так ведёт себя
+ * `Select` в Kobalte — без склейки поле остаётся без имени, и скринридер
+ * читает только текущее значение.
+ */
+export function mergeLabelledBy(
+  external: string | undefined,
+  field: FieldContextValue | undefined,
+): string | undefined {
+  const merged = [external, field?.labelId].filter(Boolean).join(" ");
+  return merged.length > 0 ? merged : undefined;
+}
+
 export const fieldVariants = cva("group/field flex w-full min-w-0", {
   variants: {
     orientation: {
@@ -124,6 +143,7 @@ export function Field(props: FieldProps) {
 
   const context: FieldContextValue = {
     controlId: local.id ?? `field-${uid}`,
+    labelId: `field-${uid}-label`,
     descriptionId: `field-${uid}-description`,
     errorId: `field-${uid}-error`,
     invalid: () => local.invalid ?? false,
@@ -150,14 +170,19 @@ export function Field(props: FieldProps) {
   );
 }
 
-/** Метка поля. `for` подставляется автоматически — как и `for` у контрола `id`. */
+/**
+ * Метка поля. `for` подставляется автоматически — как и `for` у контрола `id`.
+ * `id` метки тоже проставляется: на него ссылается `aria-labelledby` тех
+ * контролов, где нативная связь не срабатывает.
+ */
 export function FieldLabel(props: ComponentProps<"label">) {
   const field = useField();
-  const [local, rest] = splitProps(props, ["class", "for"]);
+  const [local, rest] = splitProps(props, ["class", "for", "id"]);
 
   return (
     <label
       data-slot="field-label"
+      id={local.id ?? field?.labelId}
       for={local.for ?? field?.controlId}
       class={cn(
         "flex w-fit items-center gap-2 text-sm leading-none font-medium text-foreground select-none",

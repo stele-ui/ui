@@ -7,9 +7,9 @@ import { cn } from "../../lib/cn";
  * инлайновый `code` на `--tag-bg`), но базовый кегль — 14px кита, а не 16px
  * сайта: ниже 14px в Stele UI не опускается ничто, выше — только заголовки.
  *
- * Стили потомков записаны arbitrary-вариантами, потому что `theme.css`
- * заморожен и новую утилиту туда не добавить. Как только лид разрешит токен
- * или `@utility prose`, класс переедет в CSS.
+ * Стили потомков записаны arbitrary-вариантами: `theme.css` — зона лида, и
+ * утилиту `prose` туда не добавить. Кегль `h3` живёт токеном `--text-h3`
+ * (17px) — магического числа в компоненте нет.
  */
 export const typographyClass = cn(
   "text-sm leading-[1.7] text-foreground",
@@ -17,7 +17,7 @@ export const typographyClass = cn(
   "[&>*+*]:mt-5",
   // Заголовки
   "[&_h2]:mt-11 [&_h2]:-mb-1 [&_h2]:scroll-mt-header [&_h2]:text-xl [&_h2]:font-bold [&_h2]:leading-[1.45]",
-  "[&_h3]:mt-8 [&_h3]:-mb-1.5 [&_h3]:scroll-mt-header [&_h3]:text-[17px] [&_h3]:font-bold [&_h3]:leading-[1.5]",
+  "[&_h3]:mt-8 [&_h3]:-mb-1.5 [&_h3]:scroll-mt-header [&_h3]:text-h3 [&_h3]:font-bold",
   "[&_h2+p]:mt-3.5 [&_h3+p]:mt-3.5",
   // Ссылки: подчёркивание цветом --muted-foreground, на hover — цветом текста.
   "[&_a]:text-foreground [&_a]:underline [&_a]:decoration-muted-foreground [&_a]:underline-offset-[3px]",

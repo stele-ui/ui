@@ -279,4 +279,37 @@ describe("Select", () => {
     expect(describedBy.split(" ")).toContain(screen.getByText("Гражданство из паспорта").id);
     expect(describedBy.split(" ")).toContain(screen.getByRole("alert").id);
   });
+
+  it("внутри `<Field>` триггер носит имя метки, а не только значение", () => {
+    // `aria-labelledby` от Kobalte перебивает нативный `label[for]`, поэтому
+    // без склейки с id метки скринридер объявляет только выбранное значение
+    // и поле остаётся безымянным. Проверяем именно доступное имя, а не
+    // совпадение id: раньше тест смотрел на `id` и дефект не ловил.
+    render(() => (
+      <Field>
+        <FieldLabel>Страна</FieldLabel>
+        <Select<Country>
+          options={COUNTRIES}
+          optionValue="code"
+          optionTextValue="name"
+          defaultValue={COUNTRIES[0]}
+          itemComponent={(itemProps) => (
+            <SelectItem item={itemProps.item}>
+              <SelectItemLabel>{itemProps.item.rawValue.name}</SelectItemLabel>
+            </SelectItem>
+          )}
+        >
+          <SelectTrigger>
+            <SelectValue<Country>>{(state) => state.selectedOption().name}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectListbox />
+          </SelectContent>
+        </Select>
+      </Field>
+    ));
+
+    // Имя = метка поля + текущее значение, как у нативного `<select>`.
+    expect(screen.getByRole("button", { name: "Страна Россия" })).toBeInTheDocument();
+  });
 });

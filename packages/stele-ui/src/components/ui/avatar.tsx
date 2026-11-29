@@ -86,12 +86,26 @@ export function Avatar(props: AvatarProps) {
     >
       <span
         data-slot="avatar-frame"
-        class="flex size-full items-center justify-center overflow-hidden rounded-[inherit] border border-border bg-muted font-sans font-semibold text-muted-foreground select-none"
+        // Инициалы — полноценный текст, а не «второстепенный»: даже после
+        // затемнения токенов пара `muted-foreground` на `bg-muted` даёт в
+        // тёмной теме 4.9:1 — на грани, а `foreground` на той же подложке
+        // 9.6:1 (светлая: 16.1:1). Приглушённая подложка кадра сохраняется,
+        // страдает только цвет текста, который и должен читаться.
+        class="flex size-full items-center justify-center overflow-hidden rounded-[inherit] border border-border bg-muted font-sans font-semibold text-foreground select-none"
       >
         <Show
           when={showImage()}
           fallback={
-            <span data-slot="avatar-fallback" aria-hidden="true">
+            // Инициалы («ИП») сами по себе ничего не значат для скринридера,
+            // поэтому узел — `role="img"` с именем из `alt`: без этого аватар
+            // без картинки остаётся для AT безымянной пустотой. Содержимое
+            // внутри `role="img"` для доступного имени не читается, так что
+            // видимые инициалы и объявляемое имя не дублируются.
+            <span
+              data-slot="avatar-fallback"
+              role="img"
+              aria-label={local.alt ?? initials()}
+            >
               {initials()}
             </span>
           }
