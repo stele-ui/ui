@@ -92,6 +92,16 @@
   --spacing-icon-btn: 32px;
   --spacing-header: 56px;
 
+  /* Служебные размеры раскладки → w-sidebar, w-sidebar-icon, size-scrollbar. */
+  --spacing-sidebar: 256px;
+  --spacing-sidebar-icon: 52px;
+  --spacing-scrollbar: 6px;
+  --spacing-scroll-fade: 24px;
+
+  /* Ширина контентного контейнера → max-w-page.
+     Ширина контейнера: 1440px. */
+  --container-page: 1440px;
+
   /* Длительности переходов → duration-fast / duration-base / duration-slow. */
   --transition-duration-fast: var(--transition-fast);
   --transition-duration-base: var(--transition-base);
@@ -166,6 +176,16 @@
   --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
 
   --radius: 4px; /* значение по умолчанию для rounded-(--radius) */
+
+  /* Шкала слоёв: один источник правды вместо магических z-50 по компонентам.
+     В разметке — z-(--z-popover) и т. п. */
+  --z-base: 0;
+  --z-sidebar: 40;
+  --z-header: 50;
+  --z-overlay: 60;
+  --z-popover: 70;
+  --z-tooltip: 80;
+  --z-toast: 90;
 }
 
 /* ────────────────────────────────────────────────
