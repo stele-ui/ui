@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.astro/
+.output/
+.vercel/
+.netlify/
+*.tsbuildinfo
+
+# Сгенерированные артефакты (src/index.ts, registry.json) коммитятся намеренно:
+# репозиторий должен собираться сразу после клонирования. Актуальность
+# проверяет `pnpm gen --check` в CI. Руками их не править.
+
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+
+.vscode/*
+!.vscode/extensions.json
+.idea/
