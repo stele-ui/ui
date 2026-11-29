@@ -191,22 +191,35 @@
   --grid-line: rgb(17 17 17 / 0.05);
 
   /* ── ОКНО КОДА ──
-     Единственная группа токенов, не зависящая от темы: окно кода всегда
-     тёмное, как в VS Code. Это осознанный перенос `.code-window` с
-     контрастным: код не должен менять контраст при переключении темы.
-     Объявлено один раз в :root, `.dark` эти значения не переопределяет. */
-  --code-bg: #1e1e1e;
-  --code-chrome: #252526;
-  --code-line: #333333;
-  --code-text: #d4d4d4;
-  --code-muted: #8a8a8a;
-  --code-tab: #cccccc;
-  --code-strong: #ffffff;
-  --code-hover: rgb(255 255 255 / 0.08);
-  --code-copied: #28c840;
+     Поверхность кода следует теме документа, как и всё остальное: в светлой
+     теме — светлая, в тёмной — тёмная. Так просил заказчик по итогам осмотра
+     доки («на тёмной теме фон с отображением кода тоже должен быть тёмным»),
+     и это отменяет прежнее решение «окно всегда тёмное, как в VS Code».
+     Токены подсветки — из проверенных палитр GitHub Light/Dark: они дают
+     различимый синтаксис и проходят 4.5:1 на своей поверхности
+     (проверяется tools/check-contrast.mjs). */
+  --code-bg: #ffffff;
+  --code-chrome: #f6f8fa;
+  --code-line: #d8dee4;
+  --code-text: #1f2328;
+  --code-muted: #6e7781;
+  --code-tab: #57606a;
+  --code-strong: #000000;
+  --code-hover: rgb(31 35 40 / 0.06);
+  --code-copied: #1a7f37;
   --code-dot-red: #ff5f57;
   --code-dot-yellow: #febc2e;
   --code-dot-green: #28c840;
+
+  /* Подсветка синтаксиса: имена токенов общие для кита и доки. */
+  --code-keyword: #cf222e;
+  --code-string: #0a3069;
+  --code-number: #0550ae;
+  --code-comment: #6e7781;
+  --code-function: #8250df;
+  --code-attr: #116329;
+  --code-tag: #116329;
+  --code-type: #953800;
 
   --shadow-overlay-value: 0 8px 24px rgb(17 17 17 / 0.1);
   --shadow-popover-value: 0 4px 16px rgb(17 17 17 / 0.08);
@@ -285,6 +298,26 @@
   --banner-text-muted: rgb(234 234 234 / 0.7);
   --code-border: #3a3a3f;
   --grid-line: rgb(255 255 255 / 0.05);
+
+  /* Тёмная поверхность кода: та же роль токенов, что в :root, но палитра
+     GitHub Dark — на тёмном фоне светлые чернила читаются, тёмные нет. */
+  --code-bg: #1e1e1e;
+  --code-chrome: #252526;
+  --code-line: #333333;
+  --code-text: #d4d4d4;
+  --code-muted: #8b949e;
+  --code-tab: #cccccc;
+  --code-strong: #ffffff;
+  --code-hover: rgb(255 255 255 / 0.08);
+  --code-copied: #28c840;
+  --code-keyword: #ff7b72;
+  --code-string: #a5d6ff;
+  --code-number: #79c0ff;
+  --code-comment: #8b949e;
+  --code-function: #d2a8ff;
+  --code-attr: #7ee787;
+  --code-tag: #7ee787;
+  --code-type: #ffa657;
 
   --shadow-overlay-value: 0 8px 24px rgb(0 0 0 / 0.55);
   --shadow-popover-value: 0 4px 16px rgb(0 0 0 / 0.45);

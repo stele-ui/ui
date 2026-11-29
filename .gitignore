@@ -19,3 +19,6 @@ dist/
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Кадры визуального прогона доки — артефакт проверки, не исходники.
+tools/visual/out/
