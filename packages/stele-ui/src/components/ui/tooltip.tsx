@@ -72,7 +72,7 @@ export function TooltipContent(props: TooltipContentProps) {
       <KobalteTooltip.Content
         data-slot="tooltip-content"
         class={cn(
-          "z-(--z-tooltip) w-fit max-w-72 rounded-md border border-border bg-popover px-2 py-1 text-sm",
+          "z-(--z-tooltip) w-fit max-w-72 rounded-md border border-border bg-popover px-3 py-1.5 text-sm",
           "text-popover-foreground shadow-popover",
           "transition-opacity duration-fast starting:opacity-0",
           local.class,

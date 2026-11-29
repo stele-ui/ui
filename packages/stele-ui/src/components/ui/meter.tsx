@@ -153,8 +153,10 @@ export function Meter(props: MeterProps) {
 
   const state = () => meterState(value(), thresholds());
 
+  // Неразрывный пробел: «92 %» и «6 ГБ» — одно целое, единица не должна
+  // переноситься на следующую строку отдельно от числа.
   const valueText = () =>
-    local.unit ? `${value()} ${local.unit}` : `${value()} из ${max()}`;
+    local.unit ? `${value()}\u00A0${local.unit}` : `${value()}\u00A0из\u00A0${max()}`;
 
   const valueLabel = () =>
     local.getValueLabel
@@ -194,9 +196,11 @@ export function Meter(props: MeterProps) {
         />
       </KobalteMeter.Track>
 
+      {/* `m-0`: статус — это `<p>`, и без сброса он ловит отступы абзаца из
+          типографики страницы-хозяина и отрывается от полосы. */}
       <p
         data-slot="meter-status"
-        class={cn("flex items-center gap-1.5 text-sm", STATE_CLASSES[state()])}
+        class={cn("m-0 flex items-center gap-1.5 text-sm", STATE_CLASSES[state()])}
       >
         <Show when={icon()}>
           <span aria-hidden="true" class="[&_svg]:size-4 [&_svg]:shrink-0">

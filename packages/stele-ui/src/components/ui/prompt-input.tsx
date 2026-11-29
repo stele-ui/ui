@@ -93,6 +93,7 @@ export function PromptInput(props: PromptInputProps) {
 
   const remaining = () => limit() - value().length;
   const showCounter = () => value().length >= limit() * 0.8;
+  const atLimit = () => remaining() <= 0;
   const canSubmit = () => !locked() && value().trim().length > 0;
 
   const setValue = (next: string) => {
@@ -134,11 +135,13 @@ export function PromptInput(props: PromptInputProps) {
     submit();
   };
 
-  // Значение меняется извне — высоту надо пересчитать.
+  // Значение меняется извне — высоту надо пересчитать. Считаем в микрозадаче:
+  // браузер подставляет новое значение в DOM после эффекта, а `scrollHeight`
+  // до этого ещё старый, и поле остаётся высотой в одну строку.
   createEffect(() => {
     value();
     rows();
-    resize();
+    queueMicrotask(resize);
   });
 
   onMount(resize);
@@ -179,7 +182,10 @@ export function PromptInput(props: PromptInputProps) {
         maxLength={limit()}
         disabled={locked()}
         aria-describedby={showCounter() ? counterId : undefined}
-        onInput={(event) => setValue(event.currentTarget.value)}
+        onInput={(event) => {
+          setValue(event.currentTarget.value);
+          resize();
+        }}
         onKeyDown={handleKeyDown}
       />
 
@@ -192,9 +198,18 @@ export function PromptInput(props: PromptInputProps) {
           <span
             id={counterId}
             data-slot="prompt-input-counter"
+            data-at-limit={atLimit() ? "" : undefined}
+            // Счётчик появляется на подходе к лимиту и обязан сообщить об этом
+            // сам: поле связано с ним через `aria-describedby` только для чтения.
+            role="status"
             class={cn(
               "mono shrink-0 text-sm",
-              remaining() <= limit() * 0.1 ? "text-warning" : "text-muted-foreground",
+              // Три ступени вместо двух: «скоро предел», «почти всё», «дальше некуда».
+              remaining() > limit() * 0.1
+                ? "text-muted-foreground"
+                : atLimit()
+                  ? "text-danger"
+                  : "text-warning",
             )}
           >
             {`${value().length} / ${limit()}`}

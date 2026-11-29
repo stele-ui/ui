@@ -10,10 +10,10 @@ import { cn } from "../../lib/cn";
 export const skeletonVariants = cva("bg-muted animate-pulse motion-reduce:animate-none", {
   variants: {
     variant: {
-      /** Прямоугольник под картинку, график, медиа. */
+      /** Прямоугольник под картинку, график, медиа: высоту задаёт потребитель. */
       block: "h-4 w-full rounded-xs",
-      /** Строка текста: высота совпадает с строкой 14px/20px. */
-      text: "h-4 w-full rounded-xs",
+      /** Строка текста: корень — колонка строк, каждая ровно в строку 14/20px. */
+      text: "flex w-full flex-col",
       /** Круг под аватар. */
       circle: "size-10 rounded-full",
     },
@@ -22,6 +22,14 @@ export const skeletonVariants = cva("bg-muted animate-pulse motion-reduce:animat
     variant: "block",
   },
 });
+
+/**
+ * Строка текста — слот высотой в строку `text-sm` (14px/20px) с полосой
+ * внутри. Полоса ниже строки: между соседними полосами остаётся просвет,
+ * поэтому абзац читается как абзац, а не как сплошной прямоугольник.
+ */
+const LINE_CLASS = "flex h-5 w-full items-center";
+const BAR_CLASS = "h-3 w-full rounded-xs bg-muted animate-pulse motion-reduce:animate-none";
 
 export type SkeletonProps = ComponentProps<"div"> &
   VariantProps<typeof skeletonVariants> & {
@@ -32,6 +40,12 @@ export type SkeletonProps = ComponentProps<"div"> &
 
 /**
  * Скелетон: показывает структуру контента, пока он грузится.
+ *
+ * Метрика важнее украшения: строка варианта `text` занимает ровно 20px —
+ * столько же, сколько строка текста 14px/20px. Поэтому абзац из трёх строк
+ * и его заглушка совпадают по высоте, и в момент подстановки данных вёрстка
+ * не прыгает. По той же причине у колонки нет `gap`: просвет даёт не отступ,
+ * а разница между строкой и полосой.
  *
  * Разметка помечена `aria-hidden="true"` целиком — скринридеру шум от
  * заглушек не нужен, он получит готовый контент и `aria-busy` контейнера.
@@ -52,7 +66,7 @@ export function Skeleton(props: SkeletonProps) {
 
   return (
     <Show
-      when={lines() > 1}
+      when={local.variant === "text"}
       fallback={
         <div
           data-slot="skeleton"
@@ -65,18 +79,17 @@ export function Skeleton(props: SkeletonProps) {
       <div
         data-slot="skeleton"
         aria-hidden="true"
-        class={cn("flex w-full flex-col gap-2", local.class)}
+        class={cn(skeletonVariants({ variant: "text" }), local.class)}
         {...rest}
       >
         <For each={Array.from({ length: lines() }, (_, index) => index)}>
           {(index) => (
             <div
               data-slot="skeleton-line"
-              class={cn(
-                skeletonVariants({ variant: "text" }),
-                index === lines() - 1 && "w-2/3",
-              )}
-            />
+              class={cn(LINE_CLASS, index === lines() - 1 && "w-2/3")}
+            >
+              <span data-slot="skeleton-bar" class={BAR_CLASS} />
+            </div>
           )}
         </For>
       </div>

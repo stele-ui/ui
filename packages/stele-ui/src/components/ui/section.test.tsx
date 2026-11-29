@@ -50,4 +50,20 @@ describe("Section", () => {
     render(() => <Section aria-label="Раздел документации" data-testid="section" />);
     expect(screen.getByTestId("section")).toHaveAttribute("aria-label", "Раздел документации");
   });
+
+  it("связывает секцию с заголовком через aria-labelledby", () => {
+    render(() => <Section title="API" description="Пропсы компонента" data-testid="section" />);
+
+    const section = screen.getByTestId("section");
+    const heading = screen.getByRole("heading", { name: "API" });
+    const labelledBy = section.getAttribute("aria-labelledby");
+
+    expect(labelledBy).toBeTruthy();
+    expect(heading).toHaveAttribute("id", labelledBy!);
+  });
+
+  it("не подписывает секцию без заголовка", () => {
+    render(() => <Section data-testid="section">Только содержимое</Section>);
+    expect(screen.getByTestId("section")).not.toHaveAttribute("aria-labelledby");
+  });
 });

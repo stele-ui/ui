@@ -1,4 +1,4 @@
-import { createSignal, onMount, splitProps, Show, type ComponentProps } from "solid-js";
+import { createMemo, createSignal, onCleanup, onMount, splitProps, Show, type ComponentProps } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
@@ -6,7 +6,7 @@ import { cn } from "../../lib/cn";
  * Область прокрутки с собственным скроллбаром 6px — как в `theme.css`,
  * но на токенах: `border-hover` в покое, `muted-foreground` на наведении.
  * Тень у края — подсказка «здесь есть ещё», а не декор: она появляется
- * только когда прокрутка действительно возможна.
+ * только когда содержимое действительно не помещается.
  */
 export const scrollAreaViewportVariants = cva("size-full overscroll-contain", {
   variants: {
@@ -35,6 +35,11 @@ export type ScrollAreaProps = ComponentProps<"div"> &
  * Прокручиваемая область. Фокусируется с клавиатуры (`role="region"` +
  * `aria-label`), поэтому стрелки, PageUp/PageDown и Space работают без мыши.
  *
+ * Тень считается от реальных размеров, а не от факта прокрутки: и
+ * `ResizeObserver`, и обработчик `scroll` пересчитывают состояние, поэтому
+ * подсказка появляется и когда контейнер сузился, и когда содержимое
+ * доехало до края. Если прокручивать нечего, теней нет вовсе.
+ *
  * @example
  * ```tsx
  * <ScrollArea label="Список компонентов" class="h-64">
@@ -53,25 +58,48 @@ export function ScrollArea(props: ScrollAreaProps) {
   ]);
 
   const [atStart, setAtStart] = createSignal(true);
-  const [atEnd, setAtEnd] = createSignal(false);
+  const [atEnd, setAtEnd] = createSignal(true);
+  const [overflows, setOverflows] = createSignal(false);
 
   let viewport: HTMLDivElement | undefined;
 
   const sync = () => {
     if (!viewport) return;
+
     const vertical = local.orientation !== "horizontal";
     const position = vertical ? viewport.scrollTop : viewport.scrollLeft;
     const size = vertical ? viewport.clientHeight : viewport.clientWidth;
     const total = vertical ? viewport.scrollHeight : viewport.scrollWidth;
 
+    // 1px допуска: браузер отдаёт дробные размеры, и «ровно в край» иногда
+    // отличается на десятую долю пикселя.
+    setOverflows(total - size > 1);
     setAtStart(position <= 1);
     setAtEnd(position + size >= total - 1);
   };
 
-  // Первая синхронизация — после раскладки: до неё scrollHeight ещё нулевой.
-  onMount(sync);
+  onMount(() => {
+    // Первая синхронизация — после раскладки: до неё scrollHeight ещё нулевой.
+    sync();
+    if (!viewport) return;
 
-  const fadeEnabled = () => local.fade ?? true;
+    // Контейнер мог получить размер позже (шрифты, гидрация, смена ширины
+    // окна), а содержимое — доехать из динамического импорта демо. Поэтому
+    // слушаем и размеры viewport, и правки в нём, а не только `scroll`.
+    const resize = new ResizeObserver(sync);
+    resize.observe(viewport);
+
+    const mutations = new MutationObserver(sync);
+    mutations.observe(viewport, { childList: true, subtree: true, characterData: true });
+
+    onCleanup(() => {
+      resize.disconnect();
+      mutations.disconnect();
+    });
+  });
+
+  const fadeEnabled = () => (local.fade ?? true) && overflows();
+  const horizontal = createMemo(() => local.orientation === "horizontal");
 
   return (
     <div
@@ -83,7 +111,12 @@ export function ScrollArea(props: ScrollAreaProps) {
         <div
           data-slot="scroll-area-fade-start"
           aria-hidden="true"
-          class="pointer-events-none absolute inset-x-0 top-0 z-10 h-6 bg-linear-to-b from-background to-transparent"
+          class={cn(
+            "pointer-events-none absolute z-10",
+            horizontal()
+              ? "inset-y-0 start-0 h-full w-scroll-fade bg-linear-to-r from-background to-transparent"
+              : "inset-x-0 top-0 h-scroll-fade w-full bg-linear-to-b from-background to-transparent",
+          )}
         />
       </Show>
 
@@ -111,7 +144,12 @@ export function ScrollArea(props: ScrollAreaProps) {
         <div
           data-slot="scroll-area-fade-end"
           aria-hidden="true"
-          class="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-6 bg-linear-to-t from-background to-transparent"
+          class={cn(
+            "pointer-events-none absolute z-10",
+            horizontal()
+              ? "inset-y-0 end-0 h-full w-scroll-fade bg-linear-to-l from-background to-transparent"
+              : "inset-x-0 bottom-0 h-scroll-fade w-full bg-linear-to-t from-background to-transparent",
+          )}
         />
       </Show>
     </div>

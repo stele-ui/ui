@@ -91,6 +91,51 @@ describe("Slider", () => {
     expect(screen.getAllByRole("slider")).toHaveLength(2);
   });
 
+  it("растягивает заливку по толщине жёлоба", () => {
+    render(() => <SliderExample />);
+
+    // Kobalte задаёт инлайновым стилем только края заливки. Без `h-full`
+    // высота берётся из содержимого, то есть ноль, и заливки не видно.
+    const fill = document.querySelector("[data-slot=slider-fill]");
+    expect(fill?.className).toContain("data-[orientation=horizontal]:h-full");
+  });
+
+  it("не обрезает бегунок жёлобом", () => {
+    render(() => <SliderExample />);
+
+    // Бегунок позиционируется абсолютно от жёлоба, значит живёт внутри него:
+    // `overflow-hidden` на жёлобе срезал бы его до толщины линии.
+    const track = document.querySelector("[data-slot=slider-track]");
+    expect(track?.className).not.toContain("overflow-hidden");
+    expect(track?.className).toContain("relative");
+  });
+
+  it("выравнивает бегунок по толщине жёлоба в обеих раскладках", () => {
+    render(() => <SliderExample />);
+
+    const thumb = screen.getByRole("slider", { name: "Громкость" });
+    expect(thumb.className).toContain("data-[orientation=horizontal]:top-1/2");
+    expect(thumb.className).toContain("data-[orientation=vertical]:left-1/2");
+  });
+
+  it("приглушает выключенный ползунок на корне", () => {
+    render(() => (
+      <Slider defaultValue={[70]} disabled data-testid="slider">
+        <SliderLabel>Громкость</SliderLabel>
+        <SliderTrack>
+          <SliderFill />
+          <SliderThumb index={0} />
+        </SliderTrack>
+      </Slider>
+    ));
+
+    // Признак выключенного состояния Kobalte ставит атрибутом `data-disabled`,
+    // а не `disabled`, поэтому `disabled:opacity-50` на бегунке не срабатывает.
+    const slider = screen.getByTestId("slider");
+    expect(slider).toHaveAttribute("data-disabled");
+    expect(slider.className).toContain("data-[disabled]:opacity-50");
+  });
+
   it("позволяет переопределить классы и пробрасывает атрибуты", () => {
     render(() => (
       <Slider defaultValue={[10]} class="custom-class" data-testid="slider" aria-label="Уровень" />

@@ -7,10 +7,13 @@ import { cn } from "../../lib/cn";
 /**
  * Стиль пункта верхнего уровня. Экспортируется отдельно: ссылку роутера
  * (`<A href>`) оформляют тем же классом, что и триггер меню.
+ *
+ * Высота одна на все пункты полосы (36px): пункт с панелью и ссылка рядом
+ * стоят на одной линии, а не «дышат» вокруг базовой линии текста.
  */
 export const navigationMenuTriggerVariants = cva(
   [
-    "inline-flex items-center gap-1 rounded-xs px-2.5 py-2 no-underline",
+    "inline-flex h-control-md items-center gap-1 rounded-xs px-2.5 no-underline",
     "font-sans text-sm tracking-[0.01em] text-muted-foreground",
     "transition-colors duration-base ease-out outline-none",
     "hover:bg-tag hover:text-foreground",
@@ -60,8 +63,14 @@ export function NavigationMenu(props: NavigationMenuProps) {
     <KobalteNavigationMenu
       data-slot="navigation-menu"
       // Kobalte отдаёт класс и data-атрибуты внутреннему `<ul role="menubar">`,
-      // а `<nav>` остаётся обёрткой без стилей.
-      class={cn("flex flex-wrap items-center gap-1", local.class)}
+      // а `<nav>` остаётся обёрткой без стилей. Маркеры и отступы списка
+      // гасим здесь: в текстовом контейнере (`.prose`) `<ul>` получает
+      // `list-style: disc` и точку слева от первого пункта.
+      class={cn(
+        "m-0 flex list-none flex-wrap items-center gap-1 p-0",
+        "[&>li]:m-0 [&>li]:list-none [&>li]:relative",
+        local.class,
+      )}
       {...rest}
     >
       {local.children}
@@ -110,7 +119,7 @@ export function NavigationMenuContent(props: NavigationMenuContentProps) {
       <KobalteNavigationMenu.Content
         as="div"
         data-slot="navigation-menu-content"
-        class={cn("grid w-max min-w-56 gap-1 p-2", local.class)}
+        class={cn("grid w-max min-w-56 grid-cols-1 gap-1 p-2", local.class)}
         {...rest}
       />
     </KobalteNavigationMenu.Portal>
@@ -120,6 +129,7 @@ export function NavigationMenuContent(props: NavigationMenuContentProps) {
 /**
  * Пункт внутри панели — настоящая ссылка (`<a>`) с ролью `menuitem`:
  * скринридер объявляет её пунктом меню, клавиатура ходит стрелками.
+ * Длинный заголовок переносится, а не вылезает за панель.
  */
 export function NavigationMenuItem(props: NavigationMenuItemProps) {
   const [local, rest] = splitProps(props, ["class", "current"]);
@@ -130,7 +140,7 @@ export function NavigationMenuItem(props: NavigationMenuItemProps) {
       data-slot="navigation-menu-item"
       aria-current={local.current ? "page" : undefined}
       class={cn(
-        "flex flex-col gap-0.5 rounded-xs px-3 py-2 text-sm text-muted-foreground no-underline",
+        "flex min-w-0 flex-col gap-0.5 rounded-xs px-3 py-2 text-sm text-muted-foreground no-underline",
         "transition-colors duration-fast ease-out outline-none",
         "data-[highlighted]:bg-accent data-[highlighted]:text-foreground",
         "aria-[current=page]:bg-tag aria-[current=page]:text-foreground",

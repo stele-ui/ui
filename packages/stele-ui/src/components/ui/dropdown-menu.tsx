@@ -1,4 +1,5 @@
 import { splitProps, type ComponentProps } from "solid-js";
+import { ChevronRight } from "lucide-solid";
 import type { VariantProps } from "class-variance-authority";
 import { DropdownMenu as KobalteDropdownMenu } from "@kobalte/core/dropdown-menu";
 import { cn } from "../../lib/cn";
@@ -223,7 +224,7 @@ export type DropdownMenuSubTriggerProps = ComponentProps<typeof KobalteDropdownM
 
 /** Пункт, раскрывающий подменю. */
 export function DropdownMenuSubTrigger(props: DropdownMenuSubTriggerProps) {
-  const [local, rest] = splitProps(props, ["class"]);
+  const [local, rest] = splitProps(props, ["class", "children"]);
 
   return (
     <KobalteDropdownMenu.SubTrigger
@@ -234,7 +235,11 @@ export function DropdownMenuSubTrigger(props: DropdownMenuSubTriggerProps) {
         local.class,
       )}
       {...rest}
-    />
+    >
+      {local.children}
+      {/* Стрелка — единственная подсказка, что за пунктом есть вложенный уровень. */}
+      <ChevronRight class="ml-auto size-4 shrink-0" aria-hidden="true" />
+    </KobalteDropdownMenu.SubTrigger>
   );
 }
 

@@ -1,4 +1,4 @@
-import { Show, splitProps, type ComponentProps, type JSX } from "solid-js";
+import { createUniqueId, Show, splitProps, type ComponentProps, type JSX } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
@@ -50,14 +50,25 @@ export function Section(props: SectionProps) {
     "children",
   ]);
 
+  // Секция с заголовком становится ориентиром для скринридера: связываем её с
+  // собственным `h2` через `aria-labelledby`, иначе `<section>` в дереве
+  // доступности безымянная и по разделам не перейти.
+  const titleId = createUniqueId();
+
   return (
     <section
       data-slot="section"
+      aria-labelledby={local.title ? titleId : undefined}
       class={cn(sectionVariants({ spacing: local.spacing }), local.class)}
       {...rest}
     >
       <Show when={local.title || local.description || local.actions}>
-        <SectionHeader title={local.title} description={local.description} actions={local.actions} />
+        <SectionHeader
+          title={local.title}
+          description={local.description}
+          actions={local.actions}
+          titleId={titleId}
+        />
       </Show>
       {local.children}
     </section>
@@ -70,6 +81,8 @@ export function SectionHeader(
     title?: string;
     description?: string;
     actions?: JSX.Element;
+    /** id заголовка — по нему `Section` ссылается на шапку из `aria-labelledby`. */
+    titleId?: string;
   },
 ) {
   const [local, rest] = splitProps(props, [
@@ -77,6 +90,7 @@ export function SectionHeader(
     "title",
     "description",
     "actions",
+    "titleId",
     "children",
   ]);
 
@@ -91,7 +105,7 @@ export function SectionHeader(
     >
       <div data-slot="section-heading" class="flex min-w-0 flex-col gap-1">
         <Show when={local.title}>
-          <SectionTitle>{local.title}</SectionTitle>
+          <SectionTitle id={local.titleId}>{local.title}</SectionTitle>
         </Show>
         <Show when={local.description}>
           <SectionDescription>{local.description}</SectionDescription>
@@ -113,7 +127,10 @@ export function SectionTitle(props: ComponentProps<"h2">) {
   return (
     <h2
       data-slot="section-title"
-      class={cn("text-xl font-bold tracking-[-0.01em] text-foreground", local.class)}
+      class={cn(
+        "text-balance break-words text-xl font-bold tracking-[-0.01em] text-foreground",
+        local.class,
+      )}
       {...rest}
     />
   );
@@ -125,7 +142,7 @@ export function SectionDescription(props: ComponentProps<"p">) {
   return (
     <p
       data-slot="section-description"
-      class={cn("max-w-[70ch] text-sm text-muted-foreground", local.class)}
+      class={cn("max-w-[70ch] break-words text-sm text-muted-foreground", local.class)}
       {...rest}
     />
   );

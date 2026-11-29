@@ -1,4 +1,5 @@
 import { splitProps, type ComponentProps } from "solid-js";
+import { ChevronRight } from "lucide-solid";
 import { Menubar as KobalteMenubar } from "@kobalte/core/menubar";
 import { cn } from "../../lib/cn";
 import { menuContentSurface as contentClass, menuItemSurface as itemClass } from "../../lib/surfaces";
@@ -62,7 +63,7 @@ export function MenubarTrigger(props: MenubarTriggerProps) {
     <KobalteMenubar.Trigger
       data-slot="menubar-trigger"
       class={cn(
-        "flex h-7 cursor-default select-none items-center rounded-sm px-2 text-sm font-bold",
+        "flex h-control-sm cursor-default select-none items-center rounded-sm px-2 text-sm font-bold",
         "outline-none transition-colors duration-fast",
         "data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground",
         "data-[expanded]:bg-accent data-[expanded]:text-accent-foreground",
@@ -235,7 +236,7 @@ export type MenubarSubTriggerProps = ComponentProps<typeof KobalteMenubar.SubTri
 
 /** Пункт, раскрывающий подменю. */
 export function MenubarSubTrigger(props: MenubarSubTriggerProps) {
-  const [local, rest] = splitProps(props, ["class"]);
+  const [local, rest] = splitProps(props, ["class", "children"]);
 
   return (
     <KobalteMenubar.SubTrigger
@@ -246,7 +247,11 @@ export function MenubarSubTrigger(props: MenubarSubTriggerProps) {
         local.class,
       )}
       {...rest}
-    />
+    >
+      {local.children}
+      {/* Стрелка — единственная подсказка, что за пунктом есть вложенный уровень. */}
+      <ChevronRight class="ml-auto size-4 shrink-0" aria-hidden="true" />
+    </KobalteMenubar.SubTrigger>
   );
 }
 

@@ -30,6 +30,14 @@ describe("Progress", () => {
     expect(progress).toHaveAttribute("aria-valuetext", "Выполнено 50%");
   });
 
+  it("без подписи прижимает процент к правому краю", () => {
+    const { container } = render(() => <Progress value={10} showValue />);
+
+    const header = container.querySelector("[data-slot=progress-header]");
+    expect(header?.className).toContain("justify-end");
+    expect(screen.getByText("10%")).toHaveAttribute("data-slot", "progress-value");
+  });
+
   it("в недетерминированном режиме не выставляет aria-valuenow и пульсирует", () => {
     const { container } = render(() => <Progress indeterminate label="Ищем обновления" />);
 

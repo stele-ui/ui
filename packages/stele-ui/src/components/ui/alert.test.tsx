@@ -63,6 +63,26 @@ describe("Alert", () => {
     expect(alert.className).toContain("custom-alert");
   });
 
+  it("уводит действие под текст в узком контейнере", () => {
+    const { container } = render(() => (
+      <Alert variant="warning">
+        <AlertIcon>
+          <TriangleAlert />
+        </AlertIcon>
+        <AlertTitle>Заканчивается место</AlertTitle>
+        <AlertAction>
+          <button type="button">Освободить</button>
+        </AlertAction>
+      </Alert>
+    ));
+
+    // Корень — контейнер запроса, действие переезжает в третью строку.
+    expect(screen.getByRole("alert").className).toContain("@container");
+    const action = container.querySelector("[data-slot=alert-action]");
+    expect(action?.className).toContain("@max-[22rem]:row-start-3");
+    expect(action?.className).toContain("@max-[22rem]:col-start-2");
+  });
+
   it("пробрасывает произвольные атрибуты", () => {
     render(() => (
       <Alert data-testid="alert" aria-live="off">

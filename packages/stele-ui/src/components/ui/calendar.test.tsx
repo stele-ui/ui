@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
-import { CalendarDate } from "@internationalized/date";
+import { CalendarDate, getLocalTimeZone, today } from "@internationalized/date";
 import { Calendar } from "./calendar";
 
 describe("Calendar", () => {
@@ -148,5 +148,80 @@ describe("Calendar", () => {
     expect(calendar).toHaveAttribute("data-slot", "calendar");
     expect(screen.getByRole("button", { name: "Next month" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "May 15, 2026" })).toBeInTheDocument();
+  });
+
+  it("листает месяц и год списками в шапке", () => {
+    render(() => <Calendar defaultValue={new CalendarDate(2026, 5, 15)} />);
+
+    const month = screen.getByLabelText("Месяц") as HTMLSelectElement;
+    const year = screen.getByLabelText("Год") as HTMLSelectElement;
+
+    expect(month.value).toBe("5");
+    expect(year.value).toBe("2026");
+    // Подпись видимой опции, а не только значение: список месяцев обязан идти
+    // от января, иначе «май» окажется подписью первого пункта.
+    expect(month.selectedOptions[0]?.textContent).toBe("май");
+    expect(month.options[0]?.textContent).toBe("янв.");
+    expect(month.options[0]?.value).toBe("1");
+    expect(screen.getByRole("option", { name: "сент." })).toBeInTheDocument();
+
+    fireEvent.change(month, { target: { value: "9" } });
+    expect(screen.getByText("сентябрь 2026 г.")).toBeInTheDocument();
+    expect(
+      (screen.getByLabelText("Месяц") as HTMLSelectElement).selectedOptions[0]?.textContent,
+    ).toBe("сент.");
+
+    fireEvent.change(year, { target: { value: "2027" } });
+    expect(screen.getByText("сентябрь 2027 г.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "15 сентября 2027 г." })).toBeInTheDocument();
+  });
+
+  it("оставляет в сетке одну tab-остановку после смены месяца списком", () => {
+    render(() => <Calendar defaultValue={new CalendarDate(2026, 5, 15)} />);
+
+    fireEvent.change(screen.getByLabelText("Месяц"), { target: { value: "9" } });
+
+    const stops = [...document.querySelectorAll("[data-slot=calendar-day]")].filter(
+      (day) => day.getAttribute("tabindex") === "0",
+    );
+    expect(stops).toHaveLength(1);
+  });
+
+  it("гасит стрелки, когда соседний месяц вне диапазона", () => {
+    render(() => (
+      <Calendar
+        defaultValue={new CalendarDate(2026, 5, 15)}
+        minValue={new CalendarDate(2026, 5, 1)}
+        maxValue={new CalendarDate(2026, 6, 30)}
+      />
+    ));
+
+    const previous = screen.getByRole("button", { name: "Предыдущий месяц" });
+    const next = screen.getByRole("button", { name: "Следующий месяц" });
+
+    expect(previous).toBeDisabled();
+    expect(next).toBeEnabled();
+
+    fireEvent.click(next);
+    expect(screen.getByText("июнь 2026 г.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Следующий месяц" })).toBeDisabled();
+  });
+
+  it("подсвечивает сегодняшний день и уступает место выбранному", () => {
+    const now = today(getLocalTimeZone());
+    render(() => <Calendar />);
+
+    const marked = document.querySelector("[data-today]") as HTMLButtonElement;
+    expect(marked).not.toBeNull();
+    expect(marked).toHaveAttribute("aria-current", "date");
+    expect(marked).toHaveAttribute("data-day", now.toString());
+
+    // Сегодня и выбранный день спорят за одну заливку: подсветка «сегодня»
+    // снимается, а `aria-current` остаётся — он про смысл, а не про вид.
+    fireEvent.click(marked);
+    const selectedToday = document.querySelector("[data-selected]") as HTMLButtonElement;
+    expect(selectedToday).toHaveAttribute("data-day", now.toString());
+    expect(selectedToday).not.toHaveAttribute("data-today");
+    expect(selectedToday).toHaveAttribute("aria-current", "date");
   });
 });

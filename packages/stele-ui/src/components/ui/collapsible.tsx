@@ -37,7 +37,7 @@ export function CollapsibleTrigger(props: CollapsibleTriggerProps) {
     <KobalteCollapsible.Trigger
       data-slot="collapsible-trigger"
       class={cn(
-        "inline-flex items-center justify-between gap-2 rounded-md px-3 py-2 text-start",
+        "inline-flex items-center justify-between gap-2 rounded-xs px-3 py-2 text-start",
         "font-sans text-sm font-bold tracking-[0.01em] text-foreground",
         "transition-colors duration-base ease-out hover:bg-accent",
         "disabled:pointer-events-none disabled:opacity-50",

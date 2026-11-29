@@ -7,15 +7,40 @@ import {
   type JSX,
 } from "solid-js";
 import { ChevronDown } from "lucide-solid";
+import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { controlSurface } from "../../lib/surfaces";
 import { mergeDescribedBy, useField } from "./field";
 
-export type NativeSelectProps = Omit<ComponentProps<"select">, "size"> & {
-  /** Классы обёртки: рамка живёт на `<select>`, а иконка — на обёртке. */
-  wrapperClass?: string;
-  class?: string;
-};
+/**
+ * Высота, паддинги и место под иконку — та же шкала, что у `Input`
+ * (28 / 36 / 44px). Правый паддинг всегда больше левого на ширину шеврона,
+ * иначе длинный пункт заезжает под иконку.
+ */
+export const nativeSelectVariants = cva("cursor-pointer appearance-none", {
+  variants: {
+    size: {
+      sm: "h-control-sm pr-7 pl-2.5",
+      md: "h-control-md pr-8 pl-3",
+      lg: "h-control-lg pr-9 pl-3.5",
+    },
+  },
+  defaultVariants: { size: "md" },
+});
+
+/** Отступ иконки от края: держим равным левому паддингу текста. */
+const nativeSelectIconInset = {
+  sm: "right-2",
+  md: "right-3",
+  lg: "right-3.5",
+} as const;
+
+export type NativeSelectProps = Omit<ComponentProps<"select">, "size"> &
+  VariantProps<typeof nativeSelectVariants> & {
+    /** Классы обёртки: рамка живёт на `<select>`, а иконка — на обёртке. */
+    wrapperClass?: string;
+    class?: string;
+  };
 
 /**
  * Стилизованный нативный `<select>`.
@@ -31,6 +56,7 @@ export function NativeSelect(props: NativeSelectProps) {
   const field = useField();
   const [local, rest] = splitProps(props, [
     "class",
+    "size",
     "wrapperClass",
     "id",
     "disabled",
@@ -39,6 +65,8 @@ export function NativeSelect(props: NativeSelectProps) {
     "aria-describedby",
     "onChange",
   ]);
+
+  const size = () => local.size ?? "md";
 
   let element: HTMLSelectElement | undefined;
   const [current, setCurrent] = createSignal<string | undefined>(undefined);
@@ -75,14 +103,17 @@ export function NativeSelect(props: NativeSelectProps) {
         onChange={onChange}
         class={cn(
           controlSurface,
-          "h-control-md cursor-pointer appearance-none px-3 pr-8",
+          nativeSelectVariants({ size: local.size }),
           "data-[placeholder]:text-muted-foreground",
           local.class,
         )}
         {...rest}
       />
       <ChevronDown
-        class="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+        class={cn(
+          "pointer-events-none absolute top-1/2 size-4 -translate-y-1/2 text-muted-foreground",
+          nativeSelectIconInset[size()],
+        )}
         aria-hidden="true"
       />
     </div>

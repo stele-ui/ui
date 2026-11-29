@@ -90,6 +90,31 @@ describe("Bubble", () => {
     expect(reaction).toHaveAttribute("aria-pressed", "true");
   });
 
+  it("держит разметку ответа: списки, абзацы и код", () => {
+    render(() => (
+      <Bubble>
+        <BubbleContent>
+          <p>Первый абзац</p>
+          <ul>
+            <li>Пункт списка</li>
+          </ul>
+          <pre>
+            <code>const a = 1;</code>
+          </pre>
+        </BubbleContent>
+      </Bubble>
+    ));
+
+    const content = screen.getByText("Первый абзац").parentElement;
+    expect(content).toHaveAttribute("data-slot", "bubble-content");
+    // Списки и абзацы приходят готовой разметкой, поэтому стили живут
+    // в классах BubbleContent, а не в демо.
+    expect(content?.className).toContain("[&_ul]:list-disc");
+    expect(content?.className).toContain("[&_p]:my-2");
+    expect(content?.className).toContain("whitespace-pre-wrap");
+    expect(screen.getByText("const a = 1;")).toBeInTheDocument();
+  });
+
   it("переопределяет класс и пробрасывает атрибуты", () => {
     const onClick = vi.fn();
     render(() => (

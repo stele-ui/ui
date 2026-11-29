@@ -40,13 +40,21 @@ export type EmptyProps = Omit<ComponentProps<"div">, "children" | "title"> &
     description?: JSX.Element;
     /** Действие: кнопка или ссылка, которая выводит из пустоты. */
     action?: JSX.Element;
+    /**
+     * Объявить состояние скринридеру (`role="status"`). Включайте только для
+     * пустоты, которая появилась асинхронно после загрузки: у статичного блока
+     * live-region превращается в шум — на странице с четырьмя пустыми
+     * состояниями скринридер прочитает все четыре.
+     */
+    announce?: boolean;
   };
 
 /**
  * Пустое состояние со слотами «иконка → заголовок → описание → действие».
  *
- * Роль `status` включена по умолчанию: состояние почти всегда появляется
- * после загрузки, и скринридер должен об этом сообщить.
+ * По умолчанию блок молчит для скринридера: статичная пустота — часть
+ * разметки, а не событие. Если состояние приехало запросом уже после
+ * отрисовки, включите `announce` — тогда блок получит `role="status"`.
  *
  * @example
  * ```tsx
@@ -67,12 +75,14 @@ export function Empty(props: EmptyProps) {
     "description",
     "action",
     "role",
+    "announce",
   ]);
 
   return (
     <div
       data-slot="empty"
-      role={local.role ?? "status"}
+      // Явная роль сильнее пропа: `role="note"` остаётся возможным и с `announce`.
+      role={local.role ?? (local.announce ? "status" : undefined)}
       class={cn(emptyVariants({ size: local.size }), local.class)}
       {...rest}
     >
@@ -96,7 +106,9 @@ export function Empty(props: EmptyProps) {
         >
           {local.title ?? DEFAULT_TITLE}
         </div>
-        <p data-slot="empty-description" class="max-w-md text-sm text-muted-foreground">
+        {/* `m-0`: пояснение — это `<p>`, и без сброса оно подхватывает отступы
+            абзаца из типографики страницы-хозяина, разъезжаясь с заголовком. */}
+        <p data-slot="empty-description" class="m-0 max-w-md text-balance text-sm text-muted-foreground">
           {local.description ?? DEFAULT_DESCRIPTION}
         </p>
       </div>

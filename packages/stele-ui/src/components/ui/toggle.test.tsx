@@ -49,6 +49,19 @@ describe("Toggle", () => {
     expect(toggle.className).toContain("custom-class");
   });
 
+  it("отличает включённое состояние от наведения рамкой", () => {
+    render(() => <Toggle aria-label="Жирный" variant="outline" data-testid="t" />);
+
+    // Наведение и включённое состояние делят одну ступень серого
+    // (`--tag-bg` === `--accent`), поэтому у включённого есть ещё и рамка.
+    expect(screen.getByTestId("t").className).toContain("data-[pressed]:border-ring");
+  });
+
+  it("иконочный размер совпадает по высоте с обычной кнопкой", () => {
+    render(() => <Toggle aria-label="Жирный" size="icon" data-testid="t" />);
+    expect(screen.getByTestId("t").className).toContain("size-control-md");
+  });
+
   it("недоступен в состоянии disabled", () => {
     const onChange = vi.fn();
     render(() => <Toggle aria-label="Жирный" disabled onChange={onChange} />);

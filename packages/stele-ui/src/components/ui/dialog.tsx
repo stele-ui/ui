@@ -79,7 +79,10 @@ export function DialogContent(props: DialogContentProps) {
         // добавляем сами, иначе модальность не объявлена. Проп пользователя важнее.
         aria-modal={context.modal() ? "true" : undefined}
         class={cn(
-          "fixed left-1/2 top-1/2 z-(--z-overlay) grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4",
+          "fixed left-1/2 top-1/2 z-(--z-overlay) grid w-full -translate-x-1/2 -translate-y-1/2 gap-4",
+          // На узком экране панель не должна упираться в края: минус 2rem —
+          // поля по 16px с каждой стороны (как в shadcn).
+          "max-w-[calc(100%-2rem)] sm:max-w-lg",
           "rounded-lg border border-border bg-popover p-4 text-popover-foreground shadow-overlay",
           "transition-opacity duration-base starting:opacity-0",
           local.class,

@@ -109,7 +109,9 @@ export function DatePicker(props: DatePickerProps) {
         {...rest}
       >
         <CalendarDays class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <span data-slot="date-picker-value" class="truncate">
+        {/* `min-w-0` обязателен: без него flex-элемент не сжимается ниже текста
+            и длинная дата вылезает за кнопку вместо обрезки. */}
+        <span data-slot="date-picker-value" class="min-w-0 truncate">
           {displayValue()}
         </span>
       </Popover.Trigger>

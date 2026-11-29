@@ -6,6 +6,11 @@ import { cn } from "../../lib/cn";
 /**
  * Варианты переключателя-кнопки. Экспортируются, чтобы `ToggleGroupItem`
  * (и свои кнопки) выглядели ровно как одиночный `Toggle`.
+ *
+ * Активное состояние держится на двух каналах сразу: заливке `accent` и рамке
+ * `ring`. Одной заливки мало — `hover:bg-tag` и `data-[pressed]:bg-accent` в
+ * этой палитре указывают на одну и ту же ступень серого (`--tag-bg` ===
+ * `--accent`), поэтому без рамки наведение и включённый режим не отличить.
  */
 export const toggleVariants = cva(
   [
@@ -19,17 +24,17 @@ export const toggleVariants = cva(
       variant: {
         /** Прозрачная кнопка: живёт в панелях инструментов и тулбарах. */
         default:
-          "border-transparent bg-transparent text-muted-foreground hover:bg-tag hover:text-foreground data-[pressed]:bg-accent data-[pressed]:text-accent-foreground",
+          "border-transparent bg-transparent text-muted-foreground hover:bg-tag hover:text-foreground data-[pressed]:border-ring data-[pressed]:bg-accent data-[pressed]:text-accent-foreground",
         /** Кнопка с рамкой: когда переключатель стоит отдельно от других. */
         outline:
-          "border-border bg-card text-foreground hover:border-border-hover hover:bg-tag data-[pressed]:bg-accent data-[pressed]:text-accent-foreground",
+          "border-border bg-card text-foreground hover:border-border-hover hover:bg-tag data-[pressed]:border-ring data-[pressed]:bg-accent data-[pressed]:text-accent-foreground",
       },
       size: {
         sm: "h-control-sm px-3 text-xs",
         md: "h-control-md px-4",
         lg: "h-control-lg px-5",
-        /** Квадратный переключатель только под иконку. */
-        icon: "size-icon-btn p-0",
+        /** Квадратный переключатель только под иконку: 36×36, как `md`. */
+        icon: "size-control-md p-0",
       },
     },
     defaultVariants: { variant: "default", size: "md" },

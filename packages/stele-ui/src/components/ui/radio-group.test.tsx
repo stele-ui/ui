@@ -269,4 +269,21 @@ describe("RadioGroup", () => {
     expect(describedBy.split(" ")).toContain(screen.getByRole("alert").id);
     expect(group).toHaveAttribute("id", screen.getByText("Плотность").getAttribute("for") ?? "");
   });
+
+  it("рисует точку выбранного пункта 8px", () => {
+    render(() => (
+      <RadioGroup defaultValue="md" aria-label="Плотность">
+        <RadioGroupItem value="md">
+          <RadioGroupItemControl>
+            <RadioGroupItemIndicator />
+          </RadioGroupItemControl>
+          <RadioGroupItemLabel>Свободно</RadioGroupItemLabel>
+        </RadioGroupItem>
+      </RadioGroup>
+    ));
+
+    expect(document.querySelector('[data-slot="radio-group-item-indicator"]')?.className).toContain(
+      "size-2",
+    );
+  });
 });

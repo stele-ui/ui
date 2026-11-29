@@ -70,7 +70,14 @@ describe("ContextMenu", () => {
       </ContextMenu>
     ));
 
-    fireEvent.keyDown(screen.getByText("Область предпросмотра"), {
+    const trigger = screen.getByText("Область предпросмотра");
+
+    // Область обязана быть фокусируемой: иначе до Shift+F10 в браузере не добраться.
+    expect(trigger).toHaveAttribute("tabindex", "0");
+    trigger.focus();
+    expect(document.activeElement).toBe(trigger);
+
+    fireEvent.keyDown(trigger, {
       key: "F10",
       shiftKey: true,
     });

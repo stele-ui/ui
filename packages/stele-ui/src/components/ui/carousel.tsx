@@ -226,7 +226,13 @@ export type CarouselButtonProps = Omit<ComponentProps<"button">, "aria-label"> &
   class?: string;
 };
 
-/** Стрелка «назад». На краю ленты кнопка недоступна, но остаётся на месте. */
+/**
+ * Стрелка «назад». На краю ленты кнопка недоступна, но остаётся на месте.
+ *
+ * Стоит за пределами области просмотра (`-left-12`), как в shadcn: слайд
+ * выровнен по левому краю и при `left-3` стрелка накрывала бы начало строки.
+ * Карусели нужен запас по ширине — не меньше 48px с каждой стороны.
+ */
 export function CarouselPrevious(props: CarouselButtonProps) {
   const context = useContext(CarouselContext);
   const [local, rest] = splitProps(props, ["class", "label"]);
@@ -237,7 +243,7 @@ export function CarouselPrevious(props: CarouselButtonProps) {
       data-slot="carousel-previous"
       aria-label={local.label ?? "Предыдущий слайд"}
       disabled={!context?.canScrollPrev()}
-      class={cn(CONTROL_CLASS, "absolute top-1/2 left-3 z-10 -translate-y-1/2", local.class)}
+      class={cn(CONTROL_CLASS, "absolute top-1/2 -left-12 z-10 -translate-y-1/2", local.class)}
       onClick={() => context?.scrollPrev()}
       {...rest}
     >
@@ -257,7 +263,7 @@ export function CarouselNext(props: CarouselButtonProps) {
       data-slot="carousel-next"
       aria-label={local.label ?? "Следующий слайд"}
       disabled={!context?.canScrollNext()}
-      class={cn(CONTROL_CLASS, "absolute top-1/2 right-3 z-10 -translate-y-1/2", local.class)}
+      class={cn(CONTROL_CLASS, "absolute top-1/2 -right-12 z-10 -translate-y-1/2", local.class)}
       onClick={() => context?.scrollNext()}
       {...rest}
     >

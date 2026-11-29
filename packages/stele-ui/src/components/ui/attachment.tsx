@@ -59,7 +59,12 @@ export type AttachmentMediaProps = ComponentProps<"div"> & {
   type?: string;
   /** Источник превью. Если задан и тип картинки — рисуется миниатюра. */
   src?: string;
-  /** Описание картинки. Пусто — превью считается декоративным. */
+  /**
+   * Описание превью. Пустая строка — картинка декоративная.
+   * Сприйд из `Attachment` приходит без `alt`, и тогда имя файла рядом
+   * остаётся единственным, что прочитает скринридер: дублировать его в `alt`
+   * незачем.
+   */
   alt?: string;
 };
 
@@ -112,7 +117,7 @@ export function AttachmentInfo(props: AttachmentInfoProps) {
       class={cn("flex min-w-0 flex-1 flex-col", local.class)}
       {...rest}
     >
-      <span data-slot="attachment-name" class="truncate text-sm">
+      <span data-slot="attachment-name" class="truncate text-sm" title={local.name}>
         {local.name}
       </span>
       <Show when={meta()}>
@@ -182,6 +187,11 @@ export type AttachmentProps = ComponentProps<"div"> & {
   progress?: number;
   /** Источник превью для картинок. */
   src?: string;
+  /**
+   * Описание превью. По умолчанию — имя файла; пустая строка делает
+   * миниатюру декоративной, когда имя и так стоит рядом подписью.
+   */
+  alt?: string;
   /** Обработчик удаления. Кнопка появляется только вместе с ним. */
   onRemove?: () => void;
   /** Доступное имя кнопки удаления. */
@@ -210,6 +220,7 @@ export function Attachment(props: AttachmentProps) {
     "state",
     "progress",
     "src",
+    "alt",
     "onRemove",
     "removeLabel",
   ]);
@@ -229,7 +240,7 @@ export function Attachment(props: AttachmentProps) {
       {...rest}
     >
       <div class="flex items-center gap-3">
-        <AttachmentMedia type={local.type} src={local.src} alt={local.name} />
+        <AttachmentMedia type={local.type} src={local.src} alt={local.alt ?? local.name} />
         <AttachmentInfo name={local.name} size={local.size} type={local.type} />
 
         <Show when={state() === "error"}>

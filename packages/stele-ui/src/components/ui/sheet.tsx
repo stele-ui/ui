@@ -52,7 +52,14 @@ export function SheetOverlay(props: ComponentProps<typeof KobalteDialog.Overlay>
   );
 }
 
-/** Классы стороны: положение, граница и стартовый сдвиг для анимации. */
+/**
+ * Классы стороны: положение, граница и стартовый сдвиг для анимации.
+ *
+ * Расхождение с shadcn (там `w-3/4 sm:max-w-sm`) намеренное: панель тянется по
+ * содержимому с пределами 288px…100vw-48px, поэтому короткая форма не
+ * растягивается на треть экрана, а длинная не упирается в край. Точную ширину
+ * задаёт потребитель: `class="w-80"`.
+ */
 const sideClasses: Record<SheetSide, string> = {
   right: "inset-y-0 right-0 h-full border-l w-fit min-w-72 max-w-[calc(100vw-3rem)] starting:translate-x-full",
   left: "inset-y-0 left-0 h-full border-r w-fit min-w-72 max-w-[calc(100vw-3rem)] starting:-translate-x-full",

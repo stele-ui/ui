@@ -40,11 +40,18 @@ export function InputOTP(props: InputOTPProps) {
   return (
     <OtpField
       data-slot="input-otp"
+      data-invalid={field?.invalid() ? "" : undefined}
       maxLength={local.maxLength ?? 6}
       value={local.value}
       onValueChange={local.onValueChange}
       onComplete={local.onComplete}
-      class={cn("relative flex w-fit items-center gap-2 has-[:disabled]:opacity-50", local.class)}
+      class={cn(
+        // `group/input-otp` — чтобы ячейки видели ошибку поля: своего
+        // `aria-invalid` у декоративной ячейки быть не может (у `div` нет роли,
+        // которая этот атрибут поддерживает).
+        "group/input-otp relative flex w-fit items-center gap-2 has-[:disabled]:opacity-50",
+        local.class,
+      )}
       {...rest}
     >
       <OtpField.Input
@@ -90,12 +97,15 @@ export function InputOTPSlot(props: InputOTPSlotProps) {
       data-active={isActive() ? "" : undefined}
       data-filled={isFilled() ? "" : undefined}
       class={cn(
-        "relative flex size-10 items-center justify-center border border-input bg-card",
+        // Высота ячейки — общая высота контролов кита: код стоит в одной форме
+        // с полями ввода и обязан попадать с ними в одну линию.
+        "relative flex size-control-md items-center justify-center border border-input bg-card",
         "font-mono text-sm text-foreground transition-colors duration-base ease-out",
         "first:rounded-l-md last:rounded-r-md",
         // Общая граница без удвоения: каждая следующая ячейка наезжает на 1px.
         "[&:not(:first-child)]:-ml-px",
         "data-[active]:z-10 data-[active]:border-ring",
+        "group-data-[invalid]/input-otp:border-destructive",
         local.class,
       )}
       {...rest}

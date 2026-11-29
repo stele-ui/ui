@@ -66,4 +66,15 @@ describe("PageHeader", () => {
     expect(header.tagName).toBe("HEADER");
     expect(header).toHaveAttribute("data-slot", "page-header");
   });
+
+  it("переносит длинный заголовок и описание, а не выдавливает их за край", () => {
+    render(() => <PageHeader title="Переключатель темы" description="Длинное пояснение" />);
+
+    expect(document.querySelector('[data-slot="page-header-title"]')!.className).toContain(
+      "break-words",
+    );
+    expect(document.querySelector('[data-slot="page-header-description"]')!.className).toContain(
+      "break-words",
+    );
+  });
 });

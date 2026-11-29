@@ -97,7 +97,15 @@ export function Progress(props: ProgressProps) {
       {...rest}
     >
       <Show when={local.label || local.showValue}>
-        <div data-slot="progress-header" class="flex items-baseline justify-between gap-3">
+        {/* Без подписи процент прижимается к правому краю: иначе он висел бы
+            над левым краем полосы, где его никто не ждёт. */}
+        <div
+          data-slot="progress-header"
+          class={cn(
+            "flex items-baseline gap-3",
+            local.label ? "justify-between" : "justify-end",
+          )}
+        >
           <Show when={local.label}>
             <KobalteProgress.Label
               data-slot="progress-label"

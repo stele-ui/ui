@@ -188,7 +188,10 @@ export function TraceStep(props: TraceStepProps) {
   const row = () => (
     <>
       <TraceStatusIcon status={status()} />
-      <span class="min-w-0 flex-1 truncate">{local.title}</span>
+      {/* Длинное название шага обрезается, поэтому полный текст живёт в подсказке. */}
+      <span class="min-w-0 flex-1 truncate" title={local.title}>
+        {local.title}
+      </span>
       <span class="sr-only">{STATUS_LABELS[status()]}</span>
       <Show when={local.duration !== undefined}>
         <span class="mono shrink-0 text-muted-foreground">
@@ -219,7 +222,9 @@ export function TraceStep(props: TraceStepProps) {
           aria-expanded={open()}
           aria-controls={detailsId}
           onClick={() => setOpen((value) => !value)}
-          class="flex w-full items-center gap-2 rounded-xs px-1 py-0.5 text-left transition-colors duration-fast ease-out hover:bg-surface"
+          // Отступ по горизонтали тот же, что у строки без подробностей:
+          // в одном списке не должно быть двух разных левых границ.
+          class="flex w-full items-center gap-2 rounded-xs py-0.5 text-left transition-colors duration-fast ease-out hover:bg-surface"
         >
           {row()}
           <ChevronRight

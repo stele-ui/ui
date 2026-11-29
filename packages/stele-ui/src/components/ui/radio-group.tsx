@@ -253,7 +253,9 @@ export function RadioGroupItemIndicator(props: RadioGroupItemIndicatorProps) {
   return (
     <KobalteRadioGroup.ItemIndicator
       data-slot="radio-group-item-indicator"
-      class={cn("size-1.5 rounded-full bg-primary", local.class)}
+      // 8px, а не 6px: внутри 16px-кружка с рамкой точка должна читаться
+      // силуэтом, а не зависеть от контраста с фоном (эталон shadcn — size-2).
+      class={cn("size-2 rounded-full bg-primary", local.class)}
       {...rest}
     />
   );

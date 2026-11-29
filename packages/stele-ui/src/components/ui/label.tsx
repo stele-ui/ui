@@ -23,6 +23,10 @@ export function Label(props: LabelProps) {
       data-slot="label"
       class={cn(
         "flex w-fit items-center gap-2 text-sm leading-none font-medium text-foreground select-none",
+        // Нативный контрол рядом с меткой: атрибут `disabled` браузер сам
+        // отражает в `:disabled`, а `peer` на контроле включает эти правила.
+        // Внутри `<Field>` ту же роль играет `group-data-[disabled]/field`.
+        "peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
         local.class,
       )}
       {...rest}

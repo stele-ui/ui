@@ -133,4 +133,39 @@ describe("ThemeProvider", () => {
       "true",
     );
   });
+
+  it("ставит класс dark до отрисовки, когда выбор уже сохранён", () => {
+    localStorage.setItem("stele-theme", "dark");
+    document.documentElement.classList.remove("dark");
+
+    render(() => (
+      <ThemeProvider>
+        <span>Контент</span>
+      </ThemeProvider>
+    ));
+
+    // Браузер выполняет инлайн-скрипт до первой отрисовки — повторяем это здесь
+    // и проверяем, что вспышки светлым не будет.
+    new Function(document.querySelector("script")!.textContent!)();
+
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+  });
+
+  it("не теряет состояние дерева при смене темы", () => {
+    render(() => (
+      <ThemeProvider>
+        <input aria-label="Черновик" />
+        <ThemeProbe />
+      </ThemeProvider>
+    ));
+
+    const input = screen.getByLabelText("Черновик") as HTMLInputElement;
+    input.value = "черновик";
+
+    screen.getByRole("button", { name: "Переключить" }).click();
+
+    // Тот же узел, а не перерисованный: тема меняет класс на html, а не дерево.
+    expect(screen.getByLabelText("Черновик")).toBe(input);
+    expect(input.value).toBe("черновик");
+  });
 });

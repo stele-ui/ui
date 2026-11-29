@@ -97,4 +97,31 @@ describe("NativeSelect", () => {
       screen.getByText("Влияет на срок доставки").id,
     );
   });
+
+  it("принимает размер поля из общей шкалы кита", () => {
+    render(() => (
+      <NativeSelect aria-label="Город" size="sm">
+        <NativeSelectOption value="msk">Москва</NativeSelectOption>
+      </NativeSelect>
+    ));
+
+    const select = screen.getByRole("combobox", { name: "Город" });
+    // 28px — та же ступень, что у `Input size="sm"`; правый паддинг шире
+    // левого на ширину шеврона, иначе текст заезжает под иконку.
+    expect(select.className).toContain("h-control-sm");
+    expect(select.className).toContain("pr-7");
+  });
+
+  it("держит иконку по центру и не перехватывает клик", () => {
+    const { container } = render(() => (
+      <NativeSelect aria-label="Город">
+        <NativeSelectOption value="msk">Москва</NativeSelectOption>
+      </NativeSelect>
+    ));
+
+    const icon = container.querySelector("svg");
+    expect(icon?.getAttribute("class")).toContain("pointer-events-none");
+    expect(icon?.getAttribute("class")).toContain("right-3");
+    expect(icon?.getAttribute("aria-hidden")).toBe("true");
+  });
 });

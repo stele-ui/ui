@@ -54,10 +54,17 @@ export const listItemSurface = [
  * Открытие анимируется только прозрачностью: закрытие Kobalte размонтирует
  * узел сразу, поэтому exit-анимации здесь нет by design (см. `starting:` —
  * это `@starting-style`, вход без участия JS).
+ *
+ * Высоту ограничивает свободное место вокруг якоря (`--kb-popper-content-
+ * available-height` считает Kobalte Popper), поэтому длинный список
+ * прокручивается внутри панели, а не уезжает за край экрана. Запасное
+ * значение — 24rem: если переменной ещё нет (первый кадр до позиционирования),
+ * панель всё равно остаётся в разумных пределах.
  */
 export const menuContentSurface = [
-  "z-(--z-popover) min-w-44 overflow-hidden rounded-lg border border-border bg-popover p-1",
+  "z-(--z-popover) min-w-44 overflow-x-hidden overflow-y-auto rounded-lg border border-border bg-popover p-1",
   "text-popover-foreground shadow-popover outline-none",
+  "max-h-[var(--kb-popper-content-available-height,24rem)]",
   "transition-opacity duration-fast starting:opacity-0",
 ].join(" ");
 

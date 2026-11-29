@@ -9,7 +9,9 @@ import { cn } from "../../lib/cn";
  */
 export const itemVariants = cva(
   [
-    "relative flex items-center gap-3 rounded-md border border-transparent px-3 py-2.5",
+    // `group/item` нужен слотам: по нему `ItemStart` узнаёт, есть ли в строке
+    // описание, и выравнивается по заголовку, а не по центру двух строк.
+    "group/item relative flex items-center gap-3 rounded-md border border-transparent px-3 py-2.5",
     "text-sm text-foreground transition-colors duration-base ease-out",
   ].join(" "),
   {
@@ -104,7 +106,14 @@ export function ItemStart(props: ComponentProps<"div">) {
   return (
     <div
       data-slot="item-start"
-      class={cn("flex shrink-0 items-center text-muted-foreground", local.class)}
+      class={cn(
+        "flex shrink-0 items-center text-muted-foreground",
+        // У строки с описанием иконка встаёт на строку заголовка: по центру
+        // двух строк она читается как подпись к описанию.
+        "group-has-[[data-slot=item-description]]/item:mt-0.5",
+        "group-has-[[data-slot=item-description]]/item:self-start",
+        local.class,
+      )}
       {...rest}
     />
   );
@@ -152,7 +161,13 @@ export function ItemEnd(props: ComponentProps<"div">) {
   return (
     <div
       data-slot="item-end"
-      class={cn("ms-auto flex shrink-0 items-center gap-2 text-muted-foreground", local.class)}
+      class={cn(
+        // `min-w-0` без `shrink-0`: длинный заголовок не выдавливает метаданные
+        // за край, а неразрывное значение обрезается многоточием.
+        "ms-auto flex min-w-0 items-center gap-2 text-muted-foreground",
+        "[&>*]:min-w-0 [&>*]:truncate",
+        local.class,
+      )}
       {...rest}
     />
   );

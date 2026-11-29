@@ -17,7 +17,12 @@ export const toastVariants = cva(
   [
     "pointer-events-auto grid w-full grid-cols-[0px_1fr_auto] items-start gap-y-0.5",
     "rounded-md border border-border bg-popover p-3 text-sm text-popover-foreground shadow-popover",
-    "transition-opacity duration-base ease-out data-[closed]:opacity-0",
+    // Появление и уход: уведомление выезжает снизу и гаснет. Свойство
+    // перечислено явно — `transition-all` в ките запрещён, а анимируются
+    // здесь ровно прозрачность и сдвиг.
+    "transition-[opacity,transform] duration-base ease-out",
+    "starting:translate-y-1 starting:opacity-0",
+    "data-[closed]:translate-y-1 data-[closed]:opacity-0",
     "has-[>[data-slot=toast-icon]]:grid-cols-[1rem_1fr_auto]",
     "has-[>[data-slot=toast-icon]]:gap-x-3",
   ].join(" "),
@@ -190,14 +195,11 @@ export function Toaster(props: ToasterProps) {
       class={cn(
         // Слой берётся из шкалы theme.css: уведомления обязаны перекрывать модалки.
         "fixed right-4 bottom-4 z-(--z-toast) flex w-96 max-w-[calc(100vw-2rem)] flex-col",
-        // Область фокусируется программно по Alt+T, кольцо ей не нужно:
-        // видимый фокус остаётся на самих уведомлениях.
-        "outline-none",
         local.class,
       )}
       {...rest}
     >
-      <KobalteToast.List data-slot="toaster-list" class="flex flex-col gap-2 outline-none" />
+      <KobalteToast.List data-slot="toaster-list" class="flex flex-col gap-2" />
     </KobalteToast.Region>
   );
 }

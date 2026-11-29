@@ -113,4 +113,16 @@ describe("DatePicker", () => {
     fireEvent.click(trigger);
     expect(await screen.findByRole("button", { name: "Clear" })).toBeInTheDocument();
   });
+
+  it("обрезает длинную дату, а не выпускает её за кнопку", () => {
+    render(() => (
+      <DatePicker aria-label="Дата" defaultValue={new CalendarDate(2026, 12, 31)} />
+    ));
+
+    // `truncate` работает только у flex-элемента, который может сжиматься:
+    // без `min-w-0` подпись вылезала за триггер.
+    const value = document.querySelector("[data-slot=date-picker-value]");
+    expect(value?.className).toContain("min-w-0");
+    expect(value?.className).toContain("truncate");
+  });
 });

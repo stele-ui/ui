@@ -16,6 +16,7 @@ import {
   type ComboboxTriggerProps as KobalteComboboxTriggerProps,
 } from "@kobalte/core/combobox";
 import { Check, ChevronDown } from "lucide-solid";
+import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { mergeDescribedBy, useField } from "./field";
 import { controlSurface, listItemSurface, popoverSurface } from "../../lib/surfaces";
@@ -106,9 +107,26 @@ export function Combobox<Option, OptGroup = never>(props: ComboboxProps<Option, 
 export type ComboboxControlProps<Option = unknown> = PolymorphicProps<
   "div",
   KobalteComboboxControlProps<Option, "div">
-> & {
-  class?: string;
-};
+> &
+  VariantProps<typeof comboboxControlVariants> & {
+    class?: string;
+  };
+
+/**
+ * Размеры рамки — та же шкала, что у `Input`: 28 / 36 / 44px. Высота задана
+ * минимумом, поэтому поле с плашками (`multiple`) растёт вниз, а не рвёт
+ * раскладку по горизонтали.
+ */
+export const comboboxControlVariants = cva("", {
+  variants: {
+    size: {
+      sm: "min-h-control-sm px-2.5 py-0.5",
+      md: "min-h-control-md px-3 py-1",
+      lg: "min-h-control-lg px-3.5 py-1.5",
+    },
+  },
+  defaultVariants: { size: "md" },
+});
 
 /**
  * Рамка поля: `controlSurface` плюс раскладка «input → триггер».
@@ -117,16 +135,22 @@ export type ComboboxControlProps<Option = unknown> = PolymorphicProps<
  * внутри рамки своё кольцо гасит, иначе внутри контрола рисовались бы две
  * границы. Ошибку и блокировку берём из data-атрибутов Kobalte: обёртка —
  * не элемент формы, ARIA-признаки живут на `<input>`.
+ *
+ * Высота — минимальная, а не фиксированная, и строка переносится: при
+ * `multiple` в рамке живут ещё и выбранные значения. С `h-control-md` и
+ * `flex-nowrap` они выдавливали триггер за границу поля (проверено замером:
+ * `scrollWidth` 424 при `clientWidth` 382).
  */
 export function ComboboxControl<Option = unknown>(props: ComboboxControlProps<Option>) {
-  const [local, rest] = splitProps(props, ["class"]);
+  const [local, rest] = splitProps(props, ["class", "size"]);
 
   return (
     <KobalteCombobox.Control
       data-slot="combobox-control"
       class={cn(
         controlSurface,
-        "flex h-control-md items-center justify-between gap-2 px-3",
+        "flex flex-wrap items-center gap-x-2 gap-y-1",
+        comboboxControlVariants({ size: local.size }),
         "focus-within:border-ring",
         "data-[invalid]:border-destructive",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",

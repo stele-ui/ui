@@ -62,6 +62,23 @@ describe("Banner", () => {
     expect(banner).toHaveAttribute("data-variant", "sticky");
   });
 
+  it("держит иконку у первой строки, а части — без отступов абзаца", () => {
+    const { container } = render(() => (
+      <Banner label="Анонс" icon={<Megaphone />} action={<a href="#more">Подробнее</a>}>
+        <BannerTitle>Stele UI 0.2</BannerTitle>
+        <BannerDescription>Обновление без ломающих изменений.</BannerDescription>
+      </Banner>
+    ));
+
+    // Иконка выравнивается по заголовку, а не по центру двухстрочной плашки.
+    expect(container.querySelector("[data-slot=banner-icon]")?.className).toContain("self-start");
+    // Плашка переносит действие в узком контейнере, а не выдавливает текст.
+    expect(screen.getByRole("complementary").className).toContain("flex-wrap");
+    // Части — `<p>`: без `m-0` их сдвигает типографика страницы-хозяина.
+    expect(screen.getByText("Stele UI 0.2").className).toContain("m-0");
+    expect(screen.getByText("Обновление без ломающих изменений.").className).toContain("m-0");
+  });
+
   it("переопределяется классом снаружи и пробрасывает атрибуты", () => {
     render(() => (
       <Banner label="Анонс" class="custom-banner" data-testid="banner">

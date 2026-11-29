@@ -277,4 +277,58 @@ describe("Combobox", () => {
     expect(describedBy.split(" ")).toContain(screen.getByText("Город прописки").id);
     expect(describedBy.split(" ")).toContain(screen.getByRole("alert").id);
   });
+
+  it("переносит содержимое рамки: плашки multiple не выдавливают триггер", () => {
+    render(() => (
+      <Combobox<City>
+        multiple
+        options={CITIES}
+        optionValue="name"
+        optionTextValue="name"
+        itemComponent={(itemProps) => (
+          <ComboboxItem item={itemProps.item}>
+            <ComboboxItemLabel>{itemProps.item.rawValue.name}</ComboboxItemLabel>
+          </ComboboxItem>
+        )}
+      >
+        <ComboboxControl>
+          <ComboboxInput aria-label="Маршрут" />
+          <ComboboxTrigger />
+        </ComboboxControl>
+        <ComboboxContent>
+          <ComboboxListbox />
+        </ComboboxContent>
+      </Combobox>
+    ));
+
+    const control = document.querySelector('[data-slot="combobox-control"]');
+    // Фиксированная высота и `flex-nowrap` заставляли плашки уезжать за
+    // границу поля: замер показывал scrollWidth 424 при clientWidth 382.
+    expect(control?.className).toContain("flex-wrap");
+    expect(control?.className).toContain("min-h-control-md");
+    expect(control?.className.split(" ")).not.toContain("h-control-md");
+  });
+
+  it("принимает размер рамки", () => {
+    render(() => (
+      <Combobox<City>
+        options={CITIES}
+        optionValue="name"
+        optionTextValue="name"
+        itemComponent={(itemProps) => (
+          <ComboboxItem item={itemProps.item}>
+            <ComboboxItemLabel>{itemProps.item.rawValue.name}</ComboboxItemLabel>
+          </ComboboxItem>
+        )}
+      >
+        <ComboboxControl size="lg">
+          <ComboboxInput aria-label="Город" />
+        </ComboboxControl>
+      </Combobox>
+    ));
+
+    expect(document.querySelector('[data-slot="combobox-control"]')?.className).toContain(
+      "min-h-control-lg",
+    );
+  });
 });

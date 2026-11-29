@@ -99,6 +99,29 @@ describe("MessageScroller", () => {
     await waitFor(() => expect(viewport.scrollTop).toBe(400));
   });
 
+  it("не утягивает вниз, если рост ленты вернул расстояние в порог «прилипания»", async () => {
+    render(() => (
+      <MessageScroller aria-label="Диалог">
+        <p>Сообщение</p>
+      </MessageScroller>
+    ));
+
+    const viewport = getViewport();
+    const inner = viewport.querySelector("[data-slot=message-scroller-content]");
+    // Человек отлистал вверх на 100px и читает историю.
+    scrollTo(viewport, { scrollTop: 0, scrollHeight: 500 });
+    viewport.dispatchEvent(new WheelEvent("wheel", { deltaY: -100, bubbles: true }));
+
+    // Ответ печатается: лента подросла, и арифметика снова говорит «ты внизу»
+    // (расстояние 20px меньше порога 24px). Без признака ручной прокрутки
+    // лента уехала бы вниз, хотя человек читает историю.
+    Object.defineProperty(viewport, "scrollHeight", { value: 420, configurable: true });
+    inner?.append(document.createElement("p"));
+
+    expect(await screen.findByRole("button", { name: /новых: 1/ })).toBeInTheDocument();
+    expect(viewport.scrollTop).toBe(0);
+  });
+
   it("передаёт произвольные атрибуты и внешний класс", () => {
     render(() => <MessageScroller class="custom-class" data-testid="scroller" />);
     const root = screen.getByTestId("scroller");

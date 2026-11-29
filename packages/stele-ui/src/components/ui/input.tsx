@@ -52,8 +52,9 @@ export function Input(props: InputProps) {
       class={cn(
         inputVariants({ size: local.size }),
         // Файловый инпут — единственный, у кого есть внутренняя кнопка: гасим
-        // её собственную рамку, иначе поле выглядит как два контрола.
-        "file:border-0 file:bg-transparent file:font-medium file:text-foreground",
+        // её собственную рамку и задаём высоту 28px (как у shadcn), иначе
+        // кнопка браузера распирает поле и оно выглядит как два контрола.
+        "file:inline-flex file:h-7 file:items-center file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground",
         local.class,
       )}
       {...rest}

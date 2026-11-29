@@ -209,7 +209,10 @@ export function FieldDescription(props: ComponentProps<"p">) {
       data-slot="field-description"
       id={field?.descriptionId}
       class={cn(
-        "text-sm text-muted-foreground",
+        // `m-0` — не перестраховка: поле — flex-колонка с шагом 8px, а
+        // окружение (проза доки, любой чужой CSS) умеет вешать на `<p>` свои
+        // отступы. Они складываются с `gap` и разрывают ритм формы.
+        "m-0 text-sm text-muted-foreground",
         "group-data-[disabled]/field:opacity-50",
         local.class,
       )}
@@ -245,7 +248,7 @@ export function FieldError(props: FieldErrorProps) {
         data-slot="field-error"
         id={field?.errorId}
         role="alert"
-        class={cn("text-sm text-destructive", local.class)}
+        class={cn("m-0 text-sm text-destructive", local.class)}
         {...rest}
       >
         {local.children}

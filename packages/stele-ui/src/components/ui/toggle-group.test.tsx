@@ -70,6 +70,47 @@ describe("ToggleGroup", () => {
     expect(screen.getByRole("button", { name: "Л" }).className).toContain("-ml-px");
   });
 
+  it("в вертикальной раскладке склеивает пункты по вертикали", () => {
+    render(() => (
+      <ToggleGroup aria-label="Выравнивание" orientation="vertical">
+        <ToggleGroupItem value="left">Л</ToggleGroupItem>
+        <ToggleGroupItem value="right">П</ToggleGroupItem>
+      </ToggleGroup>
+    ));
+
+    const item = screen.getByRole("button", { name: "П" });
+    expect(item.className).toContain("-mt-px");
+    expect(item.className).not.toContain("-ml-px");
+    expect(item.className).toContain("rounded-t-none");
+  });
+
+  it("разворачивает разделитель по оси группы", () => {
+    render(() => (
+      <ToggleGroup aria-label="Формат" orientation="vertical">
+        <ToggleGroupItem value="bold">Ж</ToggleGroupItem>
+        <ToggleGroupSeparator />
+      </ToggleGroup>
+    ));
+
+    const separator = screen.getByRole("separator");
+    expect(separator).toHaveAttribute("aria-orientation", "horizontal");
+    expect(separator.className).toContain("h-px");
+  });
+
+  it("показывает активный пункт рамкой, а не только заливкой", () => {
+    render(() => (
+      <ToggleGroup aria-label="Начертание" defaultValue="bold">
+        <ToggleGroupItem value="bold">Ж</ToggleGroupItem>
+      </ToggleGroup>
+    ));
+
+    // `hover:bg-tag` и `data-[pressed]:bg-accent` — одна и та же ступень
+    // серого, поэтому включённый пункт обязан отличаться ещё и рамкой.
+    expect(screen.getByRole("button", { name: "Ж" }).className).toContain(
+      "data-[pressed]:border-ring",
+    );
+  });
+
   it("рисует разделитель между блоками", () => {
     render(() => (
       <ToggleGroup aria-label="Формат">

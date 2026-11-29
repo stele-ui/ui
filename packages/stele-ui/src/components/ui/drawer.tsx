@@ -87,6 +87,13 @@ export function DrawerContent(props: DrawerContentProps) {
           "fixed inset-x-0 bottom-0 z-(--z-overlay) flex max-h-[calc(100vh-3rem)] flex-col gap-4",
           "rounded-t-lg border border-border bg-popover p-4 text-popover-foreground shadow-overlay",
           "transition-transform duration-slow",
+          // Corvu доигрывает закрытие по `transitionend` и без него оставляет
+          // панель смонтированной. При `prefers-reduced-motion` тема гасит
+          // transform в переходах, поэтому уход подстраховываем прозрачностью:
+          // тема оставляет её в списке переходов, событие доходит, ящик
+          // размонтируется вместе с подложкой. При обычном движении правило
+          // выключено (`motion-reduce:`), и панель уезжает сдвигом, как раньше.
+          "data-[closing]:motion-reduce:opacity-0",
           local.class,
         )}
         {...rest}
@@ -109,7 +116,7 @@ export function DrawerHandle(props: ComponentProps<"div">) {
     <div
       data-slot="drawer-handle"
       aria-hidden="true"
-      class={cn("mx-auto h-1 w-12 shrink-0 rounded-xs bg-border", local.class)}
+      class={cn("mx-auto h-1.5 w-16 shrink-0 rounded-lg bg-border", local.class)}
       {...rest}
     />
   );

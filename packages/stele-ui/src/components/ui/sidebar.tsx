@@ -94,9 +94,17 @@ export function SidebarProvider(
 
   return (
     <SidebarContext.Provider value={context}>
+      {/* Высоту задаёт контейнер: `h-full` берёт её у родителя, а если
+          родитель без высоты — у панели остаётся её содержимое. Раньше здесь
+          стоял `min-h-svh`, и панель растягивалась до высоты окна, вылезая
+          за рамку демо и за каркас с фиксированной высотой.
+
+          `relative` нужен мобильному выезду: он позиционируется от этого
+          контейнера, а не от окна, иначе на странице доки панель уезжает за
+          пределы демо, к краю браузера. */}
       <div
         data-slot="sidebar-provider"
-        class={cn("flex min-h-svh w-full", local.class)}
+        class={cn("relative flex h-full w-full", local.class)}
         {...rest}
       >
         {local.children}
@@ -125,7 +133,7 @@ export type SidebarProps = ComponentProps<"aside"> & {
  */
 export function Sidebar(props: SidebarProps) {
   const context = useSidebar();
-  const [local, rest] = splitProps(props, ["class", "side", "children"]);
+  const [local, rest] = splitProps(props, ["class", "side", "children", "aria-label"]);
 
   const isIcon = () => context.collapsible() === "icon" && !context.isMobile();
 
@@ -139,15 +147,19 @@ export function Sidebar(props: SidebarProps) {
           type="button"
           aria-label="Закрыть меню"
           onClick={() => context.setOpenMobile(false)}
-          class="fixed inset-0 z-(--z-scrim) cursor-default bg-overlay"
+          class="absolute inset-0 z-(--z-scrim) cursor-default bg-overlay"
         />
       </Show>
 
       <aside
         data-slot="sidebar"
         data-state={context.open() ? "expanded" : "collapsed"}
-        data-collapsible={context.collapsible()}
+        // Режим сворачивания виден потомкам только у свёрнутой панели:
+        // в развёрнутом виде подписи и заголовки групп обязаны показываться,
+        // иначе `group-data-[collapsible=icon]` гасит их при открытой панели.
+        data-collapsible={context.open() ? undefined : context.collapsible()}
         data-mobile={context.isMobile() ? "" : undefined}
+        aria-label={local["aria-label"] ?? "Боковая панель"}
         class={cn(
           "group/sidebar flex shrink-0 flex-col bg-card",
           "transition-[width,transform] duration-slow ease-out",
@@ -156,7 +168,9 @@ export function Sidebar(props: SidebarProps) {
           isIcon() && !context.open() ? "w-sidebar-icon" : "w-sidebar",
           context.isMobile() &&
             cn(
-              "fixed inset-y-0 z-(--z-overlay) w-sidebar shadow-overlay",
+              // Позиционируем от `SidebarProvider`, а не от окна: панель
+              // выезжает внутри своего каркаса и не улетает к краю браузера.
+              "absolute inset-y-0 z-(--z-overlay) w-sidebar shadow-overlay",
               local.side === "end" ? "end-0" : "start-0",
               context.openMobile()
                 ? "translate-x-0"
@@ -255,7 +269,7 @@ export function SidebarGroup(props: ComponentProps<"div">) {
   );
 }
 
-/** Заголовок группы: mono-капс; в режиме иконок скрывается. */
+/** Заголовок группы: mono-капс; в свёрнутой до иконок панели скрывается. */
 export function SidebarGroupLabel(props: ComponentProps<"div">) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -277,7 +291,7 @@ export function SidebarMenu(props: ComponentProps<"ul">) {
   return (
     <ul
       data-slot="sidebar-menu"
-      class={cn("flex list-none flex-col gap-0.5 p-0", local.class)}
+      class={cn("m-0 flex list-none flex-col gap-0.5 p-0", local.class)}
       {...rest}
     />
   );
@@ -286,7 +300,13 @@ export function SidebarMenu(props: ComponentProps<"ul">) {
 /** Пункт списка. */
 export function SidebarMenuItem(props: ComponentProps<"li">) {
   const [local, rest] = splitProps(props, ["class"]);
-  return <li data-slot="sidebar-menu-item" class={cn("relative", local.class)} {...rest} />;
+  return (
+    <li
+      data-slot="sidebar-menu-item"
+      class={cn("relative m-0 list-none", local.class)}
+      {...rest}
+    />
+  );
 }
 
 export type SidebarMenuButtonProps = Omit<ComponentProps<"button">, "type"> & {
@@ -297,16 +317,30 @@ export type SidebarMenuButtonProps = Omit<ComponentProps<"button">, "type"> & {
 };
 
 /**
- * Пункт меню: настоящая ссылка при `href`, иначе кнопка. В режиме иконок
- * подпись скрывается, а иконка остаётся по центру — это и есть «свёрнутая»
- * панель без потери смысла пунктов.
+ * Пункт меню: настоящая ссылка при `href`, иначе кнопка. В свёрнутой до
+ * иконок панели подпись скрывается, а иконка остаётся по центру.
+ *
+ * Подпись уезжает под `hidden`, поэтому доступное имя нужно сохранить:
+ * если у пункта нет `aria-label`, он получает `title` с текстом подписи —
+ * и мышь, и скринридер видят то же название, что и в развёрнутой панели.
  */
 export function SidebarMenuButton(props: SidebarMenuButtonProps) {
-  const [local, rest] = splitProps(props, ["class", "href", "active", "children"]);
+  const [local, rest] = splitProps(props, [
+    "class",
+    "href",
+    "active",
+    "children",
+    "aria-label",
+    "title",
+  ]);
+
+  // Текстовая подпись — единственный кандидат в доступное имя, если текст
+  // пришёл не строкой: тогда `title` не подставляем, чтобы не соврать.
+  const label = () => local["aria-label"] ?? (typeof local.children === "string" ? local.children : undefined);
 
   const classes = () =>
     cn(
-      "flex w-full items-center gap-2 rounded-xs px-2 py-2 text-start text-sm no-underline",
+      "flex w-full items-center gap-2 rounded-xs px-2 py-2.5 text-start text-sm no-underline",
       "text-muted-foreground transition-colors duration-fast ease-out outline-none",
       "hover:bg-accent hover:text-foreground",
       "[&>svg]:size-4 [&>svg]:shrink-0",
@@ -324,6 +358,8 @@ export function SidebarMenuButton(props: SidebarMenuButtonProps) {
           data-slot="sidebar-menu-button"
           type="button"
           aria-current={local.active ? "page" : undefined}
+          aria-label={local["aria-label"]}
+          title={local.title ?? label()}
           class={classes()}
           {...rest}
         >
@@ -335,6 +371,8 @@ export function SidebarMenuButton(props: SidebarMenuButtonProps) {
         data-slot="sidebar-menu-button"
         href={local.href}
         aria-current={local.active ? "page" : undefined}
+        aria-label={local["aria-label"]}
+        title={local.title ?? label()}
         class={classes()}
         {...(rest as ComponentProps<"a">)}
       >

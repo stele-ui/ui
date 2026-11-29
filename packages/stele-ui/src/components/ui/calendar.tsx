@@ -20,7 +20,7 @@ import {
   today,
   type DateValue,
 } from "@internationalized/date";
-import { ChevronLeft, ChevronRight } from "lucide-solid";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-solid";
 import { cn } from "../../lib/cn";
 
 /** Первый день недели. По умолчанию — понедельник, как принято в ru-RU. */
@@ -44,6 +44,10 @@ export type CalendarLabels = {
   previousMonth?: string;
   /** Доступное имя кнопки «следующий месяц». */
   nextMonth?: string;
+  /** Доступное имя списка месяцев. */
+  month?: string;
+  /** Доступное имя списка годов. */
+  year?: string;
 };
 
 export type CalendarProps = Omit<ComponentProps<"div">, "onChange" | "defaultValue"> & {
@@ -72,6 +76,10 @@ export type CalendarProps = Omit<ComponentProps<"div">, "onChange" | "defaultVal
  * здесь: сетка `role="grid"`, «скользящий» tabindex по дням и клавиатура как
  * в нативном date picker (стрелки, PageUp/PageDown, Home/End, Shift для года).
  * Сетка всегда 6×7 — высота не прыгает при перелистывании месяца.
+ *
+ * Месяц и год выбираются списками в шапке, стрелки листают месяц по одному.
+ * Списки — нативные `<select>`: клавиатура, поиск по первой букве и мобильный
+ * барабан работают без единой строки кода, а вид задаётся классами кита.
  */
 export function Calendar(props: CalendarProps) {
   const [local, rest] = splitProps(props, [
@@ -93,9 +101,7 @@ export function Calendar(props: CalendarProps) {
   const weekStartsOn = () => local.weekStartsOn ?? "mon";
   const timeZone = getLocalTimeZone();
 
-  const [internal, setInternal] = createSignal<DateValue | null>(
-    toDateValue(local.defaultValue),
-  );
+  const [internal, setInternal] = createSignal<DateValue | null>(toDateValue(local.defaultValue));
   const selected = () => toDateValue(local.value !== undefined ? local.value : internal());
 
   const [visibleMonth, setVisibleMonth] = createSignal<DateValue>(
@@ -118,6 +124,7 @@ export function Calendar(props: CalendarProps) {
   const monthFormatter = createMemo(
     () => new DateFormatter(locale(), { month: "long", year: "numeric" }),
   );
+  const monthShortFormatter = createMemo(() => new DateFormatter(locale(), { month: "short" }));
   const weekdayFormatter = createMemo(() => new DateFormatter(locale(), { weekday: "short" }));
 
   const gridStart = createMemo(() =>
@@ -138,6 +145,34 @@ export function Calendar(props: CalendarProps) {
   );
 
   const monthTitle = createMemo(() => monthFormatter().format(visibleMonth().toDate(timeZone)));
+
+  /**
+   * Двенадцать подписей месяцев для списка — короткие, как в шапке date picker.
+   *
+   * Список не зависит от видимого месяца и года: короткое имя месяца от года не
+   * меняется, зато стабильный набор пунктов не даёт `<select>` потерять выбор
+   * при перелистывании (пункты не пересоздаются на каждом шаге).
+   */
+  const monthOptions = createMemo(() => {
+    const first = today(timeZone).set({ month: 1, day: 1 });
+    return Array.from({ length: 12 }, (_, index) => {
+      const date = first.add({ months: index });
+      return { value: index + 1, label: monthShortFormatter().format(date.toDate(timeZone)) };
+    });
+  });
+
+  /**
+   * Годы для списка: границы `minValue`/`maxValue`, а без них — окно вокруг
+   * сегодняшнего года. Текущий год всегда в списке, иначе значение из `value`
+   * не отобразилось бы в шапке.
+   */
+  const yearOptions = createMemo(() => {
+    const now = today(timeZone).year;
+    const shown = visibleMonth().year;
+    const from = Math.min(toDateValue(local.minValue)?.year ?? now - 80, shown);
+    const to = Math.max(toDateValue(local.maxValue)?.year ?? now + 20, shown);
+    return Array.from({ length: to - from + 1 }, (_, index) => from + index);
+  });
 
   const isDisabledDate = (date: DateValue) => {
     const min = toDateValue(local.minValue);
@@ -165,6 +200,40 @@ export function Calendar(props: CalendarProps) {
     if (!isSameMonth(date, visibleMonth())) setVisibleMonth(startOfMonth(date));
     // DOM обновляется синхронно в конце обработчика — микротаска уже видит новый месяц.
     queueMicrotask(() => dayRefs.get(date.toString())?.focus());
+  };
+
+  /**
+   * Перелистывает месяц, не забирая фокус у списка или стрелки: фокус остаётся
+   * там, где его поставил пользователь, а «скользящий» tabindex переезжает на
+   * первый день нового месяца — иначе в сетке не осталось бы tab-остановки.
+   */
+  const goToMonth = (offset: number) => {
+    const target = startOfMonth(visibleMonth()).add({ months: offset });
+    setVisibleMonth(target);
+    setFocused(target);
+  };
+
+  /** Перелистывает на соседний год, сохраняя выбранный месяц. */
+  const goToYear = (year: number) => {
+    const target = startOfMonth(visibleMonth()).set({ year });
+    setVisibleMonth(target);
+    setFocused(target);
+  };
+
+  const goToMonthNumber = (month: number) => {
+    const target = startOfMonth(visibleMonth()).set({ month });
+    setVisibleMonth(target);
+    setFocused(target);
+  };
+
+  /** Соседний месяц существует, только если в нём есть доступные дни. */
+  const canStep = (offset: number) => {
+    const target = startOfMonth(visibleMonth()).add({ months: offset });
+    const min = toDateValue(local.minValue);
+    const max = toDateValue(local.maxValue);
+    if (min != null && target.compare(startOfMonth(min)) < 0) return false;
+    if (max != null && target.compare(startOfMonth(max)) > 0) return false;
+    return true;
   };
 
   const onKeyDown: JSX.EventHandlerUnion<HTMLDivElement, KeyboardEvent> = (event) => {
@@ -209,6 +278,12 @@ export function Calendar(props: CalendarProps) {
 
   const monthTitleId = `calendar-month-${createUniqueId()}`;
 
+  const navButtonClass =
+    "inline-flex size-icon-btn shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-fast ease-out hover:bg-tag hover:text-foreground disabled:pointer-events-none disabled:opacity-40";
+
+  const selectClass =
+    "h-control-sm cursor-pointer appearance-none rounded-xs bg-transparent py-0 pl-2 pr-6 text-left font-sans text-sm text-foreground transition-colors duration-fast ease-out hover:bg-tag";
+
   return (
     <div
       data-slot="calendar"
@@ -216,32 +291,72 @@ export function Calendar(props: CalendarProps) {
       class={cn("w-fit rounded-md border border-border bg-card p-3", local.class)}
       {...rest}
     >
-      <div class="flex items-center justify-between gap-2 pb-2">
+      <div class="flex items-center justify-between gap-1 pb-2">
         <button
           type="button"
           data-slot="calendar-nav"
+          data-nav="previous-month"
           aria-label={local.labels?.previousMonth ?? "Предыдущий месяц"}
-          class="inline-flex size-icon-btn items-center justify-center rounded-md text-muted-foreground transition-colors duration-fast ease-out hover:bg-tag hover:text-foreground"
-          onClick={() => focusDate(visibleMonth().subtract({ months: 1 }))}
+          disabled={!canStep(-1)}
+          class={navButtonClass}
+          onClick={() => goToMonth(-1)}
         >
           <ChevronLeft class="size-4" aria-hidden="true" />
         </button>
 
         <div
-          id={monthTitleId}
           data-slot="calendar-caption"
-          aria-live="polite"
-          class="text-sm font-medium text-foreground"
+          class="flex min-w-0 flex-1 items-center justify-center gap-1"
         >
-          {monthTitle()}
+          <span class="relative flex items-center">
+            <select
+              data-slot="calendar-month"
+              aria-label={local.labels?.month ?? "Месяц"}
+              value={visibleMonth().month}
+              class={selectClass}
+              onChange={(event) => goToMonthNumber(Number(event.currentTarget.value))}
+            >
+              <For each={monthOptions()}>
+                {(option) => <option value={option.value}>{option.label}</option>}
+              </For>
+            </select>
+            <ChevronDown
+              class="pointer-events-none absolute top-1/2 right-1.5 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+          </span>
+
+          <span class="relative flex items-center">
+            <select
+              data-slot="calendar-year"
+              aria-label={local.labels?.year ?? "Год"}
+              value={visibleMonth().year}
+              class={selectClass}
+              onChange={(event) => goToYear(Number(event.currentTarget.value))}
+            >
+              <For each={yearOptions()}>{(year) => <option value={year}>{year}</option>}</For>
+            </select>
+            <ChevronDown
+              class="pointer-events-none absolute top-1/2 right-1.5 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+          </span>
+
+          {/* Полная подпись месяца — доступное имя сетки и объявление смены
+              месяца: списки читаются скринридером как «сент.», «2026». */}
+          <span id={monthTitleId} class="sr-only" aria-live="polite">
+            {monthTitle()}
+          </span>
         </div>
 
         <button
           type="button"
           data-slot="calendar-nav"
+          data-nav="next-month"
           aria-label={local.labels?.nextMonth ?? "Следующий месяц"}
-          class="inline-flex size-icon-btn items-center justify-center rounded-md text-muted-foreground transition-colors duration-fast ease-out hover:bg-tag hover:text-foreground"
-          onClick={() => focusDate(visibleMonth().add({ months: 1 }))}
+          disabled={!canStep(1)}
+          class={navButtonClass}
+          onClick={() => goToMonth(1)}
         >
           <ChevronRight class="size-4" aria-hidden="true" />
         </button>
@@ -277,20 +392,25 @@ export function Calendar(props: CalendarProps) {
                     return value != null && isSameDay(date, value);
                   };
                   const isOutside = () => !isSameMonth(date, visibleMonth());
+                  /**
+                   * Сегодняшний день подсвечиваем, только если он не выбран и не
+                   * принадлежит соседнему месяцу. Иначе две заливки спорили бы
+                   * за один и тот же фон, и исход зависел бы от порядка правил в
+                   * собранном CSS. Для скринридера сегодня — всегда
+                   * `aria-current="date"`, независимо от подсветки.
+                   */
+                  const markToday = () =>
+                    isToday(date, timeZone) && !isSelected() && !isOutside();
 
                   return (
-                    <div
-                      role="gridcell"
-                      aria-selected={isSelected()}
-                      class="grid place-items-center"
-                    >
+                    <div role="gridcell" aria-selected={isSelected()} class="grid place-items-center">
                       <button
                         type="button"
                         ref={(element) => dayRefs.set(date.toString(), element)}
                         data-slot="calendar-day"
                         data-day={date.toString()}
                         data-selected={isSelected() ? "" : undefined}
-                        data-today={isToday(date, timeZone) ? "" : undefined}
+                        data-today={markToday() ? "" : undefined}
                         data-outside={isOutside() ? "" : undefined}
                         data-unavailable={local.isDateUnavailable?.(date) ? "" : undefined}
                         aria-label={dayFormatter().format(date.toDate(timeZone))}
@@ -303,10 +423,15 @@ export function Calendar(props: CalendarProps) {
                           "hover:bg-tag hover:text-foreground",
                           "focus-visible:z-10",
                           "data-[outside]:text-muted-foreground",
-                          "data-[today]:border-border",
-                          "data-[selected]:bg-primary data-[selected]:text-primary-foreground",
-                          "data-[selected]:hover:bg-primary",
-                          "disabled:pointer-events-none disabled:opacity-40",
+                          // Сегодня — рамка и вес, выбранный — инверсия: состояния
+                          // не спорят друг с другом и видны в обеих темах.
+                          "data-[today]:border-border-hover data-[today]:font-bold data-[today]:text-foreground",
+                          "data-[selected]:border-primary data-[selected]:bg-primary data-[selected]:font-bold data-[selected]:text-primary-foreground",
+                          "data-[selected]:hover:bg-primary data-[selected]:hover:text-primary-foreground",
+                          // Занятый слот перечёркнут: цвет здесь не единственный
+                          // носитель смысла, день ещё и `disabled`.
+                          "data-[unavailable]:line-through",
+                          "disabled:pointer-events-none disabled:opacity-40 disabled:line-through",
                         )}
                         onClick={() => select(date)}
                       >

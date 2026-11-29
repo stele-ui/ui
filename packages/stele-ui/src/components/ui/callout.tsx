@@ -83,27 +83,34 @@ export function CalloutIcon(props: ComponentProps<"span">) {
   );
 }
 
-/** Заголовок врезки. */
+/**
+ * Заголовок врезки.
+ *
+ * `m-0` обязателен: части — это `<p>`, а потребитель почти всегда держит их
+ * в типографике страницы (`.prose-stele p`, prose у Tailwind), где у абзаца
+ * есть вертикальные отступы. Без сброса заголовок и текст разъезжались бы на
+ * 24px, и врезка перестала бы быть плотным блоком.
+ */
 export function CalloutTitle(props: ComponentProps<"p">) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (
     <p
       data-slot="callout-title"
-      class={cn("col-start-2 row-start-1 text-sm font-bold tracking-[0.02em]", local.class)}
+      class={cn("col-start-2 row-start-1 m-0 text-sm font-bold tracking-[0.02em]", local.class)}
       {...rest}
     />
   );
 }
 
-/** Текст врезки: приглушённый, чтобы не спорить с основным содержимым. */
+/** Текст врезки: приглушённый, чтобы не спорить с основным содержимым. `m-0` — см. `CalloutTitle`. */
 export function CalloutDescription(props: ComponentProps<"p">) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (
     <p
       data-slot="callout-description"
-      class={cn("col-start-2 row-start-2 text-sm text-muted-foreground", local.class)}
+      class={cn("col-start-2 row-start-2 m-0 text-sm text-muted-foreground", local.class)}
       {...rest}
     />
   );

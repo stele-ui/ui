@@ -89,4 +89,43 @@ describe("Item", () => {
     expect(screen.getByTestId("group")).toHaveAttribute("aria-label", "Файлы проекта");
     expect(screen.getByTestId("item").className).toContain("custom-item");
   });
+
+  it("выравнивает слот начала по заголовку, когда есть описание", () => {
+    render(() => (
+      <ItemGroup>
+        <Item data-testid="item">
+          <ItemStart data-testid="start" />
+          <ItemContent>
+            <ItemTitle>Контракт</ItemTitle>
+            <ItemDescription>Правила приёмки</ItemDescription>
+          </ItemContent>
+        </Item>
+      </ItemGroup>
+    ));
+
+    expect(screen.getByTestId("item").className).toContain("group/item");
+    const start = screen.getByTestId("start");
+    expect(start.className).toContain("group-has-[[data-slot=item-description]]/item:self-start");
+    expect(start.className).toContain("group-has-[[data-slot=item-description]]/item:mt-0.5");
+  });
+
+  it("обрезает длинное значение в слоте конца, а не выдавливает строку", () => {
+    render(() => (
+      <ItemGroup>
+        <Item>
+          <ItemContent>
+            <ItemTitle>Токены</ItemTitle>
+          </ItemContent>
+          <ItemEnd data-testid="end">
+            <span class="mono">12 КБ</span>
+          </ItemEnd>
+        </Item>
+      </ItemGroup>
+    ));
+
+    const end = screen.getByTestId("end");
+    expect(end.className).toContain("min-w-0");
+    expect(end.className).not.toContain("shrink-0");
+    expect(end.className).toContain("[&>*]:truncate");
+  });
 });

@@ -312,4 +312,44 @@ describe("Select", () => {
     // Имя = метка поля + текущее значение, как у нативного `<select>`.
     expect(screen.getByRole("button", { name: "Страна Россия" })).toBeInTheDocument();
   });
+
+  it("принимает размер триггера и держит шкалу кита", () => {
+    render(() => (
+      <Select<Country>
+        options={COUNTRIES}
+        optionValue="code"
+        optionTextValue="name"
+        itemComponent={(itemProps) => (
+          <SelectItem item={itemProps.item}>
+            <SelectItemLabel>{itemProps.item.rawValue.name}</SelectItemLabel>
+          </SelectItem>
+        )}
+      >
+        <SelectTrigger size="sm" aria-label="Страна">
+          <SelectValue<Country>>{(state) => state.selectedOption().name}</SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          <SelectListbox />
+        </SelectContent>
+      </Select>
+    ));
+
+    // 28px — та же ступень, что у `Input size="sm"`.
+    expect(screen.getByRole("button", { name: /Страна/ }).className).toContain("h-control-sm");
+  });
+
+  it("гасит кольцо фокуса на списке: признак фокуса — подсвеченный пункт", async () => {
+    render(() => <Countries aria-label="Страна" />);
+
+    fireEvent.pointerDown(screen.getByRole("button", { name: /Страна/ }), {
+      button: 0,
+      ctrlKey: false,
+    });
+    const listbox = await screen.findByRole("listbox");
+
+    // Kobalte переносит фокус на сам `<ul>`; общее правило темы нарисовало бы
+    // вокруг поповера кадр 2px цветом `--ring` — в светлой теме чёрный.
+    expect(listbox.className).toContain("outline-none");
+    expect(listbox.tabIndex).toBe(0);
+  });
 });

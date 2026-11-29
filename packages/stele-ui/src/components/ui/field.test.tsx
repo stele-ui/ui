@@ -129,4 +129,20 @@ describe("Field", () => {
     expect(screen.getByRole("group", { name: "Профиль" })).toBeInTheDocument();
     expect(screen.getByRole("separator")).toHaveAttribute("data-slot", "field-separator");
   });
+
+  it("не отдаёт отступы подсказки и ошибки внешнему CSS", () => {
+    render(() => (
+      <Field>
+        <FieldLabel>Почта</FieldLabel>
+        <Input />
+        <FieldDescription>Ответ придёт в течение дня</FieldDescription>
+        <FieldError>Адрес без «@»</FieldError>
+      </Field>
+    ));
+
+    // `m-0` обязателен: проза доки вешает на `<p>` свои 12px, и они
+    // складывались с `gap` поля — 8px превращались в 20 и 32.
+    expect(screen.getByText("Ответ придёт в течение дня").className).toContain("m-0");
+    expect(screen.getByRole("alert").className).toContain("m-0");
+  });
 });

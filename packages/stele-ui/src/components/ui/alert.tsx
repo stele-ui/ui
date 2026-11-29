@@ -10,10 +10,14 @@ import { cn } from "../../lib/cn";
  * Раскладка — сетка «иконка | контент | действие». Колонка иконки сжимается
  * в ноль, когда иконки нет (иначе слева оставался бы пустой отступ), а
  * `gap-x-3` включается только вместе с иконкой: без неё отступ не нужен.
+ *
+ * Корень — контейнер запроса (`@container`): в узкой колонке действие уходит
+ * под текст (`@max-[22rem]` у `AlertAction`). Иначе кнопка шириной в пол-экрана
+ * выдавливала бы заголовок в столбик по одному слову.
  */
 export const alertVariants = cva(
   [
-    "grid w-full grid-cols-[0px_1fr] items-start gap-y-1",
+    "@container grid w-full grid-cols-[0px_1fr] items-start gap-y-1",
     "rounded-md border bg-card p-3 text-sm text-card-foreground",
     "has-[>[data-slot=alert-icon]]:grid-cols-[1rem_1fr]",
     "has-[>[data-slot=alert-icon]]:gap-x-3",
@@ -124,6 +128,9 @@ export function AlertDescription(props: ComponentProps<"div">) {
  * Действие в правом верхнем углу. Отступ слева задаётся здесь, а не гэпом
  * сетки: иначе в раскладке без иконки между текстом и действием появлялась
  * бы двойная пустота.
+ *
+ * В контейнере уже 22rem действие переезжает под описание и выравнивается по
+ * левому краю — так текст остаётся широкой колонкой, а не «лентой».
  */
 export function AlertAction(props: ComponentProps<"div">) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -131,7 +138,11 @@ export function AlertAction(props: ComponentProps<"div">) {
   return (
     <div
       data-slot="alert-action"
-      class={cn("col-start-3 row-start-1 ms-3 flex items-center gap-2 justify-self-end", local.class)}
+      class={cn(
+        "col-start-3 row-start-1 ms-3 flex items-center gap-2 justify-self-end",
+        "@max-[22rem]:col-start-2 @max-[22rem]:row-start-3 @max-[22rem]:ms-0 @max-[22rem]:mt-1 @max-[22rem]:justify-self-start",
+        local.class,
+      )}
       {...rest}
     />
   );

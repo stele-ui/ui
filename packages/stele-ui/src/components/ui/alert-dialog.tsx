@@ -85,7 +85,9 @@ export function AlertDialogContent(props: AlertDialogContentProps) {
           event.preventDefault();
         }}
         class={cn(
-          "fixed left-1/2 top-1/2 z-(--z-overlay) grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4",
+          "fixed left-1/2 top-1/2 z-(--z-overlay) grid w-full -translate-x-1/2 -translate-y-1/2 gap-4",
+          // Поля по 16px на узком экране — панель не липнет к краям.
+          "max-w-[calc(100%-2rem)] sm:max-w-lg",
           "rounded-lg border border-border bg-popover p-4 text-popover-foreground shadow-overlay",
           "transition-opacity duration-base starting:opacity-0",
           local.class,

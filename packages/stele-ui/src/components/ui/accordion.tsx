@@ -37,13 +37,14 @@ export function Accordion(props: AccordionProps) {
   );
 }
 
-/** Секция аккордеона. */
+/** Секция аккордеона. Последняя секция — без нижней границы: список не
+ * заканчивается висящей в воздухе линией. */
 export function AccordionItem(props: AccordionItemProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
     <KobalteAccordion.Item
       data-slot="accordion-item"
-      class={cn("border-b border-border", local.class)}
+      class={cn("border-b border-border last:border-b-0", local.class)}
       {...rest}
     />
   );

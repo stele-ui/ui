@@ -10,8 +10,9 @@ import { useMessage, type MessageRole } from "./message";
 export const bubbleVariants = cva(
   [
     "flex w-fit max-w-full min-w-0 flex-col gap-1.5 rounded-md px-3 py-2 text-sm",
-    // Длинные слова и код не должны растягивать ленту по горизонтали.
-    "break-words [&_pre]:overflow-x-auto",
+    // Длинные слова, ссылки и код не должны растягивать ленту по горизонтали:
+    // `wrap-anywhere` рвёт и неразрывные строки вроде хэша или URL.
+    "wrap-anywhere [&_pre]:overflow-x-auto",
   ].join(" "),
   {
     variants: {
@@ -63,13 +64,34 @@ export function Bubble(props: BubbleProps) {
   );
 }
 
-/** Текстовая часть пузыря: сохраняет переводы строк, ломает длинные слова. */
+/**
+ * Текстовая часть пузыря: сохраняет переводы строк, ломает длинные слова.
+ *
+ * Внутри бывает не только проза: `pre` получает свою подложку и прокрутку,
+ * строчный `code` — моноширинный шрифт, ссылка — подчёркивание. Так ответ
+ * модели читается, не превращаясь в набор одинаковых абзацев.
+ */
 export function BubbleContent(props: ComponentProps<"div">) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
     <div
       data-slot="bubble-content"
-      class={cn("whitespace-pre-wrap break-words", local.class)}
+      class={cn(
+        // Поток текста, а не flex: строчный `code` и ссылка остаются внутри
+        // строки. Во flex каждый из них стал бы отдельным блоком, и точка в
+        // конце предложения уезжала бы на свою строку.
+        "min-w-0 whitespace-pre-wrap",
+        // Блок кода — единственный блочный ребёнок, которому нужны и отступ,
+        // и своя поверхность с прокруткой.
+        "[&_pre]:my-2 [&_pre]:overflow-x-auto [&_pre]:rounded-xs [&_pre]:border [&_pre]:border-border [&_pre]:bg-surface [&_pre]:p-2",
+        "[&_code]:font-mono",
+        "[&_a]:underline [&_a]:decoration-muted-foreground [&_a]:underline-offset-[3px] [&_a:hover]:decoration-foreground",
+        // Списки и абзацы: markdown-ответ приходит готовой разметкой, и без
+        // этого пункты теряли маркеры, а абзацы слипались в один.
+        "[&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-4 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-4",
+        "[&_li]:my-0.5 [&_p]:my-2 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0",
+        local.class,
+      )}
       {...rest}
     />
   );

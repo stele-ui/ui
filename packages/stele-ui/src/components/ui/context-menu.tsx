@@ -1,4 +1,5 @@
 import { splitProps, type ComponentProps, type JSX } from "solid-js";
+import { ChevronRight } from "lucide-solid";
 import { ContextMenu as KobalteContextMenu } from "@kobalte/core/context-menu";
 import { cn } from "../../lib/cn";
 import { menuContentSurface as contentClass, menuItemSurface as itemClass } from "../../lib/surfaces";
@@ -43,7 +44,10 @@ export type ContextMenuTriggerProps = Omit<
  *
  * Kobalte открывает меню только событием `contextmenu`, поэтому Shift+F10 и
  * клавишу «Меню» обрабатываем сами — иначе с клавиатуры в меню не попасть
- * (WAI-ARIA APG требует именно это сочетание).
+ * (WAI-ARIA APG требует именно это сочетание). Обработчик живёт на области,
+ * поэтому область обязана быть фокусируемой: `tabindex="0"` по умолчанию.
+ * Своя поверхность (строка таблицы, канвас) может переопределить его —
+ * например, `tabindex={-1}`, если фокус уже держит вложенный элемент.
  */
 export function ContextMenuTrigger(props: ContextMenuTriggerProps) {
   const [local, rest] = splitProps(props, ["class", "onKeyDown"]);
@@ -51,6 +55,7 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps) {
   return (
     <KobalteContextMenu.Trigger
       data-slot="context-menu-trigger"
+      tabindex={0}
       onKeyDown={(event) => {
         local.onKeyDown?.(event);
 
@@ -251,7 +256,7 @@ export type ContextMenuSubTriggerProps = ComponentProps<typeof KobalteContextMen
 
 /** Пункт, раскрывающий подменю. */
 export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
-  const [local, rest] = splitProps(props, ["class"]);
+  const [local, rest] = splitProps(props, ["class", "children"]);
 
   return (
     <KobalteContextMenu.SubTrigger
@@ -262,7 +267,11 @@ export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
         local.class,
       )}
       {...rest}
-    />
+    >
+      {local.children}
+      {/* Стрелка — единственная подсказка, что за пунктом есть вложенный уровень. */}
+      <ChevronRight class="ml-auto size-4 shrink-0" aria-hidden="true" />
+    </KobalteContextMenu.SubTrigger>
   );
 }
 

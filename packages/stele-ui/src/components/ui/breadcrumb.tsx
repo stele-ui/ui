@@ -32,13 +32,28 @@ export function Breadcrumb(props: ComponentProps<"nav">) {
   );
 }
 
-/** Список крошек: строка с переносом, без маркеров. */
+/**
+ * Список крошек: строка с переносом, без маркеров и отступов списка.
+ *
+ * `list-none` и `p-0` стоят здесь не для красоты: крошки попадают в текстовые
+ * контейнеры (`.prose`, статьи), где `<ol>` получает маркеры и
+ * `padding-inline-start` из типографики родителя.
+ *
+ * Перенос держится на трёх правилах: список переносится сам (`flex-wrap`),
+ * пункт может сжаться (`min-w-0 max-w-full`), а текст пункта рвётся по буквам
+ * (`wrap-anywhere`) — иначе одно длинное слово вроде адреса страницы
+ * вытолкнуло бы всю цепочку за контейнер.
+ */
 export function BreadcrumbList(props: ComponentProps<"ol">) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
     <ol
       data-slot="breadcrumb-list"
-      class={cn("flex flex-wrap items-center gap-1.5 break-words", local.class)}
+      class={cn(
+        "flex list-none flex-wrap items-center gap-1.5 p-0",
+        "[&>li]:m-0 [&>li]:min-w-0 [&>li]:max-w-full",
+        local.class,
+      )}
       {...rest}
     />
   );
@@ -50,7 +65,7 @@ export function BreadcrumbItem(props: ComponentProps<"li">) {
   return (
     <li
       data-slot="breadcrumb-item"
-      class={cn("inline-flex items-center gap-1.5", local.class)}
+      class={cn("inline-flex min-w-0 max-w-full items-center gap-1.5", local.class)}
       {...rest}
     />
   );
@@ -73,7 +88,7 @@ export function BreadcrumbLink(props: BreadcrumbLinkProps) {
       data-slot="breadcrumb-link"
       aria-current={local.current ? "page" : undefined}
       class={cn(
-        "rounded-xs underline-offset-[3px] transition-colors duration-fast ease-out",
+        "min-w-0 rounded-xs underline-offset-[3px] wrap-anywhere transition-colors duration-fast ease-out",
         "hover:text-foreground hover:underline hover:decoration-muted-foreground",
         local.current && "font-bold text-foreground",
         local.class,
@@ -92,7 +107,7 @@ export function BreadcrumbPage(props: ComponentProps<"span">) {
       role="link"
       aria-disabled="true"
       aria-current="page"
-      class={cn("font-bold text-foreground", local.class)}
+      class={cn("min-w-0 font-bold wrap-anywhere text-foreground", local.class)}
       {...rest}
     />
   );
@@ -114,17 +129,30 @@ export function BreadcrumbSeparator(props: ComponentProps<"li">) {
   );
 }
 
-/** Усечение длинной цепочки: «…» вместо выпадающей истории переходов. */
-export function BreadcrumbEllipsis(props: ComponentProps<"span">) {
-  const [local, rest] = splitProps(props, ["class"]);
+export type BreadcrumbEllipsisProps = ComponentProps<"span"> & {
+  /** Скрытая подпись для скринридера. */
+  label?: string;
+};
+
+/**
+ * Усечение длинной цепочки: «…» вместо середины пути. Это знак пропуска,
+ * а не действие, — поэтому он не фокусируется и не объявляется ссылкой,
+ * но у скринридера всё же есть текст «Пропущенные пункты»: путь не выглядит
+ * оборванным. Подпись меняется пропом `label` — для другой локали.
+ */
+export function BreadcrumbEllipsis(props: BreadcrumbEllipsisProps) {
+  const [local, rest] = splitProps(props, ["class", "label"]);
   return (
     <span
       data-slot="breadcrumb-ellipsis"
-      class={cn("flex size-4 items-center justify-center text-muted-foreground", local.class)}
+      class={cn(
+        "flex size-icon-btn items-center justify-center rounded-xs text-muted-foreground",
+        local.class,
+      )}
       {...rest}
     >
       <MoreHorizontal class="size-4" aria-hidden="true" />
-      <span class="sr-only">Пропущенные пункты</span>
+      <span class="sr-only">{local.label ?? "Пропущенные пункты"}</span>
     </span>
   );
 }

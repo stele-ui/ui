@@ -83,6 +83,15 @@ export function MessageScroller(props: MessageScrollerProps) {
   const [ownCount, setOwnCount] = createSignal(0);
   const [loading, setLoading] = createSignal(false);
 
+  /**
+   * Пользователь ушёл читать историю. Одного расстояния до низа мало: пока
+   * ответ печатается по слову, лента растёт и расстояние снова попадает в
+   * порог — тогда автопрокрутка возвращает человека вниз, хотя он этого не
+   * просил. Поэтому «прилипание» выключается осознанным движением вверх и
+   * включается обратно только у нижней границы.
+   */
+  let scrolledAway = false;
+
   /** Точка чтения до вставки истории: нужна, чтобы вернуть её на место. */
   let anchor: { scrollHeight: number; scrollTop: number } | null = null;
 
@@ -100,6 +109,9 @@ export function MessageScroller(props: MessageScrollerProps) {
     }
     element.scrollTop = element.scrollHeight;
   };
+
+  /** Можно ли догонять низ: только если человек не отлистал историю вручную. */
+  const shouldFollow = () => !scrolledAway && atBottom();
 
   const loadMore = async () => {
     const load = local.onLoadMore;
@@ -119,12 +131,24 @@ export function MessageScroller(props: MessageScrollerProps) {
     const distance = element.scrollHeight - element.scrollTop - element.clientHeight;
     const bottom = distance <= stickThreshold();
     setAtBottom(bottom);
-    if (bottom) setOwnCount(0);
-    else if (element.scrollTop <= loadMoreThreshold()) void loadMore();
+    if (bottom) {
+      scrolledAway = false;
+      setOwnCount(0);
+    } else if (element.scrollTop <= loadMoreThreshold()) void loadMore();
     local.onScroll?.(event);
   };
 
+  /** Намерение важнее арифметики: колесо, палец и клавиши вверх гасят слежение. */
+  const markScrolledAway = (event: Event) => {
+    if (event.type === "keydown") {
+      const key = (event as KeyboardEvent).key;
+      if (!["ArrowUp", "PageUp", "Home"].includes(key)) return;
+    }
+    scrolledAway = true;
+  };
+
   const handleJumpToBottom = () => {
+    scrolledAway = false;
     setOwnCount(0);
     setAtBottom(true);
     scrollToBottom("smooth");
@@ -138,6 +162,15 @@ export function MessageScroller(props: MessageScrollerProps) {
     // Стартуем у последнего сообщения: лента открывается на актуальном.
     scrollToBottom();
 
+    element.addEventListener("wheel", markScrolledAway, { passive: true });
+    element.addEventListener("touchstart", markScrolledAway, { passive: true });
+    element.addEventListener("keydown", markScrolledAway);
+    onCleanup(() => {
+      element.removeEventListener("wheel", markScrolledAway);
+      element.removeEventListener("touchstart", markScrolledAway);
+      element.removeEventListener("keydown", markScrolledAway);
+    });
+
     const observer = new MutationObserver((records) => {
       // Подгрузка истории вверх: сообщения не «новые», а позицию чтения надо вернуть.
       if (anchor) {
@@ -146,7 +179,7 @@ export function MessageScroller(props: MessageScrollerProps) {
         anchor = null;
         return;
       }
-      if (atBottom()) {
+      if (shouldFollow()) {
         element.scrollTop = element.scrollHeight;
         return;
       }
@@ -164,7 +197,7 @@ export function MessageScroller(props: MessageScrollerProps) {
     // Высота ленты растёт и без мутаций — например, когда догрузилась картинка.
     if (typeof ResizeObserver !== "undefined") {
       const resizeObserver = new ResizeObserver(() => {
-        if (atBottom()) element.scrollTop = element.scrollHeight;
+        if (shouldFollow()) element.scrollTop = element.scrollHeight;
       });
       resizeObserver.observe(inner);
       onCleanup(() => resizeObserver.disconnect());
@@ -207,20 +240,29 @@ export function MessageScroller(props: MessageScrollerProps) {
       </div>
 
       <Show when={!atBottom()}>
-        <div class="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
-          <Button
-            data-slot="message-scroller-button"
-            variant="outline"
-            size="sm"
-            class="pointer-events-auto shadow-popover"
-            aria-label={buttonLabel()}
-            onClick={handleJumpToBottom}
-          >
-            <ArrowDown aria-hidden="true" />
-            <Show when={newCount() > 0}>
-              <span class="mono">{newCount()}</span>
-            </Show>
-          </Button>
+        <div class="pointer-events-none absolute inset-x-0 bottom-0">
+          {/* Тень-подсказка у края: текст растворяется, а не режется кнопкой.
+              Считается от фона страницы — область прокрутки красят тем же. */}
+          <div
+            class="h-scroll-fade w-full bg-gradient-to-t from-background to-transparent"
+            aria-hidden="true"
+          />
+          <div class="absolute inset-x-0 bottom-3 flex justify-center">
+            <Button
+              data-slot="message-scroller-button"
+              variant="outline"
+              size="sm"
+              class="pointer-events-auto shadow-popover"
+              aria-label={buttonLabel()}
+              title={buttonLabel()}
+              onClick={handleJumpToBottom}
+            >
+              <ArrowDown aria-hidden="true" />
+              <Show when={newCount() > 0}>
+                <span class="mono">{newCount()}</span>
+              </Show>
+            </Button>
+          </div>
         </div>
       </Show>
     </div>

@@ -1,13 +1,19 @@
 import { splitProps, type ComponentProps } from "solid-js";
 import { cn } from "../../lib/cn";
+import { controlSurface } from "../../lib/surfaces";
 import { mergeDescribedBy, useField } from "./field";
 
 export type TextareaProps = ComponentProps<"textarea"> & { class?: string };
 
 /**
- * Многострочное поле. Наследует поверхность `input`, но растёт по вертикали:
- * `resize-y` оставлен сознательно — в формах это ожидаемое поведение, а
- * `resize-none` ломает длинные комментарии.
+ * Многострочное поле. Поверхность берёт из `controlSurface` — той же строки,
+ * что `input`, `native-select` и триггер `select`: одна рамка, один hover,
+ * один фокус, одна ошибка. Своё здесь только вертикальное поведение.
+ *
+ * `resize-y` оставлен сознательно: в формах это ожидаемое действие, а
+ * `resize-none` ломает длинные комментарии. Автовысоту (`field-sizing-content`
+ * у shadcn) не берём: она меняет высоту формы от введённого текста, а
+ * `min-h-20` (80px) даёт предсказуемые две-три строки.
  *
  * @example
  * ```tsx
@@ -31,16 +37,7 @@ export function Textarea(props: TextareaProps) {
       disabled={local.disabled ?? field?.disabled()}
       aria-invalid={local["aria-invalid"] ?? (field?.invalid() || undefined)}
       aria-describedby={mergeDescribedBy(local["aria-describedby"], field)}
-      class={cn(
-        "flex min-h-20 w-full min-w-0 resize-y rounded-md border border-input bg-card px-3 py-2",
-        "font-sans text-sm text-foreground transition-colors duration-base ease-out",
-        "placeholder:text-muted-foreground",
-        "hover:border-border-hover",
-        "focus-visible:border-ring",
-        "aria-invalid:border-destructive",
-        "disabled:cursor-not-allowed disabled:opacity-50",
-        local.class,
-      )}
+      class={cn(controlSurface, "block min-h-20 resize-y px-3 py-2", local.class)}
       {...rest}
     />
   );

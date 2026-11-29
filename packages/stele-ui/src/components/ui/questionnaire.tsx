@@ -256,7 +256,13 @@ export function QuestionnaireOption(props: QuestionnaireOptionProps) {
       >
         <input
           data-slot="questionnaire-control"
-          class="peer sr-only"
+          // Нативный контрол растянут на индикатор и прозрачен: браузер оставляет
+          // себе клавиатуру, формы и скринридер, а фокус ловит `has-[:focus-visible]`
+          // на видимой рамке. `sr-only` так не умеет — он уводит контрол из кадра.
+          class={cn(
+            "peer size-full appearance-none opacity-0",
+            disabled() ? "cursor-default" : "cursor-pointer",
+          )}
           type={multiple() ? "checkbox" : "radio"}
           name={question?.name()}
           value={local.value}

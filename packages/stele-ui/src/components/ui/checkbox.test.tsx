@@ -221,4 +221,18 @@ describe("Checkbox", () => {
     expect(describedBy.split(" ")).toContain(screen.getByRole("alert").id);
     expect(screen.getByText("Согласие")).toHaveAttribute("for", checkbox.id);
   });
+
+  it("держит радиус контрола 4px, как у input и button", () => {
+    render(() => (
+      <Checkbox aria-label="Условия">
+        <CheckboxControl>
+          <CheckboxIndicator />
+        </CheckboxControl>
+      </Checkbox>
+    ));
+
+    expect(document.querySelector('[data-slot="checkbox-control"]')?.className).toContain(
+      "rounded-md",
+    );
+  });
 });

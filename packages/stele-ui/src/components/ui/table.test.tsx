@@ -66,7 +66,7 @@ describe("Table", () => {
     expect(head?.className).toContain("bg-surface");
     expect(head?.className).toContain("label-mono");
     expect(head?.className).toContain("sticky");
-    expect(head?.className).toContain("top-header");
+    expect(head?.className).toContain("top-[var(--spacing-header)]");
 
     const cell = container.querySelector("[data-slot=table-cell]");
     expect(cell?.className).toContain("h-row");

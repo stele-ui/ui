@@ -166,7 +166,16 @@ export type SwitchThumbProps = ComponentProps<typeof KobalteSwitch.Thumb> & {
   class?: string;
 };
 
-/** Бегунок тумблера: светлый круг на тёмном треке, едет на 16px вправо. */
+/**
+ * Бегунок тумблера: круг 14px, уезжает на 16px вправо — ровно настолько,
+ * чтобы зазор до краёв трека остался одинаковым (3px с обеих сторон).
+ *
+ * Цвет — от состояния трека, а не «всегда светлый»: в светлой теме бегунок
+ * тёмный на светлом треке и белый на чёрном, в тёмной — наоборот. Пара
+ * `--foreground` / `--primary-foreground` переворачивается вместе с темой,
+ * поэтому оба состояния читаются в обеих темах. У shadcn бегунок всегда
+ * `bg-background`: в тёмной теме он сливался с выключенным треком.
+ */
 export function SwitchThumb(props: SwitchThumbProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -174,7 +183,8 @@ export function SwitchThumb(props: SwitchThumbProps) {
     <KobalteSwitch.Thumb
       data-slot="switch-thumb"
       class={cn(
-        "pointer-events-none absolute left-0.5 size-3.5 rounded-full bg-card",
+        "pointer-events-none absolute left-0.5 size-3.5 rounded-full",
+        "bg-foreground data-[checked]:bg-primary-foreground",
         "transition-transform duration-base ease-out",
         "data-[checked]:translate-x-4",
         local.class,

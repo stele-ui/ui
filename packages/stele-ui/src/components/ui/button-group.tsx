@@ -1,54 +1,82 @@
-import { splitProps, type ComponentProps } from "solid-js";
+import { createContext, splitProps, useContext, type Accessor, type ComponentProps } from "solid-js";
 import { cn } from "../../lib/cn";
 
+type Orientation = "horizontal" | "vertical";
+
+type ButtonGroupContextValue = { orientation: Accessor<Orientation> };
+
+const ButtonGroupContext = createContext<ButtonGroupContextValue>();
+
 export type ButtonGroupProps = Omit<ComponentProps<"div">, "role"> & {
-  orientation?: "horizontal" | "vertical";
+  orientation?: Orientation;
   class?: string;
 };
 
 /**
- * Склейка кнопок в один контрол: общая рамка без удвоения (`-ml-px`) и
- * скругления только по краям.
+ * Склейка кнопок в один контрол: общая рамка без удвоения и скругления только
+ * по краям.
  *
  * Внутри — обычные `Button`: группа не навязывает им варианты, а лишь снимает
- * лишние границы. Наведение и фокус поднимают кнопку по `z-index`, иначе
- * соседняя рамка перекрывает подсветку.
+ * лишние границы. Склейка идёт отрицательным отступом (`-ml-px` / `-mt-px`) у
+ * всех детей, кроме первого, — тогда соседние рамки ложатся одна на другую и
+ * шов остаётся ровно 1px. Скругления снимаются не у «средних», а у краёв
+ * (`not(:first-child)` / `not(:last-child)`): так правило не спорит с радиусом
+ * самой кнопки и не зависит от порядка классов в собранном CSS.
+ *
+ * Наведение и фокус поднимают кнопку по `z-index`, иначе соседняя рамка
+ * перекрывает подсветку.
  */
 export function ButtonGroup(props: ButtonGroupProps) {
   const [local, rest] = splitProps(props, ["class", "orientation"]);
 
+  const orientation = () => local.orientation ?? "horizontal";
+
   return (
-    <div
-      data-slot="button-group"
-      data-orientation={local.orientation ?? "horizontal"}
-      role="group"
-      class={cn(
-        "inline-flex w-fit items-stretch",
-        local.orientation === "vertical" ? "flex-col" : "flex-row",
-        // Скругления и «склейка»: у средних кнопок радиус 0, у крайних — по краям.
-        "[&>[data-slot=button]]:rounded-none",
-        "[&>[data-slot=button]:hover]:z-10",
-        "[&>[data-slot=button]:focus-visible]:z-10",
-        local.orientation === "vertical"
-          ? "[&>[data-slot=button]:not(:first-child)]:-mt-px [&>[data-slot=button]:first-child]:rounded-t-md [&>[data-slot=button]:last-child]:rounded-b-md"
-          : "[&>[data-slot=button]:not(:first-child)]:-ml-px [&>[data-slot=button]:first-child]:rounded-l-md [&>[data-slot=button]:last-child]:rounded-r-md",
-        local.class,
-      )}
-      {...rest}
-    />
+    <ButtonGroupContext.Provider value={{ orientation }}>
+      <div
+        data-slot="button-group"
+        data-orientation={orientation()}
+        role="group"
+        class={cn(
+          "inline-flex w-fit items-stretch",
+          orientation() === "vertical" ? "flex-col" : "flex-row",
+          // Общий шов: 1px вместо 2px — каждый следующий ребёнок наезжает на
+          // предыдущего ровно на ширину hairline.
+          orientation() === "vertical"
+            ? "[&>*:not(:first-child)]:-mt-px"
+            : "[&>*:not(:first-child)]:-ml-px",
+          // Радиусы остаются только у внешних краёв группы.
+          orientation() === "vertical"
+            ? "[&>*:not(:first-child)]:rounded-t-none [&>*:not(:last-child)]:rounded-b-none"
+            : "[&>*:not(:first-child)]:rounded-l-none [&>*:not(:last-child)]:rounded-r-none",
+          "[&>*:hover]:z-10 [&>*]:focus-visible:z-10",
+          local.class,
+        )}
+        {...rest}
+      />
+    </ButtonGroupContext.Provider>
   );
 }
 
-/** Вертикальная hairline-линия между кнопками разных смысловых групп. */
+/** Hairline между кнопками разных смысловых групп. Ось берётся у группы. */
 export function ButtonGroupSeparator(props: ComponentProps<"div">) {
+  const group = useContext(ButtonGroupContext);
   const [local, rest] = splitProps(props, ["class"]);
+
+  // Разделитель идёт поперёк раскладки: в строке он вертикальный, в колонке —
+  // горизонтальный.
+  const horizontal = () => group?.orientation() === "vertical";
 
   return (
     <div
       data-slot="button-group-separator"
       role="separator"
-      aria-orientation="vertical"
-      class={cn("w-px shrink-0 self-stretch bg-border", local.class)}
+      aria-orientation={horizontal() ? "horizontal" : "vertical"}
+      class={cn(
+        "shrink-0 self-stretch bg-border",
+        horizontal() ? "h-px w-full" : "w-px",
+        local.class,
+      )}
       {...rest}
     />
   );
@@ -62,8 +90,11 @@ export function ButtonGroupText(props: ComponentProps<"div">) {
     <div
       data-slot="button-group-text"
       class={cn(
-        "inline-flex items-center gap-2 rounded-md border border-border bg-card px-3",
-        "font-sans text-sm text-muted-foreground [&_svg]:size-4",
+        // Плашка не кликабельна и не должна выглядеть кнопкой: ступень `muted`
+        // отличает её от соседних `bg-card`.
+        "inline-flex items-center gap-2 rounded-md border border-border bg-muted px-4",
+        "font-sans text-sm text-muted-foreground",
+        "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         local.class,
       )}
       {...rest}

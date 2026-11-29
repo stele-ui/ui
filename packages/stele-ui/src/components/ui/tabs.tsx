@@ -7,20 +7,28 @@ import { cn } from "../../lib/cn";
  * Полоска вкладок. Вариант живёт на списке и раздаётся триггерам через
  * `group-data-[variant=…]/tabs-list` — так у триггера нет второй копии
  * пропса, которую надо синхронизировать вручную.
+ *
+ * Ширина — по содержимому (`w-fit`): две вкладки не растягиваются в пустую
+ * плашку на всю карточку. Если подписи не помещаются, список прокручивается
+ * по горизонтали. `overflow-y` не трогаем: скрытая ось обрезала бы кольцо
+ * фокуса, которое выходит за высоту вкладки.
  */
-export const tabsListVariants = cva("group/tabs-list inline-flex items-center", {
-  variants: {
-    variant: {
-      /** Подчёркивание активной вкладки — классика для контентных страниц. */
-      line: "gap-4 border-b border-border",
-      /** Сегментированный переключатель в плашке --muted. */
-      pill: "gap-1 rounded-md bg-muted p-1",
+export const tabsListVariants = cva(
+  "group/tabs-list inline-flex w-fit max-w-full items-center overflow-x-auto",
+  {
+    variants: {
+      variant: {
+        /** Подчёркивание активной вкладки — классика для контентных страниц. */
+        line: "gap-1 border-b border-border",
+        /** Сегментированный переключатель в плашке `--muted`. */
+        pill: "gap-1 rounded-md bg-muted p-1",
+      },
+    },
+    defaultVariants: {
+      variant: "line",
     },
   },
-  defaultVariants: {
-    variant: "line",
-  },
-});
+);
 
 export type TabsProps = ComponentProps<typeof KobalteTabs>;
 export type TabsListProps = ComponentProps<typeof KobalteTabs.List> &
@@ -72,6 +80,9 @@ export function TabsList(props: TabsListProps) {
 /**
  * Вкладка. Активная помечается `data-state="active"` (Kobalte отдаёт
  * `data-selected`) — единый словарь состояний кита.
+ *
+ * Высота одна на оба варианта (36px), поэтому вкладки в ряду не «пляшут»,
+ * а подчёркивание `line` перекрывает границу списка ровно на 1px.
  */
 export function TabsTrigger(props: TabsTriggerProps) {
   const context = useTabsContext();
@@ -85,16 +96,17 @@ export function TabsTrigger(props: TabsTriggerProps) {
       data-state={isActive() ? "active" : "inactive"}
       value={local.value}
       class={cn(
-        "inline-flex items-center gap-2 whitespace-nowrap font-sans text-sm font-bold tracking-[0.01em]",
+        "inline-flex h-control-md shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xs",
+        "font-sans text-sm font-bold tracking-[0.01em]",
         "text-muted-foreground transition-colors duration-base ease-out",
         "hover:text-foreground disabled:pointer-events-none disabled:opacity-50",
         // Line: подчёркивание перекрывает границу списка на 1px.
-        "group-data-[variant=line]/tabs-list:-mb-px group-data-[variant=line]/tabs-list:border-b-2 group-data-[variant=line]/tabs-list:border-transparent",
-        "group-data-[variant=line]/tabs-list:px-3 group-data-[variant=line]/tabs-list:pt-2 group-data-[variant=line]/tabs-list:pb-2.5",
+        "group-data-[variant=line]/tabs-list:relative group-data-[variant=line]/tabs-list:-mb-px group-data-[variant=line]/tabs-list:border-b-2 group-data-[variant=line]/tabs-list:border-transparent group-data-[variant=line]/tabs-list:px-3",
         "group-data-[variant=line]/tabs-list:data-[state=active]:border-foreground",
-        // Pill: активный сегмент поднимается на --card.
-        "group-data-[variant=pill]/tabs-list:rounded-xs group-data-[variant=pill]/tabs-list:px-3 group-data-[variant=pill]/tabs-list:py-1.5",
-        "group-data-[variant=pill]/tabs-list:data-[state=active]:bg-card group-data-[variant=pill]/tabs-list:data-[state=active]:text-foreground",
+        // Pill: активный сегмент поднимается на `--card` и получает hairline,
+        // иначе в светлой теме он отличается от плашки на пару ступеней серого.
+        "group-data-[variant=pill]/tabs-list:border group-data-[variant=pill]/tabs-list:border-transparent group-data-[variant=pill]/tabs-list:px-3",
+        "group-data-[variant=pill]/tabs-list:data-[state=active]:border-border group-data-[variant=pill]/tabs-list:data-[state=active]:bg-card group-data-[variant=pill]/tabs-list:data-[state=active]:text-foreground",
         "data-[state=active]:text-foreground",
         local.class,
       )}

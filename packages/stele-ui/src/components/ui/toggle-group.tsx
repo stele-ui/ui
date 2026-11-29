@@ -17,6 +17,7 @@ type ToggleGroupContextValue = {
   variant: Accessor<VariantProps<typeof toggleVariants>["variant"]>;
   size: Accessor<VariantProps<typeof toggleVariants>["size"]>;
   disabled: Accessor<boolean>;
+  orientation: Accessor<"horizontal" | "vertical">;
 };
 
 const ToggleGroupContext = createContext<ToggleGroupContextValue>();
@@ -68,6 +69,7 @@ export function ToggleGroup(props: ToggleGroupProps) {
     variant: () => local.variant,
     size: () => local.size,
     disabled: () => local.disabled ?? false,
+    orientation: () => local.orientation ?? "horizontal",
   };
 
   return (
@@ -109,6 +111,7 @@ export function ToggleGroupItem(props: ToggleGroupItemProps) {
   const [local, rest] = splitProps(props, ["class", "variant", "size", "value", "disabled"]);
 
   const pressed = () => group?.isPressed(local.value) ?? false;
+  const vertical = () => group?.orientation() === "vertical";
 
   return (
     <KobalteToggleGroup.Item
@@ -121,8 +124,12 @@ export function ToggleGroupItem(props: ToggleGroupItemProps) {
           variant: local.variant ?? group?.variant(),
           size: local.size ?? group?.size(),
         }),
-        // Склейка: общая граница без удвоения и радиусы только по краям.
-        "-ml-px rounded-none first:ml-0 first:rounded-l-md last:rounded-r-md",
+        // Склейка: общий шов 1px вместо 2px и радиусы только у внешних краёв.
+        // Ось берётся у группы: в вертикальной раскладке шов горизонтальный,
+        // иначе соседние пункты наезжали бы друг на друга по горизонтали.
+        vertical()
+          ? "[&:not(:first-child)]:-mt-px [&:not(:first-child)]:rounded-t-none [&:not(:last-child)]:rounded-b-none"
+          : "[&:not(:first-child)]:-ml-px [&:not(:first-child)]:rounded-l-none [&:not(:last-child)]:rounded-r-none",
         "hover:z-10 focus-visible:z-10",
         local.class,
       )}
@@ -131,16 +138,25 @@ export function ToggleGroupItem(props: ToggleGroupItemProps) {
   );
 }
 
-/** Вертикальная hairline-линия между смысловыми блоками группы. */
+/** Hairline между смысловыми блоками группы. Ось берётся у группы. */
 export function ToggleGroupSeparator(props: ComponentProps<"div">) {
+  const group = useContext(ToggleGroupContext);
   const [local, rest] = splitProps(props, ["class"]);
+
+  // Разделитель идёт поперёк раскладки: в строке он вертикальный, в колонке —
+  // горизонтальный.
+  const horizontal = () => group?.orientation() === "vertical";
 
   return (
     <div
       data-slot="toggle-group-separator"
       role="separator"
-      aria-orientation="vertical"
-      class={cn("w-px shrink-0 self-stretch bg-border", local.class)}
+      aria-orientation={horizontal() ? "horizontal" : "vertical"}
+      class={cn(
+        "shrink-0 self-stretch bg-border",
+        horizontal() ? "h-px w-full" : "w-px",
+        local.class,
+      )}
       {...rest}
     />
   );

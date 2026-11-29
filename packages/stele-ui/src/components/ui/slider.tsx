@@ -64,6 +64,10 @@ export function Slider(props: SliderProps) {
       aria-describedby={mergeDescribedBy(local["aria-describedby"], field)}
       class={cn(
         "flex w-full flex-col gap-2",
+        // Kobalte помечает выключенный ползунок `data-disabled` на корне, а не
+        // атрибутом `disabled` (ползунок — не формальный контрол), поэтому
+        // `disabled:*` на бегунке не срабатывает: приглушать нужно корень.
+        "data-[disabled]:opacity-50",
         local.orientation === "vertical" && "h-40 w-fit items-center",
         local.class,
       )}
@@ -96,14 +100,19 @@ export function SliderValueLabel(props: ComponentProps<typeof KobalteSlider.Valu
   );
 }
 
-/** Жёлоб: серая линия, по которой ходит бегунок. */
+/**
+ * Жёлоб: серая линия, по которой ходит бегунок.
+ *
+ * Без `overflow-hidden`: Kobalte позиционирует бегунок абсолютно от жёлоба,
+ * поэтому бегунок живёт внутри него и обрезка срезала бы его до толщины линии.
+ */
 export function SliderTrack(props: ComponentProps<typeof KobalteSlider.Track>) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
     <KobalteSlider.Track
       data-slot="slider-track"
       class={cn(
-        "relative h-1.5 w-full grow overflow-hidden rounded-full bg-muted",
+        "relative h-1.5 w-full grow rounded-full bg-muted",
         "data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5",
         local.class,
       )}
@@ -112,13 +121,22 @@ export function SliderTrack(props: ComponentProps<typeof KobalteSlider.Track>) {
   );
 }
 
-/** Заполненная часть жёлоба — от минимума до бегунка. */
+/**
+ * Заполненная часть жёлоба — от минимума до бегунка (у диапазона — между
+ * бегунками). Kobalte задаёт только края (`left`/`right` или `top`/`bottom`)
+ * инлайновым стилем, толщину обязан задать класс: без `h-full` заливка
+ * схлопывается в линию нулевой высоты и её не видно.
+ */
 export function SliderFill(props: ComponentProps<typeof KobalteSlider.Fill>) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
     <KobalteSlider.Fill
       data-slot="slider-fill"
-      class={cn("absolute bg-primary data-[orientation=vertical]:w-full", local.class)}
+      class={cn(
+        "absolute rounded-full bg-primary",
+        "data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full",
+        local.class,
+      )}
       {...rest}
     />
   );
@@ -126,7 +144,13 @@ export function SliderFill(props: ComponentProps<typeof KobalteSlider.Fill>) {
 
 export type SliderThumbProps = ComponentProps<typeof KobalteSlider.Thumb> & { class?: string };
 
-/** Бегунок. Для диапазона рендерится несколько штук с разными `index`. */
+/**
+ * Бегунок. Для диапазона рендерится несколько штук с разными `index`.
+ *
+ * Координату вдоль шкалы и сдвиг на половину своей ширины Kobalte ставит
+ * инлайновым стилем, поэтому класс выравнивает бегунок только по толщине
+ * жёлоба — по той оси, которую Kobalte не трогает.
+ */
 export function SliderThumb(props: SliderThumbProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -134,6 +158,8 @@ export function SliderThumb(props: SliderThumbProps) {
       data-slot="slider-thumb"
       class={cn(
         "block size-4 shrink-0 rounded-full border border-primary bg-card",
+        "data-[orientation=horizontal]:top-1/2 data-[orientation=horizontal]:-mt-2",
+        "data-[orientation=vertical]:left-1/2 data-[orientation=vertical]:-ml-2",
         "transition-colors duration-base ease-out",
         "hover:border-ring focus-visible:border-ring",
         "disabled:pointer-events-none disabled:opacity-50",

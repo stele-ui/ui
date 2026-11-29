@@ -63,4 +63,37 @@ describe("Pagination", () => {
     render(() => <Pagination count={3} defaultPage={1} class="custom" data-testid="pagination" />);
     expect(screen.getByTestId("pagination").className).toContain("custom");
   });
+
+  it("локализует подписи, включая скрытую у многоточия", () => {
+    render(() => (
+      <Pagination
+        count={20}
+        defaultPage={10}
+        labels={{
+          navigation: "Pagination",
+          previous: "Previous",
+          next: "Next",
+          ellipsis: "More pages",
+        }}
+      />
+    ));
+
+    expect(screen.getByRole("navigation", { name: "Pagination" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Previous" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Next" })).toBeInTheDocument();
+    // Многоточий в диапазоне два, и оба получают одну локализованную подпись.
+    expect(screen.getAllByText("More pages")).toHaveLength(2);
+    expect(screen.queryByText("Пропущенные страницы")).not.toBeInTheDocument();
+  });
+
+  it("переносит ряд и снимает маркеры списка, пришедшие от типографики", () => {
+    render(() => <Pagination count={20} defaultPage={10} data-testid="pagination" />);
+
+    const root = screen.getByTestId("pagination");
+    // Список строит Kobalte, поэтому его вид задаётся селектором по потомку:
+    // иначе `.prose` родителя вернул бы точки слева от номеров.
+    expect(root.className).toContain("[&>ul]:list-none");
+    expect(root.className).toContain("[&>ul]:p-0");
+    expect(root.className).toContain("[&>ul]:flex-wrap");
+  });
 });

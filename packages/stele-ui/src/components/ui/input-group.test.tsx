@@ -50,6 +50,32 @@ describe("InputGroup", () => {
     expect(group.className).toContain("custom-class");
   });
 
+  it("красит общую рамку, когда ошибка помечена на самой группе", () => {
+    render(() => <InputGroup aria-label="Адрес" invalid data-testid="group" />);
+
+    const group = screen.getByTestId("group");
+    expect(group).toHaveAttribute("data-invalid");
+    // Раньше ошибка искалась только у вложенного контрола (`has-[…]`), и
+    // `invalid` на самой группе не красил ничего.
+    expect(group.className).toContain("data-[invalid]:border-destructive");
+  });
+
+  it("растягивает аддон на высоту группы", () => {
+    render(() => (
+      <InputGroup aria-label="Сумма">
+        <Input aria-label="Сумма" />
+        <InputGroupAddon align="end" divider data-testid="addon">
+          <InputGroupText>в год</InputGroupText>
+        </InputGroupAddon>
+      </InputGroup>
+    ));
+
+    // Без `self-stretch` разделитель рисовался бы чёрточкой по центру.
+    const addon = screen.getByTestId("addon");
+    expect(addon.className).toContain("self-stretch");
+    expect(addon.className).toContain("border-l");
+  });
+
   it("внутри Field получает описание и признак ошибки", () => {
     render(() => (
       <Field invalid>

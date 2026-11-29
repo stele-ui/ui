@@ -7,10 +7,15 @@ import { cn } from "../../lib/cn";
  * Тёмная плашка-объявление: единственный элемент кита, который красится
  * не в ступень серого фона, а в `banner`. Так он отделяется от контента и
  * читается как «служебная полоса», а не как часть страницы.
+ *
+ * Раскладка — переносящийся флекс, а не жёсткая сетка: в узком контейнере
+ * (мобильная колонка, сайдбар) действие уходит на вторую строку, а не
+ * выдавливает текст в столбик по одному слову. Поэтому у содержимого задан
+ * `min-w-[12rem]` — это и есть порог переноса.
  */
 export const bannerVariants = cva(
   [
-    "relative flex w-full items-center gap-3",
+    "relative flex w-full flex-wrap items-center gap-x-3 gap-y-2",
     "bg-banner px-4 py-2.5 text-sm text-banner-foreground",
   ].join(" "),
   {
@@ -91,17 +96,19 @@ export function Banner(props: BannerProps) {
         {...rest}
       >
         <Show when={local.icon}>
-          <span data-slot="banner-icon" aria-hidden="true" class="shrink-0 [&_svg]:size-4">
+          {/* Иконка держится первой строки заголовка: по центру двухстрочной
+              плашки она оказывалась рядом с пояснением, а не с заголовком. */}
+          <span data-slot="banner-icon" aria-hidden="true" class="mt-0.5 shrink-0 self-start [&_svg]:size-4">
             {local.icon}
           </span>
         </Show>
 
-        <div data-slot="banner-content" class="min-w-0 flex-1">
+        <div data-slot="banner-content" class="min-w-[12rem] flex-1">
           {local.children}
         </div>
 
         <Show when={local.action}>
-          <div data-slot="banner-action" class="shrink-0">
+          <div data-slot="banner-action" class="ms-auto shrink-0">
             {local.action}
           </div>
         </Show>
@@ -132,20 +139,28 @@ export function Banner(props: BannerProps) {
   );
 }
 
-/** Заголовок объявления — одна жирная строка. */
+/** Заголовок объявления — одна жирная строка. `m-0`: часть — это `<p>`, и без сброса её сдвигает типографика страницы-хозяина. */
 export function BannerTitle(props: ComponentProps<"p">) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (
-    <p data-slot="banner-title" class={cn("text-sm font-bold tracking-[0.02em]", local.class)} {...rest} />
+    <p
+      data-slot="banner-title"
+      class={cn("m-0 text-sm font-bold tracking-[0.02em]", local.class)}
+      {...rest}
+    />
   );
 }
 
-/** Пояснение под заголовком: приглушено прозрачностью, а не другим цветом. */
+/** Пояснение под заголовком: приглушено токеном `banner-muted`, а не прозрачностью. */
 export function BannerDescription(props: ComponentProps<"p">) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (
-    <p data-slot="banner-description" class={cn("mt-0.5 text-sm opacity-80", local.class)} {...rest} />
+    <p
+      data-slot="banner-description"
+      class={cn("m-0 mt-0.5 text-sm text-banner-muted", local.class)}
+      {...rest}
+    />
   );
 }

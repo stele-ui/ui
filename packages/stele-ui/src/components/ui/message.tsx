@@ -176,6 +176,10 @@ export function MessageTime(props: ComponentProps<"time">) {
  * Панель действий под сообщением. На широком экране проявляется на hover и
  * на фокусе внутри — клавиатурный пользователь видит её всегда, когда она
  * ему нужна.
+ *
+ * Скрытая панель не занимает места: без отрицательного отступа под каждой
+ * репликой оставалась бы пустая строка высотой 28px, и лента выглядела бы
+ * разреженной. На узком экране панель видна всегда — там hover нет.
  */
 export function MessageActions(props: ComponentProps<"div">) {
   const [local, rest] = splitProps(props, ["class", "aria-label"]);
@@ -187,7 +191,9 @@ export function MessageActions(props: ComponentProps<"div">) {
       class={cn(
         "flex items-center gap-0.5",
         "transition-opacity duration-fast ease-out",
-        "md:opacity-0 md:group-hover/message:opacity-100 md:focus-within:opacity-100",
+        "md:h-0 md:overflow-hidden md:opacity-0",
+        "md:group-hover/message:h-7 md:group-hover/message:opacity-100",
+        "md:focus-within:h-7 md:focus-within:opacity-100",
         local.class,
       )}
       {...rest}

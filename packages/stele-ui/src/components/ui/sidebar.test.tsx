@@ -106,12 +106,30 @@ describe("Sidebar", () => {
     render(() => <Demo collapsible="icon" />);
 
     const sidebar = screen.getByRole("complementary");
-    expect(sidebar).toHaveAttribute("data-collapsible", "icon");
+    // Пока панель раскрыта, режим сворачивания не действует: подписи и
+    // заголовки групп на месте, узкая полоса ещё не включилась.
+    expect(sidebar).not.toHaveAttribute("data-collapsible");
     expect(sidebar.className).toContain("w-sidebar");
 
     screen.getByRole("button", { name: "Свернуть меню" }).click();
 
+    expect(sidebar).toHaveAttribute("data-collapsible", "icon");
     expect(sidebar.className).toContain("w-sidebar-icon");
+  });
+
+  it("сохраняет доступное имя пункта, когда подпись скрыта", () => {
+    render(() => <Demo collapsible="icon" />);
+
+    screen.getByRole("button", { name: "Свернуть меню" }).click();
+
+    // Иконка осталась одна: доступное имя держится на `aria-label` либо на
+    // `title` с текстом подписи, а не на скрытом `<span>`.
+    const link = screen.getByRole("link", { name: "Кнопка" });
+    expect(link).toHaveAttribute("title", "Кнопка");
+    expect(screen.getByRole("button", { name: "Настройки" })).toHaveAttribute(
+      "title",
+      "Настройки",
+    );
   });
 
   it("на мобильном выезжает поверх контента с затемнением", () => {
@@ -121,6 +139,8 @@ describe("Sidebar", () => {
     const sidebar = screen.getByRole("complementary");
     expect(sidebar).toHaveAttribute("data-mobile");
     expect(sidebar.className).toContain("bg-card");
+    // Панель едет внутри каркаса, а не от края окна.
+    expect(sidebar.className).toContain("absolute");
     expect(sidebar.className).toContain("-translate-x-full");
     expect(screen.queryByRole("button", { name: "Закрыть меню" })).not.toBeInTheDocument();
 

@@ -9,7 +9,12 @@ export const inputGroupVariants = cva(
     "flex h-control-md w-full min-w-0 items-center rounded-md border border-input bg-card",
     "font-sans text-sm text-foreground transition-colors duration-base ease-out",
     "hover:border-border-hover",
+    // Фокус и ошибка красят общую рамку: кольцо и цвет — на группе, а не на
+    // вложенном поле, иначе контрол выглядел бы двумя.
     "has-[input:focus-visible]:border-ring",
+    "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring",
+    // Ошибка приходит и с самой группы (`invalid`), и от вложенного контрола.
+    "data-[invalid]:border-destructive",
     "has-[[aria-invalid=true]]:border-destructive",
     "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50",
   ].join(" "),
@@ -59,9 +64,11 @@ export function InputGroup(props: InputGroupProps) {
       aria-describedby={mergeDescribedBy(local["aria-describedby"], field)}
       class={cn(
         inputGroupVariants({ size: local.size }),
-        // Контрол внутри отдаёт рамку и фон группе.
-        "[&>[data-slot=input]]:h-full [&>[data-slot=input]]:border-0 [&>[data-slot=input]]:bg-transparent",
-        "[&>[data-slot=input]]:focus-visible:border-0",
+        // Контрол внутри отдаёт рамку, фон и кольцо фокуса группе и занимает
+        // всё место между аддонами.
+        "[&>[data-slot=input]]:h-full [&>[data-slot=input]]:flex-1",
+        "[&>[data-slot=input]]:border-0 [&>[data-slot=input]]:bg-transparent",
+        "[&>[data-slot=input]]:focus-visible:border-0 [&>[data-slot=input]]:focus-visible:outline-hidden",
         local.class,
       )}
       {...rest}
@@ -86,8 +93,11 @@ export function InputGroupAddon(props: InputGroupAddonProps) {
       data-slot="input-group-addon"
       data-align={local.align ?? "start"}
       class={cn(
-        "flex shrink-0 items-center gap-2 px-3 text-muted-foreground [&_svg]:size-4",
-        isEnd() ? "order-last" : undefined,
+        // `self-stretch` растягивает аддон на высоту группы: без него
+        // разделитель (`divider`) рисовался бы короткой чёрточкой по центру.
+        "flex shrink-0 items-center gap-2 self-stretch px-3 text-muted-foreground",
+        "[&_svg:not([class*='size-'])]:size-4",
+        isEnd() ? "order-last" : "order-first",
         local.divider && (isEnd() ? "border-l border-border" : "border-r border-border"),
         local.class,
       )}

@@ -148,7 +148,9 @@ export function CheckboxControl(props: CheckboxControlProps) {
       data-slot="checkbox-control"
       data-state={control?.state()}
       class={cn(
-        "size-4 shrink-0 rounded-xs border border-input bg-card",
+        // Радиус контрола — 4px (`rounded-md`), как у `input` и `button`;
+        // 2px в теме оставлены плашкам и тегам.
+        "size-4 shrink-0 rounded-md border border-input bg-card",
         "grid place-content-center transition-colors duration-base ease-out",
         "hover:border-border-hover",
         // Кольцо фокуса носит скрытый `<input>`, поэтому подсвечиваем коробку.

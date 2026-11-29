@@ -33,6 +33,8 @@ export type PaginationProps = Omit<
     navigation?: string;
     previous?: string;
     next?: string;
+    /** Скрытая подпись у многоточия. */
+    ellipsis?: string;
   };
 };
 
@@ -40,6 +42,10 @@ export type PaginationProps = Omit<
  * Постраничная навигация. Разметку и усечение диапазона многоточием считает
  * Kobalte, оформление — кита: `<nav aria-label="Пагинация">`, текущая
  * страница помечена `aria-current="page"`.
+ *
+ * Корень задаёт вид своему `<ul>` потомку: Kobalte строит список сам, а
+ * маркеры и отступы списка в текстовом контейнере (`.prose`) дали бы точки
+ * слева от номеров — они гасятся здесь, а не в разметке потребителя.
  *
  * @example
  * ```tsx
@@ -57,7 +63,9 @@ export function Pagination(props: PaginationProps) {
       class={cn(
         // Kobalte оборачивает содержимое в <ul>, поэтому строку собираем
         // селектором по прямому потомку.
-        "flex justify-center [&>ul]:flex [&>ul]:flex-wrap [&>ul]:items-center [&>ul]:gap-1",
+        "flex justify-center",
+        "[&>ul]:m-0 [&>ul]:flex [&>ul]:list-none [&>ul]:flex-wrap [&>ul]:items-center [&>ul]:gap-1 [&>ul]:p-0",
+        "[&>ul>li]:m-0 [&>ul>li]:list-none",
         local.class,
       )}
       itemComponent={(item) => (
@@ -65,7 +73,7 @@ export function Pagination(props: PaginationProps) {
           {item.page}
         </PaginationItem>
       )}
-      ellipsisComponent={() => <PaginationEllipsis />}
+      ellipsisComponent={() => <PaginationEllipsis label={local.labels?.ellipsis} />}
       {...rest}
     >
       <Show
@@ -114,7 +122,7 @@ export function PaginationPrevious(
       class={cn(pageButtonClass, "w-auto gap-1 px-2.5", local.class)}
       {...rest}
     >
-      <ChevronLeft class="size-4" aria-hidden="true" />
+      <ChevronLeft class="size-4 shrink-0" aria-hidden="true" />
       <Show when={local.children} fallback="Назад">
         {local.children}
       </Show>
@@ -136,16 +144,19 @@ export function PaginationNext(
       <Show when={local.children} fallback="Вперёд">
         {local.children}
       </Show>
-      <ChevronRight class="size-4" aria-hidden="true" />
+      <ChevronRight class="size-4 shrink-0" aria-hidden="true" />
     </KobaltePagination.Next>
   );
 }
 
+export type PaginationEllipsisProps = ComponentProps<typeof KobaltePagination.Ellipsis> & {
+  /** Скрытая подпись для скринридера. */
+  label?: string;
+};
+
 /** Многоточие вместо пропущенного диапазона. */
-export function PaginationEllipsis(
-  props: ComponentProps<typeof KobaltePagination.Ellipsis>,
-) {
-  const [local, rest] = splitProps(props, ["class"]);
+export function PaginationEllipsis(props: PaginationEllipsisProps) {
+  const [local, rest] = splitProps(props, ["class", "label"]);
   return (
     <KobaltePagination.Ellipsis
       data-slot="pagination-ellipsis"
@@ -156,7 +167,7 @@ export function PaginationEllipsis(
       {...rest}
     >
       <MoreHorizontal class="size-4" aria-hidden="true" />
-      <span class="sr-only">Пропущенные страницы</span>
+      <span class="sr-only">{local.label ?? "Пропущенные страницы"}</span>
     </KobaltePagination.Ellipsis>
   );
 }

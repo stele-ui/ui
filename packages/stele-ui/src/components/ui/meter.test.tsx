@@ -12,11 +12,12 @@ describe("Meter", () => {
     expect(meter).toHaveAttribute("aria-valuenow", "92");
     expect(meter).toHaveAttribute("aria-valuemin", "0");
     expect(meter).toHaveAttribute("aria-valuemax", "100");
-    expect(meter).toHaveAttribute("aria-valuetext", "92 % — отклонение");
+    // Единица приклеена неразрывным пробелом: «92 %» не должно разрываться.
+    expect(meter).toHaveAttribute("aria-valuetext", "92\u00A0% — отклонение");
     expect(meter).toHaveAttribute("data-state", "poor");
 
     // Смысл несут три носителя: значение, слово статуса и иконка.
-    expect(screen.getByText("92 %")).toHaveAttribute("data-slot", "meter-value");
+    expect(container.querySelector("[data-slot=meter-value]")?.textContent).toBe("92\u00A0%");
     expect(screen.getByText("отклонение")).toHaveAttribute("data-slot", "meter-status-label");
     expect(container.querySelector("[data-slot=meter-status] svg")).not.toBeNull();
 
@@ -50,6 +51,14 @@ describe("Meter", () => {
       "optimum",
     );
     expect(screen.getByText("норма")).toBeInTheDocument();
+  });
+
+  it("держит статус без отступов абзаца — типографика страницы его не сдвигает", () => {
+    const { container } = render(() => <Meter label="Загрузка диска" unit="%" value={92} />);
+
+    // Статус — это `<p>`: без `m-0` он ловит `margin-block` из prose-стилей
+    // страницы-хозяина и отрывается от полосы.
+    expect(container.querySelector("[data-slot=meter-status]")?.className).toContain("m-0");
   });
 
   it("позволяет скрыть иконку статуса, оставив текст", () => {

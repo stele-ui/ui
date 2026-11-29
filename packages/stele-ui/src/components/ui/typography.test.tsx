@@ -69,4 +69,64 @@ describe("Typography", () => {
     expect(typography.className).toContain("custom");
     expect(typography).toHaveAttribute("aria-label", "Описание компонента");
   });
+
+  it("держит ступени заголовков h1–h6 без спуска ниже 14px", () => {
+    render(() => (
+      <Typography data-testid="typography">
+        <h1>Первый</h1>
+        <h2>Второй</h2>
+        <h3>Третий</h3>
+        <h4>Четвёртый</h4>
+        <h5>Пятый</h5>
+        <h6>Шестой</h6>
+      </Typography>
+    ));
+
+    const className = screen.getByTestId("typography").className;
+    expect(className).toContain("[&_h1]:text-2xl");
+    expect(className).toContain("[&_h2]:text-xl");
+    expect(className).toContain("[&_h3]:text-h3");
+    // Ниже третьего уровня кегль не растёт: h4–h6 остаются 14px.
+    expect(className).toContain("[&_h4]:text-sm");
+    expect(className).toContain("[&_h5]:text-sm");
+    expect(className).toContain("[&_h6]:text-sm");
+    expect(className).toContain("[&_h6]:text-muted-foreground");
+  });
+
+  it("не отбивает первый блок сверху и держит шаг 20px между блоками", () => {
+    render(() => <Typography data-testid="typography" />);
+
+    const className = screen.getByTestId("typography").className;
+    expect(className).toContain("[&>*:first-child]:mt-0");
+    expect(className).toContain("[&>*+*]:mt-5");
+    // После заголовка текст стоит ближе, чем блоки друг к другу.
+    expect(className).toContain(
+      "[&_:is(h1,h2,h3,h4,h5,h6)+:is(p,ul,ol,blockquote,pre,table,figure)]:mt-2.5",
+    );
+  });
+
+  it("даёт вложенному списку свой отступ и прокрутку блоку кода", () => {
+    render(() => (
+      <Typography data-testid="typography">
+        <ul>
+          <li>
+            Внешний пункт
+            <ul>
+              <li>Вложенный пункт</li>
+            </ul>
+          </li>
+        </ul>
+        <pre>
+          <code>const value = 1;</code>
+        </pre>
+      </Typography>
+    ));
+
+    const className = screen.getByTestId("typography").className;
+    expect(className).toContain("[&_li>ul]:ps-[22px]");
+    expect(className).toContain("[&_pre]:overflow-x-auto");
+    // Длинный инлайновый код переносится, а не растягивает страницу.
+    expect(className).toContain("break-words");
+    expect(className).not.toContain("[&_code]:whitespace-nowrap");
+  });
 });

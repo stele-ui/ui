@@ -22,6 +22,28 @@ describe("Skeleton", () => {
     expect(lines[2]?.className).toContain("w-2/3");
   });
 
+  it("держит строку текста высотой в строку 14px/20px — вёрстка не прыгает", () => {
+    const { container } = render(() => <Skeleton variant="text" lines={3} />);
+
+    const lines = [...container.querySelectorAll("[data-slot=skeleton-line]")];
+    // h-5 = 20px: ровно столько занимает строка текста `text-sm`, и колонка
+    // строк не добавляет отступов между ними.
+    expect(lines).toHaveLength(3);
+    for (const line of lines) expect(line.className).toContain("h-5");
+    expect(container.querySelector("[data-slot=skeleton]")?.className).not.toContain("gap-");
+
+    const bar = container.querySelector("[data-slot=skeleton-bar]");
+    expect(bar?.className).toContain("h-3");
+    expect(bar?.className).toContain("bg-muted");
+    expect(bar?.className).toContain("animate-pulse");
+  });
+
+  it("одна строка текста — тот же слот высотой в строку", () => {
+    const { container } = render(() => <Skeleton variant="text" />);
+
+    expect(container.querySelectorAll("[data-slot=skeleton-line]")).toHaveLength(1);
+  });
+
   it("рисует круг под аватар", () => {
     const { container } = render(() => <Skeleton variant="circle" />);
 

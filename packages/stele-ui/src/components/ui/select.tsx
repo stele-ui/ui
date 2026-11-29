@@ -15,6 +15,7 @@ import {
   type SelectValueProps as KobalteSelectValueProps,
 } from "@kobalte/core/select";
 import { Check, ChevronDown } from "lucide-solid";
+import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { mergeDescribedBy, mergeLabelledBy, useField } from "./field";
 import { controlSurface, listItemSurface, popoverSurface } from "../../lib/surfaces";
@@ -96,9 +97,29 @@ export function Select<Option, OptGroup = never>(props: SelectProps<Option, OptG
 export type SelectTriggerProps = PolymorphicProps<
   "button",
   KobalteSelectTriggerProps<"button">
-> & {
-  class?: string;
-};
+> &
+  VariantProps<typeof selectTriggerVariants> & {
+    class?: string;
+  };
+
+/**
+ * Размеры триггера — та же шкала, что у `Input`: 28 / 36 / 44px. Держим её
+ * здесь, а не в `lib/surfaces.ts`: поверхность контрола общая с `date-picker`,
+ * а высота триггера — только его.
+ */
+export const selectTriggerVariants = cva(
+  "flex items-center justify-between gap-2 text-left",
+  {
+    variants: {
+      size: {
+        sm: "h-control-sm px-2.5",
+        md: "h-control-md px-3",
+        lg: "h-control-lg px-3.5",
+      },
+    },
+    defaultVariants: { size: "md" },
+  },
+);
 
 /**
  * Триггер списка — кнопка с ролью `button` и `aria-haspopup="listbox"`.
@@ -109,6 +130,7 @@ export function SelectTrigger(props: SelectTriggerProps) {
   const field = useField();
   const [local, rest] = splitProps(props, [
     "class",
+    "size",
     "id",
     "disabled",
     "aria-invalid",
@@ -127,11 +149,7 @@ export function SelectTrigger(props: SelectTriggerProps) {
       // доступного имени: скринридер читает только выбранное значение.
       aria-labelledby={mergeLabelledBy(local["aria-labelledby"], field)}
       aria-describedby={mergeDescribedBy(local["aria-describedby"], field)}
-      class={cn(
-        controlSurface,
-        "flex h-control-md items-center justify-between gap-2 px-3 text-left",
-        local.class,
-      )}
+      class={cn(controlSurface, selectTriggerVariants({ size: local.size }), local.class)}
       {...rest}
     />
   );
@@ -237,14 +255,25 @@ export type SelectListboxProps = Omit<ComponentProps<"ul">, "children"> & {
 
 /**
  * Список пунктов: `<ul role="listbox">`. Пункты приходят из `itemComponent`
- * корня, поэтому детей у него нет. Кольцо фокуса не гасим: при открытии фокус
- * встаёт на сам список, и это единственный видимый признак фокуса для
- * клавиатуры.
+ * корня, поэтому детей у него нет.
+ *
+ * Кольцо фокуса здесь гасим сознательно. Kobalte при открытии переносит
+ * настоящий фокус на сам список, и общее правило темы (`:focus-visible`)
+ * рисовало вокруг поповера второй кадр 2px цветом `--ring` — в светлой теме
+ * чёрный, в тёмной белый. Признак фокуса для клавиатуры остаётся: активный
+ * пункт подсвечен через `data-highlighted` (см. `listItemSurface`), ровно как
+ * в меню кита.
  */
 export function SelectListbox(props: SelectListboxProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
-  return <KobalteSelect.Listbox data-slot="select-listbox" class={cn(local.class)} {...rest} />;
+  return (
+    <KobalteSelect.Listbox
+      data-slot="select-listbox"
+      class={cn("outline-none", local.class)}
+      {...rest}
+    />
+  );
 }
 
 export type SelectSectionProps = PolymorphicProps<"li", KobalteSelectSectionProps<"li">> & {

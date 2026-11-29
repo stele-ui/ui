@@ -85,6 +85,42 @@ describe("Breadcrumb", () => {
     expect(screen.getByTestId("separator")).toHaveAttribute("aria-hidden", "true");
   });
 
+  it("переносит длинную цепочку, а не выезжает за контейнер", () => {
+    render(() => (
+      <Breadcrumb>
+        <BreadcrumbList data-testid="list">
+          <BreadcrumbItem data-testid="item">
+            <BreadcrumbLink href="/docs/components/navigation/breadcrumb">
+              breadcrumb-with-a-very-long-name
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
+    ));
+
+    // Перенос — это три класса: список переносится, пункт сжимается,
+    // текст рвётся по буквам. Без любого из них одно длинное слово
+    // выталкивает всю цепочку за контейнер.
+    expect(screen.getByTestId("list").className).toContain("flex-wrap");
+    expect(screen.getByTestId("item").className).toContain("min-w-0");
+    expect(screen.getByRole("link").className).toContain("wrap-anywhere");
+  });
+
+  it("даёт многоточию свою подпись для другой локали", () => {
+    render(() => (
+      <Breadcrumb>
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbEllipsis label="More pages" />
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
+    ));
+
+    expect(screen.getByText("More pages")).toBeInTheDocument();
+    expect(screen.queryByText("Пропущенные пункты")).not.toBeInTheDocument();
+  });
+
   it("позволяет переопределить класс снаружи и пробрасывает атрибуты", () => {
     render(() => (
       <Breadcrumb class="custom" data-testid="breadcrumb">

@@ -74,8 +74,10 @@ export function TableRow(props: ComponentProps<"tr">) {
 }
 
 /**
- * Ячейка шапки. `sticky top-header` держит её под шапкой сайта (56px,
- * токен `--spacing-header`); потребитель может переопределить отступ классом `top-*`.
+ * Ячейка шапки. `sticky top-(--spacing-header)` держит её под шапкой сайта
+ * (56px, токен `--spacing-header`); потребитель может переопределить отступ
+ * классом `top-*` — утилита записана через `var()` специально, чтобы
+ * `tailwind-merge` видел конфликт и `top-0` действительно побеждал.
  */
 export function TableHead(props: ComponentProps<"th">) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -84,7 +86,7 @@ export function TableHead(props: ComponentProps<"th">) {
     <th
       data-slot="table-head"
       class={cn(
-        "label-mono sticky top-header z-(--z-sticky) h-control-lg border-y border-border bg-surface px-3",
+        "label-mono sticky top-[var(--spacing-header)] z-(--z-sticky) h-control-lg border-y border-border bg-surface px-3",
         "text-left align-middle whitespace-nowrap",
         local.class,
       )}

@@ -36,8 +36,12 @@ export const buttonVariants = cva(
         sm: "h-control-sm px-3 text-xs",
         md: "h-control-md px-4",
         lg: "h-control-lg px-5",
-        /** Квадратная кнопка только под иконку: 32×32. */
-        icon: "size-icon-btn p-0",
+        /**
+         * Квадратная кнопка только под иконку. Высота совпадает с `md`, а не с
+         * `size-icon-btn` (32px): иконочная кнопка стоит в одном ряду с
+         * обычными, и ряд обязан быть одной высоты.
+         */
+        icon: "size-control-md p-0",
         "icon-sm": "size-control-sm p-0",
         "icon-lg": "size-control-lg p-0",
       },

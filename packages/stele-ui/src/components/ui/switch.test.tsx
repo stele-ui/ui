@@ -192,4 +192,19 @@ describe("Switch", () => {
     expect(describedBy.split(" ")).toContain(screen.getByRole("alert").id);
     expect(screen.getByText("Автозапуск")).toHaveAttribute("for", control.id);
   });
+
+  it("красит бегунок токенами, а не фиксированным светлым кругом", () => {
+    render(() => (
+      <Switch defaultChecked aria-label="Уведомления">
+        <SwitchControl />
+      </Switch>
+    ));
+
+    const thumb = document.querySelector('[data-slot="switch-thumb"]');
+    // Пара `--foreground` / `--primary-foreground` переворачивается вместе с
+    // темой: `bg-card` в тёмной теме сливался с выключенным треком.
+    expect(thumb?.className).toContain("bg-foreground");
+    expect(thumb?.className).toContain("data-[checked]:bg-primary-foreground");
+    expect(thumb?.className).not.toContain("bg-card");
+  });
 });
