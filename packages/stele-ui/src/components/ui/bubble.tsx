@@ -1,0 +1,136 @@
+import { Show, splitProps, type ComponentProps, type JSX } from "solid-js";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "../../lib/cn";
+import { useMessage, type MessageRole } from "./message";
+
+/**
+ * Поверхность пузыря. Хвостик не рисуется: кит прямоугольный, роль реплики
+ * читается ступенью серого и положением в ленте, а не формой облачка.
+ */
+export const bubbleVariants = cva(
+  [
+    "flex w-fit max-w-full min-w-0 flex-col gap-1.5 rounded-md px-3 py-2 text-sm",
+    // Длинные слова и код не должны растягивать ленту по горизонтали.
+    "break-words [&_pre]:overflow-x-auto",
+  ].join(" "),
+  {
+    variants: {
+      variant: {
+        /** Ответ модели: карточка с hairline-границей. */
+        outline: "border border-border bg-card text-card-foreground",
+        /** Реплика пользователя: плашка-тег. */
+        filled: "border border-transparent bg-tag text-tag-foreground",
+        /** Служебная вставка: без фона, приглушённым текстом. */
+        ghost: "border border-transparent bg-transparent text-muted-foreground",
+      },
+    },
+    defaultVariants: { variant: "outline" },
+  },
+);
+
+export type BubbleVariant = "outline" | "filled" | "ghost";
+
+/** Роль сообщения задаёт поверхность пузыря по умолчанию. */
+const ROLE_VARIANT: Record<MessageRole, BubbleVariant> = {
+  user: "filled",
+  assistant: "outline",
+  system: "ghost",
+};
+
+export type BubbleProps = ComponentProps<"div"> &
+  VariantProps<typeof bubbleVariants> & { class?: string };
+
+/**
+ * Пузырь реплики внутри `Message`. Вне сообщения берёт вариант `outline`.
+ *
+ * @example
+ * ```tsx
+ * <Bubble variant="filled">Собери отчёт за квартал</Bubble>
+ * ```
+ */
+export function Bubble(props: BubbleProps) {
+  const [local, rest] = splitProps(props, ["class", "variant"]);
+  const message = useMessage();
+  const variant = () => local.variant ?? ROLE_VARIANT[message.role()];
+
+  return (
+    <div
+      data-slot="bubble"
+      data-variant={variant()}
+      class={cn(bubbleVariants({ variant: variant() }), local.class)}
+      {...rest}
+    />
+  );
+}
+
+/** Текстовая часть пузыря: сохраняет переводы строк, ломает длинные слова. */
+export function BubbleContent(props: ComponentProps<"div">) {
+  const [local, rest] = splitProps(props, ["class"]);
+  return (
+    <div
+      data-slot="bubble-content"
+      class={cn("whitespace-pre-wrap break-words", local.class)}
+      {...rest}
+    />
+  );
+}
+
+/** Полка вложений внутри пузыря: сюда кладутся `Attachment`. */
+export function BubbleAttachments(props: ComponentProps<"div">) {
+  const [local, rest] = splitProps(props, ["class"]);
+  return (
+    <div data-slot="bubble-attachments" class={cn("flex flex-wrap gap-2", local.class)} {...rest} />
+  );
+}
+
+/** Полка реакций под текстом пузыря. */
+export function BubbleReactions(props: ComponentProps<"div">) {
+  const [local, rest] = splitProps(props, ["class", "aria-label"]);
+  return (
+    <div
+      data-slot="bubble-reactions"
+      role="group"
+      aria-label={local["aria-label"] ?? "Реакции"}
+      class={cn("flex flex-wrap items-center gap-1", local.class)}
+      {...rest}
+    />
+  );
+}
+
+export type BubbleReactionProps = Omit<ComponentProps<"button">, "aria-label"> & {
+  /** Эмодзи или иконка реакции. */
+  icon: JSX.Element;
+  /** Сколько раз поставили реакцию. */
+  count?: number;
+  /** Доступное имя: эмодзи скринридер не читает. */
+  "aria-label": string;
+  /** Выбрана ли реакция текущим пользователем. */
+  pressed?: boolean;
+};
+
+/** Кнопка реакции: эмодзи и счётчик. Состояние отдаётся через `aria-pressed`. */
+export function BubbleReaction(props: BubbleReactionProps) {
+  const [local, rest] = splitProps(props, ["class", "icon", "count", "aria-label", "pressed"]);
+  return (
+    <button
+      data-slot="bubble-reaction"
+      type="button"
+      aria-label={local["aria-label"]}
+      aria-pressed={local.pressed ?? false}
+      class={cn(
+        "inline-flex h-control-sm items-center gap-1 rounded-xs border border-border bg-card px-1.5 text-sm",
+        "transition-colors duration-fast ease-out hover:border-border-hover hover:bg-tag",
+        "aria-pressed:border-border-hover aria-pressed:bg-tag",
+        local.class,
+      )}
+      {...rest}
+    >
+      <span aria-hidden="true" class="[&_svg]:size-4">
+        {local.icon}
+      </span>
+      <Show when={local.count !== undefined}>
+        <span class="mono text-muted-foreground">{local.count}</span>
+      </Show>
+    </button>
+  );
+}

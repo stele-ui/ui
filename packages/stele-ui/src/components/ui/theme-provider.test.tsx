@@ -1,0 +1,136 @@
+import { render, screen } from "@solidjs/testing-library";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { ThemeProvider, ThemeToggle, useTheme } from "./theme-provider";
+
+/** Потребитель контекста: показывает тему и даёт кнопки для переключения. */
+function ThemeProbe() {
+  const theme = useTheme();
+  return (
+    <div>
+      <span data-testid="theme">{theme.theme()}</span>
+      <span data-testid="resolved">{theme.resolvedTheme()}</span>
+      <button type="button" onClick={() => theme.setTheme("dark")}>
+        Тёмная
+      </button>
+      <button type="button" onClick={() => theme.toggle()}>
+        Переключить
+      </button>
+    </div>
+  );
+}
+
+beforeEach(() => {
+  document.documentElement.classList.remove("dark");
+  localStorage.clear();
+});
+
+afterEach(() => {
+  document.documentElement.classList.remove("dark");
+  localStorage.clear();
+});
+
+describe("ThemeProvider", () => {
+  it("по умолчанию следует системной теме", () => {
+    render(() => (
+      <ThemeProvider>
+        <ThemeProbe />
+      </ThemeProvider>
+    ));
+
+    expect(screen.getByTestId("theme")).toHaveTextContent("system");
+    expect(screen.getByTestId("resolved")).toHaveTextContent("light");
+  });
+
+  it("ставит класс dark на html и сохраняет выбор", () => {
+    render(() => (
+      <ThemeProvider>
+        <ThemeProbe />
+      </ThemeProvider>
+    ));
+
+    screen.getByRole("button", { name: "Тёмная" }).click();
+
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(localStorage.getItem("stele-theme")).toBe("dark");
+    expect(screen.getByTestId("resolved")).toHaveTextContent("dark");
+  });
+
+  it("переключает тему туда и обратно", () => {
+    render(() => (
+      <ThemeProvider>
+        <ThemeProbe />
+      </ThemeProvider>
+    ));
+
+    screen.getByRole("button", { name: "Переключить" }).click();
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+
+    screen.getByRole("button", { name: "Переключить" }).click();
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
+    expect(localStorage.getItem("stele-theme")).toBe("light");
+  });
+
+  it("отдаёт значение из localStorage при загрузке", () => {
+    localStorage.setItem("stele-theme", "dark");
+
+    render(() => (
+      <ThemeProvider>
+        <ThemeProbe />
+      </ThemeProvider>
+    ));
+
+    expect(screen.getByTestId("theme")).toHaveTextContent("dark");
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+  });
+
+  it("рендерит инлайн-скрипт до отрисовки", () => {
+    render(() => (
+      <ThemeProvider storageKey="custom-theme">
+        <span>Контент</span>
+      </ThemeProvider>
+    ));
+
+    const script = document.querySelector("script")!;
+    expect(script.textContent).toContain("custom-theme");
+    expect(script.textContent).toContain("prefers-color-scheme: dark");
+    expect(script.textContent).toContain("--background");
+  });
+
+  it("не перезаписывает theme-color пустым значением", () => {
+    const meta = document.createElement("meta");
+    meta.setAttribute("name", "theme-color");
+    meta.setAttribute("content", "#f5f5f7");
+    document.head.appendChild(meta);
+
+    render(() => (
+      <ThemeProvider>
+        <ThemeProbe />
+      </ThemeProvider>
+    ));
+    screen.getByRole("button", { name: "Тёмная" }).click();
+
+    // jsdom не применяет theme.css, поэтому вычисленный токен пуст —
+    // и провайдер обязан оставить прежнее значение, а не записать "".
+    expect(meta.getAttribute("content")).toBe("#f5f5f7");
+    meta.remove();
+  });
+
+  it("ThemeToggle переключает тему и объявляет состояние", () => {
+    render(() => (
+      <ThemeProvider>
+        <ThemeToggle />
+      </ThemeProvider>
+    ));
+
+    const toggle = screen.getByRole("button", { name: "Включить тёмную тему" });
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+
+    toggle.click();
+
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(screen.getByRole("button", { name: "Включить светлую тему" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+});

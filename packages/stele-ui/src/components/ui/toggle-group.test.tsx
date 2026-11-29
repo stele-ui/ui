@@ -1,0 +1,98 @@
+import { fireEvent, render, screen } from "@solidjs/testing-library";
+import { describe, expect, it, vi } from "vitest";
+import { ToggleGroup, ToggleGroupItem, ToggleGroupSeparator } from "./toggle-group";
+
+describe("ToggleGroup", () => {
+  it("рендерит группу с ролью group и доступным именем", () => {
+    render(() => (
+      <ToggleGroup aria-label="Начертание">
+        <ToggleGroupItem value="bold">Ж</ToggleGroupItem>
+        <ToggleGroupItem value="italic">К</ToggleGroupItem>
+      </ToggleGroup>
+    ));
+
+    const group = screen.getByRole("group", { name: "Начертание" });
+    expect(group).toHaveAttribute("data-slot", "toggle-group");
+    expect(group).toHaveAttribute("data-orientation", "horizontal");
+    expect(screen.getByRole("button", { name: "Ж" })).toHaveAttribute("data-state", "off");
+  });
+
+  it("переключает один пункт и снимает выделение с предыдущего", () => {
+    const onChange = vi.fn();
+    render(() => (
+      <ToggleGroup defaultValue="bold" onChange={onChange}>
+        <ToggleGroupItem value="bold">Ж</ToggleGroupItem>
+        <ToggleGroupItem value="italic">К</ToggleGroupItem>
+      </ToggleGroup>
+    ));
+
+    const bold = screen.getByRole("button", { name: "Ж" });
+    const italic = screen.getByRole("button", { name: "К" });
+    expect(bold).toHaveAttribute("data-state", "on");
+
+    fireEvent.click(italic);
+
+    expect(onChange).toHaveBeenLastCalledWith("italic");
+    expect(italic).toHaveAttribute("data-state", "on");
+    expect(italic).toHaveAttribute("aria-pressed", "true");
+    expect(bold).toHaveAttribute("data-state", "off");
+  });
+
+  it("поддерживает множественный выбор", () => {
+    const onChange = vi.fn();
+    render(() => (
+      <ToggleGroup multiple defaultValue={["bold"]} onChange={onChange}>
+        <ToggleGroupItem value="bold">Ж</ToggleGroupItem>
+        <ToggleGroupItem value="italic">К</ToggleGroupItem>
+      </ToggleGroup>
+    ));
+
+    const bold = screen.getByRole("button", { name: "Ж" });
+    const italic = screen.getByRole("button", { name: "К" });
+    expect(bold).toHaveAttribute("data-state", "on");
+
+    fireEvent.click(italic);
+
+    expect(onChange).toHaveBeenLastCalledWith(["bold", "italic"]);
+    expect(italic).toHaveAttribute("data-state", "on");
+  });
+
+  it("склеивает пункты общими границами", () => {
+    render(() => (
+      <ToggleGroup aria-label="Выравнивание" class="custom-class" data-testid="group">
+        <ToggleGroupItem value="left">Л</ToggleGroupItem>
+        <ToggleGroupItem value="center">Ц</ToggleGroupItem>
+      </ToggleGroup>
+    ));
+
+    const group = screen.getByTestId("group");
+    expect(group.className).toContain("custom-class");
+    expect(screen.getByRole("button", { name: "Л" }).className).toContain("-ml-px");
+  });
+
+  it("рисует разделитель между блоками", () => {
+    render(() => (
+      <ToggleGroup aria-label="Формат">
+        <ToggleGroupItem value="bold">Ж</ToggleGroupItem>
+        <ToggleGroupSeparator />
+        <ToggleGroupItem value="code">Код</ToggleGroupItem>
+      </ToggleGroup>
+    ));
+
+    expect(screen.getByRole("separator")).toHaveAttribute("data-slot", "toggle-group-separator");
+  });
+
+  it("блокирует всю группу", () => {
+    const onChange = vi.fn();
+    render(() => (
+      <ToggleGroup aria-label="Формат" disabled onChange={onChange}>
+        <ToggleGroupItem value="bold">Ж</ToggleGroupItem>
+      </ToggleGroup>
+    ));
+
+    const item = screen.getByRole("button", { name: "Ж" });
+    expect(item).toBeDisabled();
+    fireEvent.click(item);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+});

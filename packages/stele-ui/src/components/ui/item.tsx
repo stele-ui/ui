@@ -1,0 +1,159 @@
+import { splitProps, type ComponentProps } from "solid-js";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "../../lib/cn";
+
+/**
+ * Строка списка. `relative` в базовых классах — не декор: на нём держится
+ * «растянутая ссылка» (`after:absolute after:inset-0`), которой потребитель
+ * делает строку кликабельной, не превращая её в `<div onClick>`.
+ */
+export const itemVariants = cva(
+  [
+    "relative flex items-center gap-3 rounded-md border border-transparent px-3 py-2.5",
+    "text-sm text-foreground transition-colors duration-base ease-out",
+  ].join(" "),
+  {
+    variants: {
+      variant: {
+        default: "",
+        /** Подложка --surface: строка «шапки» списка или закреплённая запись. */
+        muted: "bg-surface",
+        /** Строка с hairline-границей — когда список без разделителей. */
+        bordered: "border-border bg-card",
+      },
+      /** Подсветка наведения; выключена у статичных строк, чтобы не мигали. */
+      interactive: {
+        true: "hover:bg-accent focus-within:bg-accent",
+        false: "",
+      },
+      selected: {
+        true: "bg-accent text-accent-foreground",
+        false: "",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      interactive: false,
+      selected: false,
+    },
+  },
+);
+
+export type ItemProps = ComponentProps<"li"> &
+  VariantProps<typeof itemVariants> & {
+    /** Выбранная строка: подсветка `bg-accent` и `data-state="selected"`. */
+    selected?: boolean;
+    disabled?: boolean;
+  };
+
+/**
+ * Строка списка со слотами `start` / `content` / `end`.
+ *
+ * @example
+ * ```tsx
+ * <ItemGroup>
+ *   <Item selected>
+ *     <ItemStart><FileText aria-hidden="true" /></ItemStart>
+ *     <ItemContent>
+ *       <ItemTitle>Контракт</ItemTitle>
+ *       <ItemDescription>Обновлён сегодня</ItemDescription>
+ *     </ItemContent>
+ *     <ItemEnd>12 КБ</ItemEnd>
+ *   </Item>
+ * </ItemGroup>
+ * ```
+ */
+export function Item(props: ItemProps) {
+  const [local, rest] = splitProps(props, ["class", "variant", "interactive", "selected", "disabled"]);
+
+  return (
+    <li
+      data-slot="item"
+      data-state={local.selected ? "selected" : undefined}
+      data-disabled={local.disabled ? "" : undefined}
+      aria-disabled={local.disabled ? "true" : undefined}
+      class={cn(
+        itemVariants({
+          variant: local.variant,
+          interactive: local.interactive,
+          selected: local.selected,
+        }),
+        local.disabled && "pointer-events-none opacity-50",
+        local.class,
+      )}
+      {...rest}
+    />
+  );
+}
+
+/** Обёртка списка: убирает маркеры и задаёт шаг между строками. */
+export function ItemGroup(props: ComponentProps<"ul">) {
+  const [local, rest] = splitProps(props, ["class"]);
+  return (
+    <ul
+      data-slot="item-group"
+      class={cn("flex list-none flex-col gap-0.5 p-0", local.class)}
+      {...rest}
+    />
+  );
+}
+
+/** Слот начала строки: иконка, аватар, чекбокс. */
+export function ItemStart(props: ComponentProps<"div">) {
+  const [local, rest] = splitProps(props, ["class"]);
+  return (
+    <div
+      data-slot="item-start"
+      class={cn("flex shrink-0 items-center text-muted-foreground", local.class)}
+      {...rest}
+    />
+  );
+}
+
+/** Содержимое строки: заголовок, описание, метаданные. */
+export function ItemContent(props: ComponentProps<"div">) {
+  const [local, rest] = splitProps(props, ["class"]);
+  return (
+    <div
+      data-slot="item-content"
+      class={cn("flex min-w-0 flex-1 flex-col gap-0.5", local.class)}
+      {...rest}
+    />
+  );
+}
+
+/** Заголовок строки. */
+export function ItemTitle(props: ComponentProps<"div">) {
+  const [local, rest] = splitProps(props, ["class"]);
+  return (
+    <div
+      data-slot="item-title"
+      class={cn("truncate text-sm font-bold tracking-[0.01em] text-foreground", local.class)}
+      {...rest}
+    />
+  );
+}
+
+/** Второстепенная строка под заголовком. */
+export function ItemDescription(props: ComponentProps<"div">) {
+  const [local, rest] = splitProps(props, ["class"]);
+  return (
+    <div
+      data-slot="item-description"
+      class={cn("clamp-2 text-sm text-muted-foreground", local.class)}
+      {...rest}
+    />
+  );
+}
+
+/** Слот конца строки: цена, дата, действие. */
+export function ItemEnd(props: ComponentProps<"div">) {
+  const [local, rest] = splitProps(props, ["class"]);
+  return (
+    <div
+      data-slot="item-end"
+      class={cn("ms-auto flex shrink-0 items-center gap-2 text-muted-foreground", local.class)}
+      {...rest}
+    />
+  );
+}

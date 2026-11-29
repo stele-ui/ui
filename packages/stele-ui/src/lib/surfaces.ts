@@ -46,3 +46,26 @@ export const listItemSurface = [
   "data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground",
   "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
 ].join(" ");
+
+/**
+ * Панель меню: `dropdown-menu`, `context-menu` и `menubar` обязаны выглядеть
+ * одинаково — это одно и то же меню, открытое разными способами.
+ *
+ * Открытие анимируется только прозрачностью: закрытие Kobalte размонтирует
+ * узел сразу, поэтому exit-анимации здесь нет by design (см. `starting:` —
+ * это `@starting-style`, вход без участия JS).
+ */
+export const menuContentSurface = [
+  "z-(--z-popover) min-w-44 overflow-hidden rounded-lg border border-border bg-popover p-1",
+  "text-popover-foreground shadow-popover outline-none",
+  "transition-opacity duration-fast starting:opacity-0",
+].join(" ");
+
+/** Пункт меню: основа для обычных, чекбокс-, радио-пунктов и подменю. */
+export const menuItemSurface = [
+  "relative flex cursor-default select-none items-center gap-2 rounded-md px-2 py-1.5 text-sm",
+  "outline-none transition-colors duration-fast",
+  "data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground",
+  "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+  "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+].join(" ");

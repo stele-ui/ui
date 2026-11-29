@@ -1,0 +1,161 @@
+import { Show, createSignal, splitProps, type ComponentProps } from "solid-js";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "../../lib/cn";
+
+/** Размеры аватара берутся из шкалы контролов кита: 28 / 36 / 44px. */
+export const avatarSizeVariants = cva("relative inline-flex shrink-0 rounded-md", {
+  variants: {
+    size: {
+      sm: "size-control-sm text-sm",
+      md: "size-control-md text-sm",
+      lg: "size-control-lg text-sm",
+    },
+  },
+  defaultVariants: {
+    size: "md",
+  },
+});
+
+/** Статус дублируется текстом для скринридера: цвет не единственный носитель смысла. */
+const STATUS_CLASS: Record<AvatarStatus, string> = {
+  online: "bg-success",
+  offline: "bg-muted-foreground",
+  busy: "bg-danger",
+  away: "bg-warning",
+};
+
+const STATUS_LABEL: Record<AvatarStatus, string> = {
+  online: "в сети",
+  offline: "не в сети",
+  busy: "занят",
+  away: "отошёл",
+};
+
+export type AvatarStatus = "online" | "offline" | "busy" | "away";
+
+export type AvatarProps = ComponentProps<"span"> &
+  VariantProps<typeof avatarSizeVariants> & {
+    /** Адрес изображения. Не задан — показываются инициалы. */
+    src?: string;
+    /** Имя человека: идёт в `alt` и в доступное имя аватара. */
+    alt?: string;
+    /** Инициалы. По умолчанию собираются из `alt`. */
+    fallback?: string;
+    /** Индикатор статуса в правом нижнем углу. */
+    status?: AvatarStatus;
+    class?: string;
+  };
+
+/** Инициалы из имени: «Анна Петрова» → «АП», «Ada Lovelace» → «AL». */
+function initialsFrom(name: string): string {
+  const letters = name
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => word[0] ?? "")
+    .slice(0, 2)
+    .join("");
+  return letters.toUpperCase();
+}
+
+/**
+ * Аватар: изображение с фолбэком на инициалы и индикатором статуса.
+ *
+ * Корень отвечает за размер и позицию индикатора, внутренняя рамка — за
+ * обрезку изображения по радиусу. Разделение нужно, чтобы индикатор статуса
+ * не срезался `overflow-hidden`.
+ */
+export function Avatar(props: AvatarProps) {
+  const [local, rest] = splitProps(props, [
+    "class",
+    "size",
+    "src",
+    "alt",
+    "fallback",
+    "status",
+  ]);
+  const [failed, setFailed] = createSignal(false);
+
+  const showImage = () => Boolean(local.src) && !failed();
+  const initials = () => local.fallback ?? initialsFrom(local.alt ?? "");
+
+  return (
+    <span
+      data-slot="avatar"
+      class={cn(avatarSizeVariants({ size: local.size }), local.class)}
+      {...rest}
+    >
+      <span
+        data-slot="avatar-frame"
+        class="flex size-full items-center justify-center overflow-hidden rounded-[inherit] border border-border bg-muted font-sans font-semibold text-muted-foreground select-none"
+      >
+        <Show
+          when={showImage()}
+          fallback={
+            <span data-slot="avatar-fallback" aria-hidden="true">
+              {initials()}
+            </span>
+          }
+        >
+          <img
+            data-slot="avatar-image"
+            src={local.src}
+            alt={local.alt ?? ""}
+            class="size-full object-cover"
+            onError={() => setFailed(true)}
+          />
+        </Show>
+      </span>
+      <Show when={local.status}>
+        {(status) => (
+          <span
+            data-slot="avatar-status"
+            data-status={status()}
+            class={cn(
+              "absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full border-2 border-card",
+              STATUS_CLASS[status()],
+            )}
+          >
+            <span class="sr-only">{STATUS_LABEL[status()]}</span>
+          </span>
+        )}
+      </Show>
+    </span>
+  );
+}
+
+/**
+ * Групповое наложение: аватары встают вплотную друг к другу и «прорезают»
+ * соседа кольцом цвета карточки.
+ */
+export function AvatarGroup(props: ComponentProps<"div">) {
+  const [local, rest] = splitProps(props, ["class"]);
+
+  return (
+    <div
+      data-slot="avatar-group"
+      class={cn(
+        "flex items-center -space-x-2",
+        "[&>[data-slot=avatar]]:ring-2 [&>[data-slot=avatar]]:ring-card",
+        local.class,
+      )}
+      {...rest}
+    />
+  );
+}
+
+/** Счётчик скрытых участников группы: `+3`. */
+export function AvatarGroupCount(props: ComponentProps<"span">) {
+  const [local, rest] = splitProps(props, ["class"]);
+
+  return (
+    <span
+      data-slot="avatar-group-count"
+      class={cn(
+        "relative inline-flex size-control-md shrink-0 items-center justify-center rounded-md",
+        "border border-border bg-card font-sans text-sm font-semibold text-muted-foreground",
+        local.class,
+      )}
+      {...rest}
+    />
+  );
+}
