@@ -5,6 +5,12 @@ export type Direction = "ltr" | "rtl";
 
 const DirectionContext = createContext<Accessor<Direction>>();
 
+export type DirectionProviderProps = ComponentProps<"div"> & {
+  /** `ltr` — по умолчанию, `rtl` — арабский и иврит. */
+  dir?: Direction;
+  class?: string;
+};
+
 /**
  * Направление письма. Компоненты кита набираются логическими свойствами
  * (`ms-*` / `me-*`, `text-start`, `border-s`), поэтому достаточно выставить
@@ -22,12 +28,7 @@ const DirectionContext = createContext<Accessor<Direction>>();
  * </DirectionProvider>
  * ```
  */
-export function DirectionProvider(
-  props: ComponentProps<"div"> & {
-    /** `ltr` — по умолчанию, `rtl` — арабский и иврит. */
-    dir?: Direction;
-  },
-) {
+export function DirectionProvider(props: DirectionProviderProps) {
   const [local, rest] = splitProps(props, ["class", "dir"]);
 
   const dir: Accessor<Direction> = () => local.dir ?? "ltr";

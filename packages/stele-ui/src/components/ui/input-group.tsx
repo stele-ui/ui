@@ -16,7 +16,7 @@ export const inputGroupVariants = cva(
     // Ошибка приходит и с самой группы (`invalid`), и от вложенного контрола.
     "data-[invalid]:border-destructive",
     "has-[[aria-invalid=true]]:border-destructive",
-    "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50",
+    "has-[>input:disabled]:cursor-not-allowed has-[>input:disabled]:opacity-50",
   ].join(" "),
   {
     variants: {
@@ -57,6 +57,7 @@ export function InputGroup(props: InputGroupProps) {
 
   return (
     <div
+      id={local.id}
       data-slot="input-group"
       role="group"
       data-invalid={local.invalid ?? field?.invalid() ? "" : undefined}
@@ -68,6 +69,7 @@ export function InputGroup(props: InputGroupProps) {
         // всё место между аддонами.
         "[&>[data-slot=input]]:h-full [&>[data-slot=input]]:flex-1",
         "[&>[data-slot=input]]:border-0 [&>[data-slot=input]]:bg-transparent",
+        "[&>[data-slot=input]]:py-0 [&>[data-slot=input]]:leading-5 [&>[data-slot=input]]:disabled:opacity-100",
         "[&>[data-slot=input]]:focus-visible:border-0 [&>[data-slot=input]]:focus-visible:outline-hidden",
         local.class,
       )}
@@ -78,7 +80,7 @@ export function InputGroup(props: InputGroupProps) {
 
 export type InputGroupAddonProps = ComponentProps<"div"> & {
   align?: "start" | "end";
-  /** Hairline между аддоном и полем. */
+  /** Приглушённый фон и hairline между аддоном и полем. */
   divider?: boolean;
   class?: string;
 };
@@ -96,9 +98,11 @@ export function InputGroupAddon(props: InputGroupAddonProps) {
         // `self-stretch` растягивает аддон на высоту группы: без него
         // разделитель (`divider`) рисовался бы короткой чёрточкой по центру.
         "flex shrink-0 items-center gap-2 self-stretch px-3 text-muted-foreground",
+        "has-[>[data-slot=input-group-button]]:px-0.5",
         "[&_svg:not([class*='size-'])]:size-4",
         isEnd() ? "order-last" : "order-first",
-        local.divider && (isEnd() ? "border-l border-border" : "border-r border-border"),
+        local.divider && "border-border bg-muted",
+        local.divider && (isEnd() ? "rounded-e-sm border-s" : "rounded-s-sm border-e"),
         local.class,
       )}
       {...rest}
@@ -106,14 +110,16 @@ export function InputGroupAddon(props: InputGroupAddonProps) {
   );
 }
 
+export type InputGroupTextProps = ComponentProps<"span"> & { class?: string };
+
 /** Текстовая подпись аддона: «₽», «кг», «https://». */
-export function InputGroupText(props: ComponentProps<"span">) {
+export function InputGroupText(props: InputGroupTextProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (
     <span
       data-slot="input-group-text"
-      class={cn("font-mono text-sm text-muted-foreground select-none", local.class)}
+      class={cn("font-mono text-sm leading-5 text-muted-foreground select-none", local.class)}
       {...rest}
     />
   );
@@ -135,7 +141,7 @@ export function InputGroupButton(props: InputGroupButtonProps) {
       type={local.type ?? "button"}
       class={cn(
         buttonVariants({ variant: local.variant ?? "ghost", size: local.size ?? "sm" }),
-        "shrink-0",
+        "max-h-full shrink-0",
         local.class,
       )}
       {...rest}

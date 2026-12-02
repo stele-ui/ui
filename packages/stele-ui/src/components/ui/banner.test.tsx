@@ -50,6 +50,19 @@ describe("Banner", () => {
     expect(screen.queryByRole("button", { name: "Закрыть объявление" })).toBeNull();
   });
 
+  it("позволяет переопределить подпись кнопки закрытия", () => {
+    render(() => (
+      <Banner label="Announcement" closeLabel="Dismiss announcement">
+        <BannerTitle>Release 0.2</BannerTitle>
+      </Banner>
+    ));
+
+    expect(screen.getByRole("button", { name: "Dismiss announcement" })).toHaveAttribute(
+      "data-slot",
+      "banner-close",
+    );
+  });
+
   it("прилипает к верху в варианте sticky", () => {
     render(() => (
       <Banner variant="sticky" label="Анонс">

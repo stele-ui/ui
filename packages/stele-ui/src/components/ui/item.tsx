@@ -88,8 +88,10 @@ export function Item(props: ItemProps) {
   );
 }
 
+export type ItemGroupProps = ComponentProps<"ul">;
+
 /** Обёртка списка: убирает маркеры и задаёт шаг между строками. */
-export function ItemGroup(props: ComponentProps<"ul">) {
+export function ItemGroup(props: ItemGroupProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
     <ul
@@ -100,8 +102,10 @@ export function ItemGroup(props: ComponentProps<"ul">) {
   );
 }
 
+export type ItemStartProps = ComponentProps<"div">;
+
 /** Слот начала строки: иконка, аватар, чекбокс. */
-export function ItemStart(props: ComponentProps<"div">) {
+export function ItemStart(props: ItemStartProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
     <div
@@ -119,8 +123,10 @@ export function ItemStart(props: ComponentProps<"div">) {
   );
 }
 
+export type ItemContentProps = ComponentProps<"div">;
+
 /** Содержимое строки: заголовок, описание, метаданные. */
-export function ItemContent(props: ComponentProps<"div">) {
+export function ItemContent(props: ItemContentProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
     <div
@@ -131,8 +137,10 @@ export function ItemContent(props: ComponentProps<"div">) {
   );
 }
 
+export type ItemTitleProps = ComponentProps<"div">;
+
 /** Заголовок строки. */
-export function ItemTitle(props: ComponentProps<"div">) {
+export function ItemTitle(props: ItemTitleProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
     <div
@@ -143,8 +151,10 @@ export function ItemTitle(props: ComponentProps<"div">) {
   );
 }
 
+export type ItemDescriptionProps = ComponentProps<"div">;
+
 /** Второстепенная строка под заголовком. */
-export function ItemDescription(props: ComponentProps<"div">) {
+export function ItemDescription(props: ItemDescriptionProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
     <div
@@ -155,8 +165,10 @@ export function ItemDescription(props: ComponentProps<"div">) {
   );
 }
 
+export type ItemEndProps = ComponentProps<"div">;
+
 /** Слот конца строки: цена, дата, действие. */
-export function ItemEnd(props: ComponentProps<"div">) {
+export function ItemEnd(props: ItemEndProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
     <div

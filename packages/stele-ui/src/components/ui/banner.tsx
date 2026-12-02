@@ -43,6 +43,8 @@ export type BannerProps = ComponentProps<"aside"> &
     action?: JSX.Element;
     /** Показывать кнопку закрытия. */
     dismissible?: boolean;
+    /** Доступная подпись кнопки закрытия. По умолчанию — «Закрыть объявление». */
+    closeLabel?: string;
     /** Вызывается после закрытия — например, чтобы запомнить выбор пользователя. */
     onDismiss?: () => void;
   };
@@ -74,6 +76,7 @@ export function Banner(props: BannerProps) {
     "icon",
     "action",
     "dismissible",
+    "closeLabel",
     "onDismiss",
     "children",
   ]);
@@ -117,7 +120,7 @@ export function Banner(props: BannerProps) {
           <button
             type="button"
             data-slot="banner-close"
-            aria-label="Закрыть объявление"
+            aria-label={local.closeLabel ?? "Закрыть объявление"}
             onClick={dismiss}
             class={cn(
               "inline-flex size-control-sm shrink-0 items-center justify-center rounded-xs",
@@ -139,8 +142,10 @@ export function Banner(props: BannerProps) {
   );
 }
 
+export type BannerTitleProps = ComponentProps<"p">;
+
 /** Заголовок объявления — одна жирная строка. `m-0`: часть — это `<p>`, и без сброса её сдвигает типографика страницы-хозяина. */
-export function BannerTitle(props: ComponentProps<"p">) {
+export function BannerTitle(props: BannerTitleProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (
@@ -152,8 +157,10 @@ export function BannerTitle(props: ComponentProps<"p">) {
   );
 }
 
+export type BannerDescriptionProps = ComponentProps<"p">;
+
 /** Пояснение под заголовком: приглушено токеном `banner-muted`, а не прозрачностью. */
-export function BannerDescription(props: ComponentProps<"p">) {
+export function BannerDescription(props: BannerDescriptionProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (

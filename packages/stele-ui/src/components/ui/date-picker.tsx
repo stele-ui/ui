@@ -2,12 +2,33 @@ import { Show, createMemo, createSignal, splitProps, type ComponentProps } from 
 import { Popover } from "@kobalte/core/popover";
 import { DateFormatter, getLocalTimeZone, today, type DateValue } from "@internationalized/date";
 import { CalendarDays } from "lucide-solid";
+import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { controlSurface } from "../../lib/surfaces";
 import { mergeDescribedBy, useField } from "./field";
-import { Calendar, toDateValue, type CalendarValue, type CalendarWeekStart } from "./calendar";
+import {
+  Calendar,
+  toDateValue,
+  type CalendarLabels,
+  type CalendarValue,
+  type CalendarWeekStart,
+} from "./calendar";
 
-export type DatePickerLabels = {
+export const datePickerVariants = cva(
+  "flex items-center justify-start gap-2 text-left data-[placeholder]:text-muted-foreground",
+  {
+    variants: {
+      size: {
+        sm: "h-control-sm px-2.5",
+        md: "h-control-md px-3",
+        lg: "h-control-lg px-3.5",
+      },
+    },
+    defaultVariants: { size: "md" },
+  },
+);
+
+export type DatePickerLabels = CalendarLabels & {
   /** Кнопка «сегодня» в подвале поповера. */
   today?: string;
   /** Кнопка сброса значения. */
@@ -17,24 +38,27 @@ export type DatePickerLabels = {
 export type DatePickerProps = Omit<
   ComponentProps<"button">,
   "value" | "defaultValue" | "onChange" | "children"
-> & {
-  value?: CalendarValue | null;
-  defaultValue?: CalendarValue | null;
-  onValueChange?: (value: DateValue | null) => void;
-  locale?: string;
-  weekStartsOn?: CalendarWeekStart;
-  minValue?: CalendarValue;
-  maxValue?: CalendarValue;
-  isDateUnavailable?: (date: DateValue) => boolean;
-  /** Текст, когда дата не выбрана. */
-  placeholder?: string;
-  /** Показывать ли подвал с кнопками «Сегодня» и «Очистить». */
-  clearable?: boolean;
-  /** Классы поповера с календарём. */
-  contentClass?: string;
-  labels?: DatePickerLabels;
-  class?: string;
-};
+> &
+  VariantProps<typeof datePickerVariants> & {
+    value?: CalendarValue | null;
+    defaultValue?: CalendarValue | null;
+    onValueChange?: (value: DateValue | null) => void;
+    locale?: string;
+    weekStartsOn?: CalendarWeekStart;
+    minValue?: CalendarValue;
+    maxValue?: CalendarValue;
+    isDateUnavailable?: (date: DateValue) => boolean;
+    /** Текст, когда дата не выбрана. */
+    placeholder?: string;
+    /** Показывать ли подвал с кнопками «Сегодня» и «Очистить». */
+    clearable?: boolean;
+    /** Признак ошибки поля: выставляет `aria-invalid` и окрашивает рамку триггера. */
+    invalid?: boolean;
+    /** Классы поповера с календарём. */
+    contentClass?: string;
+    labels?: DatePickerLabels;
+    class?: string;
+  };
 
 /**
  * Выбор даты: кнопка-триггер в общей поверхности контролов плюс поповер с
@@ -49,6 +73,8 @@ export function DatePicker(props: DatePickerProps) {
   const [local, rest] = splitProps(props, [
     "class",
     "contentClass",
+    "size",
+    "invalid",
     "value",
     "defaultValue",
     "onValueChange",
@@ -87,8 +113,19 @@ export function DatePicker(props: DatePickerProps) {
     local.onValueChange?.(value);
   };
 
+  const isTodayUnavailable = () => {
+    const now = today(timeZone);
+    const min = toDateValue(local.minValue);
+    const max = toDateValue(local.maxValue);
+    return (
+      (min != null && now.compare(min) < 0) ||
+      (max != null && now.compare(max) > 0) ||
+      Boolean(local.isDateUnavailable?.(now))
+    );
+  };
+
   const footerButtonClass =
-    "rounded-xs px-2 py-1 text-sm text-muted-foreground transition-colors duration-fast ease-out hover:bg-tag hover:text-foreground";
+    "rounded-xs px-2 py-1 text-sm text-muted-foreground transition-colors duration-fast ease-out hover:bg-tag hover:text-foreground disabled:pointer-events-none disabled:opacity-40";
 
   return (
     <Popover open={open()} onOpenChange={setOpen} placement="bottom-start" gutter={6}>
@@ -97,13 +134,12 @@ export function DatePicker(props: DatePickerProps) {
         data-placeholder={selected() ? undefined : ""}
         id={local.id ?? field?.controlId}
         disabled={local.disabled ?? field?.disabled()}
-        aria-invalid={local["aria-invalid"] ?? (field?.invalid() || undefined)}
+        aria-invalid={local["aria-invalid"] ?? ((local.invalid ?? field?.invalid()) || undefined)}
         aria-describedby={mergeDescribedBy(local["aria-describedby"], field)}
         aria-haspopup="dialog"
         class={cn(
           controlSurface,
-          "flex h-control-md items-center justify-start gap-2 px-3 text-left",
-          "data-[placeholder]:text-muted-foreground",
+          datePickerVariants({ size: local.size }),
           local.class,
         )}
         {...rest}
@@ -135,6 +171,7 @@ export function DatePicker(props: DatePickerProps) {
             minValue={local.minValue}
             maxValue={local.maxValue}
             isDateUnavailable={local.isDateUnavailable}
+            labels={local.labels}
             class="border-0"
           />
 
@@ -143,8 +180,10 @@ export function DatePicker(props: DatePickerProps) {
               <button
                 type="button"
                 data-slot="date-picker-today"
+                disabled={isTodayUnavailable()}
                 class={footerButtonClass}
                 onClick={() => {
+                  if (isTodayUnavailable()) return;
                   commit(today(timeZone));
                   setOpen(false);
                 }}

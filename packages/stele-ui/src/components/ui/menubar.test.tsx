@@ -5,8 +5,10 @@ import {
   Menubar,
   MenubarCheckboxItem,
   MenubarContent,
+  MenubarGroup,
   MenubarItem,
   MenubarItemIndicator,
+  MenubarLabel,
   MenubarMenu,
   MenubarSeparator,
   MenubarShortcut,
@@ -234,5 +236,41 @@ describe("Menubar", () => {
     const inset = screen.getByTestId("inset");
     expect(inset.className).toContain("pl-8");
     expect(inset).toHaveAttribute("data-inset", "");
+  });
+
+  it("поддерживает inset у MenubarLabel и MenubarSubTrigger", async () => {
+    render(() => (
+      <Menubar>
+        <MenubarMenu>
+          <MenubarTrigger>Файл</MenubarTrigger>
+          <MenubarContent>
+            <MenubarGroup>
+              <MenubarLabel inset data-testid="inset-label">
+                Раздел
+              </MenubarLabel>
+              <MenubarSub>
+                <MenubarSubTrigger inset data-testid="inset-sub">
+                  Ещё
+                </MenubarSubTrigger>
+                <MenubarSubContent>
+                  <MenubarItem>Пункт</MenubarItem>
+                </MenubarSubContent>
+              </MenubarSub>
+            </MenubarGroup>
+          </MenubarContent>
+        </MenubarMenu>
+      </Menubar>
+    ));
+
+    fireEvent.pointerDown(screen.getByRole("menuitem", { name: "Файл" }), { button: 0 });
+    await screen.findByRole("menu");
+
+    const label = screen.getByTestId("inset-label");
+    expect(label).toHaveAttribute("data-inset", "");
+    expect(label.className).toContain("pl-8");
+
+    const sub = screen.getByTestId("inset-sub");
+    expect(sub).toHaveAttribute("data-inset", "");
+    expect(sub.className).toContain("pl-8");
   });
 });

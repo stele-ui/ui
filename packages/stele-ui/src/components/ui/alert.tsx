@@ -80,8 +80,10 @@ export function Alert(props: AlertProps) {
   );
 }
 
+export type AlertIconProps = ComponentProps<"span">;
+
 /** Слот иконки: 16px, цвет акцента варианта. По умолчанию скрыта от скринридеров. */
-export function AlertIcon(props: ComponentProps<"span">) {
+export function AlertIcon(props: AlertIconProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (
@@ -98,8 +100,10 @@ export function AlertIcon(props: ComponentProps<"span">) {
   );
 }
 
+export type AlertTitleProps = ComponentProps<"div">;
+
 /** Заголовок сообщения — единственная жирная строка блока. */
-export function AlertTitle(props: ComponentProps<"div">) {
+export function AlertTitle(props: AlertTitleProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (
@@ -111,8 +115,10 @@ export function AlertTitle(props: ComponentProps<"div">) {
   );
 }
 
+export type AlertDescriptionProps = ComponentProps<"div">;
+
 /** Пояснение под заголовком: приглушённый текст, вторая строка. */
-export function AlertDescription(props: ComponentProps<"div">) {
+export function AlertDescription(props: AlertDescriptionProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (
@@ -124,6 +130,8 @@ export function AlertDescription(props: ComponentProps<"div">) {
   );
 }
 
+export type AlertActionProps = ComponentProps<"div">;
+
 /**
  * Действие в правом верхнем углу. Отступ слева задаётся здесь, а не гэпом
  * сетки: иначе в раскладке без иконки между текстом и действием появлялась
@@ -132,7 +140,7 @@ export function AlertDescription(props: ComponentProps<"div">) {
  * В контейнере уже 22rem действие переезжает под описание и выравнивается по
  * левому краю — так текст остаётся широкой колонкой, а не «лентой».
  */
-export function AlertAction(props: ComponentProps<"div">) {
+export function AlertAction(props: AlertActionProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (

@@ -11,6 +11,8 @@ export type InputOTPProps = Omit<ComponentProps<"div">, "onChange"> & {
   /** Вызывается, когда все ячейки заполнены — удобно для автопроверки кода. */
   onComplete?: (value: string) => void;
   disabled?: boolean;
+  /** Признак ошибки: красит рамки слотов в `border-destructive` и ставит `aria-invalid`. */
+  invalid?: boolean;
   class?: string;
 };
 
@@ -31,16 +33,19 @@ export function InputOTP(props: InputOTPProps) {
     "onValueChange",
     "onComplete",
     "disabled",
+    "invalid",
     "id",
     "aria-label",
     "aria-describedby",
     "children",
   ]);
 
+  const isInvalid = () => Boolean(local.invalid ?? field?.invalid());
+
   return (
     <OtpField
       data-slot="input-otp"
-      data-invalid={field?.invalid() ? "" : undefined}
+      data-invalid={isInvalid() ? "" : undefined}
       maxLength={local.maxLength ?? 6}
       value={local.value}
       onValueChange={local.onValueChange}
@@ -60,15 +65,17 @@ export function InputOTP(props: InputOTPProps) {
         disabled={local.disabled ?? field?.disabled()}
         aria-label={local["aria-label"] ?? (field ? undefined : "Код подтверждения")}
         aria-describedby={mergeDescribedBy(local["aria-describedby"], field)}
-        aria-invalid={field?.invalid() || undefined}
+        aria-invalid={isInvalid() || undefined}
       />
       {local.children}
     </OtpField>
   );
 }
 
+export type InputOTPGroupProps = ComponentProps<"div"> & { class?: string };
+
 /** Группа ячеек: одна рамка на группу, между группами — разделитель. */
-export function InputOTPGroup(props: ComponentProps<"div">) {
+export function InputOTPGroup(props: InputOTPGroupProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (
@@ -126,8 +133,10 @@ function Caret(props: { active: boolean }) {
   );
 }
 
+export type InputOTPSeparatorProps = ComponentProps<"div"> & { class?: string };
+
 /** Разделитель между группами ячеек: «123» — «456». */
-export function InputOTPSeparator(props: ComponentProps<"div">) {
+export function InputOTPSeparator(props: InputOTPSeparatorProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (

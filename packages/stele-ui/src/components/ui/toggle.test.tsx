@@ -1,3 +1,4 @@
+import { createSignal } from "solid-js";
 import { fireEvent, render, screen } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { Bold } from "lucide-solid";
@@ -33,9 +34,21 @@ describe("Toggle", () => {
     expect(toggle).toHaveAttribute("data-state", "off");
   });
 
-  it("работает в контролируемом режиме", () => {
-    render(() => <Toggle aria-label="Жирный" pressed />);
-    expect(screen.getByRole("button", { name: "Жирный" })).toHaveAttribute("data-state", "on");
+  it("работает в контролируемом режиме и держит data-state синхронно с pressed", () => {
+    const [pressed, setPressed] = createSignal(false);
+    const onChange = vi.fn();
+    render(() => <Toggle aria-label="Жирный" pressed={pressed()} onChange={onChange} />);
+
+    const toggle = screen.getByRole("button", { name: "Жирный" });
+    expect(toggle).toHaveAttribute("data-state", "off");
+
+    // Клик вызывает onChange, но без обновления сигнала pressed атрибут data-state не должен рассинхронизироваться.
+    fireEvent.click(toggle);
+    expect(onChange).toHaveBeenCalledWith(true);
+    expect(toggle).toHaveAttribute("data-state", "off");
+
+    setPressed(true);
+    expect(toggle).toHaveAttribute("data-state", "on");
   });
 
   it("применяет варианты и позволяет переопределить классы", () => {

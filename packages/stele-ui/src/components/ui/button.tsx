@@ -55,7 +55,7 @@ export const buttonVariants = cva(
 
 export type ButtonProps = ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
-    /** Классы для внутренней обёртки — на случай, если кнопка станет `asChild`-контейнером. */
+    /** Дополнительные классы кнопки (передаются последним аргументом в `cn`). */
     class?: string;
   };
 

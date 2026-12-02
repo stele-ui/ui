@@ -1,6 +1,8 @@
 import {
   createContext,
+  createSignal,
   createUniqueId,
+  onMount,
   Show,
   splitProps,
   useContext,
@@ -71,10 +73,12 @@ export function Questionnaire(props: QuestionnaireProps) {
   ]);
 
   const answered = () => Boolean(local.answered);
+  const [ready, setReady] = createSignal(false);
+  onMount(() => setReady(true));
 
   const handleSubmit = (event: Event & { currentTarget: HTMLFormElement }) => {
     event.preventDefault();
-    if (answered()) return;
+    if (!ready() || answered()) return;
 
     const data = new FormData(event.currentTarget);
     const answers: QuestionnaireAnswers = {};
@@ -112,9 +116,14 @@ export function Questionnaire(props: QuestionnaireProps) {
       </Show>
 
       <QuestionnaireContext.Provider value={{ answered }}>
-        <div data-slot="questionnaire-questions" class="flex flex-col gap-4">
+        {/* До гидратации браузер не должен включать ответы в нативную отправку формы. */}
+        <fieldset
+          data-slot="questionnaire-questions"
+          disabled={!ready()}
+          class="m-0 flex min-w-0 flex-col gap-4 border-0 p-0"
+        >
           {local.children}
-        </div>
+        </fieldset>
       </QuestionnaireContext.Provider>
 
       <div data-slot="questionnaire-footer" aria-live="polite" class="flex items-center gap-2">
@@ -130,7 +139,7 @@ export function Questionnaire(props: QuestionnaireProps) {
             </p>
           }
         >
-          <Button data-slot="questionnaire-submit" type="submit" variant="primary">
+          <Button data-slot="questionnaire-submit" type="submit" variant="primary" disabled={!ready()}>
             {local.submitLabel ?? "Отправить"}
           </Button>
         </Show>
@@ -210,6 +219,8 @@ export type QuestionnaireOptionProps = Omit<ComponentProps<"label">, "children" 
   /** Заблокировать отдельный вариант. */
   disabled?: boolean;
   checked?: boolean;
+  /** Предвыбранный вариант в неуправляемом режиме. */
+  defaultChecked?: boolean;
   onChange?: JSX.EventHandler<HTMLInputElement, Event>;
 };
 
@@ -225,6 +236,7 @@ export function QuestionnaireOption(props: QuestionnaireOptionProps) {
     "children",
     "disabled",
     "checked",
+    "defaultChecked",
     "onChange",
   ]);
 
@@ -266,7 +278,10 @@ export function QuestionnaireOption(props: QuestionnaireOptionProps) {
           type={multiple() ? "checkbox" : "radio"}
           name={question?.name()}
           value={local.value}
-          checked={local.checked}
+          checked={local.checked ?? local.defaultChecked}
+          ref={(el) => {
+            if (local.defaultChecked !== undefined) el.defaultChecked = local.defaultChecked;
+          }}
           disabled={disabled()}
           onChange={local.onChange}
         />

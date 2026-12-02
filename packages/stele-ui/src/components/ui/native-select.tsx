@@ -120,8 +120,12 @@ export function NativeSelect(props: NativeSelectProps) {
   );
 }
 
+export type NativeSelectOptionProps = ComponentProps<"option"> & {
+  class?: string;
+};
+
 /** Пункт нативного списка: тонкая обёртка ради единого `data-slot`. */
-export function NativeSelectOption(props: ComponentProps<"option">) {
+export function NativeSelectOption(props: NativeSelectOptionProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
     <option
@@ -132,8 +136,12 @@ export function NativeSelectOption(props: ComponentProps<"option">) {
   );
 }
 
+export type NativeSelectOptGroupProps = ComponentProps<"optgroup"> & {
+  class?: string;
+};
+
 /** Группа пунктов с заголовком. */
-export function NativeSelectOptGroup(props: ComponentProps<"optgroup">) {
+export function NativeSelectOptGroup(props: NativeSelectOptGroupProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
     <optgroup

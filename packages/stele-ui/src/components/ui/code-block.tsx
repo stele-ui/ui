@@ -3,9 +3,9 @@ import { Check, Copy } from "lucide-solid";
 import { cn } from "../../lib/cn";
 
 /**
- * Окно кода — оно тёмное в обеих темах,
- * поэтому его цвета живут отдельной группой токенов `--code-*` в theme.css
- * и объявлены там ровно один раз, вне зависимости от темы.
+ * Окно кода — поверхность следует теме
+ * документа через отдельную группу токенов `--code-*` в `theme.css`
+ * (светлая палитра GitHub Light в `:root` и тёмная GitHub Dark в `.dark`).
  * В разметке — только `bg-(--code-bg)`, `text-(--code-text)` и т. п.
  */
 
@@ -128,7 +128,7 @@ export function CodeBlock(props: CodeBlockProps) {
               "ml-auto inline-flex size-6 shrink-0 items-center justify-center rounded-xs",
               "text-(--code-muted) transition-colors duration-fast ease-out",
               "hover:bg-(--code-hover) hover:text-(--code-strong)",
-              "data-[copied=true]:text-(--code-dot-green)",
+              "data-[copied=true]:text-(--code-copied)",
             )}
             onClick={copy}
           >

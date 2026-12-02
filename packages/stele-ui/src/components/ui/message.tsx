@@ -92,11 +92,13 @@ export function Message(props: MessageProps) {
   );
 }
 
+export type MessageAvatarProps = ComponentProps<"div">;
+
 /**
  * Слот аватара: квадрат 32px с hairline-границей. По умолчанию скрыт от
  * скринридера — автора называет шапка сообщения; переопределяется `aria-hidden`.
  */
-export function MessageAvatar(props: ComponentProps<"div">) {
+export function MessageAvatar(props: MessageAvatarProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
     <div
@@ -111,11 +113,13 @@ export function MessageAvatar(props: ComponentProps<"div">) {
   );
 }
 
+export type MessageContentProps = ComponentProps<"div">;
+
 /**
  * Колонка содержимого: шапка, пузырь, действия. Ширина ограничена 75ch —
  * длинная строка ответа остаётся читаемой.
  */
-export function MessageContent(props: ComponentProps<"div">) {
+export function MessageContent(props: MessageContentProps) {
   const [local, rest] = splitProps(props, ["class"]);
   const message = useMessage();
   return (
@@ -131,8 +135,10 @@ export function MessageContent(props: ComponentProps<"div">) {
   );
 }
 
+export type MessageHeaderProps = ComponentProps<"div">;
+
 /** Шапка сообщения: имя автора, время, служебные метки. */
-export function MessageHeader(props: ComponentProps<"div">) {
+export function MessageHeader(props: MessageHeaderProps) {
   const [local, rest] = splitProps(props, ["class"]);
   const message = useMessage();
   return (
@@ -148,8 +154,10 @@ export function MessageHeader(props: ComponentProps<"div">) {
   );
 }
 
+export type MessageAuthorProps = ComponentProps<"span">;
+
 /** Имя автора сообщения. */
-export function MessageAuthor(props: ComponentProps<"span">) {
+export function MessageAuthor(props: MessageAuthorProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
     <span
@@ -160,8 +168,10 @@ export function MessageAuthor(props: ComponentProps<"span">) {
   );
 }
 
+export type MessageTimeProps = ComponentProps<"time">;
+
 /** Время отправки: моноширинные цифры, приглушённый цвет. */
-export function MessageTime(props: ComponentProps<"time">) {
+export function MessageTime(props: MessageTimeProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
     <time
@@ -172,16 +182,18 @@ export function MessageTime(props: ComponentProps<"time">) {
   );
 }
 
+export type MessageActionsProps = ComponentProps<"div">;
+
 /**
  * Панель действий под сообщением. На широком экране проявляется на hover и
  * на фокусе внутри — клавиатурный пользователь видит её всегда, когда она
  * ему нужна.
  *
- * Скрытая панель не занимает места: без отрицательного отступа под каждой
- * репликой оставалась бы пустая строка высотой 28px, и лента выглядела бы
- * разреженной. На узком экране панель видна всегда — там hover нет.
+ * Высота панели постоянна (`h-7`), а на `md+` скрывается только прозрачность:
+ * так при наведении курсора сообщение не вырастает на 28px и лента под ним
+ * не дёргается. На узком экране панель видна всегда — там hover нет.
  */
-export function MessageActions(props: ComponentProps<"div">) {
+export function MessageActions(props: MessageActionsProps) {
   const [local, rest] = splitProps(props, ["class", "aria-label"]);
   return (
     <div
@@ -189,11 +201,9 @@ export function MessageActions(props: ComponentProps<"div">) {
       role="group"
       aria-label={local["aria-label"] ?? "Действия с сообщением"}
       class={cn(
-        "flex items-center gap-0.5",
+        "flex h-7 items-center gap-0.5",
         "transition-opacity duration-fast ease-out",
-        "md:h-0 md:overflow-hidden md:opacity-0",
-        "md:group-hover/message:h-7 md:group-hover/message:opacity-100",
-        "md:focus-within:h-7 md:focus-within:opacity-100",
+        "md:opacity-0 md:group-hover/message:opacity-100 md:focus-within:opacity-100",
         local.class,
       )}
       {...rest}

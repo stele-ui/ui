@@ -117,22 +117,44 @@ describe("Sidebar", () => {
     expect(sidebar.className).toContain("w-sidebar-icon");
   });
 
-  it("сохраняет доступное имя пункта, когда подпись скрыта", () => {
-    render(() => <Demo collapsible="icon" />);
+  it("сохраняет доступное имя и title пункта, когда подпись в span или передан tooltip", () => {
+    render(() => (
+      <SidebarProvider collapsible="icon">
+        <Sidebar>
+          <SidebarHeader>
+            <SidebarTrigger />
+          </SidebarHeader>
+          <SidebarContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton href="/components/button">
+                  <svg aria-hidden="true" />
+                  <span>Кнопка</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton tooltip="Открыть настройки">
+                  <svg aria-hidden="true" />
+                  <span>Настройки</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarContent>
+        </Sidebar>
+      </SidebarProvider>
+    ));
 
     screen.getByRole("button", { name: "Свернуть меню" }).click();
 
-    // Иконка осталась одна: доступное имя держится на `aria-label` либо на
-    // `title` с текстом подписи, а не на скрытом `<span>`.
     const link = screen.getByRole("link", { name: "Кнопка" });
+    expect(link.className).toContain("group-data-[collapsible=icon]/sidebar:[&>span]:sr-only");
     expect(link).toHaveAttribute("title", "Кнопка");
-    expect(screen.getByRole("button", { name: "Настройки" })).toHaveAttribute(
-      "title",
-      "Настройки",
-    );
+
+    const settingsBtn = screen.getByRole("button", { name: "Настройки" });
+    expect(settingsBtn).toHaveAttribute("title", "Открыть настройки");
   });
 
-  it("на мобильном выезжает поверх контента с затемнением", () => {
+  it("на мобильном выезжает поверх контента с затемнением и синхронизирует aria-expanded триггера с openMobile", () => {
     mockMobile(true);
     render(() => <Demo />);
 
@@ -144,15 +166,25 @@ describe("Sidebar", () => {
     expect(sidebar.className).toContain("-translate-x-full");
     expect(screen.queryByRole("button", { name: "Закрыть меню" })).not.toBeInTheDocument();
 
-    screen.getByRole("button", { name: "Свернуть меню" }).click();
+    const triggerClosed = screen.getByRole("button", { name: "Развернуть меню" });
+    expect(triggerClosed).toHaveAttribute("aria-expanded", "false");
+    triggerClosed.click();
 
     expect(sidebar.className).toContain("translate-x-0");
+    expect(screen.getByRole("button", { name: "Свернуть меню" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
     const backdrop = screen.getByRole("button", { name: "Закрыть меню" });
     expect(backdrop.className).toContain("bg-overlay");
 
     fireEvent.click(backdrop);
 
     expect(screen.queryByRole("button", { name: "Закрыть меню" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Развернуть меню" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
   });
 
   it("позволяет переопределить класс снаружи и пробрасывает атрибуты", () => {

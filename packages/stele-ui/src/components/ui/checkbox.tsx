@@ -156,6 +156,7 @@ export function CheckboxControl(props: CheckboxControlProps) {
         // Кольцо фокуса носит скрытый `<input>`, поэтому подсвечиваем коробку.
         "has-[:focus-visible]:border-ring",
         "data-[checked]:border-primary data-[checked]:bg-primary data-[checked]:text-primary-foreground",
+        "data-[invalid]:border-destructive",
         "data-[disabled]:opacity-50",
         local.class,
       )}

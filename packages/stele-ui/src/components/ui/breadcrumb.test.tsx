@@ -121,6 +121,22 @@ describe("Breadcrumb", () => {
     expect(screen.queryByText("Пропущенные пункты")).not.toBeInTheDocument();
   });
 
+  it("делает длинный список доступным для прокрутки с клавиатуры", () => {
+    render(() => (
+      <Breadcrumb>
+        <BreadcrumbList variant="scroll">
+          <BreadcrumbItem>
+            <BreadcrumbPage>Длинное название страницы документации</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
+    ));
+
+    const list = screen.getByRole("list");
+    expect(list).toHaveAttribute("tabindex", "0");
+    expect(list.className).toContain("overflow-x-auto");
+  });
+
   it("позволяет переопределить класс снаружи и пробрасывает атрибуты", () => {
     render(() => (
       <Breadcrumb class="custom" data-testid="breadcrumb">

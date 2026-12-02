@@ -77,4 +77,16 @@ describe("PageHeader", () => {
       "break-words",
     );
   });
+
+  it("позволяет переопределить aria-label навигации крошек через breadcrumbLabel", () => {
+    render(() => (
+      <PageHeader
+        title="Button"
+        breadcrumbLabel="Breadcrumb"
+        breadcrumbs={[{ label: "Components", href: "/components" }, { label: "Button" }]}
+      />
+    ));
+
+    expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toBeInTheDocument();
+  });
 });

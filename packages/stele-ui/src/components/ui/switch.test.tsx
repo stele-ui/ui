@@ -153,9 +153,12 @@ describe("Switch", () => {
     ));
 
     const control = screen.getByRole("switch", { name: "Автозапуск" });
+    const track = document.querySelector("[data-slot='switch-control']");
     const error = screen.getByRole("alert");
 
     expect(control).toHaveAttribute("aria-invalid", "true");
+    expect(track).toHaveAttribute("data-invalid");
+    expect(track?.className).toContain("data-[invalid]:border-destructive");
     expect(control.getAttribute("aria-describedby")?.split(" ")).toContain(error.id);
     expect(error.className).toContain("text-destructive");
   });

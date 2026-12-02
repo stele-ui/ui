@@ -13,10 +13,16 @@ describe("PromptInput", () => {
   it("рендерит поле с подсказкой и доступной кнопкой отправки", () => {
     render(() => <PromptInput />);
 
-    expect(screen.getByRole("textbox")).toHaveAttribute("data-slot", "prompt-input-textarea");
+    const textbox = screen.getByRole("textbox", { name: "Спросите что-нибудь" });
+    expect(textbox).toHaveAttribute("data-slot", "prompt-input-textarea");
     expect(screen.getByRole("button", { name: "Отправить" })).toBeDisabled();
     expect(screen.getByText("Enter")).toBeInTheDocument();
     expect(screen.getByText("Shift + Enter")).toBeInTheDocument();
+  });
+
+  it("позволяет задать отдельное доступное имя поля через inputLabel", () => {
+    render(() => <PromptInput inputLabel="Промпт для модели" placeholder="Введите вопрос" />);
+    expect(screen.getByRole("textbox", { name: "Промпт для модели" })).toBeInTheDocument();
   });
 
   it("отправляет промпт по Enter и очищает поле", async () => {

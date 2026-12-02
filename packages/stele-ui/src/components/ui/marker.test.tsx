@@ -25,11 +25,14 @@ describe("Marker", () => {
     expect(screen.getByText("Читаю файлы")).toBeInTheDocument();
   });
 
-  it("в варианте note отдаёт текст как обычный контент", () => {
+  it("в варианте note отдаёт текст как обычный контент с разрешённым переносом", () => {
     render(() => <Marker variant="note">Модель переключена на Stele 4</Marker>);
 
     expect(screen.queryByRole("separator")).not.toBeInTheDocument();
-    const note = screen.getByText("Модель переключена на Stele 4").closest("[data-slot=marker]");
+    const label = screen.getByText("Модель переключена на Stele 4");
+    expect(label.className).toContain("text-center");
+    expect(label.className).not.toContain("whitespace-nowrap");
+    const note = label.closest("[data-slot=marker]");
     expect(note).toHaveAttribute("data-variant", "note");
     expect(note?.className).toContain("text-muted-foreground");
   });

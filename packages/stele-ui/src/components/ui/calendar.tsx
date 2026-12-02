@@ -282,7 +282,7 @@ export function Calendar(props: CalendarProps) {
     "inline-flex size-icon-btn shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-fast ease-out hover:bg-tag hover:text-foreground disabled:pointer-events-none disabled:opacity-40";
 
   const selectClass =
-    "h-control-sm cursor-pointer appearance-none rounded-xs bg-transparent py-0 pl-2 pr-6 text-left font-sans text-sm text-foreground transition-colors duration-fast ease-out hover:bg-tag";
+    "h-control-sm cursor-pointer appearance-none rounded-xs bg-transparent py-0 pl-2 pr-6 text-left font-sans text-sm text-foreground transition-colors duration-fast ease-out hover:bg-tag disabled:pointer-events-none disabled:opacity-40";
 
   return (
     <div
@@ -297,7 +297,7 @@ export function Calendar(props: CalendarProps) {
           data-slot="calendar-nav"
           data-nav="previous-month"
           aria-label={local.labels?.previousMonth ?? "Предыдущий месяц"}
-          disabled={!canStep(-1)}
+          disabled={Boolean(local.disabled) || !canStep(-1)}
           class={navButtonClass}
           onClick={() => goToMonth(-1)}
         >
@@ -313,6 +313,7 @@ export function Calendar(props: CalendarProps) {
               data-slot="calendar-month"
               aria-label={local.labels?.month ?? "Месяц"}
               value={visibleMonth().month}
+              disabled={local.disabled}
               class={selectClass}
               onChange={(event) => goToMonthNumber(Number(event.currentTarget.value))}
             >
@@ -331,6 +332,7 @@ export function Calendar(props: CalendarProps) {
               data-slot="calendar-year"
               aria-label={local.labels?.year ?? "Год"}
               value={visibleMonth().year}
+              disabled={local.disabled}
               class={selectClass}
               onChange={(event) => goToYear(Number(event.currentTarget.value))}
             >
@@ -354,7 +356,7 @@ export function Calendar(props: CalendarProps) {
           data-slot="calendar-nav"
           data-nav="next-month"
           aria-label={local.labels?.nextMonth ?? "Следующий месяц"}
-          disabled={!canStep(1)}
+          disabled={Boolean(local.disabled) || !canStep(1)}
           class={navButtonClass}
           onClick={() => goToMonth(1)}
         >

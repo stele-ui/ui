@@ -96,6 +96,20 @@ describe("ThemeProvider", () => {
     expect(script.textContent).toContain("--background");
   });
 
+  it("экранирует угловые скобки в ключе и читает сохранённую тему по исходному ключу", () => {
+    const storageKey = 'theme<"workspace">';
+    localStorage.setItem(storageKey, "dark");
+    render(() => <ThemeProvider storageKey={storageKey} />);
+
+    const script = document.querySelector("script")!.textContent!;
+    expect(script).toContain("\\u003c");
+    expect(script).not.toContain("<");
+
+    document.documentElement.classList.remove("dark");
+    new Function(script)();
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+  });
+
   it("не перезаписывает theme-color пустым значением", () => {
     const meta = document.createElement("meta");
     meta.setAttribute("name", "theme-color");
@@ -167,5 +181,16 @@ describe("ThemeProvider", () => {
     // Тот же узел, а не перерисованный: тема меняет класс на html, а не дерево.
     expect(screen.getByLabelText("Черновик")).toBe(input);
     expect(input.value).toBe("черновик");
+  });
+
+  it("ThemeToggle использует пользовательский aria-label в качестве title по умолчанию", () => {
+    render(() => (
+      <ThemeProvider>
+        <ThemeToggle aria-label="Switch theme" />
+      </ThemeProvider>
+    ));
+
+    const toggle = screen.getByRole("button", { name: "Switch theme" });
+    expect(toggle).toHaveAttribute("title", "Switch theme");
   });
 });

@@ -73,7 +73,8 @@ describe("InputGroup", () => {
     // Без `self-stretch` разделитель рисовался бы чёрточкой по центру.
     const addon = screen.getByTestId("addon");
     expect(addon.className).toContain("self-stretch");
-    expect(addon.className).toContain("border-l");
+    expect(addon.className).toContain("border-s");
+    expect(addon.className).toContain("bg-muted");
   });
 
   it("внутри Field получает описание и признак ошибки", () => {
@@ -93,5 +94,10 @@ describe("InputGroup", () => {
     const group = document.querySelector("[data-slot=input-group]");
     expect(group).toHaveAttribute("data-invalid");
     expect(group?.getAttribute("aria-describedby")).toBe(screen.getByText("Без учёта доставки").id);
+  });
+
+  it("пробрасывает id на корневой элемент группы", () => {
+    render(() => <InputGroup id="price-group" aria-label="Цена" />);
+    expect(screen.getByRole("group", { name: "Цена" })).toHaveAttribute("id", "price-group");
   });
 });

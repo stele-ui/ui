@@ -8,7 +8,6 @@ import {
   useContext,
   type Accessor,
   type ComponentProps,
-  type JSX,
 } from "solid-js";
 import { Moon, Sun } from "lucide-solid";
 import { cn } from "../../lib/cn";
@@ -56,13 +55,13 @@ function syncThemeColor(): void {
 
 /** Инлайн-скрипт до первой отрисовки: иначе тёмная тема «вспыхивает» светлым. */
 function themeInitScript(storageKey: string, fallback: Theme): string {
-  return `(function(){try{var k=${JSON.stringify(storageKey)};var f=${JSON.stringify(
-    fallback,
-  )};var s=localStorage.getItem(k)||f;var m=window.matchMedia("(prefers-color-scheme: dark)").matches;var d=s==="dark"||(s!=="light"&&m);document.documentElement.classList.toggle("dark",d);var t=document.querySelector('meta[name="theme-color"]');if(t){var c=getComputedStyle(document.documentElement).getPropertyValue("--background").trim();if(c)t.setAttribute("content",c);}}catch(e){}})();`;
+  // В SSR HTML-парсер читает содержимое script раньше JS, поэтому одного JSON-экранирования мало.
+  const keyJson = JSON.stringify(storageKey).replace(/</g, "\\u003c");
+  const fallbackJson = JSON.stringify(fallback).replace(/</g, "\\u003c");
+  return `(function(){try{var k=${keyJson};var f=${fallbackJson};var s=localStorage.getItem(k)||f;var m=window.matchMedia("(prefers-color-scheme: dark)").matches;var d=s==="dark"||(s!=="light"&&m);document.documentElement.classList.toggle("dark",d);var t=document.querySelector('meta[name="theme-color"]');if(t){var c=getComputedStyle(document.documentElement).getPropertyValue("--background").trim();if(c)t.setAttribute("content",c);}}catch(e){}})();`;
 }
 
-export type ThemeProviderProps = {
-  children?: JSX.Element;
+export type ThemeProviderProps = ComponentProps<"div"> & {
   /** Тема, если в хранилище пусто. По умолчанию — как в системе. */
   defaultTheme?: Theme;
   /** Ключ localStorage. */
@@ -160,10 +159,14 @@ export function useTheme(): ThemeContextValue {
   return context;
 }
 
+export type ThemeToggleProps = ComponentProps<"button"> & {
+  class?: string;
+};
+
 /** Кнопка-переключатель светлой и тёмной темы. */
-export function ThemeToggle(props: ComponentProps<"button">) {
+export function ThemeToggle(props: ThemeToggleProps) {
   const context = useTheme();
-  const [local, rest] = splitProps(props, ["class"]);
+  const [local, rest] = splitProps(props, ["class", "title", "aria-label"]);
 
   const isDark = () => context.resolvedTheme() === "dark";
 
@@ -172,8 +175,8 @@ export function ThemeToggle(props: ComponentProps<"button">) {
       data-slot="theme-toggle"
       type="button"
       aria-pressed={isDark()}
-      aria-label={isDark() ? "Включить светлую тему" : "Включить тёмную тему"}
-      title={isDark() ? "Светлая тема" : "Тёмная тема"}
+      aria-label={local["aria-label"] ?? (isDark() ? "Включить светлую тему" : "Включить тёмную тему")}
+      title={local.title ?? local["aria-label"] ?? (isDark() ? "Светлая тема" : "Тёмная тема")}
       onClick={() => context.toggle()}
       class={cn(
         "inline-flex size-icon-btn shrink-0 items-center justify-center rounded-xs",

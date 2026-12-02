@@ -28,6 +28,7 @@ import { buttonVariants } from "./button";
  */
 
 export type SheetSide = "top" | "right" | "bottom" | "left";
+export type SheetSize = "content" | "half" | "wide";
 
 /** Корень шторки: те же пропсы, что у диалога. Сторона задаётся в `SheetContent`. */
 export const Sheet = KobalteDialog;
@@ -53,45 +54,59 @@ export function SheetOverlay(props: ComponentProps<typeof KobalteDialog.Overlay>
 }
 
 /**
- * Классы стороны: положение, граница и стартовый сдвиг для анимации.
- *
- * Расхождение с shadcn (там `w-3/4 sm:max-w-sm`) намеренное: панель тянется по
- * содержимому с пределами 288px…100vw-48px, поэтому короткая форма не
- * растягивается на треть экрана, а длинная не упирается в край. Точную ширину
- * задаёт потребитель: `class="w-80"`.
+ * Положение, граница и стартовый сдвиг зависят от стороны.
  */
 const sideClasses: Record<SheetSide, string> = {
-  right: "inset-y-0 right-0 h-full border-l w-fit min-w-72 max-w-[calc(100vw-3rem)] starting:translate-x-full",
-  left: "inset-y-0 left-0 h-full border-r w-fit min-w-72 max-w-[calc(100vw-3rem)] starting:-translate-x-full",
-  top: "inset-x-0 top-0 w-full border-b h-fit min-h-24 max-h-[calc(100vh-3rem)] starting:-translate-y-full",
-  bottom:
-    "inset-x-0 bottom-0 w-full border-t h-fit min-h-24 max-h-[calc(100vh-3rem)] starting:translate-y-full",
+  right: "inset-y-0 right-0 h-dvh border-l starting:translate-x-full",
+  left: "inset-y-0 left-0 h-dvh border-r starting:-translate-x-full",
+  top: "inset-x-0 top-0 w-full border-b starting:-translate-y-full",
+  bottom: "inset-x-0 bottom-0 w-full border-t starting:translate-y-full",
+};
+
+// Процент отсчитывается по оси движения. На узком экране у панели
+// остаётся вся доступная площадь — независимо от выбранной стороны.
+const horizontalSizes: Record<SheetSize, string> = {
+  content: "w-fit min-w-[min(100%,18rem)] max-w-[calc(100vw-3rem)]",
+  half: "w-full max-md:border-0 md:w-1/2",
+  wide: "w-full max-md:border-0 md:w-4/5",
+};
+
+const verticalSizes: Record<SheetSize, string> = {
+  content: "h-fit min-h-24 max-h-[calc(100dvh-3rem)]",
+  half: "h-dvh max-md:border-0 md:h-[50dvh]",
+  wide: "h-dvh max-md:border-0 md:h-[80dvh]",
 };
 
 export type SheetContentProps = ComponentProps<typeof KobalteDialog.Content> & {
   /** Сторона, с которой выезжает панель. */
   side?: SheetSide;
+  /** Размер по оси движения. `half` и `wide` занимают весь экран ниже `md`. */
+  size?: SheetSize;
   /** Крестик в правом верхнем углу. */
   showCloseButton?: boolean;
 };
 
 /** Содержимое шторки вместе с порталом и подложкой. */
 export function SheetContent(props: SheetContentProps) {
-  const [local, rest] = splitProps(props, ["class", "children", "side", "showCloseButton"]);
+  const [local, rest] = splitProps(props, ["class", "children", "side", "size", "showCloseButton"]);
   const context = useDialogContext();
+  const side = () => local.side ?? "right";
+  const size = () => local.size ?? "content";
 
   return (
     <KobalteDialog.Portal>
       <SheetOverlay />
       <KobalteDialog.Content
         data-slot="sheet-content"
-        data-side={local.side ?? "right"}
+        data-side={side()}
+        data-size={size()}
         aria-modal={context.modal() ? "true" : undefined}
         class={cn(
           "fixed z-(--z-overlay) flex flex-col gap-4 overflow-y-auto border-border bg-popover p-4",
           "text-popover-foreground shadow-overlay",
           "transition-transform duration-slow",
-          sideClasses[local.side ?? "right"],
+          sideClasses[side()],
+          (side() === "left" || side() === "right" ? horizontalSizes : verticalSizes)[size()],
           local.class,
         )}
         {...rest}

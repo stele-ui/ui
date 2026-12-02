@@ -178,9 +178,12 @@ describe("Checkbox", () => {
     ));
 
     const checkbox = screen.getByRole("checkbox", { name: "Согласие" });
+    const control = document.querySelector("[data-slot='checkbox-control']");
     const error = screen.getByRole("alert");
 
     expect(checkbox).toHaveAttribute("aria-invalid", "true");
+    expect(control).toHaveAttribute("data-invalid");
+    expect(control?.className).toContain("data-[invalid]:border-destructive");
     expect(checkbox.getAttribute("aria-describedby")?.split(" ")).toContain(error.id);
     expect(error.className).toContain("text-destructive");
   });

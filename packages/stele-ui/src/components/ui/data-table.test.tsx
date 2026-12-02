@@ -1,3 +1,4 @@
+import { createSignal } from "solid-js";
 import { fireEvent, render, screen } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { DataTable, type DataTableColumn } from "./data-table";
@@ -100,11 +101,29 @@ describe("DataTable", () => {
     expect(container.querySelector("[data-slot=data-table-row]")?.className).toContain("max-md:");
   });
 
-  it("пробрасывает произвольные атрибуты", () => {
+  it("пробрасывает произвольные атрибуты и рендерит caption с data-slot", () => {
     render(() => (
-      <DataTable data={DATA} columns={COLUMNS} data-testid="models" aria-label="Модели" />
+      <DataTable
+        data={DATA}
+        columns={COLUMNS}
+        caption="Рейтинг за март"
+        data-testid="models"
+        aria-label="Модели"
+      />
     ));
 
     expect(screen.getByTestId("models")).toHaveAttribute("aria-label", "Модели");
+    expect(screen.getByText("Рейтинг за март")).toHaveAttribute("data-slot", "table-caption");
+  });
+
+  it("синхронизирует pageSize при динамическом изменении пропа", () => {
+    const [size, setSize] = createSignal(2);
+    const { container } = render(() => (
+      <DataTable data={DATA} columns={COLUMNS} pageSize={size()} getRowId={getRowId} />
+    ));
+
+    expect(container.querySelectorAll("[data-slot=data-table-row]")).toHaveLength(2);
+    setSize(1);
+    expect(container.querySelectorAll("[data-slot=data-table-row]")).toHaveLength(1);
   });
 });

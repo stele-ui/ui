@@ -26,10 +26,12 @@ describe("Attachment", () => {
     expect(progress).toHaveAttribute("aria-valuemax", "100");
   });
 
-  it("без значения прогресса полоса неопределённая", () => {
+  it("без значения прогресса полоса неопределённая и не выводит 0 %", () => {
     render(() => <Attachment name="archive.zip" state="uploading" />);
     const progress = screen.getByRole("progressbar", { name: "Загрузка файла archive.zip" });
+    expect(progress).toHaveAttribute("data-slot", "attachment-progress");
     expect(progress).not.toHaveAttribute("aria-valuenow");
+    expect(screen.queryByText("0 %")).not.toBeInTheDocument();
   });
 
   it("в состоянии ошибки показывает слово «Ошибка», а не только цвет", () => {

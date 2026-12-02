@@ -216,9 +216,9 @@ describe("ContextMenu", () => {
         <ContextMenuTrigger>Область предпросмотра</ContextMenuTrigger>
         <ContextMenuContent>
           <ContextMenuSub>
-            <ContextMenuSubTrigger>Экспорт</ContextMenuSubTrigger>
+            <ContextMenuSubTrigger icon={<span>↗</span>}>Экспорт</ContextMenuSubTrigger>
             <ContextMenuSubContent>
-              <ContextMenuItem>В PNG</ContextMenuItem>
+              <ContextMenuItem icon={<span>↧</span>}>В PNG</ContextMenuItem>
             </ContextMenuSubContent>
           </ContextMenuSub>
         </ContextMenuContent>
@@ -233,10 +233,9 @@ describe("ContextMenu", () => {
     fireEvent.keyDown(highlighted() as Element, { key: "ArrowRight" });
 
     await waitFor(() => expect(screen.getAllByRole("menu")).toHaveLength(2));
-    expect(screen.getByRole("menuitem", { name: "В PNG" })).toHaveAttribute(
-      "data-slot",
-      "context-menu-item",
-    );
+    const item = screen.getByRole("menuitem", { name: "В PNG" });
+    expect(item).toHaveAttribute("data-slot", "context-menu-item");
+    expect(menu).not.toContainElement(item);
   });
 
   it("позволяет переопределить класс и пробрасывает атрибуты", async () => {
@@ -307,5 +306,38 @@ describe("ContextMenu", () => {
     const inset = screen.getByTestId("inset");
     expect(inset.className).toContain("pl-8");
     expect(inset).toHaveAttribute("data-inset", "");
+  });
+
+  it("поддерживает inset у ContextMenuLabel и ContextMenuSubTrigger", async () => {
+    render(() => (
+      <ContextMenu>
+        <ContextMenuTrigger>Область предпросмотра</ContextMenuTrigger>
+        <ContextMenuContent>
+          <ContextMenuGroup>
+            <ContextMenuLabel inset data-testid="inset-label">
+              Раздел
+            </ContextMenuLabel>
+            <ContextMenuSub>
+              <ContextMenuSubTrigger inset data-testid="inset-sub">
+                Ещё
+              </ContextMenuSubTrigger>
+              <ContextMenuSubContent>
+                <ContextMenuItem>Пункт</ContextMenuItem>
+              </ContextMenuSubContent>
+            </ContextMenuSub>
+          </ContextMenuGroup>
+        </ContextMenuContent>
+      </ContextMenu>
+    ));
+
+    await openMenu();
+
+    const label = screen.getByTestId("inset-label");
+    expect(label).toHaveAttribute("data-inset", "");
+    expect(label.className).toContain("pl-8");
+
+    const sub = screen.getByTestId("inset-sub");
+    expect(sub).toHaveAttribute("data-inset", "");
+    expect(sub.className).toContain("pl-8");
   });
 });

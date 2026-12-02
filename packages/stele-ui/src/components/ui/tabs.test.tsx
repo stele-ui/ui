@@ -88,4 +88,35 @@ describe("Tabs", () => {
     expect(screen.getByRole("tablist").className).toContain("custom-list");
     expect(screen.getByRole("tabpanel").className).toContain("custom-content");
   });
+
+  it("поддерживает вертикальную ориентацию", () => {
+    render(() => (
+      <Tabs defaultValue="props" orientation="vertical" data-testid="vertical-tabs">
+        <TabsList variant="line">
+          <TabsTrigger value="props">Пропсы</TabsTrigger>
+          <TabsTrigger value="a11y">Доступность</TabsTrigger>
+        </TabsList>
+        <TabsContent value="props">Таблица пропсов</TabsContent>
+        <TabsContent value="a11y">Клавиатура и ARIA</TabsContent>
+      </Tabs>
+    ));
+
+    const root = screen.getByTestId("vertical-tabs");
+    const list = screen.getByRole("tablist");
+    const first = screen.getByRole("tab", { name: "Пропсы" });
+
+    expect(root).toHaveAttribute("data-orientation", "vertical");
+    expect(root.className).toContain("data-[orientation=vertical]:flex-row");
+    expect(list).toHaveAttribute("aria-orientation", "vertical");
+    expect(list).toHaveAttribute("data-orientation", "vertical");
+    expect(list.className).toContain("data-[orientation=vertical]:flex-col");
+    expect(first).toHaveAttribute("data-orientation", "vertical");
+
+    first.focus();
+    fireEvent.keyDown(first, { key: "ArrowDown" });
+    expect(screen.getByRole("tab", { name: "Доступность" })).toHaveAttribute(
+      "data-state",
+      "active",
+    );
+  });
 });

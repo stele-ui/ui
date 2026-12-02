@@ -1,6 +1,9 @@
 import { fireEvent, render, screen, waitFor } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import {
+  BottomSheetDialog,
+  BottomSheetDialogContent,
+  BottomSheetDialogTitle,
   Drawer,
   DrawerClose,
   DrawerContent,
@@ -14,14 +17,14 @@ import {
 describe("Drawer", () => {
   it("рендерит панель с заголовком и доступным именем", async () => {
     render(() => (
-      <Drawer initialOpen>
-        <DrawerContent>
+      <BottomSheetDialog initialOpen>
+        <BottomSheetDialogContent>
           <DrawerHeader>
-            <DrawerTitle>Корзина</DrawerTitle>
+            <BottomSheetDialogTitle>Корзина</BottomSheetDialogTitle>
             <DrawerDescription>Три компонента готовы к удалению.</DrawerDescription>
           </DrawerHeader>
-        </DrawerContent>
-      </Drawer>
+        </BottomSheetDialogContent>
+      </BottomSheetDialog>
     ));
 
     const drawer = await screen.findByRole("dialog", { name: "Корзина" });
@@ -87,5 +90,24 @@ describe("Drawer", () => {
     const drawer = await screen.findByTestId("drawer");
     expect(drawer.className).toContain("custom-drawer");
     expect(drawer.className).toContain("rounded-t-lg");
+  });
+
+  it("поддерживает боковые стороны side='left' и side='right' и скрывает горизонтальную ручку", async () => {
+    render(() => (
+      <Drawer initialOpen side="left">
+        <DrawerContent data-testid="left-drawer">
+          <DrawerTitle>Навигация</DrawerTitle>
+        </DrawerContent>
+      </Drawer>
+    ));
+
+    const leftDrawer = await screen.findByTestId("left-drawer");
+    expect(leftDrawer).toHaveAttribute("data-side", "left");
+    expect(leftDrawer.className).toContain("data-[side=left]:left-0");
+    expect(leftDrawer.className).toContain("data-[side=left]:w-80");
+
+    const handle = document.querySelector('[data-slot="drawer-handle"]');
+    expect(handle?.className).toContain("group-data-[side=left]/drawer-content:hidden");
+    expect(handle?.className).toContain("group-data-[side=right]/drawer-content:hidden");
   });
 });

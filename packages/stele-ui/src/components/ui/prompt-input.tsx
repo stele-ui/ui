@@ -33,6 +33,8 @@ export type PromptInputProps = Omit<ComponentProps<"form">, "onSubmit"> & {
   /** Лимит символов. Счётчик проявляется при подходе к нему. */
   maxLength?: number;
   placeholder?: string;
+  /** Доступное имя текстового поля (по умолчанию — `placeholder`). */
+  inputLabel?: string;
   /** Слот вложений: чипы `Attachment` над полем ввода. */
   attachments?: JSX.Element;
   /** Подсказка о горячих клавишах. `false` — скрыть. */
@@ -73,6 +75,7 @@ export function PromptInput(props: PromptInputProps) {
     "maxRows",
     "maxLength",
     "placeholder",
+    "inputLabel",
     "attachments",
     "hint",
     "submitLabel",
@@ -179,6 +182,7 @@ export function PromptInput(props: PromptInputProps) {
         )}
         value={value()}
         placeholder={local.placeholder ?? "Спросите что-нибудь"}
+        aria-label={local.inputLabel ?? local.placeholder ?? "Спросите что-нибудь"}
         maxLength={limit()}
         disabled={locked()}
         aria-describedby={showCounter() ? counterId : undefined}

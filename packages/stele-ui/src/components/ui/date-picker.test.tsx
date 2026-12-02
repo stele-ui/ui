@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
-import { CalendarDate } from "@internationalized/date";
+import { CalendarDate, getLocalTimeZone, today } from "@internationalized/date";
 import { DatePicker } from "./date-picker";
 import { Field, FieldDescription, FieldLabel } from "./field";
 
@@ -124,5 +124,48 @@ describe("DatePicker", () => {
     const value = document.querySelector("[data-slot=date-picker-value]");
     expect(value?.className).toContain("min-w-0");
     expect(value?.className).toContain("truncate");
+  });
+
+  it("поддерживает размеры size, прямой проп invalid и передачу labels в календарь", async () => {
+    render(() => (
+      <DatePicker
+        aria-label="Дата"
+        size="lg"
+        invalid
+        data-testid="date-picker"
+        labels={{ nextMonth: "Next month", year: "Year" }}
+      />
+    ));
+
+    const trigger = screen.getByTestId("date-picker");
+    expect(trigger.className).toContain("h-control-lg");
+    expect(trigger.className).toContain("px-3.5");
+    expect(trigger).toHaveAttribute("aria-invalid", "true");
+
+    fireEvent.click(trigger);
+    expect(await screen.findByRole("button", { name: "Next month" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Year")).toBeInTheDocument();
+  });
+
+  it("блокирует кнопку «Сегодня», если сегодняшний день вне диапазона или недоступен", async () => {
+    const onValueChange = vi.fn();
+    const tomorrow = today(getLocalTimeZone()).add({ days: 1 });
+
+    render(() => (
+      <DatePicker
+        aria-label="Дата"
+        minValue={tomorrow}
+        onValueChange={onValueChange}
+      />
+    ));
+
+    fireEvent.click(screen.getByRole("button", { name: /Дата/ }));
+    const todayButton = await screen.findByRole("button", { name: "Сегодня" });
+    expect(todayButton).toBeDisabled();
+    expect(todayButton.className).toContain("disabled:pointer-events-none");
+    expect(todayButton.className).toContain("disabled:opacity-40");
+
+    fireEvent.click(todayButton);
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 });

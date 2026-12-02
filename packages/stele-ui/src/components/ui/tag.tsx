@@ -3,15 +3,11 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 /**
- * Варианты тега. `default` — подложка `--tag-bg`,
- * радиус 2px, Inter 14px/600 с разрядкой 0.01em. `ghost` — порт
- * `.tag-pill-ghost`: прозрачный фон и hairline-граница.
+ * Варианты тега используют общую границу, чтобы размеры совпадали.
  */
 export const tagVariants = cva(
   [
-    // padding: 3px 8px из референса; граница объявлена всегда, чтобы высота
-    // вариантов совпадала, а `ghost` лишь проявлял её.
-    "inline-flex w-fit shrink-0 items-center gap-0.5 rounded-xs border border-transparent px-2 py-[3px]",
+    "inline-flex w-fit shrink-0 items-center gap-0.5 rounded-xs border border-transparent",
     "font-sans text-sm font-semibold leading-normal tracking-[0.01em] whitespace-nowrap",
     "transition-colors duration-fast ease-out",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -22,9 +18,15 @@ export const tagVariants = cva(
         default: "bg-tag text-tag-foreground",
         ghost: "border-border bg-transparent text-muted-foreground",
       },
+      size: {
+        sm: "px-1.5 py-0",
+        default: "px-2 py-[3px]",
+        lg: "px-3 py-1.5",
+      },
     },
     defaultVariants: {
       variant: "default",
+      size: "default",
     },
   },
 );
@@ -44,12 +46,12 @@ export type TagProps = ComponentProps<"span"> &
  * ```
  */
 export function Tag(props: TagProps) {
-  const [local, rest] = splitProps(props, ["class", "variant"]);
+  const [local, rest] = splitProps(props, ["class", "variant", "size"]);
 
   return (
     <span
       data-slot="tag"
-      class={cn(tagVariants({ variant: local.variant }), local.class)}
+      class={cn(tagVariants({ variant: local.variant, size: local.size }), local.class)}
       {...rest}
     />
   );

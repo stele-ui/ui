@@ -9,17 +9,16 @@ import { cn } from "../../lib/cn";
  * пропса, которую надо синхронизировать вручную.
  *
  * Ширина — по содержимому (`w-fit`): две вкладки не растягиваются в пустую
- * плашку на всю карточку. Если подписи не помещаются, список прокручивается
- * по горизонтали. `overflow-y` не трогаем: скрытая ось обрезала бы кольцо
- * фокуса, которое выходит за высоту вкладки.
+ * плашку на всю карточку. Избыток подписи прокручивается по горизонтали.
+ * Кольцо фокуса смещено внутрь вкладки, чтобы список его не обрезал.
  */
 export const tabsListVariants = cva(
-  "group/tabs-list inline-flex w-fit max-w-full items-center overflow-x-auto",
+  "group/tabs-list inline-flex w-fit max-w-full items-center overflow-x-auto overflow-y-hidden data-[orientation=vertical]:h-auto data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch",
   {
     variants: {
       variant: {
         /** Подчёркивание активной вкладки — классика для контентных страниц. */
-        line: "gap-1 border-b border-border",
+        line: "gap-1 border-b border-border data-[orientation=vertical]:border-b-0 data-[orientation=vertical]:border-r",
         /** Сегментированный переключатель в плашке `--muted`. */
         pill: "gap-1 rounded-md bg-muted p-1",
       },
@@ -58,7 +57,7 @@ export function Tabs(props: TabsProps) {
   return (
     <KobalteTabs
       data-slot="tabs"
-      class={cn("flex w-full flex-col gap-4", local.class)}
+      class={cn("flex w-full flex-col gap-3 data-[orientation=vertical]:flex-row", local.class)}
       {...rest}
     />
   );
@@ -81,8 +80,7 @@ export function TabsList(props: TabsListProps) {
  * Вкладка. Активная помечается `data-state="active"` (Kobalte отдаёт
  * `data-selected`) — единый словарь состояний кита.
  *
- * Высота одна на оба варианта (36px), поэтому вкладки в ряду не «пляшут»,
- * а подчёркивание `line` перекрывает границу списка ровно на 1px.
+ * Высота одна на оба варианта (36px), чтобы вкладки оставались на одной линии.
  */
 export function TabsTrigger(props: TabsTriggerProps) {
   const context = useTabsContext();
@@ -96,13 +94,14 @@ export function TabsTrigger(props: TabsTriggerProps) {
       data-state={isActive() ? "active" : "inactive"}
       value={local.value}
       class={cn(
-        "inline-flex h-control-md shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xs",
+        "inline-flex h-control-md shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xs data-[orientation=vertical]:justify-start",
         "font-sans text-sm font-bold tracking-[0.01em]",
-        "text-muted-foreground transition-colors duration-base ease-out",
+        "text-muted-foreground transition-colors duration-base ease-out focus-visible:-outline-offset-2",
         "hover:text-foreground disabled:pointer-events-none disabled:opacity-50",
-        // Line: подчёркивание перекрывает границу списка на 1px.
-        "group-data-[variant=line]/tabs-list:relative group-data-[variant=line]/tabs-list:-mb-px group-data-[variant=line]/tabs-list:border-b-2 group-data-[variant=line]/tabs-list:border-transparent group-data-[variant=line]/tabs-list:px-3",
+        // Линия остаётся внутри вкладки, чтобы не создавать переполнение списка.
+        "group-data-[variant=line]/tabs-list:border-b-2 group-data-[variant=line]/tabs-list:border-transparent group-data-[variant=line]/tabs-list:px-3",
         "group-data-[variant=line]/tabs-list:data-[state=active]:border-foreground",
+        "group-data-[variant=line]/tabs-list:data-[orientation=vertical]:border-b-0 group-data-[variant=line]/tabs-list:data-[orientation=vertical]:border-r-2 group-data-[variant=line]/tabs-list:data-[orientation=vertical]:border-transparent group-data-[variant=line]/tabs-list:data-[orientation=vertical]:data-[selected]:border-foreground group-data-[variant=line]/tabs-list:data-[orientation=vertical]:data-[state=active]:border-foreground",
         // Pill: активный сегмент поднимается на `--card` и получает hairline,
         // иначе в светлой теме он отличается от плашки на пару ступеней серого.
         "group-data-[variant=pill]/tabs-list:border group-data-[variant=pill]/tabs-list:border-transparent group-data-[variant=pill]/tabs-list:px-3",

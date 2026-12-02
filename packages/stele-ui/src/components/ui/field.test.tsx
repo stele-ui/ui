@@ -110,9 +110,57 @@ describe("Field", () => {
     const field = screen.getByTestId("field");
     expect(field.className).toContain("custom-class");
     expect(field.className).toContain("sm:flex-row");
+    expect(field).toHaveAttribute("data-orientation", "responsive");
   });
 
-  it("собирает форму из fieldset, легенды, группы и разделителя", () => {
+  it("ставит data-orientation='vertical' по умолчанию", () => {
+    render(() => (
+      <Field data-testid="default-field">
+        <FieldLabel>Имя</FieldLabel>
+        <Input />
+      </Field>
+    ));
+
+    expect(screen.getByTestId("default-field")).toHaveAttribute("data-orientation", "vertical");
+  });
+
+  it("выводит ошибки из массива errors в FieldError (одну текстом, несколько списком без дублей)", () => {
+    const { unmount } = render(() => (
+      <Field invalid>
+        <FieldLabel>Пароль</FieldLabel>
+        <Input type="password" />
+        <FieldError errors={[{ message: "Минимум 8 символов" }, undefined, { message: "" }]} />
+      </Field>
+    ));
+
+    const singleAlert = screen.getByRole("alert");
+    expect(singleAlert).toHaveTextContent("Минимум 8 символов");
+    expect(singleAlert.querySelector("ul")).toBeNull();
+    unmount();
+
+    render(() => (
+      <Field invalid>
+        <FieldLabel>Пароль</FieldLabel>
+        <Input type="password" />
+        <FieldError
+          errors={[
+            { message: "Минимум 8 символов" },
+            { message: "Минимум 8 символов" },
+            "Нужна хотя бы одна цифра",
+          ]}
+        />
+      </Field>
+    ));
+
+    const multiAlert = screen.getByRole("alert");
+    const items = multiAlert.querySelectorAll("li");
+    expect(items).toHaveLength(2);
+    expect(items[0]).toHaveTextContent("Минимум 8 символов");
+    expect(items[1]).toHaveTextContent("Нужна хотя бы одна цифра");
+    expect(multiAlert.querySelector("ul")?.className).toContain("list-disc");
+  });
+
+  it("собирает форму из fieldset, легенды, группы и разделителя (в том числе с подписью)", () => {
     render(() => (
       <FieldSet>
         <FieldLegend>Профиль</FieldLegend>
@@ -122,12 +170,19 @@ describe("Field", () => {
             <Input />
           </Field>
           <FieldSeparator />
+          <FieldSeparator>Или через SSO</FieldSeparator>
         </FieldGroup>
       </FieldSet>
     ));
 
     expect(screen.getByRole("group", { name: "Профиль" })).toBeInTheDocument();
-    expect(screen.getByRole("separator")).toHaveAttribute("data-slot", "field-separator");
+    const separators = screen.getAllByRole("separator");
+    expect(separators[0]).toHaveAttribute("data-slot", "field-separator");
+    expect(separators[1]).toHaveAttribute("data-slot", "field-separator");
+
+    const label = screen.getByText("Или через SSO");
+    expect(label).toHaveAttribute("data-slot", "field-separator-content");
+    expect(label.className).toContain("bg-background");
   });
 
   it("не отдаёт отступы подсказки и ошибки внешнему CSS", () => {

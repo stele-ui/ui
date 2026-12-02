@@ -22,8 +22,11 @@ export type CarouselOptions = NonNullable<Parameters<typeof createEmblaCarousel>
   ? Options
   : never;
 
+export type CarouselOrientation = "horizontal" | "vertical";
+
 type CarouselContextValue = {
   setViewport: (element: HTMLElement) => void;
+  orientation: Accessor<CarouselOrientation>;
   canScrollPrev: Accessor<boolean>;
   canScrollNext: Accessor<boolean>;
   selectedIndex: Accessor<number>;
@@ -39,6 +42,8 @@ const CarouselContext = createContext<CarouselContextValue>();
 export type CarouselProps = Omit<ComponentProps<"div">, "class" | "children" | "onKeyDown"> & {
   /** Опции Embla: `loop`, `align`, `slidesToScroll` и остальные. */
   opts?: CarouselOptions;
+  /** Ось прокрутки: горизонтальная или вертикальная. */
+  orientation?: CarouselOrientation;
   /** Доступное имя карусели. */
   label?: string;
   class?: string;
@@ -61,8 +66,12 @@ const CONTROL_CLASS = [
  * когда фокус внутри карусели.
  */
 export function Carousel(props: CarouselProps) {
-  const [local, rest] = splitProps(props, ["class", "opts", "label", "children"]);
-  const [setViewport, emblaApi] = createEmblaCarousel(() => local.opts ?? {});
+  const [local, rest] = splitProps(props, ["class", "opts", "orientation", "label", "children"]);
+  const orientation = (): CarouselOrientation => local.orientation ?? "horizontal";
+  const [setViewport, emblaApi] = createEmblaCarousel(() => ({
+    ...local.opts,
+    axis: orientation() === "vertical" ? "y" : "x",
+  }));
   const [slides, setSlides] = createSignal<HTMLElement[]>([]);
   const [canScrollPrev, setCanScrollPrev] = createSignal(false);
   const [canScrollNext, setCanScrollNext] = createSignal(false);
@@ -98,10 +107,12 @@ export function Carousel(props: CarouselProps) {
   const scrollTo = (index: number) => emblaApi()?.scrollTo(index);
 
   const handleKeyDown = (event: KeyboardEvent) => {
-    if (event.key === "ArrowLeft") {
+    const prevKey = orientation() === "vertical" ? "ArrowUp" : "ArrowLeft";
+    const nextKey = orientation() === "vertical" ? "ArrowDown" : "ArrowRight";
+    if (event.key === prevKey) {
       event.preventDefault();
       scrollPrev();
-    } else if (event.key === "ArrowRight") {
+    } else if (event.key === nextKey) {
       event.preventDefault();
       scrollNext();
     }
@@ -111,6 +122,7 @@ export function Carousel(props: CarouselProps) {
     <CarouselContext.Provider
       value={{
         setViewport,
+        orientation,
         canScrollPrev,
         canScrollNext,
         selectedIndex,
@@ -123,6 +135,7 @@ export function Carousel(props: CarouselProps) {
     >
       <div
         data-slot="carousel"
+        data-orientation={orientation()}
         role="region"
         aria-roledescription="carousel"
         aria-label={local.label ?? "Карусель"}
@@ -136,8 +149,13 @@ export function Carousel(props: CarouselProps) {
   );
 }
 
+export type CarouselContentProps = ComponentProps<"div"> & { class?: string };
+export type CarouselItemProps = ComponentProps<"div"> & { class?: string };
+export type CarouselDotsProps = ComponentProps<"div"> & { class?: string };
+export type CarouselStatusProps = ComponentProps<"p"> & { class?: string };
+
 /** Область просмотра: обрезает ленту слайдов и служит опорой для Embla. */
-export function CarouselContent(props: ComponentProps<"div">) {
+export function CarouselContent(props: CarouselContentProps) {
   const context = useContext(CarouselContext);
   const [local, rest] = splitProps(props, ["class", "children"]);
 
@@ -148,7 +166,10 @@ export function CarouselContent(props: ComponentProps<"div">) {
       class={cn("overflow-hidden", local.class)}
       {...rest}
     >
-      <div data-slot="carousel-track" class="flex -ml-4">
+      <div
+        data-slot="carousel-track"
+        class={cn("flex", context?.orientation() === "vertical" ? "-mt-4 flex-col" : "-ml-4")}
+      >
         {local.children}
       </div>
     </div>
@@ -156,7 +177,7 @@ export function CarouselContent(props: ComponentProps<"div">) {
 }
 
 /** Слайд: `role="group"` и подпись «N из M» для скринридера. */
-export function CarouselItem(props: ComponentProps<"div">) {
+export function CarouselItem(props: CarouselItemProps) {
   const context = useContext(CarouselContext);
   const [local, rest] = splitProps(props, ["class", "children"]);
   const [element, setElement] = createSignal<HTMLElement>();
@@ -178,7 +199,11 @@ export function CarouselItem(props: ComponentProps<"div">) {
       role="group"
       aria-roledescription="slide"
       aria-label={`${index()} из ${total()}`}
-      class={cn("min-w-0 shrink-0 grow-0 basis-full pl-4", local.class)}
+      class={cn(
+        "min-w-0 shrink-0 grow-0 basis-full",
+        context?.orientation() === "vertical" ? "pt-4" : "pl-4",
+        local.class,
+      )}
       {...rest}
     >
       {local.children}
@@ -186,8 +211,8 @@ export function CarouselItem(props: ComponentProps<"div">) {
   );
 }
 
-/** Точки-переключатели. Кликабельная площадь — 24px, точка — 8px. */
-export function CarouselDots(props: ComponentProps<"div">) {
+/** Точки-переключатели. Кликабельная площадь — 32×32px (size-icon-btn), точка — 8px. */
+export function CarouselDots(props: CarouselDotsProps) {
   const context = useContext(CarouselContext);
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -243,7 +268,14 @@ export function CarouselPrevious(props: CarouselButtonProps) {
       data-slot="carousel-previous"
       aria-label={local.label ?? "Предыдущий слайд"}
       disabled={!context?.canScrollPrev()}
-      class={cn(CONTROL_CLASS, "absolute top-1/2 -left-12 z-10 -translate-y-1/2", local.class)}
+      class={cn(
+        CONTROL_CLASS,
+        "absolute z-10",
+        context?.orientation() === "vertical"
+          ? "-top-12 left-1/2 -translate-x-1/2 rotate-90"
+          : "top-1/2 -left-12 -translate-y-1/2",
+        local.class,
+      )}
       onClick={() => context?.scrollPrev()}
       {...rest}
     >
@@ -263,7 +295,14 @@ export function CarouselNext(props: CarouselButtonProps) {
       data-slot="carousel-next"
       aria-label={local.label ?? "Следующий слайд"}
       disabled={!context?.canScrollNext()}
-      class={cn(CONTROL_CLASS, "absolute top-1/2 -right-12 z-10 -translate-y-1/2", local.class)}
+      class={cn(
+        CONTROL_CLASS,
+        "absolute z-10",
+        context?.orientation() === "vertical"
+          ? "-bottom-12 left-1/2 -translate-x-1/2 rotate-90"
+          : "top-1/2 -right-12 -translate-y-1/2",
+        local.class,
+      )}
       onClick={() => context?.scrollNext()}
       {...rest}
     >
@@ -273,7 +312,7 @@ export function CarouselNext(props: CarouselButtonProps) {
 }
 
 /** Показывает содержимое только тем, кто пользуется скринридером. */
-export function CarouselStatus(props: ComponentProps<"p">) {
+export function CarouselStatus(props: CarouselStatusProps) {
   const context = useContext(CarouselContext);
   const [local, rest] = splitProps(props, ["class"]);
 

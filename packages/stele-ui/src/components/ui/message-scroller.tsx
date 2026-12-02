@@ -134,12 +134,16 @@ export function MessageScroller(props: MessageScrollerProps) {
     if (bottom) {
       scrolledAway = false;
       setOwnCount(0);
-    } else if (element.scrollTop <= loadMoreThreshold()) void loadMore();
+    } else {
+      scrolledAway = true;
+      if (element.scrollTop <= loadMoreThreshold()) void loadMore();
+    }
     local.onScroll?.(event);
   };
 
-  /** Намерение важнее арифметики: колесо, палец и клавиши вверх гасят слежение. */
+  /** Намерение важнее арифметики: колесо и клавиши вверх гасят слежение. */
   const markScrolledAway = (event: Event) => {
+    if (event instanceof WheelEvent && event.deltaY >= 0) return;
     if (event.type === "keydown") {
       const key = (event as KeyboardEvent).key;
       if (!["ArrowUp", "PageUp", "Home"].includes(key)) return;
@@ -163,11 +167,9 @@ export function MessageScroller(props: MessageScrollerProps) {
     scrollToBottom();
 
     element.addEventListener("wheel", markScrolledAway, { passive: true });
-    element.addEventListener("touchstart", markScrolledAway, { passive: true });
     element.addEventListener("keydown", markScrolledAway);
     onCleanup(() => {
       element.removeEventListener("wheel", markScrolledAway);
-      element.removeEventListener("touchstart", markScrolledAway);
       element.removeEventListener("keydown", markScrolledAway);
     });
 
@@ -185,6 +187,7 @@ export function MessageScroller(props: MessageScrollerProps) {
       }
       let added = 0;
       for (const record of records) {
+        if (record.target !== inner) continue;
         for (const node of record.addedNodes) {
           if (node.nodeType === Node.ELEMENT_NODE) added += 1;
         }

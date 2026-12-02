@@ -7,15 +7,15 @@ import { cn } from "../../lib/cn";
  * поэтому она гасится при `prefers-reduced-motion`: статичный блок читается
  * спокойнее, чем мигающий.
  */
-export const skeletonVariants = cva("bg-muted animate-pulse motion-reduce:animate-none", {
+export const skeletonVariants = cva("", {
   variants: {
     variant: {
       /** Прямоугольник под картинку, график, медиа: высоту задаёт потребитель. */
-      block: "h-4 w-full rounded-xs",
+      block: "h-4 w-full rounded-xs bg-muted animate-pulse motion-reduce:animate-none",
       /** Строка текста: корень — колонка строк, каждая ровно в строку 14/20px. */
       text: "flex w-full flex-col",
       /** Круг под аватар. */
-      circle: "size-10 rounded-full",
+      circle: "size-10 shrink-0 rounded-full bg-muted animate-pulse motion-reduce:animate-none",
     },
   },
   defaultVariants: {
@@ -86,7 +86,7 @@ export function Skeleton(props: SkeletonProps) {
           {(index) => (
             <div
               data-slot="skeleton-line"
-              class={cn(LINE_CLASS, index === lines() - 1 && "w-2/3")}
+              class={cn(LINE_CLASS, lines() > 1 && index === lines() - 1 && "w-2/3")}
             >
               <span data-slot="skeleton-bar" class={BAR_CLASS} />
             </div>

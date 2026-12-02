@@ -175,16 +175,24 @@ export function DropdownMenuGroup(props: DropdownMenuGroupProps) {
   );
 }
 
-export type DropdownMenuLabelProps = ComponentProps<typeof KobalteDropdownMenu.GroupLabel>;
+export type DropdownMenuLabelProps = ComponentProps<typeof KobalteDropdownMenu.GroupLabel> & {
+  /** Отступ слева под колонку иконок и индикаторов (`pl-8`). */
+  inset?: boolean;
+};
 
 /** Заголовок группы. */
 export function DropdownMenuLabel(props: DropdownMenuLabelProps) {
-  const [local, rest] = splitProps(props, ["class"]);
+  const [local, rest] = splitProps(props, ["class", "inset"]);
 
   return (
     <KobalteDropdownMenu.GroupLabel
       data-slot="dropdown-menu-label"
-      class={cn("px-2 py-1.5 text-sm font-bold tracking-[0.02em] text-muted-foreground", local.class)}
+      data-inset={local.inset ? "" : undefined}
+      class={cn(
+        "px-2 py-1.5 text-sm font-bold tracking-[0.02em] text-muted-foreground",
+        local.inset && "pl-8",
+        local.class,
+      )}
       {...rest}
     />
   );
@@ -224,21 +232,26 @@ export type DropdownMenuSubProps = ComponentProps<typeof KobalteDropdownMenu.Sub
 
 /** Подменю: открывается с задержкой 100 мс, чтобы не мешать курсору. */
 export function DropdownMenuSub(props: DropdownMenuSubProps) {
-  return <KobalteDropdownMenu.Sub {...props} />;
+  return <KobalteDropdownMenu.Sub overlap {...props} />;
 }
 
-export type DropdownMenuSubTriggerProps = ComponentProps<typeof KobalteDropdownMenu.SubTrigger>;
+export type DropdownMenuSubTriggerProps = ComponentProps<typeof KobalteDropdownMenu.SubTrigger> & {
+  /** Отступ слева под колонку иконок и индикаторов (`pl-8`). */
+  inset?: boolean;
+};
 
 /** Пункт, раскрывающий подменю. */
 export function DropdownMenuSubTrigger(props: DropdownMenuSubTriggerProps) {
-  const [local, rest] = splitProps(props, ["class", "children"]);
+  const [local, rest] = splitProps(props, ["class", "children", "inset"]);
 
   return (
     <KobalteDropdownMenu.SubTrigger
       data-slot="dropdown-menu-sub-trigger"
+      data-inset={local.inset ? "" : undefined}
       class={cn(
         itemClass,
         "data-[expanded]:bg-accent data-[expanded]:text-accent-foreground",
+        local.inset && "pl-8",
         local.class,
       )}
       {...rest}
@@ -252,15 +265,17 @@ export function DropdownMenuSubTrigger(props: DropdownMenuSubTriggerProps) {
 
 export type DropdownMenuSubContentProps = ComponentProps<typeof KobalteDropdownMenu.SubContent>;
 
-/** Содержимое подменю. */
+/** Подменю в портале, чтобы прокрутка родительского меню его не обрезала. */
 export function DropdownMenuSubContent(props: DropdownMenuSubContentProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (
-    <KobalteDropdownMenu.SubContent
-      data-slot="dropdown-menu-sub-content"
-      class={cn(contentClass, "min-w-40", local.class)}
-      {...rest}
-    />
+    <KobalteDropdownMenu.Portal>
+      <KobalteDropdownMenu.SubContent
+        data-slot="dropdown-menu-sub-content"
+        class={cn(contentClass, "min-w-40", local.class)}
+        {...rest}
+      />
+    </KobalteDropdownMenu.Portal>
   );
 }

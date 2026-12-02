@@ -64,7 +64,7 @@ describe("Pagination", () => {
     expect(screen.getByTestId("pagination").className).toContain("custom");
   });
 
-  it("локализует подписи, включая скрытую у многоточия", () => {
+  it("локализует подписи, включая скрытую у многоточия и номера страниц", () => {
     render(() => (
       <Pagination
         count={20}
@@ -74,6 +74,7 @@ describe("Pagination", () => {
           previous: "Previous",
           next: "Next",
           ellipsis: "More pages",
+          page: (p) => `Page ${p}`,
         }}
       />
     ));
@@ -81,6 +82,11 @@ describe("Pagination", () => {
     expect(screen.getByRole("navigation", { name: "Pagination" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Previous" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Next" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Page 10" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByRole("button", { name: "Page 1" })).toBeInTheDocument();
     // Многоточий в диапазоне два, и оба получают одну локализованную подпись.
     expect(screen.getAllByText("More pages")).toHaveLength(2);
     expect(screen.queryByText("Пропущенные страницы")).not.toBeInTheDocument();

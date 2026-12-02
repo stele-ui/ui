@@ -66,8 +66,8 @@ export function Marker(props: MarkerProps) {
       <span
         data-slot="marker-label"
         class={cn(
-          "flex items-center gap-2 whitespace-nowrap",
-          isSeparator() && "label-mono",
+          "flex items-center gap-2",
+          isSeparator() ? "label-mono whitespace-nowrap" : "text-center",
         )}
       >
         <Show when={local.icon}>

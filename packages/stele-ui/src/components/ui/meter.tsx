@@ -99,6 +99,8 @@ export type MeterProps = Omit<
     unit?: string;
     /** Своя иконка статуса. `null` — скрыть иконку, оставив текстовый статус. */
     icon?: JSX.Element | null;
+    /** Свои названия статусов. По умолчанию — `{ optimum: "норма", suboptimal: "внимание", poor: "отклонение" }`. */
+    statusLabels?: Partial<Record<MeterState, string>>;
     /** Своя формулировка для `aria-valuetext`. */
     getValueLabel?: (details: { value: number; min: number; max: number }) => string;
   };
@@ -135,6 +137,7 @@ export function Meter(props: MeterProps) {
     "unit",
     "icon",
     "size",
+    "statusLabels",
     "getValueLabel",
   ]);
 
@@ -152,6 +155,7 @@ export function Meter(props: MeterProps) {
   });
 
   const state = () => meterState(value(), thresholds());
+  const statusLabel = () => local.statusLabels?.[state()] ?? STATE_LABELS[state()];
 
   // Неразрывный пробел: «92 %» и «6 ГБ» — одно целое, единица не должна
   // переноситься на следующую строку отдельно от числа.
@@ -161,9 +165,12 @@ export function Meter(props: MeterProps) {
   const valueLabel = () =>
     local.getValueLabel
       ? local.getValueLabel({ value: value(), min: min(), max: max() })
-      : `${valueText()} — ${STATE_LABELS[state()]}`;
+      : `${valueText()} — ${statusLabel()}`;
 
-  const icon = () => (local.icon === undefined ? STATE_ICONS[state()]() : local.icon);
+  const icon = () => {
+    const customIcon = local.icon;
+    return customIcon === undefined ? STATE_ICONS[state()]() : customIcon;
+  };
 
   return (
     <KobalteMeter
@@ -202,12 +209,15 @@ export function Meter(props: MeterProps) {
         data-slot="meter-status"
         class={cn("m-0 flex items-center gap-1.5 text-sm", STATE_CLASSES[state()])}
       >
+        {/* Повторный рендер иконки расходует ключи гидратации, которых нет в SSR-разметке. */}
         <Show when={icon()}>
-          <span aria-hidden="true" class="[&_svg]:size-4 [&_svg]:shrink-0">
-            {icon()}
-          </span>
+          {(statusIcon) => (
+            <span aria-hidden="true" class="[&_svg]:size-4 [&_svg]:shrink-0">
+              {statusIcon()}
+            </span>
+          )}
         </Show>
-        <span data-slot="meter-status-label">{STATE_LABELS[state()]}</span>
+        <span data-slot="meter-status-label">{statusLabel()}</span>
       </p>
     </KobalteMeter>
   );

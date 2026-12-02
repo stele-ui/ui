@@ -63,6 +63,48 @@ describe("ScrollArea", () => {
     expect(document.querySelector('[data-slot="scroll-area-fade-end"]')).toBeNull();
   });
 
+  it("в режиме orientation=both отслеживает и вертикальное, и горизонтальное переполнение", () => {
+    render(() => (
+      <ScrollArea orientation="both" label="Таблица">
+        <div>Ячейки</div>
+      </ScrollArea>
+    ));
+
+    const viewport = screen.getByRole("region", { name: "Таблица" });
+    Object.defineProperty(viewport, "scrollHeight", { value: 400, configurable: true });
+    Object.defineProperty(viewport, "clientHeight", { value: 100, configurable: true });
+    Object.defineProperty(viewport, "scrollWidth", { value: 500, configurable: true });
+    Object.defineProperty(viewport, "clientWidth", { value: 150, configurable: true });
+
+    viewport.scrollTop = 100;
+    viewport.scrollLeft = 80;
+    fireEvent.scroll(viewport);
+
+    expect(
+      document.querySelector('[data-slot="scroll-area-fade-start"][data-orientation="vertical"]'),
+    ).not.toBeNull();
+    expect(
+      document.querySelector('[data-slot="scroll-area-fade-end"][data-orientation="vertical"]'),
+    ).not.toBeNull();
+    expect(
+      document.querySelector('[data-slot="scroll-area-fade-start"][data-orientation="horizontal"]'),
+    ).not.toBeNull();
+    expect(
+      document.querySelector('[data-slot="scroll-area-fade-end"][data-orientation="horizontal"]'),
+    ).not.toBeNull();
+
+    // Прокручиваем по горизонтали до правого края: вертикальные остаются, правая горизонтальная исчезает
+    viewport.scrollLeft = 350;
+    fireEvent.scroll(viewport);
+
+    expect(
+      document.querySelector('[data-slot="scroll-area-fade-end"][data-orientation="vertical"]'),
+    ).not.toBeNull();
+    expect(
+      document.querySelector('[data-slot="scroll-area-fade-end"][data-orientation="horizontal"]'),
+    ).toBeNull();
+  });
+
   it("позволяет переопределить класс снаружи и пробрасывает атрибуты", () => {
     render(() => <ScrollArea class="custom" data-testid="scroll" aria-label="Лента новостей" />);
 

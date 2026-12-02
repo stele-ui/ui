@@ -102,4 +102,20 @@ describe("InputOTP", () => {
       screen.getByText("Придёт в течение минуты").id,
     );
   });
+
+  it("поддерживает прямой проп invalid вне Field", () => {
+    render(() => (
+      <InputOTP maxLength={4} invalid data-testid="otp">
+        <InputOTPSlot index={0} />
+      </InputOTP>
+    ));
+
+    const otp = screen.getByTestId("otp");
+    const input = screen.getByRole("textbox", { name: "Код подтверждения" });
+    expect(otp).toHaveAttribute("data-invalid");
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(document.querySelector("[data-slot=input-otp-slot]")?.className).toContain(
+      "group-data-[invalid]/input-otp:border-destructive",
+    );
+  });
 });

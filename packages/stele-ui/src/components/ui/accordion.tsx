@@ -1,5 +1,6 @@
 import { splitProps, type ComponentProps } from "solid-js";
 import { Accordion as KobalteAccordion } from "@kobalte/core/accordion";
+import { useCollapsibleContext } from "@kobalte/core/collapsible";
 import { ChevronDown } from "lucide-solid";
 import { cn } from "../../lib/cn";
 
@@ -20,17 +21,24 @@ import { cn } from "../../lib/cn";
  * </Accordion>
  * ```
  */
-export type AccordionProps = ComponentProps<typeof KobalteAccordion>;
+export type AccordionProps = ComponentProps<typeof KobalteAccordion> & {
+  /** Алиас к `onChange` для совместимости с API shadcn. */
+  onValueChange?: (value: string[]) => void;
+};
 export type AccordionItemProps = ComponentProps<typeof KobalteAccordion.Item>;
 export type AccordionHeaderProps = ComponentProps<typeof KobalteAccordion.Header>;
 export type AccordionTriggerProps = ComponentProps<typeof KobalteAccordion.Trigger>;
 export type AccordionContentProps = ComponentProps<typeof KobalteAccordion.Content>;
 
 export function Accordion(props: AccordionProps) {
-  const [local, rest] = splitProps(props, ["class"]);
+  const [local, rest] = splitProps(props, ["class", "onChange", "onValueChange"]);
   return (
     <KobalteAccordion
       data-slot="accordion"
+      onChange={(val) => {
+        local.onChange?.(val);
+        local.onValueChange?.(val);
+      }}
       class={cn("flex w-full flex-col", local.class)}
       {...rest}
     />
@@ -44,6 +52,7 @@ export function AccordionItem(props: AccordionItemProps) {
   return (
     <KobalteAccordion.Item
       data-slot="accordion-item"
+      forceMount
       class={cn("border-b border-border last:border-b-0", local.class)}
       {...rest}
     />
@@ -62,7 +71,7 @@ export function AccordionHeader(props: AccordionHeaderProps) {
   );
 }
 
-/** Кнопка секции: занимает всю ширину, шеврон разворачивается по `data-state`. */
+/** Кнопка секции: занимает всю ширину, шеврон следует за `aria-expanded`. */
 export function AccordionTrigger(props: AccordionTriggerProps) {
   const [local, rest] = splitProps(props, ["class", "children"]);
 
@@ -80,27 +89,34 @@ export function AccordionTrigger(props: AccordionTriggerProps) {
     >
       {local.children}
       <ChevronDown
-        class="size-4 shrink-0 text-muted-foreground transition-transform duration-base ease-out group-data-[state=open]/accordion-trigger:rotate-180"
+        class="size-4 shrink-0 text-muted-foreground transition-transform duration-base ease-out group-aria-expanded/accordion-trigger:rotate-180"
         aria-hidden="true"
       />
     </KobalteAccordion.Trigger>
   );
 }
 
-/** Содержимое секции с плавной высотой — как у `Collapsible`. */
+/** Содержимое секции остаётся в разметке на время сворачивания. */
 export function AccordionContent(props: AccordionContentProps) {
-  const [local, rest] = splitProps(props, ["class"]);
+  const [local, rest] = splitProps(props, ["class", "children"]);
+  const { isOpen } = useCollapsibleContext();
   return (
     <KobalteAccordion.Content
       data-slot="accordion-content"
-      class={cn(
-        "overflow-hidden text-sm text-muted-foreground",
-        "transition-[height] duration-base ease-out",
-        "data-[state=closed]:h-0 data-[state=open]:h-(--kb-collapsible-content-height)",
-        "[&>div]:pb-4",
-        local.class,
-      )}
+      attr:inert={isOpen() ? undefined : ""}
+      aria-hidden={isOpen() ? undefined : "true"}
+      class={cn("group/accordion-content text-sm text-muted-foreground", local.class)}
       {...rest}
-    />
+    >
+      {/* Переход на внутренней сетке: Kobalte временно отключает его на самой области при измерении. */}
+      <div class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-base ease-out group-data-[expanded]/accordion-content:grid-rows-[1fr] starting:grid-rows-[0fr]">
+        <div class="min-h-0 overflow-hidden">
+          {/* При уменьшении движения высота меняется сразу, а текст проявляется без сдвига. */}
+          <div class="pb-4 transition-opacity duration-fast motion-reduce:opacity-0 motion-reduce:group-data-[expanded]/accordion-content:opacity-100">
+            {local.children}
+          </div>
+        </div>
+      </div>
+    </KobalteAccordion.Content>
   );
 }

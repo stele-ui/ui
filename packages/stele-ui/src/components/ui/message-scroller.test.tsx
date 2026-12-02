@@ -65,9 +65,7 @@ describe("MessageScroller", () => {
     const [messages, setMessages] = createSignal<string[]>([]);
     render(() => (
       <MessageScroller aria-label="Диалог">
-        <ul>
-          <For each={messages()}>{(text) => <li>{text}</li>}</For>
-        </ul>
+        <For each={messages()}>{(text) => <p>{text}</p>}</For>
       </MessageScroller>
     ));
 
@@ -80,6 +78,46 @@ describe("MessageScroller", () => {
     button.click();
     await waitFor(() => expect(screen.queryByRole("button")).not.toBeInTheDocument());
     expect(viewport.scrollTop).toBe(1000);
+  });
+
+  it("не накручивает счётчик при внутренних мутациях существующего сообщения", async () => {
+    render(() => (
+      <MessageScroller aria-label="Диалог">
+        <div data-testid="existing-msg">
+          <span>Печатает...</span>
+        </div>
+      </MessageScroller>
+    ));
+
+    const viewport = getViewport();
+    scrollTo(viewport, { scrollTop: 0, scrollHeight: 1000 });
+
+    // Внутри существующего сообщения появляется новый DOM-элемент (например, замена индикатора на пузырь)
+    screen.getByTestId("existing-msg").append(document.createElement("p"));
+
+    // Кнопка возврата видна, но счётчика новых сообщений нет
+    const button = await screen.findByRole("button", { name: "К последним сообщениям" });
+    expect(button).not.toHaveTextContent(/\d+/);
+  });
+
+  it("не отключает автоскролл от колеса вниз или касания внизу ленты", async () => {
+    render(() => (
+      <MessageScroller aria-label="Диалог">
+        <p>Первое</p>
+      </MessageScroller>
+    ));
+
+    const viewport = getViewport();
+    const inner = viewport.querySelector("[data-slot=message-scroller-content]");
+    scrollTo(viewport, { scrollTop: 600, scrollHeight: 1000 });
+
+    viewport.dispatchEvent(new WheelEvent("wheel", { deltaY: 80, bubbles: true }));
+    viewport.dispatchEvent(new Event("touchstart", { bubbles: true }));
+
+    Object.defineProperty(viewport, "scrollHeight", { value: 1200, configurable: true });
+    inner?.append(document.createElement("p"));
+
+    await waitFor(() => expect(viewport.scrollTop).toBe(1200));
   });
 
   it("подгружает историю у верхней границы и сохраняет позицию чтения", async () => {

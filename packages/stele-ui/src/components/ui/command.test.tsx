@@ -200,7 +200,7 @@ describe("Command", () => {
 
   it("работает в модальном окне и закрывается по Escape", async () => {
     render(() => (
-      <CommandDialog defaultOpen>
+      <CommandDialog defaultOpen description="Быстрые действия с проектом">
         <CommandInput placeholder="Найти команду…" />
         <CommandList>
           <CommandItem>Открыть настройки</CommandItem>
@@ -210,10 +210,51 @@ describe("Command", () => {
 
     const dialog = await screen.findByRole("dialog", { name: "Командная палитра" });
     expect(dialog).toHaveAttribute("data-slot", "dialog-content");
+    expect(dialog).toHaveAccessibleDescription("Быстрые действия с проектом");
     expect(screen.getByPlaceholderText("Найти команду…")).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "Открыть настройки" })).toBeInTheDocument();
 
     fireEvent.keyDown(document, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("поддерживает управляемый запрос value и onValueChange в Command", async () => {
+    const onValueChange = vi.fn();
+    render(() => (
+      <Command value="меню" onValueChange={onValueChange}>
+        <CommandInput />
+        <CommandList>
+          <CommandItem>Диалог</CommandItem>
+          <CommandItem>Выпадающее меню</CommandItem>
+        </CommandList>
+      </Command>
+    ));
+
+    expect(input().value).toBe("меню");
+    expect(options()).toHaveLength(1);
+    expect(screen.getByRole("option", { name: "Выпадающее меню" })).toBeInTheDocument();
+
+    fireEvent.input(input(), { target: { value: "диалог" } });
+    expect(onValueChange).toHaveBeenCalledWith("диалог");
+  });
+
+  it("поддерживает title, description и showCloseButton в CommandDialog", async () => {
+    render(() => (
+      <CommandDialog
+        defaultOpen
+        title="Быстрый переход"
+        description="Поиск по страницам и действиям"
+        showCloseButton
+      >
+        <CommandInput />
+        <CommandList>
+          <CommandItem>Главная</CommandItem>
+        </CommandList>
+      </CommandDialog>
+    ));
+
+    const dialog = await screen.findByRole("dialog", { name: "Быстрый переход" });
+    expect(dialog).toHaveAccessibleDescription("Поиск по страницам и действиям");
+    expect(screen.getByRole("button", { name: "Закрыть" })).toBeInTheDocument();
   });
 });

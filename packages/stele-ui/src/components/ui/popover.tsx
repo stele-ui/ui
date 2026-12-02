@@ -85,13 +85,14 @@ export type PopoverCloseProps = Omit<ComponentProps<"button">, "onClick"> &
 
 /** Кнопка, закрывающая поповер: явный выход для форм внутри панели. */
 export function PopoverClose(props: PopoverCloseProps) {
-  const [local, rest] = splitProps(props, ["class", "variant", "size", "onClick"]);
+  const [local, rest] = splitProps(props, ["class", "variant", "size", "aria-label", "onClick"]);
   const context = usePopoverContext();
 
   return (
     <button
       data-slot="popover-close"
       type="button"
+      aria-label={local["aria-label"] ?? (props.children === undefined ? "Закрыть" : undefined)}
       onClick={(event) => {
         local.onClick?.(event);
         context.close();

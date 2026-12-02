@@ -1,6 +1,5 @@
 import {
   createContext,
-  createEffect,
   createSignal,
   splitProps,
   useContext,
@@ -35,8 +34,8 @@ export type ToggleGroupProps = Omit<ComponentProps<"div">, "onChange"> &
     class?: string;
   };
 
-const toArray = (value: string | string[] | null | undefined): string[] =>
-  value == null ? [] : Array.isArray(value) ? value : [value];
+const toSet = (value: string | string[] | null | undefined): Set<string> =>
+  new Set(value == null ? [] : Array.isArray(value) ? value : [value]);
 
 /**
  * Группа переключателей: один или несколько активных пунктов, склеенных в
@@ -58,14 +57,11 @@ export function ToggleGroup(props: ToggleGroupProps) {
     "orientation",
   ]);
 
-  const [selection, setSelection] = createSignal<string[]>(toArray(local.defaultValue));
-
-  createEffect(() => {
-    if (local.value !== undefined) setSelection(toArray(local.value));
-  });
+  const [selection, setSelection] = createSignal<Set<string>>(toSet(local.defaultValue));
+  const activeSet = () => (local.value !== undefined ? toSet(local.value) : selection());
 
   const context: ToggleGroupContextValue = {
-    isPressed: (value) => selection().includes(value),
+    isPressed: (value) => activeSet().has(value),
     variant: () => local.variant,
     size: () => local.size,
     disabled: () => local.disabled ?? false,
@@ -85,11 +81,11 @@ export function ToggleGroup(props: ToggleGroupProps) {
         disabled={local.disabled}
         orientation={local.orientation}
         onChange={((value: string | string[] | null) => {
-          setSelection(toArray(value));
+          if (local.value === undefined) setSelection(toSet(value));
           local.onChange?.(value);
         }) as (value: string[]) => void}
         class={cn(
-          "inline-flex w-fit items-stretch",
+          "isolate inline-flex w-fit items-stretch",
           local.orientation === "vertical" ? "flex-col" : "flex-row",
           local.class,
         )}
@@ -129,8 +125,10 @@ export function ToggleGroupItem(props: ToggleGroupItemProps) {
         // иначе соседние пункты наезжали бы друг на друга по горизонтали.
         vertical()
           ? "[&:not(:first-child)]:-mt-px [&:not(:first-child)]:rounded-t-none [&:not(:last-child)]:rounded-b-none"
-          : "[&:not(:first-child)]:-ml-px [&:not(:first-child)]:rounded-l-none [&:not(:last-child)]:rounded-r-none",
-        "hover:z-10 focus-visible:z-10",
+          : "[&:not(:first-child)]:-ms-px [&:not(:first-child)]:rounded-s-none [&:not(:last-child)]:rounded-e-none",
+        // Рамка выбранного пункта должна перекрывать общий шов, даже если
+        // соседний пункт под курсором или в фокусе.
+        "focus-visible:z-10 data-[pressed]:z-20 data-[pressed]:focus-visible:z-30",
         local.class,
       )}
       {...rest}
@@ -138,8 +136,10 @@ export function ToggleGroupItem(props: ToggleGroupItemProps) {
   );
 }
 
+export type ToggleGroupSeparatorProps = ComponentProps<"div"> & { class?: string };
+
 /** Hairline между смысловыми блоками группы. Ось берётся у группы. */
-export function ToggleGroupSeparator(props: ComponentProps<"div">) {
+export function ToggleGroupSeparator(props: ToggleGroupSeparatorProps) {
   const group = useContext(ToggleGroupContext);
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -154,7 +154,7 @@ export function ToggleGroupSeparator(props: ComponentProps<"div">) {
       aria-orientation={horizontal() ? "horizontal" : "vertical"}
       class={cn(
         "shrink-0 self-stretch bg-border",
-        horizontal() ? "h-px w-full" : "w-px",
+        horizontal() ? "h-px w-full [&:not(:first-child)]:-mt-px" : "w-px [&:not(:first-child)]:-ms-px",
         local.class,
       )}
       {...rest}

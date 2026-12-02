@@ -10,6 +10,7 @@ import {
   SelectItemLabel,
   SelectGroup,
   SelectListbox,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "./select";
@@ -351,5 +352,23 @@ describe("Select", () => {
     // вокруг поповера кадр 2px цветом `--ring` — в светлой теме чёрный.
     expect(listbox.className).toContain("outline-none");
     expect(listbox.tabIndex).toBe(0);
+  });
+
+  it("подсвечивает триггер в состоянии invalid вне Field и рендерит SelectSeparator", () => {
+    render(() => (
+      <div>
+        <Countries invalid aria-label="Страна" />
+        <SelectSeparator class="custom-sep" data-testid="sep" />
+      </div>
+    ));
+
+    const trigger = screen.getByRole("button", { name: /Страна/ });
+    expect(trigger).toHaveAttribute("data-invalid");
+    expect(trigger.className).toContain("data-[invalid]:border-destructive");
+
+    const sep = screen.getByTestId("sep");
+    expect(sep).toHaveAttribute("data-slot", "select-separator");
+    expect(sep.className).toContain("border-border");
+    expect(sep.className).toContain("custom-sep");
   });
 });

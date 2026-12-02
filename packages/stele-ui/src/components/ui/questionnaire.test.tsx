@@ -46,6 +46,30 @@ describe("Questionnaire", () => {
     });
   });
 
+  it("исключает предвыбранный ответ из нативной отправки до монтирования", () => {
+    const onSubmit = vi.fn();
+    render(() => {
+      const form = (
+        <Questionnaire onSubmit={onSubmit}>
+          <QuestionnaireQuestion question="Какой формат?" name="format">
+            <QuestionnaireOption value="short" defaultChecked>
+              Коротко
+            </QuestionnaireOption>
+          </QuestionnaireQuestion>
+        </Questionnaire>
+      ) as HTMLFormElement;
+
+      expect(form.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(true);
+      expect(Array.from(new FormData(form))).toEqual([]);
+      return form;
+    });
+
+    const button = screen.getByRole("button", { name: "Отправить" });
+    expect(button).toBeEnabled();
+    button.click();
+    expect(onSubmit).toHaveBeenCalledWith({ format: ["short"] });
+  });
+
   it("в состоянии «отвечено» доступен только для чтения", () => {
     render(() => (
       <Questionnaire answered title="Готово">
@@ -78,6 +102,24 @@ describe("Questionnaire", () => {
     const form = document.querySelector("[data-slot=questionnaire]");
     form?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("поддерживает предвыбранный вариант через defaultChecked в неуправляемом режиме", () => {
+    const onSubmit = vi.fn();
+    render(() => (
+      <Questionnaire onSubmit={onSubmit}>
+        <QuestionnaireQuestion question="Какой формат?" name="format">
+          <QuestionnaireOption value="short" defaultChecked>
+            Коротко
+          </QuestionnaireOption>
+          <QuestionnaireOption value="full">Подробно</QuestionnaireOption>
+        </QuestionnaireQuestion>
+      </Questionnaire>
+    ));
+
+    expect(screen.getByRole("radio", { name: "Коротко" })).toBeChecked();
+    screen.getByRole("button", { name: "Отправить" }).click();
+    expect(onSubmit).toHaveBeenCalledWith({ format: ["short"] });
   });
 
   it("переопределяет класс и пробрасывает атрибуты", () => {

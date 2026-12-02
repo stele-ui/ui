@@ -1,5 +1,5 @@
 import { render, screen } from "@solidjs/testing-library";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   Accordion,
   AccordionContent,
@@ -43,9 +43,39 @@ describe("Accordion", () => {
     expect(trigger).toHaveAttribute("aria-expanded", "true");
     expect(trigger).toHaveAttribute("aria-controls");
 
-    const panel = screen.getByText("Клавиатура и ARIA описаны ниже");
-    expect(panel).toHaveAttribute("role", "region");
+    const panel = screen.getByRole("region");
     expect(panel).toHaveAttribute("aria-labelledby", trigger.id);
+    expect(panel).toHaveTextContent("Клавиатура и ARIA описаны ниже");
+
+    const inner = screen.getByText("Клавиатура и ARIA описаны ниже");
+    expect(inner.className).toContain("pb-4");
+  });
+
+  it("вызывает и onChange, и onValueChange при переключении секции", () => {
+    const onChange = vi.fn();
+    const onValueChange = vi.fn();
+
+    render(() => (
+      <Accordion defaultValue={["a11y"]} onChange={onChange} onValueChange={onValueChange}>
+        <AccordionItem value="a11y">
+          <AccordionHeader>
+            <AccordionTrigger>Доступность</AccordionTrigger>
+          </AccordionHeader>
+          <AccordionContent>Описание</AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="api">
+          <AccordionHeader>
+            <AccordionTrigger>API</AccordionTrigger>
+          </AccordionHeader>
+          <AccordionContent>Пропсы</AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    ));
+
+    screen.getByRole("button", { name: "API" }).click();
+
+    expect(onChange).toHaveBeenCalledWith(["api"]);
+    expect(onValueChange).toHaveBeenCalledWith(["api"]);
   });
 
   it("переключает секции по клику и закрывает предыдущую", () => {
@@ -58,6 +88,11 @@ describe("Accordion", () => {
       "aria-expanded",
       "false",
     );
+    const closed = screen
+      .getByText("Клавиатура и ARIA описаны ниже")
+      .closest('[data-slot="accordion-content"]');
+    expect(closed).toHaveAttribute("inert");
+    expect(screen.getByRole("region")).toHaveTextContent("Таблица пропсов");
   });
 
   it("не раскрывает отключённую секцию", () => {

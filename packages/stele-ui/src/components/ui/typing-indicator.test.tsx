@@ -13,7 +13,7 @@ describe("TypingIndicator", () => {
   it("гасит анимацию при reduced motion, оставляя статичную подпись", () => {
     render(() => <TypingIndicator />);
 
-    const dots = document.querySelector("[data-slot=typing-indicator] > span");
+    const dots = document.querySelector("[data-slot=typing-indicator-dots]");
     expect(dots?.className).toContain("motion-reduce:hidden");
 
     const dot = dots?.firstElementChild;
@@ -21,6 +21,7 @@ describe("TypingIndicator", () => {
     expect(dot?.className).toContain("[animation-delay:-0.3s]");
 
     const caption = screen.getByText("Модель печатает");
+    expect(caption).toHaveAttribute("data-slot", "typing-indicator-label");
     expect(caption.className).toContain("motion-reduce:inline");
   });
 

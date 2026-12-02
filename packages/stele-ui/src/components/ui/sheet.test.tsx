@@ -41,6 +41,23 @@ describe("Sheet", () => {
     expect(sheet.className).toContain("starting:-translate-x-full");
   });
 
+  it.each([
+    ["right", "half", "md:w-1/2"],
+    ["bottom", "wide", "md:h-[80dvh]"],
+  ] as const)("учитывает ось и размер для стороны %s", async (side, size, dimension) => {
+    render(() => (
+      <Sheet defaultOpen>
+        <SheetContent side={side} size={size}>
+          <SheetTitle>Размер панели</SheetTitle>
+        </SheetContent>
+      </Sheet>
+    ));
+
+    const sheet = await screen.findByRole("dialog", { name: "Размер панели" });
+    expect(sheet).toHaveAttribute("data-size", size);
+    expect(sheet.className).toContain(dimension);
+  });
+
   it("открывается триггером и закрывается кнопкой", async () => {
     render(() => (
       <Sheet>

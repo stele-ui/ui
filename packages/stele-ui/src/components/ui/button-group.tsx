@@ -1,4 +1,5 @@
 import { createContext, splitProps, useContext, type Accessor, type ComponentProps } from "solid-js";
+import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 type Orientation = "horizontal" | "vertical";
@@ -7,10 +8,27 @@ type ButtonGroupContextValue = { orientation: Accessor<Orientation> };
 
 const ButtonGroupContext = createContext<ButtonGroupContextValue>();
 
-export type ButtonGroupProps = Omit<ComponentProps<"div">, "role"> & {
-  orientation?: Orientation;
-  class?: string;
-};
+export const buttonGroupVariants = cva(
+  "inline-flex w-fit items-stretch [&>*:hover]:z-10 [&>*]:focus-visible:z-10",
+  {
+    variants: {
+      orientation: {
+        horizontal:
+          "flex-row [&>*:not(:first-child)]:-ml-px [&>*:not(:first-child)]:rounded-l-none [&>*:not(:last-child)]:rounded-r-none",
+        vertical:
+          "flex-col [&>*:not(:first-child)]:-mt-px [&>*:not(:first-child)]:rounded-t-none [&>*:not(:last-child)]:rounded-b-none",
+      },
+    },
+    defaultVariants: {
+      orientation: "horizontal",
+    },
+  },
+);
+
+export type ButtonGroupProps = Omit<ComponentProps<"div">, "role"> &
+  VariantProps<typeof buttonGroupVariants> & {
+    class?: string;
+  };
 
 /**
  * Склейка кнопок в один контрол: общая рамка без удвоения и скругления только
@@ -37,29 +55,17 @@ export function ButtonGroup(props: ButtonGroupProps) {
         data-slot="button-group"
         data-orientation={orientation()}
         role="group"
-        class={cn(
-          "inline-flex w-fit items-stretch",
-          orientation() === "vertical" ? "flex-col" : "flex-row",
-          // Общий шов: 1px вместо 2px — каждый следующий ребёнок наезжает на
-          // предыдущего ровно на ширину hairline.
-          orientation() === "vertical"
-            ? "[&>*:not(:first-child)]:-mt-px"
-            : "[&>*:not(:first-child)]:-ml-px",
-          // Радиусы остаются только у внешних краёв группы.
-          orientation() === "vertical"
-            ? "[&>*:not(:first-child)]:rounded-t-none [&>*:not(:last-child)]:rounded-b-none"
-            : "[&>*:not(:first-child)]:rounded-l-none [&>*:not(:last-child)]:rounded-r-none",
-          "[&>*:hover]:z-10 [&>*]:focus-visible:z-10",
-          local.class,
-        )}
+        class={cn(buttonGroupVariants({ orientation: orientation() }), local.class)}
         {...rest}
       />
     </ButtonGroupContext.Provider>
   );
 }
 
+export type ButtonGroupSeparatorProps = ComponentProps<"div"> & { class?: string };
+
 /** Hairline между кнопками разных смысловых групп. Ось берётся у группы. */
-export function ButtonGroupSeparator(props: ComponentProps<"div">) {
+export function ButtonGroupSeparator(props: ButtonGroupSeparatorProps) {
   const group = useContext(ButtonGroupContext);
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -82,8 +88,10 @@ export function ButtonGroupSeparator(props: ComponentProps<"div">) {
   );
 }
 
+export type ButtonGroupTextProps = ComponentProps<"div"> & { class?: string };
+
 /** Текстовая плашка внутри ряда кнопок: «или», единицы измерения, счётчик. */
-export function ButtonGroupText(props: ComponentProps<"div">) {
+export function ButtonGroupText(props: ButtonGroupTextProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (

@@ -55,13 +55,17 @@ export function AlertDialogOverlay(props: ComponentProps<typeof KobalteAlertDial
   );
 }
 
-export type AlertDialogContentProps = ComponentProps<typeof KobalteAlertDialog.Content>;
+export type AlertDialogContentProps = ComponentProps<typeof KobalteAlertDialog.Content> & {
+  /** Размер панели: стандартный (`sm:max-w-lg`) или компактный (`sm:max-w-sm`). */
+  size?: "default" | "sm";
+};
 
 /** Содержимое вместе с порталом и подложкой. Клик мимо окно не закрывает. */
 export function AlertDialogContent(props: AlertDialogContentProps) {
   const [local, rest] = splitProps(props, [
     "class",
     "children",
+    "size",
     "onInteractOutside",
     "onPointerDownOutside",
   ]);
@@ -72,6 +76,7 @@ export function AlertDialogContent(props: AlertDialogContentProps) {
       <AlertDialogOverlay />
       <KobalteAlertDialog.Content
         data-slot="alert-dialog-content"
+        data-size={local.size ?? "default"}
         aria-modal={context.modal() ? "true" : undefined}
         // Внешние события Kobalte превращает в закрытие; для alert-диалога это
         // запрещено, поэтому гасим их всегда — обработчик пользователя при этом
@@ -87,7 +92,8 @@ export function AlertDialogContent(props: AlertDialogContentProps) {
         class={cn(
           "fixed left-1/2 top-1/2 z-(--z-overlay) grid w-full -translate-x-1/2 -translate-y-1/2 gap-4",
           // Поля по 16px на узком экране — панель не липнет к краям.
-          "max-w-[calc(100%-2rem)] sm:max-w-lg",
+          "max-w-[calc(100%-2rem)]",
+          local.size === "sm" ? "sm:max-w-sm" : "sm:max-w-lg",
           "rounded-lg border border-border bg-popover p-4 text-popover-foreground shadow-overlay",
           "transition-opacity duration-base starting:opacity-0",
           local.class,

@@ -155,4 +155,19 @@ describe("AlertDialog", () => {
     // Медальон не ломает доступное имя диалога из заголовка.
     expect(await screen.findByRole("alertdialog", { name: "Удалить проект?" })).toBeInTheDocument();
   });
+
+  it("поддерживает размер size='sm' и проставляет data-size", async () => {
+    render(() => (
+      <AlertDialog defaultOpen>
+        <AlertDialogContent size="sm" data-testid="small-alert">
+          <AlertDialogTitle>Компактный диалог</AlertDialogTitle>
+        </AlertDialogContent>
+      </AlertDialog>
+    ));
+
+    const alert = await screen.findByTestId("small-alert");
+    expect(alert).toHaveAttribute("data-size", "sm");
+    expect(alert.className).toContain("sm:max-w-sm");
+    expect(alert.className).not.toContain("sm:max-w-lg");
+  });
 });

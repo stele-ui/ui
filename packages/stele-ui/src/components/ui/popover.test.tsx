@@ -110,4 +110,20 @@ describe("Popover", () => {
     // Доступное имя панели по-прежнему приходит из заголовка внутри шапки.
     expect(await screen.findByRole("dialog", { name: "Вид таблицы" })).toBeInTheDocument();
   });
+
+  it("подставляет aria-label='Закрыть' для PopoverClose без текста", async () => {
+    render(() => (
+      <Popover defaultOpen>
+        <PopoverContent>
+          <PopoverTitle>Без текста</PopoverTitle>
+          <PopoverClose />
+        </PopoverContent>
+      </Popover>
+    ));
+
+    await screen.findByRole("dialog", { name: "Без текста" });
+    const closeBtn = screen.getByRole("button", { name: "Закрыть" });
+    expect(closeBtn).toHaveAttribute("data-slot", "popover-close");
+    expect(closeBtn).toHaveAttribute("aria-label", "Закрыть");
+  });
 });

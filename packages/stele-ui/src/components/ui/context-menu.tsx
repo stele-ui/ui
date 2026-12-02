@@ -1,4 +1,4 @@
-import { splitProps, type ComponentProps, type JSX } from "solid-js";
+import { Show, splitProps, type ComponentProps, type JSX } from "solid-js";
 import { ChevronRight } from "lucide-solid";
 import { ContextMenu as KobalteContextMenu } from "@kobalte/core/context-menu";
 import type { VariantProps } from "class-variance-authority";
@@ -25,7 +25,7 @@ import {
  * ```
  */
 
-/** Корень меню: `open`, `defaultOpen`, `onOpenChange`. */
+/** Корень меню: `onOpenChange`, `placement`, `gutter`. */
 export const ContextMenu = KobalteContextMenu;
 export type ContextMenuProps = ComponentProps<typeof ContextMenu>;
 
@@ -112,20 +112,34 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
 }
 
 export type ContextMenuItemProps = ComponentProps<typeof KobalteContextMenu.Item> &
-  VariantProps<typeof menuItemVariants> & { class?: string };
+  VariantProps<typeof menuItemVariants> & {
+    class?: string;
+    /** Декоративная иконка перед подписью. */
+    icon?: JSX.Element;
+  };
 
 /** Пункт меню. `onSelect` вызывается мышью и с клавиатуры. */
 export function ContextMenuItem(props: ContextMenuItemProps) {
-  const [local, rest] = splitProps(props, ["class", "variant", "inset"]);
+  const [local, rest] = splitProps(props, ["class", "variant", "inset", "icon", "children"]);
+  const inset = () => local.inset && local.icon == null;
 
   return (
     <KobalteContextMenu.Item
       data-slot="context-menu-item"
       data-variant={local.variant ?? "default"}
-      data-inset={local.inset ? "" : undefined}
-      class={cn(menuItemVariants({ variant: local.variant, inset: local.inset }), local.class)}
+      data-inset={inset() ? "" : undefined}
+      class={cn(menuItemVariants({ variant: local.variant, inset: inset() }), local.class)}
       {...rest}
-    />
+    >
+      <Show when={local.icon}>
+        {(icon) => (
+          <span aria-hidden="true" class="inline-flex size-4 shrink-0 items-center justify-center">
+            {icon()}
+          </span>
+        )}
+      </Show>
+      {local.children}
+    </KobalteContextMenu.Item>
   );
 }
 
@@ -208,16 +222,24 @@ export function ContextMenuGroup(props: ContextMenuGroupProps) {
   );
 }
 
-export type ContextMenuLabelProps = ComponentProps<typeof KobalteContextMenu.GroupLabel>;
+export type ContextMenuLabelProps = ComponentProps<typeof KobalteContextMenu.GroupLabel> & {
+  /** Отступ слева под колонку иконок и индикаторов (`pl-8`). */
+  inset?: boolean;
+};
 
 /** Заголовок группы. Kobalte связывает его с группой через `aria-labelledby`. */
 export function ContextMenuLabel(props: ContextMenuLabelProps) {
-  const [local, rest] = splitProps(props, ["class"]);
+  const [local, rest] = splitProps(props, ["class", "inset"]);
 
   return (
     <KobalteContextMenu.GroupLabel
       data-slot="context-menu-label"
-      class={cn("px-2 py-1.5 text-sm font-bold tracking-[0.02em] text-muted-foreground", local.class)}
+      data-inset={local.inset ? "" : undefined}
+      class={cn(
+        "px-2 py-1.5 text-sm font-bold tracking-[0.02em] text-muted-foreground",
+        local.inset && "pl-8",
+        local.class,
+      )}
       {...rest}
     />
   );
@@ -257,27 +279,42 @@ export type ContextMenuSubProps = ComponentProps<typeof KobalteContextMenu.Sub>;
 
 /** Подменю: открывается с задержкой 100 мс. */
 export function ContextMenuSub(props: ContextMenuSubProps) {
-  return <KobalteContextMenu.Sub {...props} />;
+  // На узком экране подменю может перекрыть край родителя, чтобы остаться видимым.
+  return <KobalteContextMenu.Sub overlap {...props} />;
 }
 
-export type ContextMenuSubTriggerProps = ComponentProps<typeof KobalteContextMenu.SubTrigger>;
+export type ContextMenuSubTriggerProps = ComponentProps<typeof KobalteContextMenu.SubTrigger> & {
+  /** Отступ слева под колонку иконок и индикаторов (`pl-8`). */
+  inset?: boolean;
+  /** Декоративная иконка перед подписью. */
+  icon?: JSX.Element;
+};
 
 /** Пункт, раскрывающий подменю. */
 export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
-  const [local, rest] = splitProps(props, ["class", "children"]);
+  const [local, rest] = splitProps(props, ["class", "children", "inset", "icon"]);
+  const inset = () => local.inset && local.icon == null;
 
   return (
     <KobalteContextMenu.SubTrigger
       data-slot="context-menu-sub-trigger"
+      data-inset={inset() ? "" : undefined}
       class={cn(
         itemClass,
         "data-[expanded]:bg-accent data-[expanded]:text-accent-foreground",
+        inset() && "pl-8",
         local.class,
       )}
       {...rest}
     >
+      <Show when={local.icon}>
+        {(icon) => (
+          <span aria-hidden="true" class="inline-flex size-4 shrink-0 items-center justify-center">
+            {icon()}
+          </span>
+        )}
+      </Show>
       {local.children}
-      {/* Стрелка — единственная подсказка, что за пунктом есть вложенный уровень. */}
       <ChevronRight class="ml-auto size-4 shrink-0" aria-hidden="true" />
     </KobalteContextMenu.SubTrigger>
   );
@@ -285,15 +322,17 @@ export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
 
 export type ContextMenuSubContentProps = ComponentProps<typeof KobalteContextMenu.SubContent>;
 
-/** Содержимое подменю. */
+/** Подменю в портале, чтобы прокрутка родительского меню его не обрезала. */
 export function ContextMenuSubContent(props: ContextMenuSubContentProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (
-    <KobalteContextMenu.SubContent
-      data-slot="context-menu-sub-content"
-      class={cn(contentClass, "min-w-40", local.class)}
-      {...rest}
-    />
+    <KobalteContextMenu.Portal>
+      <KobalteContextMenu.SubContent
+        data-slot="context-menu-sub-content"
+        class={cn(contentClass, "min-w-40", local.class)}
+        {...rest}
+      />
+    </KobalteContextMenu.Portal>
   );
 }

@@ -16,6 +16,9 @@ export type SliderProps = Omit<ComponentProps<"div">, "onChange" | "defaultValue
   step?: number;
   orientation?: "horizontal" | "vertical";
   disabled?: boolean;
+  /** Признак ошибки поля: выставляет `validationState="invalid"` и `data-invalid`. */
+  invalid?: boolean;
+  validationState?: "valid" | "invalid";
   /** Имя для отправки формы; значение уходит скрытым `input[type=range]`. */
   name?: string;
   getValueLabel?: (params: { values: number[] }) => string;
@@ -42,6 +45,8 @@ export function Slider(props: SliderProps) {
     "step",
     "orientation",
     "disabled",
+    "invalid",
+    "validationState",
     "name",
     "getValueLabel",
     "aria-describedby",
@@ -59,6 +64,9 @@ export function Slider(props: SliderProps) {
       step={local.step}
       orientation={local.orientation}
       disabled={local.disabled ?? field?.disabled()}
+      validationState={
+        local.validationState ?? (local.invalid ?? field?.invalid() ? "invalid" : "valid")
+      }
       name={local.name}
       getValueLabel={local.getValueLabel}
       aria-describedby={mergeDescribedBy(local["aria-describedby"], field)}
@@ -76,8 +84,10 @@ export function Slider(props: SliderProps) {
   );
 }
 
+export type SliderLabelProps = ComponentProps<typeof KobalteSlider.Label> & { class?: string };
+
 /** Подпись ползунка. Связана с бегунком через `aria-labelledby`. */
-export function SliderLabel(props: ComponentProps<typeof KobalteSlider.Label>) {
+export function SliderLabel(props: SliderLabelProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
     <KobalteSlider.Label
@@ -88,8 +98,12 @@ export function SliderLabel(props: ComponentProps<typeof KobalteSlider.Label>) {
   );
 }
 
+export type SliderValueLabelProps = ComponentProps<typeof KobalteSlider.ValueLabel> & {
+  class?: string;
+};
+
 /** Текущее значение рядом с бегунком. */
-export function SliderValueLabel(props: ComponentProps<typeof KobalteSlider.ValueLabel>) {
+export function SliderValueLabel(props: SliderValueLabelProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
     <KobalteSlider.ValueLabel
@@ -100,13 +114,15 @@ export function SliderValueLabel(props: ComponentProps<typeof KobalteSlider.Valu
   );
 }
 
+export type SliderTrackProps = ComponentProps<typeof KobalteSlider.Track> & { class?: string };
+
 /**
  * Жёлоб: серая линия, по которой ходит бегунок.
  *
  * Без `overflow-hidden`: Kobalte позиционирует бегунок абсолютно от жёлоба,
  * поэтому бегунок живёт внутри него и обрезка срезала бы его до толщины линии.
  */
-export function SliderTrack(props: ComponentProps<typeof KobalteSlider.Track>) {
+export function SliderTrack(props: SliderTrackProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
     <KobalteSlider.Track
@@ -121,13 +137,15 @@ export function SliderTrack(props: ComponentProps<typeof KobalteSlider.Track>) {
   );
 }
 
+export type SliderFillProps = ComponentProps<typeof KobalteSlider.Fill> & { class?: string };
+
 /**
  * Заполненная часть жёлоба — от минимума до бегунка (у диапазона — между
  * бегунками). Kobalte задаёт только края (`left`/`right` или `top`/`bottom`)
  * инлайновым стилем, толщину обязан задать класс: без `h-full` заливка
  * схлопывается в линию нулевой высоты и её не видно.
  */
-export function SliderFill(props: ComponentProps<typeof KobalteSlider.Fill>) {
+export function SliderFill(props: SliderFillProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
     <KobalteSlider.Fill
@@ -170,8 +188,12 @@ export function SliderThumb(props: SliderThumbProps) {
   );
 }
 
+export type SliderDescriptionProps = ComponentProps<typeof KobalteSlider.Description> & {
+  class?: string;
+};
+
 /** Подсказка под ползунком. */
-export function SliderDescription(props: ComponentProps<typeof KobalteSlider.Description>) {
+export function SliderDescription(props: SliderDescriptionProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
     <KobalteSlider.Description
@@ -182,8 +204,12 @@ export function SliderDescription(props: ComponentProps<typeof KobalteSlider.Des
   );
 }
 
+export type SliderErrorMessageProps = ComponentProps<typeof KobalteSlider.ErrorMessage> & {
+  class?: string;
+};
+
 /** Текст ошибки. */
-export function SliderErrorMessage(props: ComponentProps<typeof KobalteSlider.ErrorMessage>) {
+export function SliderErrorMessage(props: SliderErrorMessageProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
     <KobalteSlider.ErrorMessage
@@ -194,11 +220,13 @@ export function SliderErrorMessage(props: ComponentProps<typeof KobalteSlider.Er
   );
 }
 
+export type SliderInputProps = ComponentProps<typeof KobalteSlider.Input> & { class?: string };
+
 /**
  * Скрытый нативный `input[type=range]`: без него ползунок не попадает в
  * `FormData` и не работает сброс формы.
  */
-export function SliderInput(props: ComponentProps<typeof KobalteSlider.Input>) {
+export function SliderInput(props: SliderInputProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return <KobalteSlider.Input data-slot="slider-input" class={cn(local.class)} {...rest} />;
 }

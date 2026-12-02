@@ -74,4 +74,18 @@ describe("Resizable", () => {
     expect(screen.getByTestId("handle").className).toContain("custom-handle");
     expect(document.querySelector(".custom-panel")).not.toBeNull();
   });
+
+  it("рендерит плашку-ручку при withHandle", () => {
+    render(() => (
+      <Resizable>
+        <ResizablePanel>Слева</ResizablePanel>
+        <ResizableHandle withHandle />
+        <ResizablePanel>Справа</ResizablePanel>
+      </Resizable>
+    ));
+
+    const grip = document.querySelector('[data-slot="resizable-handle-grip"]');
+    expect(grip).not.toBeNull();
+    expect(grip?.querySelector("svg")).not.toBeNull();
+  });
 });

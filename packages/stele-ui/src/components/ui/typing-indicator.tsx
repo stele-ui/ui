@@ -33,12 +33,21 @@ export function TypingIndicator(props: TypingIndicatorProps) {
       )}
       {...rest}
     >
-      <span aria-hidden="true" class="flex items-center gap-1 motion-reduce:hidden">
+      <span
+        data-slot="typing-indicator-dots"
+        aria-hidden="true"
+        class="flex items-center gap-1 motion-reduce:hidden"
+      >
         <span class="size-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:-0.3s] [animation-duration:1s]" />
         <span class="size-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:-0.15s] [animation-duration:1s]" />
         <span class="size-1.5 animate-bounce rounded-full bg-muted-foreground [animation-duration:1s]" />
       </span>
-      <span class="hidden text-sm text-muted-foreground motion-reduce:inline">{label()}</span>
+      <span
+        data-slot="typing-indicator-label"
+        class="hidden text-sm text-muted-foreground motion-reduce:inline"
+      >
+        {label()}
+      </span>
     </div>
   );
 }

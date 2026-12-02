@@ -200,9 +200,12 @@ describe("RadioGroup", () => {
     ));
 
     const group = screen.getByRole("radiogroup", { name: "Плотность" });
+    const control = document.querySelector("[data-slot='radio-group-item-control']");
     const error = screen.getByRole("alert");
 
     expect(group).toHaveAttribute("aria-invalid", "true");
+    expect(control).toHaveAttribute("data-invalid");
+    expect(control?.className).toContain("data-[invalid]:border-destructive");
     expect(group.getAttribute("aria-describedby")?.split(" ")).toContain(error.id);
     expect(error.className).toContain("text-destructive");
   });

@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 /**
- * Ширина контейнера: `width: 100%`, `max-width: 1440px`,
+ * Контейнер страницы: `width: 100%`, `max-width: 1440px`,
  * `margin-inline: auto`, `padding-inline: 10px`.
  *
  * Значения держим в шкале Tailwind, а не в произвольных пикселях: `px-2.5` —
@@ -16,7 +16,7 @@ export const containerVariants = cva("mx-auto w-full px-2.5", {
     size: {
       /** 768px — колонка для текста и форм. */
       narrow: "max-w-3xl",
-      /** 1440px — максимальная ширина страниц. */
+      /** 1440px — рабочая ширина страниц Stele UI. */
       default: "max-w-page",
       /** 100% — на всю ширину окна (дашборды, таблицы). */
       wide: "max-w-full",

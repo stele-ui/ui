@@ -20,8 +20,10 @@ export const timelineMarkerVariants = cva(
   },
 );
 
+export type TimelineProps = ComponentProps<"ol"> & { class?: string };
+
 /** Лента событий: вертикальный список `<ol>` — порядок здесь значим. */
-export function Timeline(props: ComponentProps<"ol">) {
+export function Timeline(props: TimelineProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return <ol data-slot="timeline" class={cn("flex flex-col", local.class)} {...rest} />;

@@ -68,6 +68,37 @@ describe("Meter", () => {
     expect(screen.getByText("норма")).toBeInTheDocument();
   });
 
+  it("создаёт пользовательскую иконку статуса один раз", () => {
+    let renders = 0;
+    function StatusIcon() {
+      renders += 1;
+      return <span data-testid="status-icon" />;
+    }
+
+    render(() => <Meter label="Температура" value={80} icon={<StatusIcon />} />);
+
+    expect(screen.getByTestId("status-icon")).toBeInTheDocument();
+    expect(renders).toBe(1);
+  });
+
+  it("позволяет переопределить подписи статусов через statusLabels", () => {
+    render(() => (
+      <Meter
+        label="Disk usage"
+        unit="%"
+        value={92}
+        low={60}
+        high={85}
+        optimum={30}
+        statusLabels={{ optimum: "normal", suboptimal: "warning", poor: "critical" }}
+      />
+    ));
+
+    const meter = screen.getByRole("meter", { name: "Disk usage" });
+    expect(meter).toHaveAttribute("aria-valuetext", "92\u00A0% — critical");
+    expect(screen.getByText("critical")).toHaveAttribute("data-slot", "meter-status-label");
+  });
+
   it("переопределяется классом снаружи и пробрасывает атрибуты", () => {
     render(() => (
       <Meter label="Память" unit="ГБ" value={4} class="custom-meter" data-testid="meter" />

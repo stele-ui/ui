@@ -1,3 +1,4 @@
+import { createSignal } from "solid-js";
 import { fireEvent, render, screen } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { ToggleGroup, ToggleGroupItem, ToggleGroupSeparator } from "./toggle-group";
@@ -67,7 +68,7 @@ describe("ToggleGroup", () => {
 
     const group = screen.getByTestId("group");
     expect(group.className).toContain("custom-class");
-    expect(screen.getByRole("button", { name: "Л" }).className).toContain("-ml-px");
+    expect(screen.getByRole("button", { name: "Л" }).className).toContain("-ms-px");
   });
 
   it("в вертикальной раскладке склеивает пункты по вертикали", () => {
@@ -135,5 +136,32 @@ describe("ToggleGroup", () => {
     expect(item).toBeDisabled();
     fireEvent.click(item);
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("держит data-state синхронно с контролируемым value", () => {
+    const [val, setVal] = createSignal<string | null>("bold");
+    const onChange = vi.fn();
+
+    render(() => (
+      <ToggleGroup aria-label="Начертание" value={val()} onChange={onChange}>
+        <ToggleGroupItem value="bold">Ж</ToggleGroupItem>
+        <ToggleGroupItem value="italic">К</ToggleGroupItem>
+      </ToggleGroup>
+    ));
+
+    const bold = screen.getByRole("button", { name: "Ж" });
+    const italic = screen.getByRole("button", { name: "К" });
+    expect(bold).toHaveAttribute("data-state", "on");
+    expect(italic).toHaveAttribute("data-state", "off");
+
+    // Клик по "К" без смены сигнала val() не должен менять data-state
+    fireEvent.click(italic);
+    expect(onChange).toHaveBeenCalledWith("italic");
+    expect(bold).toHaveAttribute("data-state", "on");
+    expect(italic).toHaveAttribute("data-state", "off");
+
+    setVal("italic");
+    expect(bold).toHaveAttribute("data-state", "off");
+    expect(italic).toHaveAttribute("data-state", "on");
   });
 });

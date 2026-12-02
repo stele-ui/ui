@@ -15,6 +15,24 @@ import {
 const nextTick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe("Dialog", () => {
+  it.each([
+    ["default", "max-w-lg"],
+    ["medium", "max-w-2xl"],
+    ["wide", "max-w-5xl"],
+  ] as const)("применяет размер %s к панели", async (size, width) => {
+    render(() => (
+      <Dialog defaultOpen>
+        <DialogContent size={size}>
+          <DialogTitle>Размер панели</DialogTitle>
+        </DialogContent>
+      </Dialog>
+    ));
+
+    const panel = await screen.findByRole("dialog", { name: "Размер панели" });
+    expect(panel).toHaveAttribute("data-size", size);
+    expect(panel.className).toContain(width);
+  });
+
   it("рендерит модалку с доступным именем из заголовка", async () => {
     render(() => (
       <Dialog defaultOpen>
@@ -144,5 +162,27 @@ describe("Dialog", () => {
     expect(document.querySelector('[data-slot="dialog-header"]')?.className).toContain(
       "custom-header",
     );
+  });
+
+  it("рендерит кнопку закрытия в подвале при showCloseButton={true}", async () => {
+    render(() => (
+      <Dialog defaultOpen>
+        <DialogContent showCloseButton={false}>
+          <DialogTitle>Подвал с закрытием</DialogTitle>
+          <DialogFooter showCloseButton>
+            <button type="button">Сохранить</button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    ));
+
+    await screen.findByRole("dialog", { name: "Подвал с закрытием" });
+    const footer = document.querySelector('[data-slot="dialog-footer"]');
+    const closeBtn = screen.getByRole("button", { name: "Закрыть" });
+    expect(footer).toContainElement(closeBtn);
+    expect(closeBtn).toHaveAttribute("data-slot", "dialog-close");
+
+    fireEvent.click(closeBtn);
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 });

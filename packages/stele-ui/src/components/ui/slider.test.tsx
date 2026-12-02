@@ -3,12 +3,14 @@ import { describe, expect, it, vi } from "vitest";
 import {
   Slider,
   SliderDescription,
+  SliderErrorMessage,
   SliderFill,
   SliderLabel,
   SliderThumb,
   SliderTrack,
   SliderValueLabel,
 } from "./slider";
+import { Field } from "./field";
 
 function SliderExample(props: { onChange?: (value: number[]) => void; disabled?: boolean } = {}) {
   return (
@@ -144,5 +146,42 @@ describe("Slider", () => {
     const slider = screen.getByTestId("slider");
     expect(slider.className).toContain("custom-class");
     expect(slider).toHaveAttribute("data-slot", "slider");
+  });
+
+  it("выставляет data-invalid и рендерит SliderErrorMessage при invalid или внутри Field invalid", () => {
+    const { unmount } = render(() => (
+      <Slider defaultValue={[10]} invalid data-testid="slider">
+        <SliderLabel>Лимит</SliderLabel>
+        <SliderTrack>
+          <SliderFill />
+          <SliderThumb index={0} />
+        </SliderTrack>
+        <SliderErrorMessage>Превышен допустимый порог</SliderErrorMessage>
+      </Slider>
+    ));
+
+    expect(screen.getByTestId("slider")).toHaveAttribute("data-invalid");
+    expect(screen.getByRole("slider", { name: "Лимит" })).toHaveAttribute("data-invalid");
+    expect(screen.getByText("Превышен допустимый порог")).toHaveAttribute(
+      "data-slot",
+      "slider-error",
+    );
+    unmount();
+
+    render(() => (
+      <Field invalid>
+        <Slider defaultValue={[20]} data-testid="field-slider">
+          <SliderLabel>Квота</SliderLabel>
+          <SliderTrack>
+            <SliderFill />
+            <SliderThumb index={0} />
+          </SliderTrack>
+          <SliderErrorMessage>Ошибка квоты</SliderErrorMessage>
+        </Slider>
+      </Field>
+    ));
+
+    expect(screen.getByTestId("field-slider")).toHaveAttribute("data-invalid");
+    expect(screen.getByText("Ошибка квоты")).toHaveAttribute("data-slot", "slider-error");
   });
 });

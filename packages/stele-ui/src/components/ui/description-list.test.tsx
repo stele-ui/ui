@@ -41,13 +41,21 @@ describe("DescriptionList", () => {
     expect(screen.getByText("—")).toBeInTheDocument();
   });
 
-  it("принимает класс снаружи и произвольные атрибуты", () => {
+  it("принимает класс снаружи и произвольные атрибуты на списке и строке", () => {
     const { container } = render(() => (
-      <DescriptionList class="custom" aria-label="Характеристики" />
+      <DescriptionList class="custom" aria-label="Характеристики">
+        <DescriptionItem term="Версия" data-testid="row-version" class="item-custom">
+          0.1.0
+        </DescriptionItem>
+      </DescriptionList>
     ));
 
     const list = container.querySelector("[data-slot=description-list]");
     expect(list?.className).toContain("custom");
     expect(list).toHaveAttribute("aria-label", "Характеристики");
+
+    const item = screen.getByTestId("row-version");
+    expect(item).toHaveAttribute("data-slot", "description-item");
+    expect(item.className).toContain("item-custom");
   });
 });

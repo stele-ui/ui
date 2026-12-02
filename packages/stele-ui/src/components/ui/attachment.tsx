@@ -145,6 +145,7 @@ export function AttachmentProgress(props: AttachmentProgressProps) {
 
   return (
     <Progress
+      data-slot="attachment-progress"
       value={value()}
       minValue={0}
       maxValue={100}
@@ -161,9 +162,11 @@ export function AttachmentProgress(props: AttachmentProgressProps) {
           )}
         />
       </Progress.Track>
-      <Progress.ValueLabel class="mono shrink-0 text-sm text-muted-foreground">
-        {`${Math.round(value())} %`}
-      </Progress.ValueLabel>
+      <Show when={!indeterminate()}>
+        <Progress.ValueLabel class="mono shrink-0 text-sm text-muted-foreground">
+          {`${Math.round(value())} %`}
+        </Progress.ValueLabel>
+      </Show>
     </Progress>
   );
 }

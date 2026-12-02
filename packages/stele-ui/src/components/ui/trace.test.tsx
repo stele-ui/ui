@@ -36,7 +36,7 @@ describe("Trace", () => {
     expect(document.querySelector("[data-slot=trace]")).toHaveAttribute("aria-busy", "true");
   });
 
-  it("раскрывает подробности шага отдельной кнопкой", () => {
+  it("раскрывает подробности шага отдельной кнопкой и управляет TraceStep снаружи", () => {
     render(() => (
       <Trace defaultOpen>
         <TraceStep title="Читаю файлы" details={<p>src/index.ts</p>} duration={2400} />
@@ -44,12 +44,34 @@ describe("Trace", () => {
     ));
 
     const stepTrigger = screen.getByRole("button", { name: /Читаю файлы/ });
+    const step = stepTrigger.closest("[data-slot=trace-step]");
     expect(stepTrigger).toHaveAttribute("aria-expanded", "false");
+    expect(step).toHaveAttribute("data-state", "closed");
     expect(screen.queryByText("src/index.ts")).not.toBeInTheDocument();
 
     stepTrigger.click();
     expect(stepTrigger).toHaveAttribute("aria-expanded", "true");
+    expect(step).toHaveAttribute("data-state", "open");
     expect(screen.getByText("src/index.ts")).toBeInTheDocument();
+  });
+
+  it("управляет раскрытием TraceStep снаружи через open и onOpenChange", () => {
+    const onOpenChange = vi.fn();
+    render(() => (
+      <Trace defaultOpen>
+        <TraceStep
+          title="Внешний шаг"
+          details={<p>Детали</p>}
+          open={false}
+          onOpenChange={onOpenChange}
+        />
+      </Trace>
+    ));
+
+    const stepTrigger = screen.getByRole("button", { name: /Внешний шаг/ });
+    stepTrigger.click();
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+    expect(stepTrigger).toHaveAttribute("aria-expanded", "false");
   });
 
   it("управляется снаружи через open и onOpenChange", () => {
@@ -76,6 +98,8 @@ describe("Trace", () => {
   });
 
   it("склоняет длительность по-русски", () => {
+    expect(formatDuration(0)).toBe("0 секунд");
+    expect(formatDuration(450)).toBe("< 1 с");
     expect(formatDuration(1200)).toBe("1 секунда");
     expect(formatDuration(3000)).toBe("3 секунды");
     expect(formatDuration(12_000)).toBe("12 секунд");

@@ -1,4 +1,11 @@
-import { For, Show, createEffect, createSignal, splitProps } from "solid-js";
+import {
+  For,
+  Show,
+  createEffect,
+  createSignal,
+  splitProps,
+  type ComponentProps,
+} from "solid-js";
 import { Checkbox } from "@kobalte/core/checkbox";
 import {
   ArrowDown,
@@ -29,7 +36,15 @@ import {
   type SortingState,
 } from "@tanstack/solid-table";
 import { Button } from "./button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./table";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "./table";
 import { cn } from "../../lib/cn";
 
 /**
@@ -55,7 +70,7 @@ export function createDataTableColumns<TData extends RowData>() {
   return createColumnHelper<DataTableFeatures, TData>();
 }
 
-export type DataTableProps<TData extends RowData> = {
+export type DataTableProps<TData extends RowData> = Omit<ComponentProps<"div">, "children"> & {
   /** Строки. Меняется ссылка — таблица пересчитывает модель. */
   data: TData[];
   /** Описание колонок. */
@@ -184,6 +199,15 @@ export function DataTable<TData extends RowData>(props: DataTableProps<TData>) {
   });
 
   createEffect(() => {
+    const nextPageSize = local.pageSize ?? 10;
+    setPagination((previous) =>
+      previous.pageSize === nextPageSize
+        ? previous
+        : { pageIndex: 0, pageSize: nextPageSize },
+    );
+  });
+
+  createEffect(() => {
     // Подписка на срез состояния: колбэк получает актуальный выбор.
     rowSelection();
     const rows = table.getSelectedRowModel().rows.map((row) => row.original);
@@ -200,7 +224,7 @@ export function DataTable<TData extends RowData>(props: DataTableProps<TData>) {
     <div data-slot="data-table" class={cn("w-full", local.class)} {...rest}>
       <Table class="max-md:block">
         <Show when={local.caption}>
-          <caption class="caption-bottom pt-3 text-sm text-muted-foreground">{local.caption}</caption>
+          <TableCaption class="mt-0 py-2.5">{local.caption}</TableCaption>
         </Show>
         <TableHeader class="max-md:sr-only">
           <For each={table.getHeaderGroups()}>

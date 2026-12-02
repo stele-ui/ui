@@ -230,10 +230,9 @@ describe("DropdownMenu", () => {
     fireEvent.keyDown(highlighted() as Element, { key: "ArrowRight" });
 
     await waitFor(() => expect(screen.getAllByRole("menu")).toHaveLength(2));
-    expect(screen.getByRole("menuitem", { name: "В PNG" })).toHaveAttribute(
-      "data-slot",
-      "dropdown-menu-item",
-    );
+    const item = screen.getByRole("menuitem", { name: "В PNG" });
+    expect(item).toHaveAttribute("data-slot", "dropdown-menu-item");
+    expect(menu).not.toContainElement(item);
   });
 
   it("позволяет переопределить класс и пробрасывает атрибуты", async () => {
@@ -302,5 +301,35 @@ describe("DropdownMenu", () => {
     const inset = screen.getByTestId("inset");
     expect(inset.className).toContain("pl-8");
     expect(inset).toHaveAttribute("data-inset", "");
+  });
+
+  it("поддерживает inset у DropdownMenuLabel и DropdownMenuSubTrigger", async () => {
+    render(() => (
+      <DropdownMenu defaultOpen>
+        <DropdownMenuContent>
+          <DropdownMenuGroup>
+            <DropdownMenuLabel inset data-testid="inset-label">
+              Раздел
+            </DropdownMenuLabel>
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger inset data-testid="inset-sub">
+                Ещё
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                <DropdownMenuItem>Пункт</DropdownMenuItem>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          </DropdownMenuGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ));
+
+    const label = await screen.findByTestId("inset-label");
+    expect(label).toHaveAttribute("data-inset", "");
+    expect(label.className).toContain("pl-8");
+
+    const sub = screen.getByTestId("inset-sub");
+    expect(sub).toHaveAttribute("data-inset", "");
+    expect(sub.className).toContain("pl-8");
   });
 });

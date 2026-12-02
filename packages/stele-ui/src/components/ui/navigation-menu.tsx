@@ -1,4 +1,5 @@
-import { splitProps, type ComponentProps } from "solid-js";
+import { createMemo, createSignal, splitProps, type ComponentProps } from "solid-js";
+import { Portal } from "solid-js/web";
 import { NavigationMenu as KobalteNavigationMenu } from "@kobalte/core/navigation-menu";
 import { ChevronDown } from "lucide-solid";
 import { cva } from "class-variance-authority";
@@ -57,11 +58,42 @@ export type NavigationMenuLinkProps = ComponentProps<typeof KobalteNavigationMen
  * ```
  */
 export function NavigationMenu(props: NavigationMenuProps) {
-  const [local, rest] = splitProps(props, ["class", "children"]);
+  const [local, rest] = splitProps(props, [
+    "class",
+    "children",
+    "orientation",
+    "placement",
+    "value",
+    "defaultValue",
+    "onValueChange",
+    "getAnchorRect",
+  ]);
+  const [activeValue, setActiveValue] = createSignal<string | null | undefined>(local.defaultValue);
+  const anchorRect = createMemo<NavigationMenuProps["getAnchorRect"]>(() => {
+    if (local.getAnchorRect) return local.getAnchorRect;
+    const value = local.value === undefined ? activeValue() : local.value;
+    // У Kobalte позиционер общий для всех пунктов. Смена активного пункта
+    // должна обновлять его якорь, даже если размеры обеих панелей одинаковы.
+    return (anchor) => {
+      const triggers = anchor?.querySelectorAll<HTMLElement>('[data-slot="navigation-menu-trigger"]');
+      return [...(triggers ?? [])]
+        .find((trigger) => trigger.dataset.kbMenuValueTrigger === value)
+        ?.getBoundingClientRect();
+    };
+  });
 
   return (
     <KobalteNavigationMenu
       data-slot="navigation-menu"
+      orientation={local.orientation}
+      placement={local.placement ?? (local.orientation === "vertical" ? "right-start" : "bottom-start")}
+      getAnchorRect={anchorRect()}
+      value={local.value}
+      defaultValue={local.defaultValue}
+      onValueChange={(value) => {
+        setActiveValue(value);
+        local.onValueChange?.(value);
+      }}
       // Kobalte отдаёт класс и data-атрибуты внутреннему `<ul role="menubar">`,
       // а `<nav>` остаётся обёрткой без стилей. Маркеры и отступы списка
       // гасим здесь: в текстовом контейнере (`.prose`) `<ul>` получает
@@ -74,14 +106,14 @@ export function NavigationMenu(props: NavigationMenuProps) {
       {...rest}
     >
       {local.children}
-      {/* Слой выпадающих панелей: один на всё меню, поэтому панели не «прыгают». */}
-      <KobalteNavigationMenu.Viewport
-        data-slot="navigation-menu-viewport"
-        class={cn(
-          "z-(--z-popover) overflow-hidden rounded-md border border-border bg-popover text-popover-foreground",
-          "shadow-popover",
-        )}
-      />
+      {/* Портал выводит общий слой за пределы прокручиваемых обёрток. */}
+      <Portal>
+        <KobalteNavigationMenu.Viewport
+          as="div"
+          data-slot="navigation-menu-viewport"
+          class="z-(--z-popover) overflow-hidden rounded-md border border-border bg-popover text-popover-foreground shadow-popover"
+        />
+      </Portal>
     </KobalteNavigationMenu>
   );
 }
@@ -119,7 +151,10 @@ export function NavigationMenuContent(props: NavigationMenuContentProps) {
       <KobalteNavigationMenu.Content
         as="div"
         data-slot="navigation-menu-content"
-        class={cn("grid w-max min-w-56 grid-cols-1 gap-1 p-2", local.class)}
+        class={cn(
+          "grid w-max min-w-56 max-w-[calc(100vw-1rem)] grid-cols-1 gap-1 p-2",
+          local.class,
+        )}
         {...rest}
       />
     </KobalteNavigationMenu.Portal>

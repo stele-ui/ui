@@ -3,6 +3,13 @@ import { Breadcrumbs } from "@kobalte/core/breadcrumbs";
 import { ChevronRight, MoreHorizontal } from "lucide-solid";
 import { cn } from "../../lib/cn";
 
+export type BreadcrumbProps = ComponentProps<"nav">;
+export type BreadcrumbListProps = ComponentProps<"ol"> & {
+  /** Перенос пунктов либо прокрутка цепочки в одну строку. */
+  variant?: "wrap" | "scroll";
+};
+export type BreadcrumbItemProps = ComponentProps<"li">;
+
 /**
  * Хлебные крошки — `<nav>` + `<ol>`. Семантику навигации даёт Kobalte
  * (`Breadcrumbs.Root`), разметку списка и ссылок держим свою: пункты должны
@@ -19,7 +26,7 @@ import { cn } from "../../lib/cn";
  * </Breadcrumb>
  * ```
  */
-export function Breadcrumb(props: ComponentProps<"nav">) {
+export function Breadcrumb(props: BreadcrumbProps) {
   const merged = mergeProps({ "aria-label": "Хлебные крошки" }, props);
   const [local, rest] = splitProps(merged, ["class"]);
 
@@ -44,14 +51,19 @@ export function Breadcrumb(props: ComponentProps<"nav">) {
  * (`wrap-anywhere`) — иначе одно длинное слово вроде адреса страницы
  * вытолкнуло бы всю цепочку за контейнер.
  */
-export function BreadcrumbList(props: ComponentProps<"ol">) {
-  const [local, rest] = splitProps(props, ["class"]);
+export function BreadcrumbList(props: BreadcrumbListProps) {
+  const [local, rest] = splitProps(props, ["class", "variant"]);
+  const scroll = () => local.variant === "scroll";
   return (
     <ol
       data-slot="breadcrumb-list"
+      data-variant={local.variant ?? "wrap"}
+      tabIndex={scroll() ? 0 : undefined}
       class={cn(
-        "flex list-none flex-wrap items-center gap-1.5 p-0",
-        "[&>li]:m-0 [&>li]:min-w-0 [&>li]:max-w-full",
+        "flex list-none items-center gap-1.5 p-0 [&>li]:m-0",
+        scroll()
+          ? "min-w-0 max-w-full flex-nowrap overflow-x-auto overflow-y-hidden whitespace-nowrap [&>li]:max-w-none [&>li]:shrink-0"
+          : "flex-wrap [&>li]:min-w-0 [&>li]:max-w-full",
         local.class,
       )}
       {...rest}
@@ -60,7 +72,7 @@ export function BreadcrumbList(props: ComponentProps<"ol">) {
 }
 
 /** Пункт крошек. */
-export function BreadcrumbItem(props: ComponentProps<"li">) {
+export function BreadcrumbItem(props: BreadcrumbItemProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
     <li
@@ -98,8 +110,10 @@ export function BreadcrumbLink(props: BreadcrumbLinkProps) {
   );
 }
 
+export type BreadcrumbPageProps = ComponentProps<"span">;
+
 /** Текущая страница: не ссылка, а текст с `aria-current="page"`. */
-export function BreadcrumbPage(props: ComponentProps<"span">) {
+export function BreadcrumbPage(props: BreadcrumbPageProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
     <span
@@ -113,8 +127,10 @@ export function BreadcrumbPage(props: ComponentProps<"span">) {
   );
 }
 
+export type BreadcrumbSeparatorProps = ComponentProps<"li">;
+
 /** Разделитель между пунктами: декоративная иконка, скрытая от скринридеров. */
-export function BreadcrumbSeparator(props: ComponentProps<"li">) {
+export function BreadcrumbSeparator(props: BreadcrumbSeparatorProps) {
   const [local, rest] = splitProps(props, ["class", "children"]);
   return (
     <li

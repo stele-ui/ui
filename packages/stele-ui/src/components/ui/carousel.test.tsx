@@ -84,4 +84,38 @@ describe("Carousel", () => {
     expect(container.querySelector("[data-slot=carousel]")?.className).toContain("custom");
     expect(screen.getByTestId("carousel")).toHaveAttribute("aria-label", "Слайды");
   });
+
+  it("поддерживает вертикальную ориентацию", () => {
+    const { container } = render(() => (
+      <Carousel orientation="vertical" label="Вертикальная лента">
+        <CarouselContent>
+          <CarouselItem>Слайд А</CarouselItem>
+          <CarouselItem>Слайд Б</CarouselItem>
+        </CarouselContent>
+        <CarouselPrevious />
+        <CarouselNext />
+      </Carousel>
+    ));
+
+    const root = screen.getByRole("region", { name: "Вертикальная лента" });
+    expect(root).toHaveAttribute("data-orientation", "vertical");
+
+    const track = container.querySelector("[data-slot=carousel-track]");
+    expect(track?.className).toContain("flex-col");
+    expect(track?.className).toContain("-mt-4");
+
+    const item = container.querySelector("[data-slot=carousel-item]");
+    expect(item?.className).toContain("pt-4");
+
+    const prev = container.querySelector("[data-slot=carousel-previous]");
+    const next = container.querySelector("[data-slot=carousel-next]");
+    expect(prev?.className).toContain("-top-12");
+    expect(prev?.className).toContain("rotate-90");
+    expect(next?.className).toContain("-bottom-12");
+    expect(next?.className).toContain("rotate-90");
+
+    fireEvent.keyDown(root, { key: "ArrowDown" });
+    fireEvent.keyDown(root, { key: "ArrowUp" });
+    expect(root).toBeInTheDocument();
+  });
 });

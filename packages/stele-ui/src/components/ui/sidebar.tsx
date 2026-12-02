@@ -1,5 +1,6 @@
 import {
   createContext,
+  createEffect,
   createSignal,
   onCleanup,
   onMount,
@@ -29,24 +30,24 @@ type SidebarContextValue = {
 
 const SidebarContext = createContext<SidebarContextValue>();
 
+export type SidebarProviderProps = ComponentProps<"div"> & {
+  /** Открыта ли панель при первом рендере. */
+  defaultOpen?: boolean;
+  /** Контролируемое состояние. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Поведение свёрнутой панели: `icon` — 52px с иконками, `offcanvas` — уезжает, `none` — не сворачивается. */
+  collapsible?: SidebarCollapsible;
+  /** Ширина окна, с которой панель считается мобильной. */
+  mobileBreakpoint?: number;
+};
+
 /**
  * Состояние боковой панели. Одно на всё поддерево: триггер в шапке,
  * сама панель и контент читают одни и те же сигналы, поэтому «свернуть»
  * не приходится прокидывать пропсами через пять уровней.
  */
-export function SidebarProvider(
-  props: ComponentProps<"div"> & {
-    /** Открыта ли панель при первом рендере. */
-    defaultOpen?: boolean;
-    /** Контролируемое состояние. */
-    open?: boolean;
-    onOpenChange?: (open: boolean) => void;
-    /** Поведение свёрнутой панели: `icon` — 52px с иконками, `offcanvas` — уезжает, `none` — не сворачивается. */
-    collapsible?: SidebarCollapsible;
-    /** Ширина окна, с которой панель считается мобильной. */
-    mobileBreakpoint?: number;
-  },
-) {
+export function SidebarProvider(props: SidebarProviderProps) {
   const [local, rest] = splitProps(props, [
     "class",
     "defaultOpen",
@@ -194,12 +195,14 @@ export function SidebarTrigger(props: ComponentProps<"button">) {
   const context = useSidebar();
   const [local, rest] = splitProps(props, ["class", "onClick"]);
 
+  const isOpen = () => (context.isMobile() ? context.openMobile() : context.open());
+
   return (
     <button
       data-slot="sidebar-trigger"
       type="button"
-      aria-expanded={context.open()}
-      aria-label={context.open() ? "Свернуть меню" : "Развернуть меню"}
+      aria-expanded={isOpen()}
+      aria-label={isOpen() ? "Свернуть меню" : "Развернуть меню"}
       onClick={(event) => {
         const handler = local.onClick;
         if (typeof handler === "function") handler(event);
@@ -311,29 +314,53 @@ export type SidebarMenuButtonProps = Omit<ComponentProps<"button">, "type"> & {
   href?: string;
   /** Пункт соответствует текущей странице. */
   active?: boolean;
+  /** Текст всплывающей подсказки (по умолчанию берётся из подписи пункта). */
+  tooltip?: string;
 };
 
 /**
  * Пункт меню: настоящая ссылка при `href`, иначе кнопка. В свёрнутой до
- * иконок панели подпись скрывается, а иконка остаётся по центру.
+ * иконок панели подпись визуально скрывается через `sr-only`, а иконка
+ * остаётся по центру.
  *
- * Подпись уезжает под `hidden`, поэтому доступное имя нужно сохранить:
- * если у пункта нет `aria-label`, он получает `title` с текстом подписи —
- * и мышь, и скринридер видят то же название, что и в развёрнутой панели.
+ * Скринридер всегда читает текст из `<span>`, а для мыши на пункт ставится
+ * `title` (из `title`, `tooltip`, строкового `children` или `textContent`
+ * DOM-узла).
  */
 export function SidebarMenuButton(props: SidebarMenuButtonProps) {
   const [local, rest] = splitProps(props, [
     "class",
     "href",
     "active",
+    "tooltip",
     "children",
     "aria-label",
     "title",
+    "ref",
   ]);
 
-  // Текстовая подпись — единственный кандидат в доступное имя, если текст
-  // пришёл не строкой: тогда `title` не подставляем, чтобы не соврать.
-  const label = () => local["aria-label"] ?? (typeof local.children === "string" ? local.children : undefined);
+  let elementRef: HTMLElement | undefined;
+  const [detectedText, setDetectedText] = createSignal<string | undefined>(undefined);
+
+  const syncText = () => {
+    void local.children;
+    const text = elementRef?.textContent?.trim();
+    setDetectedText(text ? text : undefined);
+  };
+
+  onMount(syncText);
+  createEffect(syncText);
+
+  const setRef = (el: HTMLButtonElement | HTMLAnchorElement) => {
+    elementRef = el;
+    const userRef = local.ref as ((el: HTMLElement) => void) | undefined;
+    if (typeof userRef === "function") userRef(el);
+  };
+
+  const label = () =>
+    local["aria-label"] ?? (typeof local.children === "string" ? local.children : undefined);
+
+  const resolvedTitle = () => local.title ?? local.tooltip ?? label() ?? detectedText();
 
   const classes = () =>
     cn(
@@ -343,7 +370,7 @@ export function SidebarMenuButton(props: SidebarMenuButtonProps) {
       "[&>svg]:size-4 [&>svg]:shrink-0",
       local.active && "bg-tag font-bold text-foreground",
       "group-data-[collapsible=icon]/sidebar:justify-center group-data-[collapsible=icon]/sidebar:px-1.5",
-      "group-data-[collapsible=icon]/sidebar:[&>span]:hidden",
+      "group-data-[collapsible=icon]/sidebar:[&>span]:sr-only",
       local.class,
     );
 
@@ -352,11 +379,12 @@ export function SidebarMenuButton(props: SidebarMenuButtonProps) {
       when={local.href}
       fallback={
         <button
+          ref={setRef}
           data-slot="sidebar-menu-button"
           type="button"
           aria-current={local.active ? "page" : undefined}
           aria-label={local["aria-label"]}
-          title={local.title ?? label()}
+          title={resolvedTitle()}
           class={classes()}
           {...rest}
         >
@@ -365,11 +393,12 @@ export function SidebarMenuButton(props: SidebarMenuButtonProps) {
       }
     >
       <a
+        ref={setRef}
         data-slot="sidebar-menu-button"
         href={local.href}
         aria-current={local.active ? "page" : undefined}
         aria-label={local["aria-label"]}
-        title={local.title ?? label()}
+        title={resolvedTitle()}
         class={classes()}
         {...(rest as ComponentProps<"a">)}
       >

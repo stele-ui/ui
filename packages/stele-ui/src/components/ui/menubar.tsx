@@ -1,7 +1,7 @@
 import { splitProps, type ComponentProps } from "solid-js";
 import { ChevronRight } from "lucide-solid";
 import { Menubar as KobalteMenubar } from "@kobalte/core/menubar";
-import type { VariantProps } from "class-variance-authority";
+import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import {
   menuContentSurface as contentClass,
@@ -31,19 +31,32 @@ import {
  * ```
  */
 
-export type MenubarProps = ComponentProps<typeof KobalteMenubar>;
+const menubarVariants = cva(
+  "group/menubar flex items-center gap-1 rounded-md border border-border bg-card px-1",
+  {
+    variants: {
+      size: {
+        sm: "h-control-sm py-px",
+        md: "h-control-md py-1",
+        lg: "h-control-lg py-1",
+      },
+    },
+    defaultVariants: { size: "md" },
+  },
+);
+
+export type MenubarProps = ComponentProps<typeof KobalteMenubar> &
+  VariantProps<typeof menubarVariants>;
 
 /** Корень строки меню: контейнер для нескольких `MenubarMenu`. */
 export function Menubar(props: MenubarProps) {
-  const [local, rest] = splitProps(props, ["class"]);
+  const [local, rest] = splitProps(props, ["class", "size"]);
 
   return (
     <KobalteMenubar
       data-slot="menubar"
-      class={cn(
-        "flex h-control-md items-center gap-1 rounded-md border border-border bg-card p-1",
-        local.class,
-      )}
+      data-size={local.size ?? "md"}
+      class={cn(menubarVariants({ size: local.size ?? "md" }), local.class)}
       {...rest}
     />
   );
@@ -68,7 +81,9 @@ export function MenubarTrigger(props: MenubarTriggerProps) {
     <KobalteMenubar.Trigger
       data-slot="menubar-trigger"
       class={cn(
-        "flex h-control-sm cursor-default select-none items-center rounded-sm px-2 text-sm font-bold",
+        "flex h-control-sm cursor-default select-none items-center gap-1.5 rounded-sm px-2 text-sm font-bold",
+        "group-data-[size=sm]/menubar:h-control-xs group-data-[size=lg]/menubar:h-control-md",
+        "[&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         "outline-none transition-colors duration-fast",
         "data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground",
         "data-[expanded]:bg-accent data-[expanded]:text-accent-foreground",
@@ -192,16 +207,24 @@ export function MenubarGroup(props: MenubarGroupProps) {
   );
 }
 
-export type MenubarLabelProps = ComponentProps<typeof KobalteMenubar.GroupLabel>;
+export type MenubarLabelProps = ComponentProps<typeof KobalteMenubar.GroupLabel> & {
+  /** Отступ слева под колонку иконок и индикаторов (`pl-8`). */
+  inset?: boolean;
+};
 
 /** Заголовок группы. */
 export function MenubarLabel(props: MenubarLabelProps) {
-  const [local, rest] = splitProps(props, ["class"]);
+  const [local, rest] = splitProps(props, ["class", "inset"]);
 
   return (
     <KobalteMenubar.GroupLabel
       data-slot="menubar-label"
-      class={cn("px-2 py-1.5 text-sm font-bold tracking-[0.02em] text-muted-foreground", local.class)}
+      data-inset={local.inset ? "" : undefined}
+      class={cn(
+        "px-2 py-1.5 text-sm font-bold tracking-[0.02em] text-muted-foreground",
+        local.inset && "pl-8",
+        local.class,
+      )}
       {...rest}
     />
   );
@@ -241,21 +264,26 @@ export type MenubarSubProps = ComponentProps<typeof KobalteMenubar.Sub>;
 
 /** Подменю. */
 export function MenubarSub(props: MenubarSubProps) {
-  return <KobalteMenubar.Sub {...props} />;
+  return <KobalteMenubar.Sub overlap {...props} />;
 }
 
-export type MenubarSubTriggerProps = ComponentProps<typeof KobalteMenubar.SubTrigger>;
+export type MenubarSubTriggerProps = ComponentProps<typeof KobalteMenubar.SubTrigger> & {
+  /** Отступ слева под колонку иконок и индикаторов (`pl-8`). */
+  inset?: boolean;
+};
 
 /** Пункт, раскрывающий подменю. */
 export function MenubarSubTrigger(props: MenubarSubTriggerProps) {
-  const [local, rest] = splitProps(props, ["class", "children"]);
+  const [local, rest] = splitProps(props, ["class", "children", "inset"]);
 
   return (
     <KobalteMenubar.SubTrigger
       data-slot="menubar-sub-trigger"
+      data-inset={local.inset ? "" : undefined}
       class={cn(
         itemClass,
         "data-[expanded]:bg-accent data-[expanded]:text-accent-foreground",
+        local.inset && "pl-8",
         local.class,
       )}
       {...rest}
@@ -269,15 +297,17 @@ export function MenubarSubTrigger(props: MenubarSubTriggerProps) {
 
 export type MenubarSubContentProps = ComponentProps<typeof KobalteMenubar.SubContent>;
 
-/** Содержимое подменю. */
+/** Подменю в портале, чтобы прокрутка родительского меню его не обрезала. */
 export function MenubarSubContent(props: MenubarSubContentProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (
-    <KobalteMenubar.SubContent
-      data-slot="menubar-sub-content"
-      class={cn(contentClass, "min-w-40", local.class)}
-      {...rest}
-    />
+    <KobalteMenubar.Portal>
+      <KobalteMenubar.SubContent
+        data-slot="menubar-sub-content"
+        class={cn(contentClass, "min-w-40", local.class)}
+        {...rest}
+      />
+    </KobalteMenubar.Portal>
   );
 }

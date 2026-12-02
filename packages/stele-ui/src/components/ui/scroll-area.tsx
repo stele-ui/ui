@@ -1,4 +1,4 @@
-import { createMemo, createSignal, onCleanup, onMount, splitProps, Show, type ComponentProps } from "solid-js";
+import { createSignal, onCleanup, onMount, splitProps, Show, type ComponentProps } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
@@ -57,25 +57,30 @@ export function ScrollArea(props: ScrollAreaProps) {
     "children",
   ]);
 
-  const [atStart, setAtStart] = createSignal(true);
-  const [atEnd, setAtEnd] = createSignal(true);
-  const [overflows, setOverflows] = createSignal(false);
+  const [atTop, setAtTop] = createSignal(true);
+  const [atBottom, setAtBottom] = createSignal(true);
+  const [overflowsY, setOverflowsY] = createSignal(false);
+
+  const [atLeft, setAtLeft] = createSignal(true);
+  const [atRight, setAtRight] = createSignal(true);
+  const [overflowsX, setOverflowsX] = createSignal(false);
 
   let viewport: HTMLDivElement | undefined;
 
   const sync = () => {
     if (!viewport) return;
 
-    const vertical = local.orientation !== "horizontal";
-    const position = vertical ? viewport.scrollTop : viewport.scrollLeft;
-    const size = vertical ? viewport.clientHeight : viewport.clientWidth;
-    const total = vertical ? viewport.scrollHeight : viewport.scrollWidth;
+    const { scrollTop, clientHeight, scrollHeight, scrollLeft, clientWidth, scrollWidth } = viewport;
 
     // 1px допуска: браузер отдаёт дробные размеры, и «ровно в край» иногда
     // отличается на десятую долю пикселя.
-    setOverflows(total - size > 1);
-    setAtStart(position <= 1);
-    setAtEnd(position + size >= total - 1);
+    setOverflowsY(scrollHeight - clientHeight > 1);
+    setAtTop(scrollTop <= 1);
+    setAtBottom(scrollTop + clientHeight >= scrollHeight - 1);
+
+    setOverflowsX(scrollWidth - clientWidth > 1);
+    setAtLeft(scrollLeft <= 1);
+    setAtRight(scrollLeft + clientWidth >= scrollWidth - 1);
   };
 
   onMount(() => {
@@ -98,8 +103,9 @@ export function ScrollArea(props: ScrollAreaProps) {
     });
   });
 
-  const fadeEnabled = () => (local.fade ?? true) && overflows();
-  const horizontal = createMemo(() => local.orientation === "horizontal");
+  const fadeEnabled = () => local.fade ?? true;
+  const trackVertical = () => (local.orientation ?? "vertical") !== "horizontal";
+  const trackHorizontal = () => local.orientation === "horizontal" || local.orientation === "both";
 
   return (
     <div
@@ -107,16 +113,21 @@ export function ScrollArea(props: ScrollAreaProps) {
       class={cn("relative overflow-hidden", local.class)}
       {...rest}
     >
-      <Show when={fadeEnabled() && !atStart()}>
+      <Show when={trackVertical() && fadeEnabled() && overflowsY() && !atTop()}>
         <div
           data-slot="scroll-area-fade-start"
+          data-orientation="vertical"
           aria-hidden="true"
-          class={cn(
-            "pointer-events-none absolute z-10",
-            horizontal()
-              ? "inset-y-0 start-0 h-full w-scroll-fade bg-linear-to-r from-(--scroll-fade-color) to-transparent"
-              : "inset-x-0 top-0 h-scroll-fade w-full bg-linear-to-b from-(--scroll-fade-color) to-transparent",
-          )}
+          class="pointer-events-none absolute inset-x-0 top-0 z-10 h-scroll-fade w-full bg-linear-to-b from-(--scroll-fade-color) to-transparent"
+        />
+      </Show>
+
+      <Show when={trackHorizontal() && fadeEnabled() && overflowsX() && !atLeft()}>
+        <div
+          data-slot="scroll-area-fade-start"
+          data-orientation="horizontal"
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-y-0 start-0 z-10 h-full w-scroll-fade bg-linear-to-r from-(--scroll-fade-color) to-transparent"
         />
       </Show>
 
@@ -140,16 +151,21 @@ export function ScrollArea(props: ScrollAreaProps) {
         {local.children}
       </div>
 
-      <Show when={fadeEnabled() && !atEnd()}>
+      <Show when={trackVertical() && fadeEnabled() && overflowsY() && !atBottom()}>
         <div
           data-slot="scroll-area-fade-end"
+          data-orientation="vertical"
           aria-hidden="true"
-          class={cn(
-            "pointer-events-none absolute z-10",
-            horizontal()
-              ? "inset-y-0 end-0 h-full w-scroll-fade bg-linear-to-l from-(--scroll-fade-color) to-transparent"
-              : "inset-x-0 bottom-0 h-scroll-fade w-full bg-linear-to-t from-(--scroll-fade-color) to-transparent",
-          )}
+          class="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-scroll-fade w-full bg-linear-to-t from-(--scroll-fade-color) to-transparent"
+        />
+      </Show>
+
+      <Show when={trackHorizontal() && fadeEnabled() && overflowsX() && !atRight()}>
+        <div
+          data-slot="scroll-area-fade-end"
+          data-orientation="horizontal"
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-y-0 end-0 z-10 h-full w-scroll-fade bg-linear-to-l from-(--scroll-fade-color) to-transparent"
         />
       </Show>
     </div>

@@ -16,13 +16,11 @@ export type ToastVariant = "default" | "success" | "warning" | "destructive";
 export const toastVariants = cva(
   [
     "pointer-events-auto grid w-full grid-cols-[0px_1fr_auto] items-start gap-y-0.5",
-    "rounded-md border border-border bg-popover p-3 text-sm text-popover-foreground shadow-popover",
-    // Появление и уход: уведомление выезжает снизу и гаснет. Свойство
-    // перечислено явно — `transition-all` в ките запрещён, а анимируются
-    // здесь ровно прозрачность и сдвиг.
-    "transition-[opacity,transform] duration-base ease-out",
-    "starting:translate-y-1 starting:opacity-0",
-    "data-[closed]:translate-y-1 data-[closed]:opacity-0",
+    "rounded-md border border-border border-t-2 border-t-(--toast-accent) bg-popover p-3 text-sm text-popover-foreground shadow-popover",
+    // Kobalte ждёт окончания CSS-анимации перед удалением закрытой карточки.
+    "motion-safe:data-[opened]:animate-[stele-toast-in_var(--transition-base)_var(--ease-out)_both]",
+    "motion-safe:data-[closed]:animate-[stele-toast-out_var(--transition-base)_var(--ease-out)_both]",
+    "data-[closed]:pointer-events-none",
     "has-[>[data-slot=toast-icon]]:grid-cols-[1rem_1fr_auto]",
     "has-[>[data-slot=toast-icon]]:gap-x-3",
   ].join(" "),
@@ -40,6 +38,17 @@ export const toastVariants = cva(
     },
   },
 );
+
+const TOAST_KEYFRAMES = `
+  @keyframes stele-toast-in {
+    from { opacity: 0; translate: 0 var(--spacing) }
+    to { opacity: 1; translate: 0 0 }
+  }
+  @keyframes stele-toast-out {
+    from { opacity: 1; translate: 0 0 }
+    to { opacity: 0; translate: 0 var(--spacing) }
+  }
+`;
 
 /** Иконка на вариант: смысл несёт не только цвет плашки. */
 const VARIANT_ICONS: Record<ToastVariant, () => JSX.Element> = {
@@ -66,11 +75,15 @@ export type ToastOptions = {
   priority?: "high" | "low";
   /** Своя иконка. `null` — без иконки, смысл остаётся в тексте. */
   icon?: JSX.Element | null;
+  /** Действие внутри уведомления (например, кнопка «Отменить»). */
+  action?: JSX.Element;
+  /** Доступная подпись кнопки закрытия. По умолчанию — «Закрыть уведомление». */
+  closeLabel?: string;
 };
 
 type ToastCardProps = ToastOptions & { toastId: number };
 
-/** Содержимое одного уведомления: иконка, заголовок, описание, закрытие. */
+/** Содержимое одного уведомления: иконка, заголовок, описание, действие, закрытие. */
 function ToastCard(props: ToastCardProps) {
   const [local] = splitProps(props, [
     "toastId",
@@ -81,6 +94,8 @@ function ToastCard(props: ToastCardProps) {
     "persistent",
     "priority",
     "icon",
+    "action",
+    "closeLabel",
   ]);
 
   const variant = () => local.variant ?? "default";
@@ -124,9 +139,18 @@ function ToastCard(props: ToastCardProps) {
         </KobalteToast.Description>
       </Show>
 
+      <Show when={local.action}>
+        <div
+          data-slot="toast-action"
+          class="col-start-2 row-start-3 mt-1.5 flex items-center gap-2"
+        >
+          {local.action}
+        </div>
+      </Show>
+
       <KobalteToast.CloseButton
         data-slot="toast-close"
-        aria-label="Закрыть уведомление"
+        aria-label={local.closeLabel ?? "Закрыть уведомление"}
         class={cn(
           "col-start-3 row-start-1 ms-2 inline-flex size-control-sm shrink-0 items-center justify-center",
           "rounded-xs border border-transparent text-muted-foreground",
@@ -199,6 +223,7 @@ export function Toaster(props: ToasterProps) {
       )}
       {...rest}
     >
+      <style>{TOAST_KEYFRAMES}</style>
       <KobalteToast.List data-slot="toaster-list" class="flex flex-col gap-2" />
     </KobalteToast.Region>
   );

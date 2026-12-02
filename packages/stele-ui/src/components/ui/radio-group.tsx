@@ -229,6 +229,7 @@ export function RadioGroupItemControl(props: RadioGroupItemControlProps) {
         // Кольцо фокуса носит скрытый `<input>`, поэтому подсвечиваем кружок.
         "has-[:focus-visible]:border-ring",
         "data-[checked]:border-primary",
+        "data-[invalid]:border-destructive",
         "data-[disabled]:opacity-50",
         local.class,
       )}

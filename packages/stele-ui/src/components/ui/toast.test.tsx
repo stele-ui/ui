@@ -90,6 +90,26 @@ describe("Toast", () => {
     expect(document.querySelector("[data-slot=toast-icon]")).toBeNull();
   });
 
+  it("рендерит действие и переопределяет подпись кнопки закрытия", async () => {
+    render(() => <Toaster />);
+
+    toast({
+      title: "Письмо отправлено",
+      action: <button type="button">Отменить</button>,
+      closeLabel: "Close notification",
+    });
+
+    await screen.findByText("Письмо отправлено");
+
+    const actionSlot = document.querySelector("[data-slot=toast-action]");
+    expect(actionSlot).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Отменить" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Close notification" })).toHaveAttribute(
+      "data-slot",
+      "toast-close",
+    );
+  });
+
   it("скрывает уведомление по таймеру, но не трогает persistent", async () => {
     render(() => <Toaster />);
 

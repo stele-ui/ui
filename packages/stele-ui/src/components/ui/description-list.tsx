@@ -1,6 +1,8 @@
 import { Show, splitProps, type ComponentProps, type JSX } from "solid-js";
 import { cn } from "../../lib/cn";
 
+export type DescriptionListProps = ComponentProps<"dl"> & { class?: string };
+
 /**
  * Список описаний: пары «термин → значение» на `<dl>`.
  *
@@ -11,7 +13,7 @@ import { cn } from "../../lib/cn";
  * живёт в своей строке-обёртке и её не приходится ловить селекторами
  * `[&>dt]`.
  */
-export function DescriptionList(props: ComponentProps<"dl">) {
+export function DescriptionList(props: DescriptionListProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (
@@ -23,7 +25,7 @@ export function DescriptionList(props: ComponentProps<"dl">) {
   );
 }
 
-export type DescriptionItemProps = {
+export type DescriptionItemProps = Omit<ComponentProps<"div">, "children"> & {
   /** Термин: слева на десктопе, сверху на мобильных. */
   term: JSX.Element;
   /** Значение пары. */
@@ -57,8 +59,10 @@ export function DescriptionItem(props: DescriptionItemProps) {
   );
 }
 
+export type DescriptionTermProps = ComponentProps<"dt"> & { class?: string };
+
 /** Термин для ручной сборки строки, когда `DescriptionItem` тесен. */
-export function DescriptionTerm(props: ComponentProps<"dt">) {
+export function DescriptionTerm(props: DescriptionTermProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (
@@ -70,8 +74,10 @@ export function DescriptionTerm(props: ComponentProps<"dt">) {
   );
 }
 
+export type DescriptionDetailsProps = ComponentProps<"dd"> & { class?: string };
+
 /** Значение для ручной сборки строки. */
-export function DescriptionDetails(props: ComponentProps<"dd">) {
+export function DescriptionDetails(props: DescriptionDetailsProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (

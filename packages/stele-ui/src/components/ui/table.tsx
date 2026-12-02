@@ -1,10 +1,19 @@
 import { splitProps, type ComponentProps } from "solid-js";
 import { cn } from "../../lib/cn";
 
+export type TableProps = ComponentProps<"table"> & { class?: string };
+export type TableHeaderProps = ComponentProps<"thead"> & { class?: string };
+export type TableBodyProps = ComponentProps<"tbody"> & { class?: string };
+export type TableFooterProps = ComponentProps<"tfoot"> & { class?: string };
+export type TableRowProps = ComponentProps<"tr"> & { class?: string };
+export type TableHeadProps = ComponentProps<"th"> & { class?: string };
+export type TableCellProps = ComponentProps<"td"> & { class?: string };
+export type TableCaptionProps = ComponentProps<"caption"> & { class?: string };
+
 /**
  * Примитивы таблицы: только разметка, без логики.
  *
- * Заголовок таблицы 44px на `bg-surface`,
+ * Шапка 44px на `bg-surface`,
  * строки 56px, hairline-разделители `border-border`, зебры нет, выделенная
  * строка — `bg-surface`.
  *
@@ -13,7 +22,7 @@ import { cn } from "../../lib/cn";
  * скролле теряет нижнюю линию. При раздельных границах hairline-разделители
  * живут на ячейках и остаются на месте.
  */
-export function Table(props: ComponentProps<"table">) {
+export function Table(props: TableProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (
@@ -26,21 +35,21 @@ export function Table(props: ComponentProps<"table">) {
 }
 
 /** Шапка таблицы: служебная строка, которая не участвует в выделении. */
-export function TableHeader(props: ComponentProps<"thead">) {
+export function TableHeader(props: TableHeaderProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return <thead data-slot="table-header" class={cn(local.class)} {...rest} />;
 }
 
 /** Тело таблицы: строки данных. */
-export function TableBody(props: ComponentProps<"tbody">) {
+export function TableBody(props: TableBodyProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return <tbody data-slot="table-body" class={cn(local.class)} {...rest} />;
 }
 
 /** Подвал: итоги и агрегаты. Отделён от тела линией и подложкой `bg-surface`. */
-export function TableFooter(props: ComponentProps<"tfoot">) {
+export function TableFooter(props: TableFooterProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (
@@ -54,10 +63,9 @@ export function TableFooter(props: ComponentProps<"tfoot">) {
 
 /**
  * Строка таблицы. Выделенное состояние приходит атрибутом `data-state="selected"`
- * (его ставит и `data-table`, и потребитель) — подсветка та же, что у
- * выделенной строки в референсе.
+ * (его ставит и `data-table`, и потребитель). Подсветка та же, что при наведении.
  */
-export function TableRow(props: ComponentProps<"tr">) {
+export function TableRow(props: TableRowProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (
@@ -79,7 +87,7 @@ export function TableRow(props: ComponentProps<"tr">) {
  * классом `top-*` — утилита записана через `var()` специально, чтобы
  * `tailwind-merge` видел конфликт и `top-0` действительно побеждал.
  */
-export function TableHead(props: ComponentProps<"th">) {
+export function TableHead(props: TableHeadProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (
@@ -96,7 +104,7 @@ export function TableHead(props: ComponentProps<"th">) {
 }
 
 /** Ячейка тела. Числа принято набирать классом `mono` — цифры не «пляшут». */
-export function TableCell(props: ComponentProps<"td">) {
+export function TableCell(props: TableCellProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (
@@ -109,7 +117,7 @@ export function TableCell(props: ComponentProps<"td">) {
 }
 
 /** Подпись под таблицей: что в ней за данные и за какой период. */
-export function TableCaption(props: ComponentProps<"caption">) {
+export function TableCaption(props: TableCaptionProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (

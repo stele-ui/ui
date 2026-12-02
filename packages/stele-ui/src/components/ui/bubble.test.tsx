@@ -62,10 +62,9 @@ describe("Bubble", () => {
       </Bubble>
     ));
 
-    expect(screen.getByText("report.pdf").parentElement).toHaveAttribute(
-      "data-slot",
-      "bubble-attachments",
-    );
+    const attachmentsGroup = screen.getByRole("group", { name: "Вложения" });
+    expect(attachmentsGroup).toHaveAttribute("data-slot", "bubble-attachments");
+    expect(screen.getByText("report.pdf").parentElement).toBe(attachmentsGroup);
     expect(screen.getByRole("group", { name: "Реакции" })).toBeInTheDocument();
 
     const reaction = screen.getByRole("button", { name: "Полезно" });

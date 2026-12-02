@@ -64,6 +64,8 @@ export function Bubble(props: BubbleProps) {
   );
 }
 
+export type BubbleContentProps = ComponentProps<"div">;
+
 /**
  * Текстовая часть пузыря: сохраняет переводы строк, ломает длинные слова.
  *
@@ -71,7 +73,7 @@ export function Bubble(props: BubbleProps) {
  * строчный `code` — моноширинный шрифт, ссылка — подчёркивание. Так ответ
  * модели читается, не превращаясь в набор одинаковых абзацев.
  */
-export function BubbleContent(props: ComponentProps<"div">) {
+export function BubbleContent(props: BubbleContentProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
     <div
@@ -97,16 +99,26 @@ export function BubbleContent(props: ComponentProps<"div">) {
   );
 }
 
+export type BubbleAttachmentsProps = ComponentProps<"div">;
+
 /** Полка вложений внутри пузыря: сюда кладутся `Attachment`. */
-export function BubbleAttachments(props: ComponentProps<"div">) {
-  const [local, rest] = splitProps(props, ["class"]);
+export function BubbleAttachments(props: BubbleAttachmentsProps) {
+  const [local, rest] = splitProps(props, ["class", "aria-label"]);
   return (
-    <div data-slot="bubble-attachments" class={cn("flex flex-wrap gap-2", local.class)} {...rest} />
+    <div
+      data-slot="bubble-attachments"
+      role="group"
+      aria-label={local["aria-label"] ?? "Вложения"}
+      class={cn("flex flex-wrap gap-2", local.class)}
+      {...rest}
+    />
   );
 }
 
+export type BubbleReactionsProps = ComponentProps<"div">;
+
 /** Полка реакций под текстом пузыря. */
-export function BubbleReactions(props: ComponentProps<"div">) {
+export function BubbleReactions(props: BubbleReactionsProps) {
   const [local, rest] = splitProps(props, ["class", "aria-label"]);
   return (
     <div

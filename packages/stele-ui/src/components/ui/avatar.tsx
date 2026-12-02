@@ -1,18 +1,23 @@
-import { Show, createSignal, splitProps, type ComponentProps } from "solid-js";
+import { Show, createEffect, createSignal, splitProps, type ComponentProps } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 /** Размеры аватара берутся из шкалы контролов кита: 28 / 36 / 44px. */
-export const avatarSizeVariants = cva("relative inline-flex shrink-0 rounded-md", {
+export const avatarSizeVariants = cva("relative inline-flex shrink-0", {
   variants: {
     size: {
       sm: "size-control-sm text-sm",
       md: "size-control-md text-sm",
       lg: "size-control-lg text-sm",
     },
+    shape: {
+      square: "rounded-md",
+      circle: "rounded-full",
+    },
   },
   defaultVariants: {
     size: "md",
+    shape: "square",
   },
 });
 
@@ -68,6 +73,7 @@ export function Avatar(props: AvatarProps) {
   const [local, rest] = splitProps(props, [
     "class",
     "size",
+    "shape",
     "src",
     "alt",
     "fallback",
@@ -75,13 +81,20 @@ export function Avatar(props: AvatarProps) {
   ]);
   const [failed, setFailed] = createSignal(false);
 
+  createEffect(() => {
+    local.src;
+    setFailed(false);
+  });
+
   const showImage = () => Boolean(local.src) && !failed();
   const initials = () => local.fallback ?? initialsFrom(local.alt ?? "");
 
   return (
     <span
       data-slot="avatar"
-      class={cn(avatarSizeVariants({ size: local.size }), local.class)}
+      data-size={local.size ?? "md"}
+      data-shape={local.shape ?? "square"}
+      class={cn(avatarSizeVariants({ size: local.size, shape: local.shape }), local.class)}
       {...rest}
     >
       <span
@@ -137,18 +150,21 @@ export function Avatar(props: AvatarProps) {
   );
 }
 
+export type AvatarGroupProps = ComponentProps<"div"> & { class?: string };
+export type AvatarGroupCountProps = ComponentProps<"span"> & { class?: string };
+
 /**
  * Групповое наложение: аватары встают вплотную друг к другу и «прорезают»
  * соседа кольцом цвета карточки.
  */
-export function AvatarGroup(props: ComponentProps<"div">) {
+export function AvatarGroup(props: AvatarGroupProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (
     <div
       data-slot="avatar-group"
       class={cn(
-        "flex items-center -space-x-2",
+        "group/avatar-group flex items-center -space-x-2",
         "[&>[data-slot=avatar]]:ring-2 [&>[data-slot=avatar]]:ring-card",
         local.class,
       )}
@@ -158,7 +174,7 @@ export function AvatarGroup(props: ComponentProps<"div">) {
 }
 
 /** Счётчик скрытых участников группы: `+3`. */
-export function AvatarGroupCount(props: ComponentProps<"span">) {
+export function AvatarGroupCount(props: AvatarGroupCountProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (
@@ -166,6 +182,7 @@ export function AvatarGroupCount(props: ComponentProps<"span">) {
       data-slot="avatar-group-count"
       class={cn(
         "relative inline-flex size-control-md shrink-0 items-center justify-center rounded-md",
+        "group-has-data-[size=sm]/avatar-group:size-control-sm group-has-data-[size=lg]/avatar-group:size-control-lg",
         "border border-border bg-card font-sans text-sm font-semibold text-muted-foreground",
         local.class,
       )}

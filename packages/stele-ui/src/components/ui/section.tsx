@@ -75,16 +75,16 @@ export function Section(props: SectionProps) {
   );
 }
 
+export type SectionHeaderProps = ComponentProps<"div"> & {
+  title?: string;
+  description?: string;
+  actions?: JSX.Element;
+  /** id заголовка — по нему `Section` ссылается на шапку из `aria-labelledby`. */
+  titleId?: string;
+};
+
 /** Шапка секции: заголовок и описание слева, действия справа. */
-export function SectionHeader(
-  props: ComponentProps<"div"> & {
-    title?: string;
-    description?: string;
-    actions?: JSX.Element;
-    /** id заголовка — по нему `Section` ссылается на шапку из `aria-labelledby`. */
-    titleId?: string;
-  },
-) {
+export function SectionHeader(props: SectionHeaderProps) {
   const [local, rest] = splitProps(props, [
     "class",
     "title",
@@ -121,8 +121,10 @@ export function SectionHeader(
   );
 }
 
+export type SectionTitleProps = ComponentProps<"h2">;
+
 /** Заголовок секции — `h2` 20px: ступень ниже `h1` страницы, но выше текста. */
-export function SectionTitle(props: ComponentProps<"h2">) {
+export function SectionTitle(props: SectionTitleProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
     <h2
@@ -136,8 +138,10 @@ export function SectionTitle(props: ComponentProps<"h2">) {
   );
 }
 
+export type SectionDescriptionProps = ComponentProps<"p">;
+
 /** Приглушённое описание секции. */
-export function SectionDescription(props: ComponentProps<"p">) {
+export function SectionDescription(props: SectionDescriptionProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
     <p

@@ -41,6 +41,29 @@ describe("Chart", () => {
     expect(container.querySelectorAll("rect")).toHaveLength(DATA.length);
   });
 
+  it("сопоставляет сравнение по подписи и показывает оба значения", () => {
+    const { container } = render(() => (
+      <Chart
+        data={DATA}
+        seriesLabel="Эта неделя"
+        comparison={{
+          label: "Прошлая неделя",
+          data: [{ label: "Вт", value: 30 }, { label: "Пн", value: 0 }],
+        }}
+      />
+    ));
+
+    const chart = screen.getByRole("img", { name: /Эта неделя.*Прошлая неделя/ });
+    expect(container.querySelector("[data-slot=chart-comparison]")).toHaveAttribute("stroke-dasharray");
+    fireEvent.focus(chart);
+    fireEvent.keyDown(chart, { key: "Home" });
+    expect(container.querySelector("[data-slot=chart-tooltip]")?.textContent)
+      .toContain("Эта неделя12Прошлая неделя0");
+    fireEvent.keyDown(chart, { key: "ArrowRight" });
+    expect(container.querySelector("[data-slot=chart-tooltip]")?.textContent)
+      .toContain("Эта неделя18Прошлая неделя30");
+  });
+
   it("показывает пустое состояние без данных", () => {
     render(() => <Chart data={[]} />);
 

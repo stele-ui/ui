@@ -1,4 +1,4 @@
-import { createEffect, createSignal, splitProps, type ComponentProps } from "solid-js";
+import { createSignal, splitProps, type ComponentProps } from "solid-js";
 import { ToggleButton } from "@kobalte/core/toggle-button";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
@@ -66,20 +66,16 @@ export function Toggle(props: ToggleProps) {
   ]);
 
   const [pressed, setPressed] = createSignal(local.defaultPressed ?? false);
-
-  // Controlled-режим: внешний проп — источник правды, внутренний сигнал лишь зеркало.
-  createEffect(() => {
-    if (local.pressed !== undefined) setPressed(local.pressed);
-  });
+  const isPressed = () => (local.pressed !== undefined ? local.pressed : pressed());
 
   return (
     <ToggleButton
       data-slot="toggle"
-      data-state={pressed() ? "on" : "off"}
+      data-state={isPressed() ? "on" : "off"}
       pressed={local.pressed}
       defaultPressed={local.defaultPressed}
       onChange={(value) => {
-        setPressed(value);
+        if (local.pressed === undefined) setPressed(value);
         local.onChange?.(value);
       }}
       class={cn(toggleVariants({ variant: local.variant, size: local.size }), local.class)}

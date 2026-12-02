@@ -35,6 +35,8 @@ export type PaginationProps = Omit<
     next?: string;
     /** Скрытая подпись у многоточия. */
     ellipsis?: string;
+    /** `aria-label` для кнопки конкретной страницы (по умолчанию `` (p) => `Страница ${p}` ``). */
+    page?: (page: number) => string;
   };
 };
 
@@ -69,7 +71,10 @@ export function Pagination(props: PaginationProps) {
         local.class,
       )}
       itemComponent={(item) => (
-        <PaginationItem page={item.page} aria-label={`Страница ${item.page}`}>
+        <PaginationItem
+          page={item.page}
+          aria-label={local.labels?.page ? local.labels.page(item.page) : `Страница ${item.page}`}
+        >
           {item.page}
         </PaginationItem>
       )}

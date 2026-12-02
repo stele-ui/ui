@@ -16,7 +16,7 @@ import {
 } from "solid-js";
 import { Search } from "lucide-solid";
 import { cn } from "../../lib/cn";
-import { Dialog, DialogContent, DialogPortal, DialogTitle } from "./dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./dialog";
 
 /**
  * Command Stele UI — палитра команд: поле поиска и фильтруемый список.
@@ -129,14 +129,31 @@ function extractItemText(element: HTMLElement | undefined): string {
 
 export type CommandProps = Omit<ComponentProps<"div">, "onKeyDown"> & {
   class?: string;
+  /** Поисковый запрос в управляемом режиме. */
+  value?: string;
+  /** Обработчик смены поискового запроса. */
+  onValueChange?: (value: string) => void;
   /** Вызывается перед встроенной навигацией по списку. */
   onKeyDown?: JSX.EventHandler<HTMLDivElement, KeyboardEvent>;
 };
 
 /** Корень палитры: держит запрос, список пунктов и активную строку. */
 export function Command(props: CommandProps) {
-  const [local, rest] = splitProps(props, ["class", "children", "onKeyDown"]);
-  const [query, setQuery] = createSignal("");
+  const [local, rest] = splitProps(props, [
+    "class",
+    "children",
+    "value",
+    "onValueChange",
+    "onKeyDown",
+  ]);
+  const [internalQuery, setInternalQuery] = createSignal(local.value ?? "");
+  const query = () => (local.value !== undefined ? local.value : internalQuery());
+  const setQuery = (next: string) => {
+    if (local.value === undefined) {
+      setInternalQuery(next);
+    }
+    local.onValueChange?.(next);
+  };
   const [items, setItems] = createSignal<CommandItemMeta[]>([]);
   const [activeId, setActiveId] = createSignal<string>();
 
@@ -224,7 +241,7 @@ export function Command(props: CommandProps) {
       <div
         data-slot="command"
         class={cn(
-          "flex h-full w-full flex-col overflow-hidden rounded-lg border border-border",
+          "flex h-full min-h-0 w-full flex-col overflow-hidden rounded-lg border border-border",
           "bg-popover text-popover-foreground shadow-popover",
           local.class,
         )}
@@ -278,7 +295,12 @@ export function CommandInput(props: CommandInputProps) {
   return (
     <div
       data-slot="command-input-wrapper"
-      class={cn("flex h-control-md items-center gap-2 border-b border-border px-3", local.wrapperClass)}
+      class={cn(
+        "flex h-control-lg shrink-0 items-center gap-2 border-b border-border px-3",
+        // Кольцо рисуется внутри строки, чтобы рамка палитры его не обрезала.
+        "focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-ring",
+        local.wrapperClass,
+      )}
     >
       <Search class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       <input
@@ -295,7 +317,7 @@ export function CommandInput(props: CommandInputProps) {
         value={context.query()}
         onInput={(event) => context.setQuery(event.currentTarget.value)}
         class={cn(
-          "h-full w-full bg-transparent text-sm placeholder:text-muted-foreground",
+          "h-full min-w-0 flex-1 bg-transparent text-sm outline-hidden placeholder:text-muted-foreground",
           local.class,
         )}
         {...rest}
@@ -317,7 +339,7 @@ export function CommandList(props: CommandListProps) {
       id={context.listId}
       role="listbox"
       aria-label={local["aria-label"] ?? "Список команд"}
-      class={cn("max-h-72 overflow-y-auto overflow-x-hidden p-1", local.class)}
+      class={cn("max-h-72 min-h-0 overflow-y-auto overflow-x-hidden p-1", local.class)}
       {...rest}
     />
   );
@@ -374,7 +396,7 @@ export function CommandGroup(props: CommandGroupProps) {
       role="group"
       hidden={!hasMatches()}
       aria-labelledby={local.heading ? headingId : undefined}
-      class={cn("overflow-hidden p-1 text-foreground", local.class)}
+      class={cn("text-foreground", local.class)}
       {...rest}
     >
       <Show when={local.heading}>
@@ -472,7 +494,7 @@ export function CommandItem(props: CommandItemProps) {
       }}
       onClick={select}
       class={cn(
-        "relative flex cursor-default select-none items-center gap-2 rounded-md px-2 py-1.5 text-sm",
+        "relative flex min-h-8 cursor-default select-none items-center gap-2 rounded-md px-2 py-1.5 text-sm",
         "outline-none transition-colors duration-fast",
         "data-[selected]:bg-accent data-[selected]:text-accent-foreground",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
@@ -512,7 +534,7 @@ export function CommandShortcut(props: ComponentProps<"span">) {
   return (
     <span
       data-slot="command-shortcut"
-      class={cn("ml-auto mono text-muted-foreground", local.class)}
+      class={cn("mono ms-auto shrink-0 whitespace-nowrap text-muted-foreground", local.class)}
       {...rest}
     />
   );
@@ -520,6 +542,12 @@ export function CommandShortcut(props: ComponentProps<"span">) {
 
 export type CommandDialogProps = ComponentProps<typeof Dialog> & {
   class?: string;
+  /** Доступное имя модального окна (скрыто визуально через `sr-only`). */
+  title?: string;
+  /** Доступное описание модального окна (скрыто визуально через `sr-only`). */
+  description?: string;
+  /** Крестик закрытия в правом верхнем углу. По умолчанию скрыт. */
+  showCloseButton?: boolean;
   children?: JSX.Element;
 };
 
@@ -531,24 +559,33 @@ export type CommandDialogProps = ComponentProps<typeof Dialog> & {
  * перехватывает глобальные горячие клавиши.
  */
 export function CommandDialog(props: CommandDialogProps) {
-  const [local, rest] = splitProps(props, ["class", "children"]);
+  const [local, rest] = splitProps(props, [
+    "class",
+    "title",
+    "description",
+    "showCloseButton",
+    "children",
+  ]);
 
   return (
     <Dialog {...rest}>
-      <DialogPortal>
-        <DialogContent
-          showCloseButton={false}
-          // Палитра — слой поповеров, а не подложек: она выше модалок страницы.
-          class={cn("z-(--z-popover) max-w-xl overflow-hidden p-0", local.class)}
-        >
-          {/* Заголовок нужен для доступного имени модалки: поле поиска
-              подписывает список, но не само окно. */}
-          <DialogTitle class="sr-only">Командная палитра</DialogTitle>
-          <Command class="rounded-none border-0 bg-transparent shadow-none">
-            {local.children}
-          </Command>
-        </DialogContent>
-      </DialogPortal>
+      <DialogContent
+        showCloseButton={local.showCloseButton ?? false}
+        class={cn(
+          "z-(--z-popover) flex max-h-[calc(100dvh-2rem)] max-w-[min(36rem,calc(100%-2rem))] flex-col overflow-hidden p-0 sm:max-w-xl",
+          local.class,
+        )}
+      >
+        {/* Заголовок нужен для доступного имени модалки: поле поиска
+            подписывает список, но не само окно. */}
+        <DialogTitle class="sr-only">{local.title ?? "Командная палитра"}</DialogTitle>
+        <Show when={local.description}>
+          <DialogDescription class="sr-only">{local.description}</DialogDescription>
+        </Show>
+        <Command class="rounded-none border-0 bg-transparent shadow-none">
+          {local.children}
+        </Command>
+      </DialogContent>
     </Dialog>
   );
 }

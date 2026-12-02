@@ -23,6 +23,8 @@ export type PageHeaderProps = ComponentProps<"header"> & {
   description?: string;
   /** Цепочка крошек; последняя всегда помечается `aria-current="page"`. */
   breadcrumbs?: PageHeaderCrumb[];
+  /** Подпись `aria-label` для навигации хлебных крошек (по умолчанию `"Хлебные крошки"`). */
+  breadcrumbLabel?: string;
   /** Действия справа: кнопки, переключатели, меню. */
   actions?: JSX.Element;
 };
@@ -49,6 +51,7 @@ export function PageHeader(props: PageHeaderProps) {
     "title",
     "description",
     "breadcrumbs",
+    "breadcrumbLabel",
     "actions",
     "children",
   ]);
@@ -65,7 +68,7 @@ export function PageHeader(props: PageHeaderProps) {
     >
       <div data-slot="page-header-content" class="flex min-w-0 flex-col gap-2">
         <Show when={local.breadcrumbs && local.breadcrumbs.length > 0}>
-          <Breadcrumb data-slot="page-header-breadcrumb">
+          <Breadcrumb data-slot="page-header-breadcrumb" aria-label={local.breadcrumbLabel}>
             <BreadcrumbList>
               <For each={local.breadcrumbs}>
                 {(crumb, index) => (

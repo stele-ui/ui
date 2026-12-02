@@ -149,7 +149,12 @@ export function SelectTrigger(props: SelectTriggerProps) {
       // доступного имени: скринридер читает только выбранное значение.
       aria-labelledby={mergeLabelledBy(local["aria-labelledby"], field)}
       aria-describedby={mergeDescribedBy(local["aria-describedby"], field)}
-      class={cn(controlSurface, selectTriggerVariants({ size: local.size }), local.class)}
+      class={cn(
+        controlSurface,
+        "data-[invalid]:border-destructive",
+        selectTriggerVariants({ size: local.size }),
+        local.class,
+      )}
       {...rest}
     />
   );
@@ -452,6 +457,21 @@ export function SelectErrorMessage(props: SelectErrorMessageProps) {
     <KobalteSelect.ErrorMessage
       data-slot="select-error-message"
       class={cn("text-sm text-destructive", local.class)}
+      {...rest}
+    />
+  );
+}
+
+export type SelectSeparatorProps = ComponentProps<"hr"> & { class?: string };
+
+/** Горизонтальный разделитель между секциями или пунктами выпадающего списка. */
+export function SelectSeparator(props: SelectSeparatorProps) {
+  const [local, rest] = splitProps(props, ["class"]);
+
+  return (
+    <hr
+      data-slot="select-separator"
+      class={cn("-mx-1 my-1 border-border", local.class)}
       {...rest}
     />
   );

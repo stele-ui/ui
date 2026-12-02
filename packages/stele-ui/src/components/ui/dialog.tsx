@@ -1,5 +1,5 @@
 import { Show, splitProps, type ComponentProps, type JSX } from "solid-js";
-import type { VariantProps } from "class-variance-authority";
+import { cva, type VariantProps } from "class-variance-authority";
 import { Dialog as KobalteDialog, useDialogContext } from "@kobalte/core/dialog";
 import { X } from "lucide-solid";
 import { cn } from "../../lib/cn";
@@ -57,32 +57,47 @@ export function DialogOverlay(props: ComponentProps<typeof KobalteDialog.Overlay
   );
 }
 
-export type DialogContentProps = ComponentProps<typeof KobalteDialog.Content> & {
-  /** Крестик в правом верхнем углу. По умолчанию есть — у модалки должен быть явный выход. */
-  showCloseButton?: boolean;
-};
+const dialogContentVariants = cva(
+  "fixed left-1/2 top-1/2 z-(--z-overlay) grid w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4",
+  {
+    variants: {
+      size: {
+        default: "max-w-lg",
+        medium: "max-w-2xl",
+        wide: "max-w-5xl",
+      },
+    },
+    defaultVariants: { size: "default" },
+  },
+);
+
+export type DialogContentProps = ComponentProps<typeof KobalteDialog.Content> &
+  VariantProps<typeof dialogContentVariants> & {
+    /** Крестик в правом верхнем углу. По умолчанию есть — у модалки должен быть явный выход. */
+    showCloseButton?: boolean;
+  };
 
 /**
  * Содержимое диалога вместе с порталом и подложкой: `<DialogPortal>` и
  * `<DialogOverlay>` внутри, поэтому в разметке пользователя они не нужны.
  */
 export function DialogContent(props: DialogContentProps) {
-  const [local, rest] = splitProps(props, ["class", "children", "showCloseButton"]);
+  const [local, rest] = splitProps(props, ["class", "children", "size", "showCloseButton"]);
   const context = useDialogContext();
+  const size = () => local.size ?? "default";
 
   return (
     <KobalteDialog.Portal>
       <DialogOverlay />
       <KobalteDialog.Content
         data-slot="dialog-content"
+        data-size={size()}
         // Kobalte прячет внешний контент через aria-hidden и aria-modal не ставит —
         // добавляем сами, иначе модальность не объявлена. Проп пользователя важнее.
         aria-modal={context.modal() ? "true" : undefined}
         class={cn(
-          "fixed left-1/2 top-1/2 z-(--z-overlay) grid w-full -translate-x-1/2 -translate-y-1/2 gap-4",
-          // На узком экране панель не должна упираться в края: минус 2rem —
-          // поля по 16px с каждой стороны (как в shadcn).
-          "max-w-[calc(100%-2rem)] sm:max-w-lg",
+          dialogContentVariants({ size: size() }),
+          "max-h-[calc(100dvh-2rem)] overflow-y-auto",
           "rounded-lg border border-border bg-popover p-4 text-popover-foreground shadow-overlay",
           "transition-opacity duration-base starting:opacity-0",
           local.class,
@@ -174,16 +189,26 @@ export function DialogHeader(props: ComponentProps<"div">) {
   );
 }
 
+export type DialogFooterProps = ComponentProps<"div"> & {
+  /** Кнопка закрытия в подвале. По умолчанию отключена. */
+  showCloseButton?: boolean;
+};
+
 /** Подвал: действия диалога, выровненные вправо. */
-export function DialogFooter(props: ComponentProps<"div">) {
-  const [local, rest] = splitProps(props, ["class"]);
+export function DialogFooter(props: DialogFooterProps) {
+  const [local, rest] = splitProps(props, ["class", "children", "showCloseButton"]);
 
   return (
     <div
       data-slot="dialog-footer"
       class={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", local.class)}
       {...rest}
-    />
+    >
+      {local.children}
+      <Show when={local.showCloseButton ?? false}>
+        <DialogClose>Закрыть</DialogClose>
+      </Show>
+    </div>
   );
 }
 

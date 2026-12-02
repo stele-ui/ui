@@ -32,6 +32,7 @@ function plural(count: number, forms: readonly [string, string, string]): string
 
 /** Длительность в человеческом виде: «12 секунд», «1 мин 5 с». */
 export function formatDuration(ms: number): string {
+  if (ms > 0 && ms < 1000) return "< 1 с";
   const seconds = Math.max(0, Math.round(ms / 1000));
   if (seconds < 60) return `${seconds} ${plural(seconds, ["секунда", "секунды", "секунд"])}`;
   const minutes = Math.floor(seconds / 60);
@@ -162,6 +163,9 @@ export type TraceStepProps = Omit<ComponentProps<"li">, "title"> & {
   details?: JSX.Element;
   /** Раскрыть подробности сразу. */
   defaultOpen?: boolean;
+  /** Управляемое состояние раскрытия подробностей шага. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   class?: string;
 };
 
@@ -177,13 +181,22 @@ export function TraceStep(props: TraceStepProps) {
     "duration",
     "details",
     "defaultOpen",
+    "open",
+    "onOpenChange",
   ]);
 
-  const [open, setOpen] = createSignal(local.defaultOpen ?? false);
+  const [uncontrolled, setUncontrolled] = createSignal(local.defaultOpen ?? false);
   const detailsId = createUniqueId();
 
+  const open = () => local.open ?? uncontrolled();
   const status = (): TraceStatus => local.status ?? "done";
   const hasDetails = () => local.details !== undefined && local.details !== null;
+
+  const toggle = () => {
+    const next = !open();
+    if (local.open === undefined) setUncontrolled(next);
+    local.onOpenChange?.(next);
+  };
 
   const row = () => (
     <>
@@ -205,6 +218,7 @@ export function TraceStep(props: TraceStepProps) {
     <li
       data-slot="trace-step"
       data-status={status()}
+      data-state={hasDetails() ? (open() ? "open" : "closed") : undefined}
       class={cn("flex flex-col gap-1", local.class)}
       {...rest}
     >
@@ -221,7 +235,7 @@ export function TraceStep(props: TraceStepProps) {
           type="button"
           aria-expanded={open()}
           aria-controls={detailsId}
-          onClick={() => setOpen((value) => !value)}
+          onClick={toggle}
           // Отступ по горизонтали тот же, что у строки без подробностей:
           // в одном списке не должно быть двух разных левых границ.
           class="flex w-full items-center gap-2 rounded-xs py-0.5 text-left transition-colors duration-fast ease-out hover:bg-surface"

@@ -224,4 +224,27 @@ describe("Calendar", () => {
     expect(selectedToday).not.toHaveAttribute("data-today");
     expect(selectedToday).toHaveAttribute("aria-current", "date");
   });
+
+  it("блокирует все дни, кнопки переключения месяцев и списки месяца/года при disabled", () => {
+    const onValueChange = vi.fn();
+    render(() => (
+      <Calendar
+        defaultValue={new CalendarDate(2026, 5, 15)}
+        disabled
+        data-testid="calendar"
+        onValueChange={onValueChange}
+      />
+    ));
+
+    expect(screen.getByTestId("calendar")).toHaveAttribute("data-disabled");
+    expect(screen.getByRole("button", { name: "Предыдущий месяц" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Следующий месяц" })).toBeDisabled();
+    expect(screen.getByLabelText("Месяц")).toBeDisabled();
+    expect(screen.getByLabelText("Год")).toBeDisabled();
+
+    const day = screen.getByRole("button", { name: "15 мая 2026 г." });
+    expect(day).toBeDisabled();
+    fireEvent.click(day);
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
 });

@@ -6,15 +6,14 @@ import { cn } from "../../lib/cn";
 import { buttonVariants } from "./button";
 
 /**
- * Drawer Stele UI — нижняя панель на `@corvu/drawer`: её можно тянуть мышью и
+ * BottomSheetDialog Stele UI — нижняя панель на `@corvu/drawer`: её можно тянуть мышью и
  * пальцем, она сопротивляется («резинка») и закрывается свайпом вниз. На
  * широком экране выглядит как модалка снизу: та же подложка, тень
  * `shadow-overlay` и hairline-граница, что у диалога.
  *
- * Сдвиг рисует сам Corvu инлайновым `transform`, поэтому в классах содержимого
- * нет `translate-*` — только `transition-transform`, который этот сдвиг
- * анимирует. При `prefers-reduced-motion` тема убирает transform из списка
- * переходов, и панель появляется без движения.
+ * Corvu управляет сдвигом при перетаскивании и закрытии. Стартовый CSS-сдвиг
+ * скрывает панель до её первого измерения. При `prefers-reduced-motion`
+ * тема убирает пространственные переходы.
  *
  * @example
  * ```tsx
@@ -64,7 +63,10 @@ export function DrawerOverlay(props: ComponentProps<typeof CorvuDrawer.Overlay>)
     <CorvuDrawer.Overlay
       data-slot="drawer-overlay"
       class={cn(
-        "fixed inset-0 z-(--z-overlay) bg-overlay transition-opacity duration-base data-[closed]:opacity-0",
+        "fixed inset-0 z-(--z-overlay) bg-overlay transition-opacity duration-slow ease-out starting:opacity-0",
+        // Corvu оставляет диалог открытым до завершения сдвига панели.
+        // Подложка должна начать исчезать одновременно с ней.
+        "data-[closing]:opacity-0 data-[closed]:opacity-0",
         local.class,
       )}
       {...rest}
@@ -84,9 +86,16 @@ export function DrawerContent(props: DrawerContentProps) {
       <CorvuDrawer.Content
         data-slot="drawer-content"
         class={cn(
-          "fixed inset-x-0 bottom-0 z-(--z-overlay) flex max-h-[calc(100vh-3rem)] flex-col gap-4",
-          "rounded-t-lg border border-border bg-popover p-4 text-popover-foreground shadow-overlay",
-          "transition-transform duration-slow",
+          "group/drawer-content fixed z-(--z-overlay) flex flex-col gap-4 border-border bg-popover p-4 text-popover-foreground shadow-overlay outline-none",
+          "data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:max-h-[calc(100dvh-3rem)] data-[side=bottom]:rounded-t-lg data-[side=bottom]:border-t",
+          "data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:max-h-[calc(100dvh-3rem)] data-[side=top]:rounded-b-lg data-[side=top]:border-b",
+          "data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-80 data-[side=left]:max-w-[calc(100vw-3rem)] data-[side=left]:rounded-r-lg data-[side=left]:border-r",
+          "data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-80 data-[side=right]:max-w-[calc(100vw-3rem)] data-[side=right]:rounded-l-lg data-[side=right]:border-l",
+          // При первом рендере Corvu ещё не знает размер панели и задаёт ей
+          // нулевой transform. Отдельный translate предотвращает этот скачок.
+          "data-[side=bottom]:starting:translate-y-full data-[side=top]:starting:-translate-y-full",
+          "data-[side=right]:starting:translate-x-full data-[side=left]:starting:-translate-x-full",
+          "transition-transform duration-slow ease-out",
           // Corvu доигрывает закрытие по `transitionend` и без него оставляет
           // панель смонтированной. При `prefers-reduced-motion` тема гасит
           // transform в переходах, поэтому уход подстраховываем прозрачностью:
@@ -116,7 +125,10 @@ export function DrawerHandle(props: ComponentProps<"div">) {
     <div
       data-slot="drawer-handle"
       aria-hidden="true"
-      class={cn("mx-auto h-1.5 w-16 shrink-0 rounded-lg bg-border", local.class)}
+      class={cn(
+        "mx-auto mt-3 h-1 w-10 shrink-0 rounded-xs bg-border group-data-[side=left]/drawer-content:hidden group-data-[side=right]/drawer-content:hidden",
+        local.class,
+      )}
       {...rest}
     />
   );
@@ -204,3 +216,21 @@ export function DrawerDescription(props: ComponentProps<typeof CorvuDrawer.Descr
     />
   );
 }
+
+// Существующие импорты и селекторы Drawer продолжают работать через тот же примитив.
+export const BottomSheetDialog = Drawer;
+export const BottomSheetDialogPortal = DrawerPortal;
+export const BottomSheetDialogTrigger = DrawerTrigger;
+export const BottomSheetDialogOverlay = DrawerOverlay;
+export const BottomSheetDialogContent = DrawerContent;
+export const BottomSheetDialogHandle = DrawerHandle;
+export const BottomSheetDialogClose = DrawerClose;
+export const BottomSheetDialogHeader = DrawerHeader;
+export const BottomSheetDialogFooter = DrawerFooter;
+export const BottomSheetDialogTitle = DrawerTitle;
+export const BottomSheetDialogDescription = DrawerDescription;
+
+export type BottomSheetDialogProps = DrawerProps;
+export type BottomSheetDialogTriggerProps = DrawerTriggerProps;
+export type BottomSheetDialogContentProps = DrawerContentProps;
+export type BottomSheetDialogCloseProps = DrawerCloseProps;
