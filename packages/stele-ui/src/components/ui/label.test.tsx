@@ -33,8 +33,8 @@ describe("Label", () => {
 
     expect(label).toHaveAttribute("for", input.id);
     expect(label.id).toContain("-label");
-    expect(label.className).toContain("group-data-[disabled]/field:opacity-50");
-    expect(label.className).toContain("group-data-[disabled]/field:cursor-not-allowed");
+    expect(label.className).toContain("group-data-disabled/field:opacity-50");
+    expect(label.className).toContain("group-data-disabled/field:cursor-not-allowed");
     expect(input).toBeDisabled();
   });
 

@@ -20,7 +20,7 @@ export const tagVariants = cva(
       },
       size: {
         sm: "px-1.5 py-0",
-        default: "px-2 py-[3px]",
+        default: "px-2 py-0.75",
         lg: "px-3 py-1.5",
       },
     },

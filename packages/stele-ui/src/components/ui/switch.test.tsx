@@ -158,7 +158,7 @@ describe("Switch", () => {
 
     expect(control).toHaveAttribute("aria-invalid", "true");
     expect(track).toHaveAttribute("data-invalid");
-    expect(track?.className).toContain("data-[invalid]:border-destructive");
+    expect(track?.className).toContain("data-invalid:border-destructive");
     expect(control.getAttribute("aria-describedby")?.split(" ")).toContain(error.id);
     expect(error.className).toContain("text-destructive");
   });
@@ -207,7 +207,7 @@ describe("Switch", () => {
     // Пара `--foreground` / `--primary-foreground` переворачивается вместе с
     // темой: `bg-card` в тёмной теме сливался с выключенным треком.
     expect(thumb?.className).toContain("bg-foreground");
-    expect(thumb?.className).toContain("data-[checked]:bg-primary-foreground");
+    expect(thumb?.className).toContain("data-checked:bg-primary-foreground");
     expect(thumb?.className).not.toContain("bg-card");
   });
 });

@@ -47,7 +47,7 @@ describe("NativeSelect", () => {
 
     const select = screen.getByRole("combobox", { name: "Статус" });
     expect(select).toHaveAttribute("data-placeholder");
-    expect(select.className).toContain("data-[placeholder]:text-muted-foreground");
+    expect(select.className).toContain("data-placeholder:text-muted-foreground");
 
     fireEvent.change(select, { target: { value: "done" } });
     expect(select).not.toHaveAttribute("data-placeholder");

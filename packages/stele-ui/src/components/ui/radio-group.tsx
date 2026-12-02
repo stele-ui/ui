@@ -227,10 +227,10 @@ export function RadioGroupItemControl(props: RadioGroupItemControlProps) {
         "grid place-content-center transition-colors duration-base ease-out",
         "hover:border-border-hover",
         // Кольцо фокуса носит скрытый `<input>`, поэтому подсвечиваем кружок.
-        "has-[:focus-visible]:border-ring",
-        "data-[checked]:border-primary",
-        "data-[invalid]:border-destructive",
-        "data-[disabled]:opacity-50",
+        "has-focus-visible:border-ring",
+        "data-checked:border-primary",
+        "data-invalid:border-destructive",
+        "data-disabled:opacity-50",
         local.class,
       )}
       {...rest}

@@ -124,11 +124,11 @@ export function ToggleGroupItem(props: ToggleGroupItemProps) {
         // Ось берётся у группы: в вертикальной раскладке шов горизонтальный,
         // иначе соседние пункты наезжали бы друг на друга по горизонтали.
         vertical()
-          ? "[&:not(:first-child)]:-mt-px [&:not(:first-child)]:rounded-t-none [&:not(:last-child)]:rounded-b-none"
-          : "[&:not(:first-child)]:-ms-px [&:not(:first-child)]:rounded-s-none [&:not(:last-child)]:rounded-e-none",
+          ? "not-first:-mt-px not-first:rounded-t-none not-last:rounded-b-none"
+          : "not-first:-ms-px not-first:rounded-s-none not-last:rounded-e-none",
         // Рамка выбранного пункта должна перекрывать общий шов, даже если
         // соседний пункт под курсором или в фокусе.
-        "focus-visible:z-10 data-[pressed]:z-20 data-[pressed]:focus-visible:z-30",
+        "focus-visible:z-10 data-pressed:z-20 data-pressed:focus-visible:z-30",
         local.class,
       )}
       {...rest}
@@ -154,7 +154,7 @@ export function ToggleGroupSeparator(props: ToggleGroupSeparatorProps) {
       aria-orientation={horizontal() ? "horizontal" : "vertical"}
       class={cn(
         "shrink-0 self-stretch bg-border",
-        horizontal() ? "h-px w-full [&:not(:first-child)]:-mt-px" : "w-px [&:not(:first-child)]:-ms-px",
+        horizontal() ? "h-px w-full not-first:-mt-px" : "w-px not-first:-ms-px",
         local.class,
       )}
       {...rest}

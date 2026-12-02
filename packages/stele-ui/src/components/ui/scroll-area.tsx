@@ -127,7 +127,7 @@ export function ScrollArea(props: ScrollAreaProps) {
           data-slot="scroll-area-fade-start"
           data-orientation="horizontal"
           aria-hidden="true"
-          class="pointer-events-none absolute inset-y-0 start-0 z-10 h-full w-scroll-fade bg-linear-to-r from-(--scroll-fade-color) to-transparent"
+          class="pointer-events-none absolute inset-y-0 inset-s-0 z-10 h-full w-scroll-fade bg-linear-to-r from-(--scroll-fade-color) to-transparent"
         />
       </Show>
 
@@ -165,7 +165,7 @@ export function ScrollArea(props: ScrollAreaProps) {
           data-slot="scroll-area-fade-end"
           data-orientation="horizontal"
           aria-hidden="true"
-          class="pointer-events-none absolute inset-y-0 end-0 z-10 h-full w-scroll-fade bg-linear-to-l from-(--scroll-fade-color) to-transparent"
+          class="pointer-events-none absolute inset-y-0 inset-e-0 z-10 h-full w-scroll-fade bg-linear-to-l from-(--scroll-fade-color) to-transparent"
         />
       </Show>
     </div>

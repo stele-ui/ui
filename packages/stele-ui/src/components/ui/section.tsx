@@ -130,7 +130,7 @@ export function SectionTitle(props: SectionTitleProps) {
     <h2
       data-slot="section-title"
       class={cn(
-        "text-balance break-words text-xl font-bold tracking-[-0.01em] text-foreground",
+        "text-balance wrap-break-word text-xl font-bold tracking-[-0.01em] text-foreground",
         local.class,
       )}
       {...rest}
@@ -146,7 +146,7 @@ export function SectionDescription(props: SectionDescriptionProps) {
   return (
     <p
       data-slot="section-description"
-      class={cn("max-w-[70ch] break-words text-sm text-muted-foreground", local.class)}
+      class={cn("max-w-[70ch] wrap-break-word text-sm text-muted-foreground", local.class)}
       {...rest}
     />
   );

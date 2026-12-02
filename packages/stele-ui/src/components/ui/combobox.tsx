@@ -152,8 +152,8 @@ export function ComboboxControl<Option = unknown>(props: ComboboxControlProps<Op
         "flex flex-wrap items-center gap-x-2 gap-y-1",
         comboboxControlVariants({ size: local.size }),
         "focus-within:border-ring",
-        "data-[invalid]:border-destructive",
-        "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
+        "data-invalid:border-destructive",
+        "data-disabled:cursor-not-allowed data-disabled:opacity-50",
         local.class,
       )}
       {...rest}

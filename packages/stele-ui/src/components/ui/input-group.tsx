@@ -14,8 +14,8 @@ export const inputGroupVariants = cva(
     "has-[input:focus-visible]:border-ring",
     "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring",
     // Ошибка приходит и с самой группы (`invalid`), и от вложенного контрола.
-    "data-[invalid]:border-destructive",
-    "has-[[aria-invalid=true]]:border-destructive",
+    "data-invalid:border-destructive",
+    "has-aria-invalid:border-destructive",
     "has-[>input:disabled]:cursor-not-allowed has-[>input:disabled]:opacity-50",
   ].join(" "),
   {
@@ -67,10 +67,10 @@ export function InputGroup(props: InputGroupProps) {
         inputGroupVariants({ size: local.size }),
         // Контрол внутри отдаёт рамку, фон и кольцо фокуса группе и занимает
         // всё место между аддонами.
-        "[&>[data-slot=input]]:h-full [&>[data-slot=input]]:flex-1",
-        "[&>[data-slot=input]]:border-0 [&>[data-slot=input]]:bg-transparent",
-        "[&>[data-slot=input]]:py-0 [&>[data-slot=input]]:leading-5 [&>[data-slot=input]]:disabled:opacity-100",
-        "[&>[data-slot=input]]:focus-visible:border-0 [&>[data-slot=input]]:focus-visible:outline-hidden",
+        "*:data-[slot=input]:h-full *:data-[slot=input]:flex-1",
+        "*:data-[slot=input]:border-0 *:data-[slot=input]:bg-transparent",
+        "*:data-[slot=input]:py-0 *:data-[slot=input]:leading-5 *:data-[slot=input]:disabled:opacity-100",
+        "*:data-[slot=input]:focus-visible:border-0 *:data-[slot=input]:focus-visible:outline-hidden",
         local.class,
       )}
       {...rest}

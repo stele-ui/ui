@@ -109,10 +109,10 @@ export function AccordionContent(props: AccordionContentProps) {
       {...rest}
     >
       {/* Переход на внутренней сетке: Kobalte временно отключает его на самой области при измерении. */}
-      <div class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-base ease-out group-data-[expanded]/accordion-content:grid-rows-[1fr] starting:grid-rows-[0fr]">
+      <div class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-base ease-out group-data-expanded/accordion-content:grid-rows-[1fr] starting:grid-rows-[0fr]">
         <div class="min-h-0 overflow-hidden">
           {/* При уменьшении движения высота меняется сразу, а текст проявляется без сдвига. */}
-          <div class="pb-4 transition-opacity duration-fast motion-reduce:opacity-0 motion-reduce:group-data-[expanded]/accordion-content:opacity-100">
+          <div class="pb-4 transition-opacity duration-fast motion-reduce:opacity-0 motion-reduce:group-data-expanded/accordion-content:opacity-100">
             {local.children}
           </div>
         </div>

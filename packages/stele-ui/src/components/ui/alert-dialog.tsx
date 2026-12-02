@@ -118,7 +118,7 @@ export function AlertDialogTrigger(props: AlertDialogTriggerProps) {
       data-slot="alert-dialog-trigger"
       class={cn(
         buttonVariants({ variant: local.variant ?? "outline", size: local.size ?? "md" }),
-        "data-[expanded]:bg-accent data-[expanded]:text-accent-foreground",
+        "data-expanded:bg-accent data-expanded:text-accent-foreground",
         local.class,
       )}
       {...rest}

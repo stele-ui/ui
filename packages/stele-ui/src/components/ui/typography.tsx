@@ -16,7 +16,7 @@ import { cn } from "../../lib/cn";
  * иначе пришлось бы опускаться ниже 14px.
  */
 export const typographyClass = cn(
-  "text-sm leading-[1.7] break-words text-foreground",
+  "text-sm leading-[1.7] wrap-break-word text-foreground",
   // Вертикальный ритм: один шаг прозы между любыми соседними блоками.
   "[&>*+*]:mt-5",
   // Первый блок не отрывается от верхней кромки: 44px от `h2` в начале
@@ -36,21 +36,21 @@ export const typographyClass = cn(
   "[&_a]:transition-colors [&_a]:duration-fast [&_a:hover]:decoration-foreground",
   "[&_strong]:font-semibold",
   // Списки: у маркированного маркер — квадрат 4×4px.
-  // Отступы логические (`ps-*`, `start-*`): в RTL список разворачивается сам.
+  // Отступы логические (`ps-*`, `inset-s-*`): в RTL список разворачивается сам.
   "[&_ul]:flex [&_ul]:list-none [&_ul]:flex-col [&_ul]:gap-2 [&_ul]:ps-0",
-  "[&_ul>li]:relative [&_ul>li]:ps-[18px]",
-  "[&_ul>li]:before:absolute [&_ul>li]:before:start-0.5 [&_ul>li]:before:top-[11px]",
+  "[&_ul>li]:relative [&_ul>li]:ps-4.5",
+  "[&_ul>li]:before:absolute [&_ul>li]:before:inset-s-0.5 [&_ul>li]:before:top-2.75",
   "[&_ul>li]:before:size-1 [&_ul>li]:before:bg-muted-foreground [&_ul>li]:before:content-['']",
-  "[&_ol]:flex [&_ol]:list-decimal [&_ol]:flex-col [&_ol]:gap-2 [&_ol]:ps-[22px]",
+  "[&_ol]:flex [&_ol]:list-decimal [&_ol]:flex-col [&_ol]:gap-2 [&_ol]:ps-5.5",
   "[&_ol>li]:marker:text-muted-foreground",
   // Вложенный список возвращаем на ступень вправо: без этого он читается
   // как продолжение внешнего.
-  "[&_li>ul]:ps-[22px]",
+  "[&_li>ul]:ps-5.5",
   // Цитата: граница 2px по логической оси.
-  "[&_blockquote]:border-s-2 [&_blockquote]:border-foreground [&_blockquote]:ps-[18px] [&_blockquote]:py-1",
+  "[&_blockquote]:border-s-2 [&_blockquote]:border-foreground [&_blockquote]:ps-4.5 [&_blockquote]:py-1",
   "[&_blockquote]:not-italic [&_blockquote]:text-muted-foreground",
   // Инлайновый код — плашка --tag-bg; внутри <pre> плашку снимаем.
-  "[&_code]:rounded-xs [&_code]:bg-tag [&_code]:px-[5px] [&_code]:py-px [&_code]:font-mono [&_code]:text-tag-foreground",
+  "[&_code]:rounded-xs [&_code]:bg-tag [&_code]:px-1.25 [&_code]:py-px [&_code]:font-mono [&_code]:text-tag-foreground",
   // Блок кода: своя прокрутка, иначе длинная строка растягивает страницу.
   "[&_pre]:overflow-x-auto [&_pre]:rounded-md [&_pre]:border [&_pre]:border-border [&_pre]:bg-card [&_pre]:p-4",
   "[&_pre]:font-mono [&_pre]:text-sm [&_pre]:leading-[1.6]",

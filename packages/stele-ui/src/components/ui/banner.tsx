@@ -11,7 +11,7 @@ import { cn } from "../../lib/cn";
  * Раскладка — переносящийся флекс, а не жёсткая сетка: в узком контейнере
  * (мобильная колонка, сайдбар) действие уходит на вторую строку, а не
  * выдавливает текст в столбик по одному слову. Поэтому у содержимого задан
- * `min-w-[12rem]` — это и есть порог переноса.
+ * `min-w-48` — это и есть порог переноса.
  */
 export const bannerVariants = cva(
   [
@@ -106,7 +106,7 @@ export function Banner(props: BannerProps) {
           </span>
         </Show>
 
-        <div data-slot="banner-content" class="min-w-[12rem] flex-1">
+        <div data-slot="banner-content" class="min-w-48 flex-1">
           {local.children}
         </div>
 

@@ -105,8 +105,8 @@ describe("Item", () => {
 
     expect(screen.getByTestId("item").className).toContain("group/item");
     const start = screen.getByTestId("start");
-    expect(start.className).toContain("group-has-[[data-slot=item-description]]/item:self-start");
-    expect(start.className).toContain("group-has-[[data-slot=item-description]]/item:mt-0.5");
+    expect(start.className).toContain("group-has-data-[slot=item-description]/item:self-start");
+    expect(start.className).toContain("group-has-data-[slot=item-description]/item:mt-0.5");
   });
 
   it("обрезает длинное значение в слоте конца, а не выдавливает строку", () => {
@@ -126,6 +126,6 @@ describe("Item", () => {
     const end = screen.getByTestId("end");
     expect(end.className).toContain("min-w-0");
     expect(end.className).not.toContain("shrink-0");
-    expect(end.className).toContain("[&>*]:truncate");
+    expect(end.className).toContain("*:truncate");
   });
 });

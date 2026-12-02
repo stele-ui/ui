@@ -496,8 +496,8 @@ export function CommandItem(props: CommandItemProps) {
       class={cn(
         "relative flex min-h-8 cursor-default select-none items-center gap-2 rounded-md px-2 py-1.5 text-sm",
         "outline-none transition-colors duration-fast",
-        "data-[selected]:bg-accent data-[selected]:text-accent-foreground",
-        "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "data-selected:bg-accent data-selected:text-accent-foreground",
+        "data-disabled:pointer-events-none data-disabled:opacity-50",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         local.class,
       )}

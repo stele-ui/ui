@@ -83,7 +83,7 @@ describe("Select", () => {
 
     const value = document.querySelector('[data-slot="select-value"]');
     expect(value).toHaveAttribute("data-placeholder");
-    expect(value?.className).toContain("data-[placeholder]:text-muted-foreground");
+    expect(value?.className).toContain("data-placeholder:text-muted-foreground");
   });
 
   it("открывает список и выбирает пункт", async () => {
@@ -364,7 +364,7 @@ describe("Select", () => {
 
     const trigger = screen.getByRole("button", { name: /Страна/ });
     expect(trigger).toHaveAttribute("data-invalid");
-    expect(trigger.className).toContain("data-[invalid]:border-destructive");
+    expect(trigger.className).toContain("data-invalid:border-destructive");
 
     const sep = screen.getByTestId("sep");
     expect(sep).toHaveAttribute("data-slot", "select-separator");

@@ -49,7 +49,7 @@ export function HoverCardTrigger(props: HoverCardTriggerProps) {
       class={cn(
         "rounded-xs text-sm underline decoration-muted-foreground underline-offset-[3px]",
         "transition-colors duration-fast hover:decoration-foreground",
-        "data-[expanded]:decoration-foreground",
+        "data-expanded:decoration-foreground",
         local.class,
       )}
       {...rest}

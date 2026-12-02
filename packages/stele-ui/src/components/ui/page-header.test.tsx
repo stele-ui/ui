@@ -71,10 +71,10 @@ describe("PageHeader", () => {
     render(() => <PageHeader title="Переключатель темы" description="Длинное пояснение" />);
 
     expect(document.querySelector('[data-slot="page-header-title"]')!.className).toContain(
-      "break-words",
+      "wrap-break-word",
     );
     expect(document.querySelector('[data-slot="page-header-description"]')!.className).toContain(
-      "break-words",
+      "wrap-break-word",
     );
   });
 

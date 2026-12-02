@@ -18,9 +18,9 @@ export const toastVariants = cva(
     "pointer-events-auto grid w-full grid-cols-[0px_1fr_auto] items-start gap-y-0.5",
     "rounded-md border border-border border-t-2 border-t-(--toast-accent) bg-popover p-3 text-sm text-popover-foreground shadow-popover",
     // Kobalte ждёт окончания CSS-анимации перед удалением закрытой карточки.
-    "motion-safe:data-[opened]:animate-[stele-toast-in_var(--transition-base)_var(--ease-out)_both]",
-    "motion-safe:data-[closed]:animate-[stele-toast-out_var(--transition-base)_var(--ease-out)_both]",
-    "data-[closed]:pointer-events-none",
+    "motion-safe:data-opened:animate-[stele-toast-in_var(--transition-base)_var(--ease-out)_both]",
+    "motion-safe:data-closed:animate-[stele-toast-out_var(--transition-base)_var(--ease-out)_both]",
+    "data-closed:pointer-events-none",
     "has-[>[data-slot=toast-icon]]:grid-cols-[1rem_1fr_auto]",
     "has-[>[data-slot=toast-icon]]:gap-x-3",
   ].join(" "),

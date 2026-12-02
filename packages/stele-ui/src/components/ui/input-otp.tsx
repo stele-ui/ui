@@ -54,7 +54,7 @@ export function InputOTP(props: InputOTPProps) {
         // `group/input-otp` — чтобы ячейки видели ошибку поля: своего
         // `aria-invalid` у декоративной ячейки быть не может (у `div` нет роли,
         // которая этот атрибут поддерживает).
-        "group/input-otp relative flex w-fit items-center gap-2 has-[:disabled]:opacity-50",
+        "group/input-otp relative flex w-fit items-center gap-2 has-disabled:opacity-50",
         local.class,
       )}
       {...rest}
@@ -110,9 +110,9 @@ export function InputOTPSlot(props: InputOTPSlotProps) {
         "font-mono text-sm text-foreground transition-colors duration-base ease-out",
         "first:rounded-l-md last:rounded-r-md",
         // Общая граница без удвоения: каждая следующая ячейка наезжает на 1px.
-        "[&:not(:first-child)]:-ml-px",
-        "data-[active]:z-10 data-[active]:border-ring",
-        "group-data-[invalid]/input-otp:border-destructive",
+        "not-first:-ml-px",
+        "data-active:z-10 data-active:border-ring",
+        "group-data-invalid/input-otp:border-destructive",
         local.class,
       )}
       {...rest}

@@ -9,7 +9,7 @@ type ButtonGroupContextValue = { orientation: Accessor<Orientation> };
 const ButtonGroupContext = createContext<ButtonGroupContextValue>();
 
 export const buttonGroupVariants = cva(
-  "inline-flex w-fit items-stretch [&>*:hover]:z-10 [&>*]:focus-visible:z-10",
+  "inline-flex w-fit items-stretch [&>*:hover]:z-10 *:focus-visible:z-10",
   {
     variants: {
       orientation: {

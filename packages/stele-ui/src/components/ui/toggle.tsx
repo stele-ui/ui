@@ -8,7 +8,7 @@ import { cn } from "../../lib/cn";
  * (и свои кнопки) выглядели ровно как одиночный `Toggle`.
  *
  * Активное состояние держится на двух каналах сразу: заливке `accent` и рамке
- * `ring`. Одной заливки мало — `hover:bg-tag` и `data-[pressed]:bg-accent` в
+ * `ring`. Одной заливки мало — `hover:bg-tag` и `data-pressed:bg-accent` в
  * этой палитре указывают на одну и ту же ступень серого (`--tag-bg` ===
  * `--accent`), поэтому без рамки наведение и включённый режим не отличить.
  */
@@ -24,10 +24,10 @@ export const toggleVariants = cva(
       variant: {
         /** Прозрачная кнопка: живёт в панелях инструментов и тулбарах. */
         default:
-          "border-transparent bg-transparent text-muted-foreground hover:bg-tag hover:text-foreground data-[pressed]:border-ring data-[pressed]:bg-accent data-[pressed]:text-accent-foreground",
+          "border-transparent bg-transparent text-muted-foreground hover:bg-tag hover:text-foreground data-pressed:border-ring data-pressed:bg-accent data-pressed:text-accent-foreground",
         /** Кнопка с рамкой: когда переключатель стоит отдельно от других. */
         outline:
-          "border-border bg-card text-foreground hover:border-border-hover hover:bg-tag data-[pressed]:border-ring data-[pressed]:bg-accent data-[pressed]:text-accent-foreground",
+          "border-border bg-card text-foreground hover:border-border-hover hover:bg-tag data-pressed:border-ring data-pressed:bg-accent data-pressed:text-accent-foreground",
       },
       size: {
         sm: "h-control-sm px-3 text-xs",

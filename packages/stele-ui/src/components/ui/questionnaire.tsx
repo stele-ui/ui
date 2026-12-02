@@ -250,8 +250,8 @@ export function QuestionnaireOption(props: QuestionnaireOptionProps) {
       class={cn(
         "flex items-start gap-2.5 rounded-md border border-transparent px-2 py-1.5 text-sm",
         "transition-colors duration-fast ease-out",
-        "hover:bg-surface has-[:checked]:border-border has-[:checked]:bg-tag",
-        "has-[:disabled]:cursor-default has-[:disabled]:opacity-70",
+        "hover:bg-surface has-checked:border-border has-checked:bg-tag",
+        "has-disabled:cursor-default has-disabled:opacity-70",
         local.class,
       )}
       {...rest}
@@ -261,8 +261,8 @@ export function QuestionnaireOption(props: QuestionnaireOptionProps) {
         class={cn(
           "mt-0.5 grid size-4 shrink-0 place-items-center border border-input bg-card",
           "transition-colors duration-fast ease-out",
-          "has-[:checked]:border-primary has-[:checked]:bg-primary",
-          "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
+          "has-checked:border-primary has-checked:bg-primary",
+          "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring",
           multiple() ? "rounded-xs" : "rounded-full",
         )}
       >

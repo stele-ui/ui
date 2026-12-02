@@ -301,7 +301,7 @@ export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
       data-inset={inset() ? "" : undefined}
       class={cn(
         itemClass,
-        "data-[expanded]:bg-accent data-[expanded]:text-accent-foreground",
+        "data-expanded:bg-accent data-expanded:text-accent-foreground",
         inset() && "pl-8",
         local.class,
       )}

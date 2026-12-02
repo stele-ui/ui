@@ -94,7 +94,7 @@ export function TableHead(props: TableHeadProps) {
     <th
       data-slot="table-head"
       class={cn(
-        "label-mono sticky top-[var(--spacing-header)] z-(--z-sticky) h-control-lg border-y border-border bg-surface px-3",
+        "label-mono sticky top-(--spacing-header) z-(--z-sticky) h-control-lg border-y border-border bg-surface px-3",
         "text-left align-middle whitespace-nowrap",
         local.class,
       )}

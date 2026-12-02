@@ -177,7 +177,7 @@ export function NavigationMenuItem(props: NavigationMenuItemProps) {
       class={cn(
         "flex min-w-0 flex-col gap-0.5 rounded-xs px-3 py-2 text-sm text-muted-foreground no-underline",
         "transition-colors duration-fast ease-out outline-none",
-        "data-[highlighted]:bg-accent data-[highlighted]:text-foreground",
+        "data-highlighted:bg-accent data-highlighted:text-foreground",
         "aria-[current=page]:bg-tag aria-[current=page]:text-foreground",
         local.class,
       )}

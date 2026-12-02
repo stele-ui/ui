@@ -247,7 +247,7 @@ export function MessageScroller(props: MessageScrollerProps) {
           {/* Тень-подсказка у края: текст растворяется, а не режется кнопкой.
               Считается от фона страницы — область прокрутки красят тем же. */}
           <div
-            class="h-scroll-fade w-full bg-gradient-to-t from-(--scroll-fade-color) to-transparent"
+            class="h-scroll-fade w-full bg-linear-to-t from-(--scroll-fade-color) to-transparent"
             aria-hidden="true"
           />
           <div class="absolute inset-x-0 bottom-3 flex justify-center">

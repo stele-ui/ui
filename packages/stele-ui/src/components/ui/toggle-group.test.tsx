@@ -105,10 +105,10 @@ describe("ToggleGroup", () => {
       </ToggleGroup>
     ));
 
-    // `hover:bg-tag` и `data-[pressed]:bg-accent` — одна и та же ступень
+    // `hover:bg-tag` и `data-pressed:bg-accent` — одна и та же ступень
     // серого, поэтому включённый пункт обязан отличаться ещё и рамкой.
     expect(screen.getByRole("button", { name: "Ж" }).className).toContain(
-      "data-[pressed]:border-ring",
+      "data-pressed:border-ring",
     );
   });
 

@@ -101,7 +101,7 @@ export function TabsTrigger(props: TabsTriggerProps) {
         // Линия остаётся внутри вкладки, чтобы не создавать переполнение списка.
         "group-data-[variant=line]/tabs-list:border-b-2 group-data-[variant=line]/tabs-list:border-transparent group-data-[variant=line]/tabs-list:px-3",
         "group-data-[variant=line]/tabs-list:data-[state=active]:border-foreground",
-        "group-data-[variant=line]/tabs-list:data-[orientation=vertical]:border-b-0 group-data-[variant=line]/tabs-list:data-[orientation=vertical]:border-r-2 group-data-[variant=line]/tabs-list:data-[orientation=vertical]:border-transparent group-data-[variant=line]/tabs-list:data-[orientation=vertical]:data-[selected]:border-foreground group-data-[variant=line]/tabs-list:data-[orientation=vertical]:data-[state=active]:border-foreground",
+        "group-data-[variant=line]/tabs-list:data-[orientation=vertical]:border-b-0 group-data-[variant=line]/tabs-list:data-[orientation=vertical]:border-r-2 group-data-[variant=line]/tabs-list:data-[orientation=vertical]:border-transparent group-data-[variant=line]/tabs-list:data-[orientation=vertical]:data-selected:border-foreground group-data-[variant=line]/tabs-list:data-[orientation=vertical]:data-[state=active]:border-foreground",
         // Pill: активный сегмент поднимается на `--card` и получает hairline,
         // иначе в светлой теме он отличается от плашки на пару ступеней серого.
         "group-data-[variant=pill]/tabs-list:border group-data-[variant=pill]/tabs-list:border-transparent group-data-[variant=pill]/tabs-list:px-3",

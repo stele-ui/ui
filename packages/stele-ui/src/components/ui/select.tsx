@@ -151,7 +151,7 @@ export function SelectTrigger(props: SelectTriggerProps) {
       aria-describedby={mergeDescribedBy(local["aria-describedby"], field)}
       class={cn(
         controlSurface,
-        "data-[invalid]:border-destructive",
+        "data-invalid:border-destructive",
         selectTriggerVariants({ size: local.size }),
         local.class,
       )}
@@ -191,7 +191,7 @@ export function SelectValue<Option = unknown>(props: SelectValueProps<Option>) {
       data-slot="select-value"
       data-placeholder={isPlaceholder() ? "" : undefined}
       class={cn(
-        "min-w-0 flex-1 truncate text-left data-[placeholder]:text-muted-foreground",
+        "min-w-0 flex-1 truncate text-left data-placeholder:text-muted-foreground",
         local.class,
       )}
       {...rest}

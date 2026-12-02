@@ -183,7 +183,7 @@ describe("Checkbox", () => {
 
     expect(checkbox).toHaveAttribute("aria-invalid", "true");
     expect(control).toHaveAttribute("data-invalid");
-    expect(control?.className).toContain("data-[invalid]:border-destructive");
+    expect(control?.className).toContain("data-invalid:border-destructive");
     expect(checkbox.getAttribute("aria-describedby")?.split(" ")).toContain(error.id);
     expect(error.className).toContain("text-destructive");
   });

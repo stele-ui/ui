@@ -190,7 +190,7 @@ export function FieldLabel(props: FieldLabelProps) {
       for={local.for ?? field?.controlId}
       class={cn(
         "flex w-fit items-center gap-2 text-sm leading-none font-medium text-foreground select-none",
-        "group-data-[disabled]/field:opacity-50",
+        "group-data-disabled/field:opacity-50",
         local.class,
       )}
       {...rest}
@@ -219,7 +219,7 @@ export function FieldDescription(props: FieldDescriptionProps) {
         // окружение (проза доки, любой чужой CSS) умеет вешать на `<p>` свои
         // отступы. Они складываются с `gap` и разрывают ритм формы.
         "m-0 text-sm text-muted-foreground",
-        "group-data-[disabled]/field:opacity-50",
+        "group-data-disabled/field:opacity-50",
         local.class,
       )}
       {...rest}

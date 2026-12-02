@@ -31,7 +31,7 @@ export function Label(props: LabelProps) {
         // отражает в `:disabled`, а `peer` на контроле включает эти правила.
         // Внутри `<Field>` ту же роль играет `group-data-[disabled]/field`.
         "peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
-        "group-data-[disabled]/field:cursor-not-allowed group-data-[disabled]/field:opacity-50",
+        "group-data-disabled/field:cursor-not-allowed group-data-disabled/field:opacity-50",
         local.class,
       )}
       {...rest}

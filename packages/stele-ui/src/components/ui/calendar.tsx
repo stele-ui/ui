@@ -424,15 +424,15 @@ export function Calendar(props: CalendarProps) {
                           "transition-colors duration-fast ease-out",
                           "hover:bg-tag hover:text-foreground",
                           "focus-visible:z-10",
-                          "data-[outside]:text-muted-foreground",
+                          "data-outside:text-muted-foreground",
                           // Сегодня — рамка и вес, выбранный — инверсия: состояния
                           // не спорят друг с другом и видны в обеих темах.
-                          "data-[today]:border-border-hover data-[today]:font-bold data-[today]:text-foreground",
-                          "data-[selected]:border-primary data-[selected]:bg-primary data-[selected]:font-bold data-[selected]:text-primary-foreground",
-                          "data-[selected]:hover:bg-primary data-[selected]:hover:text-primary-foreground",
+                          "data-today:border-border-hover data-today:font-bold data-today:text-foreground",
+                          "data-selected:border-primary data-selected:bg-primary data-selected:font-bold data-selected:text-primary-foreground",
+                          "data-selected:hover:bg-primary data-selected:hover:text-primary-foreground",
                           // Занятый слот перечёркнут: цвет здесь не единственный
                           // носитель смысла, день ещё и `disabled`.
-                          "data-[unavailable]:line-through",
+                          "data-unavailable:line-through",
                           "disabled:pointer-events-none disabled:opacity-40 disabled:line-through",
                         )}
                         onClick={() => select(date)}

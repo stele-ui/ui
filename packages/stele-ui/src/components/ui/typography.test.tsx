@@ -123,10 +123,10 @@ describe("Typography", () => {
     ));
 
     const className = screen.getByTestId("typography").className;
-    expect(className).toContain("[&_li>ul]:ps-[22px]");
+    expect(className).toContain("[&_li>ul]:ps-5.5");
     expect(className).toContain("[&_pre]:overflow-x-auto");
     // Длинный инлайновый код переносится, а не растягивает страницу.
-    expect(className).toContain("break-words");
+    expect(className).toContain("wrap-break-word");
     expect(className).not.toContain("[&_code]:whitespace-nowrap");
   });
 });

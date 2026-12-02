@@ -9,7 +9,7 @@ const pageButtonClass = cn(
   "font-sans text-sm text-muted-foreground transition-colors duration-base ease-out",
   "hover:bg-accent hover:text-foreground",
   "disabled:pointer-events-none disabled:opacity-50",
-  "data-[current]:bg-primary data-[current]:text-primary-foreground data-[current]:hover:bg-primary",
+  "data-current:bg-primary data-current:text-primary-foreground data-current:hover:bg-primary",
 );
 
 export type PaginationProps = Omit<

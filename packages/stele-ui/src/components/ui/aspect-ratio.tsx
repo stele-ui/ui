@@ -12,9 +12,9 @@ export const aspectRatioVariants = cva("block w-full overflow-hidden", {
     ratio: {
       video: "aspect-video",
       square: "aspect-square",
-      photo: "aspect-[4/3]",
-      wide: "aspect-[21/9]",
-      portrait: "aspect-[3/4]",
+      photo: "aspect-4/3",
+      wide: "aspect-21/9",
+      portrait: "aspect-3/4",
     },
   },
   defaultVariants: {

@@ -51,7 +51,7 @@ export function DropdownMenuTrigger(props: DropdownMenuTriggerProps) {
       data-slot="dropdown-menu-trigger"
       class={cn(
         buttonVariants({ variant: local.variant ?? "outline", size: local.size ?? "md" }),
-        "data-[expanded]:bg-accent data-[expanded]:text-accent-foreground",
+        "data-expanded:bg-accent data-expanded:text-accent-foreground",
         local.class,
       )}
       {...rest}
@@ -250,7 +250,7 @@ export function DropdownMenuSubTrigger(props: DropdownMenuSubTriggerProps) {
       data-inset={local.inset ? "" : undefined}
       class={cn(
         itemClass,
-        "data-[expanded]:bg-accent data-[expanded]:text-accent-foreground",
+        "data-expanded:bg-accent data-expanded:text-accent-foreground",
         local.inset && "pl-8",
         local.class,
       )}

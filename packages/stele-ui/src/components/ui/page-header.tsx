@@ -93,7 +93,7 @@ export function PageHeader(props: PageHeaderProps) {
 
         <h1
           data-slot="page-header-title"
-          class="text-balance break-words text-2xl font-bold tracking-[-0.01em] text-foreground"
+          class="text-balance wrap-break-word text-2xl font-bold tracking-[-0.01em] text-foreground"
         >
           {local.title}
         </h1>
@@ -101,7 +101,7 @@ export function PageHeader(props: PageHeaderProps) {
         <Show when={local.description}>
           <p
             data-slot="page-header-description"
-            class="max-w-[70ch] break-words text-sm text-muted-foreground"
+            class="max-w-[70ch] wrap-break-word text-sm text-muted-foreground"
           >
             {local.description}
           </p>

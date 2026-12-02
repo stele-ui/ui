@@ -146,10 +146,10 @@ export function SwitchControl(props: SwitchControlProps) {
         "transition-colors duration-slow ease-out motion-reduce:transition-none",
         "hover:border-border-hover",
         // Кольцо фокуса носит скрытый `<input>`, поэтому подсвечиваем трек.
-        "has-[:focus-visible]:border-ring",
-        "data-[checked]:border-primary data-[checked]:bg-primary",
-        "data-[invalid]:border-destructive",
-        "data-[disabled]:opacity-50",
+        "has-focus-visible:border-ring",
+        "data-checked:border-primary data-checked:bg-primary",
+        "data-invalid:border-destructive",
+        "data-disabled:opacity-50",
         local.class,
       )}
       {...rest}
@@ -185,9 +185,9 @@ export function SwitchThumb(props: SwitchThumbProps) {
       data-slot="switch-thumb"
       class={cn(
         "pointer-events-none absolute left-0.5 size-3.5 rounded-full",
-        "bg-foreground data-[checked]:bg-primary-foreground",
+        "bg-foreground data-checked:bg-primary-foreground",
         "transition-[translate,background-color] duration-slow ease-out motion-reduce:transition-none",
-        "data-[checked]:translate-x-4",
+        "data-checked:translate-x-4",
         local.class,
       )}
       {...rest}

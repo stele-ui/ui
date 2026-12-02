@@ -135,7 +135,7 @@ describe("Slider", () => {
     // а не `disabled`, поэтому `disabled:opacity-50` на бегунке не срабатывает.
     const slider = screen.getByTestId("slider");
     expect(slider).toHaveAttribute("data-disabled");
-    expect(slider.className).toContain("data-[disabled]:opacity-50");
+    expect(slider.className).toContain("data-disabled:opacity-50");
   });
 
   it("позволяет переопределить классы и пробрасывает атрибуты", () => {

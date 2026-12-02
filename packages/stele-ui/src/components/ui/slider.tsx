@@ -75,7 +75,7 @@ export function Slider(props: SliderProps) {
         // Kobalte помечает выключенный ползунок `data-disabled` на корне, а не
         // атрибутом `disabled` (ползунок — не формальный контрол), поэтому
         // `disabled:*` на бегунке не срабатывает: приглушать нужно корень.
-        "data-[disabled]:opacity-50",
+        "data-disabled:opacity-50",
         local.orientation === "vertical" && "h-40 w-fit items-center",
         local.class,
       )}

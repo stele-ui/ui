@@ -15,7 +15,7 @@ import {
 } from "./calendar";
 
 export const datePickerVariants = cva(
-  "flex items-center justify-start gap-2 text-left data-[placeholder]:text-muted-foreground",
+  "flex items-center justify-start gap-2 text-left data-placeholder:text-muted-foreground",
   {
     variants: {
       size: {

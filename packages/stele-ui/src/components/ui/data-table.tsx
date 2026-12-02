@@ -99,7 +99,7 @@ export type DataTableProps<TData extends RowData> = Omit<ComponentProps<"div">, 
 const CHECKBOX_CONTROL_CLASS = [
   "flex size-4 shrink-0 items-center justify-center rounded-xs border border-border bg-card",
   "text-primary-foreground transition-colors duration-fast ease-out",
-  "data-[checked]:border-primary data-[checked]:bg-primary data-[indeterminate]:border-primary data-[indeterminate]:bg-primary",
+  "data-checked:border-primary data-checked:bg-primary data-indeterminate:border-primary data-indeterminate:bg-primary",
   "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring",
 ].join(" ");
 

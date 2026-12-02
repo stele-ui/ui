@@ -85,9 +85,9 @@ export function MenubarTrigger(props: MenubarTriggerProps) {
         "group-data-[size=sm]/menubar:h-control-xs group-data-[size=lg]/menubar:h-control-md",
         "[&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         "outline-none transition-colors duration-fast",
-        "data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground",
-        "data-[expanded]:bg-accent data-[expanded]:text-accent-foreground",
-        "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "data-highlighted:bg-accent data-highlighted:text-accent-foreground",
+        "data-expanded:bg-accent data-expanded:text-accent-foreground",
+        "data-disabled:pointer-events-none data-disabled:opacity-50",
         local.class,
       )}
       {...rest}
@@ -282,7 +282,7 @@ export function MenubarSubTrigger(props: MenubarSubTriggerProps) {
       data-inset={local.inset ? "" : undefined}
       class={cn(
         itemClass,
-        "data-[expanded]:bg-accent data-[expanded]:text-accent-foreground",
+        "data-expanded:bg-accent data-expanded:text-accent-foreground",
         local.inset && "pl-8",
         local.class,
       )}

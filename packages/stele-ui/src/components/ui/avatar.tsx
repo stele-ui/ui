@@ -165,7 +165,7 @@ export function AvatarGroup(props: AvatarGroupProps) {
       data-slot="avatar-group"
       class={cn(
         "group/avatar-group flex items-center -space-x-2",
-        "[&>[data-slot=avatar]]:ring-2 [&>[data-slot=avatar]]:ring-card",
+        "*:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-card",
         local.class,
       )}
       {...rest}

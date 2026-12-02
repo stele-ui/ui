@@ -80,7 +80,7 @@ export function ResizableHandle(props: ResizableHandleProps) {
       title="Потяните, чтобы изменить размер. Двойной клик — сброс."
       class={cn(
         "relative flex items-center justify-center bg-border transition-colors duration-fast ease-out outline-none",
-        "hover:bg-border-hover data-[active]:bg-foreground data-[dragging]:bg-foreground",
+        "hover:bg-border-hover data-active:bg-foreground data-dragging:bg-foreground",
         // Видимая линия — 1px, зона попадания шире: по 4px с каждой стороны (9px в сумме).
         "data-[orientation=horizontal]:h-full data-[orientation=horizontal]:w-px",
         "data-[orientation=horizontal]:after:absolute data-[orientation=horizontal]:after:-inset-x-1 data-[orientation=horizontal]:after:inset-y-0 data-[orientation=horizontal]:after:content-['']",

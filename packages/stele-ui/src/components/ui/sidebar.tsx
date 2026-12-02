@@ -169,7 +169,7 @@ export function Sidebar(props: SidebarProps) {
               // Позиционируем от `SidebarProvider`, а не от окна: панель
               // выезжает внутри своего каркаса и не улетает к краю браузера.
               "absolute inset-y-0 z-(--z-overlay) w-sidebar shadow-overlay",
-              local.side === "end" ? "end-0" : "start-0",
+              local.side === "end" ? "inset-e-0" : "inset-s-0",
               context.openMobile()
                 ? "translate-x-0"
                 : local.side === "end"

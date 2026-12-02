@@ -104,7 +104,7 @@ export function NativeSelect(props: NativeSelectProps) {
         class={cn(
           controlSurface,
           nativeSelectVariants({ size: local.size }),
-          "data-[placeholder]:text-muted-foreground",
+          "data-placeholder:text-muted-foreground",
           local.class,
         )}
         {...rest}

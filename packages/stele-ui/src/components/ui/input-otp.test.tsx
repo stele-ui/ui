@@ -115,7 +115,7 @@ describe("InputOTP", () => {
     expect(otp).toHaveAttribute("data-invalid");
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(document.querySelector("[data-slot=input-otp-slot]")?.className).toContain(
-      "group-data-[invalid]/input-otp:border-destructive",
+      "group-data-invalid/input-otp:border-destructive",
     );
   });
 });

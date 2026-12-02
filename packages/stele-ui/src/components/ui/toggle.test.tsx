@@ -67,7 +67,7 @@ describe("Toggle", () => {
 
     // Наведение и включённое состояние делят одну ступень серого
     // (`--tag-bg` === `--accent`), поэтому у включённого есть ещё и рамка.
-    expect(screen.getByTestId("t").className).toContain("data-[pressed]:border-ring");
+    expect(screen.getByTestId("t").className).toContain("data-pressed:border-ring");
   });
 
   it("иконочный размер совпадает по высоте с обычной кнопкой", () => {

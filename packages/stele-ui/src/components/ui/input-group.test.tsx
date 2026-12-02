@@ -36,7 +36,7 @@ describe("InputGroup", () => {
     ));
 
     const group = screen.getByTestId("group");
-    expect(group.className).toContain("[&>[data-slot=input]]:border-0");
+    expect(group.className).toContain("*:data-[slot=input]:border-0");
     expect(group.className).toContain("has-[input:focus-visible]:border-ring");
     expect(group.className).toContain("h-control-md");
     expect(screen.getByText("₽")).toHaveAttribute("data-slot", "input-group-text");
@@ -57,7 +57,7 @@ describe("InputGroup", () => {
     expect(group).toHaveAttribute("data-invalid");
     // Раньше ошибка искалась только у вложенного контрола (`has-[…]`), и
     // `invalid` на самой группе не красил ничего.
-    expect(group.className).toContain("data-[invalid]:border-destructive");
+    expect(group.className).toContain("data-invalid:border-destructive");
   });
 
   it("растягивает аддон на высоту группы", () => {

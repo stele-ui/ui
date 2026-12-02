@@ -114,8 +114,8 @@ export function ItemStart(props: ItemStartProps) {
         "flex shrink-0 items-center text-muted-foreground",
         // У строки с описанием иконка встаёт на строку заголовка: по центру
         // двух строк она читается как подпись к описанию.
-        "group-has-[[data-slot=item-description]]/item:mt-0.5",
-        "group-has-[[data-slot=item-description]]/item:self-start",
+        "group-has-data-[slot=item-description]/item:mt-0.5",
+        "group-has-data-[slot=item-description]/item:self-start",
         local.class,
       )}
       {...rest}
@@ -177,7 +177,7 @@ export function ItemEnd(props: ItemEndProps) {
         // `min-w-0` без `shrink-0`: длинный заголовок не выдавливает метаданные
         // за край, а неразрывное значение обрезается многоточием.
         "ms-auto flex min-w-0 items-center gap-2 text-muted-foreground",
-        "[&>*]:min-w-0 [&>*]:truncate",
+        "*:min-w-0 *:truncate",
         local.class,
       )}
       {...rest}

@@ -132,7 +132,7 @@ export function DialogTrigger(props: DialogTriggerProps) {
       data-slot="dialog-trigger"
       class={cn(
         buttonVariants({ variant: local.variant ?? "outline", size: local.size ?? "md" }),
-        "data-[expanded]:bg-accent data-[expanded]:text-accent-foreground",
+        "data-expanded:bg-accent data-expanded:text-accent-foreground",
         local.class,
       )}
       {...rest}

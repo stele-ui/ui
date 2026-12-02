@@ -26,9 +26,9 @@ describe("AspectRatio", () => {
     ));
 
     expect(screen.getByTestId("square").className).toContain("aspect-square");
-    expect(screen.getByTestId("photo").className).toContain("aspect-[4/3]");
-    expect(screen.getByTestId("wide").className).toContain("aspect-[21/9]");
-    expect(screen.getByTestId("portrait").className).toContain("aspect-[3/4]");
+    expect(screen.getByTestId("photo").className).toContain("aspect-4/3");
+    expect(screen.getByTestId("wide").className).toContain("aspect-21/9");
+    expect(screen.getByTestId("portrait").className).toContain("aspect-3/4");
   });
 
   it("обрезает углы только по пропу rounded", () => {

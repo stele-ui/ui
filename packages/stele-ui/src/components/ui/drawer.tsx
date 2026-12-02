@@ -47,7 +47,7 @@ export function DrawerTrigger(props: DrawerTriggerProps) {
       data-slot="drawer-trigger"
       class={cn(
         buttonVariants({ variant: local.variant ?? "outline", size: local.size ?? "md" }),
-        "data-[open]:bg-accent data-[open]:text-accent-foreground",
+        "data-open:bg-accent data-open:text-accent-foreground",
         local.class,
       )}
       {...rest}
@@ -66,7 +66,7 @@ export function DrawerOverlay(props: ComponentProps<typeof CorvuDrawer.Overlay>)
         "fixed inset-0 z-(--z-overlay) bg-overlay transition-opacity duration-slow ease-out starting:opacity-0",
         // Corvu оставляет диалог открытым до завершения сдвига панели.
         // Подложка должна начать исчезать одновременно с ней.
-        "data-[closing]:opacity-0 data-[closed]:opacity-0",
+        "data-closing:opacity-0 data-closed:opacity-0",
         local.class,
       )}
       {...rest}
@@ -102,7 +102,7 @@ export function DrawerContent(props: DrawerContentProps) {
           // тема оставляет её в списке переходов, событие доходит, ящик
           // размонтируется вместе с подложкой. При обычном движении правило
           // выключено (`motion-reduce:`), и панель уезжает сдвигом, как раньше.
-          "data-[closing]:motion-reduce:opacity-0",
+          "data-closing:motion-reduce:opacity-0",
           local.class,
         )}
         {...rest}

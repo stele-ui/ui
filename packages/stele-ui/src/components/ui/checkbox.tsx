@@ -154,10 +154,10 @@ export function CheckboxControl(props: CheckboxControlProps) {
         "grid place-content-center transition-colors duration-base ease-out",
         "hover:border-border-hover",
         // Кольцо фокуса носит скрытый `<input>`, поэтому подсвечиваем коробку.
-        "has-[:focus-visible]:border-ring",
-        "data-[checked]:border-primary data-[checked]:bg-primary data-[checked]:text-primary-foreground",
-        "data-[invalid]:border-destructive",
-        "data-[disabled]:opacity-50",
+        "has-focus-visible:border-ring",
+        "data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground",
+        "data-invalid:border-destructive",
+        "data-disabled:opacity-50",
         local.class,
       )}
       {...rest}
