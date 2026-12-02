@@ -259,7 +259,7 @@ export function QuestionnaireOption(props: QuestionnaireOptionProps) {
       <span
         data-slot="questionnaire-indicator"
         class={cn(
-          "mt-0.5 grid size-4 shrink-0 place-items-center border border-input bg-card",
+          "relative mt-0.5 grid size-4 shrink-0 place-items-center border border-input bg-card",
           "transition-colors duration-fast ease-out",
           "has-checked:border-primary has-checked:bg-primary",
           "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring",
@@ -272,7 +272,7 @@ export function QuestionnaireOption(props: QuestionnaireOptionProps) {
           // себе клавиатуру, формы и скринридер, а фокус ловит `has-[:focus-visible]`
           // на видимой рамке. `sr-only` так не умеет — он уводит контрол из кадра.
           class={cn(
-            "peer size-full appearance-none opacity-0",
+            "peer absolute inset-0 size-full appearance-none opacity-0",
             disabled() ? "cursor-default" : "cursor-pointer",
           )}
           type={multiple() ? "checkbox" : "radio"}
