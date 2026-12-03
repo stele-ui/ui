@@ -1,0 +1,72 @@
+---
+title: Tabs
+group: navigation
+description: Переключайте разделы на одной странице. Есть два оформления вкладок, а для переходов с клавиатуры работают стрелки, Home и End.
+keywords: [вкладки, tabs, solidjs tabs, tailwind tabs, stele ui, kobalte]
+status: stable
+since: 0.1.0
+---
+
+Покажите несколько разделов на одной странице под вкладками, например «Обзор» и
+«Настройки». Kobalte управляет переходами с клавиатуры и ARIA-атрибутами. Оформление можно
+выбрать через вариант компонента.
+
+## Установка
+
+Компонент входит в пакет `stele-ui`.
+
+<InstallationLink />
+
+```tsx
+import { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants } from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="tabs" />
+
+## Варианты
+
+| Вариант `TabsList` | Оформление |
+| --- | --- |
+| `line` | Подчёркивание активной вкладки на общей границе блока (снизу при `horizontal`, справа при `vertical`) |
+| `pill` | Сегментированный переключатель в плашке `--muted` |
+
+Варианты списка экспортируются как `tabsListVariants`, а выбранный вариант попадает на `TabsList` в атрибут `data-variant="line" | "pill"` и раздаётся вкладкам через групповой селектор. Ширина списка — по содержимому (`w-fit`), а не на всю карточку: две вкладки не растягиваются в пустую плашку. Если подписи не помещаются, список прокручивается по горизонтали. При `orientation="vertical"` корень `Tabs` перестраивается в строку (`flex-row`), а `TabsList` выстраивает вкладки вертикальной колонкой (`flex-col items-stretch`).
+
+| Проп | Значения | Смысл |
+| --- | --- | --- |
+| `orientation` | `horizontal`, `vertical` | Ось списка вкладок (`data-orientation` на `Tabs`, `TabsList` и `TabsTrigger`) |
+| `activationMode` | `automatic`, `manual` | Переключать панель сразу по стрелке или по Enter / Space |
+| `defaultValue` / `value` | `string` | Неконтролируемый и контролируемый выбор |
+| `disabled` | `boolean` | Блокировка всего набора вкладок или отдельного `TabsTrigger` |
+
+## API
+
+| Компонент | Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- | --- |
+| `Tabs` | `defaultValue` | `string` | — | Вкладка, активная при первом рендере |
+| `Tabs` | `value` / `onChange` | `string` / `(value: string) => void` | — | Контролируемое состояние |
+| `Tabs` | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Ось вкладок |
+| `Tabs` | `activationMode` | `"automatic" \| "manual"` | `"automatic"` | Режим активации вкладки при фокусе с клавиатуры |
+| `Tabs` | `disabled` | `boolean` | `false` | Отключает все вкладки |
+| `TabsList` | `variant` | `"line" \| "pill"` | `"line"` | Оформление списка (`data-variant`) |
+| `TabsTrigger` | `value` | `string` | — | Идентификатор вкладки, обязателен |
+| `TabsTrigger` | `disabled` | `boolean` | `false` | Вкладка недоступна |
+| `TabsContent` | `value` | `string` | — | Какой вкладке принадлежит панель |
+| `TabsContent` | `forceMount` | `boolean` | `false` | Держать панель в DOM скрытой |
+
+## Доступность
+
+- Список — `role="tablist"`, вкладка — `role="tab"`, панель — `role="tabpanel"`.
+- Вкладка связана с панелью парой `aria-controls` ↔ `aria-labelledby`, лишних id
+  заводить не нужно.
+- Клавиатура: стрелки (`ArrowLeft`/`ArrowRight` при `horizontal` и `ArrowUp`/`ArrowDown` при `vertical`) ходят по вкладкам, `Home` и `End` — к первой и последней.
+  По умолчанию (`activationMode="automatic"`) панель меняется прямо по стрелке;
+  с `manual` её открывает Enter или Space.
+- В Tab-порядке вкладка одна: `tabindex="0"` носит активная, остальные
+  доступны стрелками.
+- Вкладки помечаются `data-state="active" | "inactive"` и `aria-selected="true" | "false"`
+  (Kobalte дополнительно отдаёт `data-selected` на активной вкладке), поэтому состояния читаются
+  и тестами, и внешними селекторами.
+- Отключённая вкладка не фокусируется и объявляется как `aria-disabled`.

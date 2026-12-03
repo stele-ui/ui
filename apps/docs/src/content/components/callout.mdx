@@ -1,0 +1,75 @@
+---
+title: Callout
+group: feedback
+description: A soft aside with a 2px left border, the surface background and a right-only radius. It marks a remark in the flow of text instead of interrupting it.
+keywords: [callout, aside, remark, note, admonition, solidjs callout, tailwind callout, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A remark inside text: a clarification, a limitation, a consequence. It stays in
+the flow and never argues with the main content — a callout has no border all
+around, no status fill and no default icon.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Callout, CalloutDescription, CalloutIcon, CalloutTitle } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="callout" />
+
+```tsx
+import { Callout, CalloutDescription, CalloutTitle } from "@stele-ui/ui";
+
+<Callout>
+  <CalloutTitle>How the limit is counted</CalloutTitle>
+  <CalloutDescription>Only active tasks from the last 30 days count.</CalloutDescription>
+</Callout>;
+```
+
+The title and the description sit flush against each other: the component grid
+holds them, not the paragraph margins of the host page typography.
+
+## Variants
+
+| Variant | Left border accent | When it fits |
+| --- | --- | --- |
+| `default` | `border` | a neutral remark along the text |
+| `success` | `success` | a note about a successful outcome |
+| `warning` | `warning` | a limitation worth knowing in advance |
+| `destructive` | `destructive` | a consequence you cannot undo |
+
+Parts: `CalloutTitle`, `CalloutDescription` and an optional `CalloutIcon`.
+Without an icon its column takes no space, so the text sits against the border.
+
+## API
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `"default" \| "success" \| "warning" \| "destructive"` | `"default"` | accent for the title, icon and left border |
+| `class` | `string` | — | extra classes, applied last |
+
+The root renders as `<aside role="note">`.
+
+Module exports: `Callout`, `CalloutIcon`, `CalloutTitle`, `CalloutDescription`,
+the `calloutVariants` generator, and types `CalloutProps`, `CalloutIconProps`,
+`CalloutTitleProps`, `CalloutDescriptionProps`.
+
+Markup attributes: `data-slot="callout"`, `callout-icon`, `callout-title`,
+`callout-description`, plus
+`data-variant="default" | "success" | "warning" | "destructive"` on the root
+element.
+
+## Accessibility
+
+* The `note` role tells a screen reader this is a side section rather than an
+  urgent message: it never interrupts the main text.
+* The icon is optional and decorative (`aria-hidden="true"`), so the callout
+  reads the same with or without it.
+* A callout takes no focus and does not pretend to be interactive. Links and
+  buttons inside stay ordinary focusable elements.

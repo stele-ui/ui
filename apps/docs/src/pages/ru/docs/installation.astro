@@ -1,0 +1,14 @@
+---
+import InstallationGuide from "../../../components/pages/InstallationGuide.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { INSTALLATION } from "../../../lib/content/installation";
+import { fillTemplate } from "../../../lib/i18n";
+import { COUNTS } from "../../../lib/nav";
+
+const t = INSTALLATION.ru;
+const description = fillTemplate(t.metaDescription, { total: COUNTS.total });
+---
+
+<BaseLayout title={t.metaTitle} description={description} locale="ru">
+  <InstallationGuide locale="ru" />
+</BaseLayout>

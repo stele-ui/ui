@@ -3,19 +3,19 @@ import { Separator as KobalteSeparator } from "@kobalte/core/separator";
 import { cn } from "../../lib/cn";
 
 export type SeparatorProps = ComponentProps<"div"> & {
-  /** `horizontal` — линия между блоками, `vertical` — разделитель внутри строки. */
+  /** `horizontal` - a line between blocks, `vertical` - the divider inside the line. */
   orientation?: "horizontal" | "vertical";
-  /** Декоративный разделитель скрыт от скринридеров (`role="none"`). */
+  /** Decorative separation is hidden from the screenriders (in the case of the original Screenrider(`role="none"`). */
   decorative?: boolean;
 };
 
 /**
- * Hairline-разделитель 1px. По умолчанию смысловой: `role="separator"` и
- * `aria-orientation="vertical"` для вертикального, как требует ARIA.
+ * The default is the default point: `role="separator"` and
+ * `aria-orientation="vertical"` for vertical as required by ARIA.
  *
- * Отрисовываем `div`, а не `hr`: `hr` в тёмной теме и внутри flex-строк
- * ведёт себя по-разному в разных браузерах, а нам нужен предсказуемый
- * 1px-бордер на токене `--border`.
+ * Draw `div`, not `hr`: `hr` in the dark topic and inside the flex string
+ * He’s different in different browsers, and we need a predictable one
+ * 1px-boarder on the current `--border`.
  *
  * @example
  * ```tsx
@@ -31,8 +31,8 @@ export function Separator(props: SeparatorProps) {
       as="div"
       data-slot="separator"
       orientation={local.orientation ?? "horizontal"}
-      // Kobalte ставит role="separator" только для не-`hr`, поэтому задаём
-      // семантику руками — она одинакова для обеих ориентаций.
+      // Kobalte puts roll="separator" Just for not--`hr`, so we ask
+      // The semantics are the same for both orientations.
       role={local.decorative ? "none" : "separator"}
       aria-orientation={local.decorative ? undefined : local.orientation === "vertical" ? "vertical" : undefined}
       class={cn(

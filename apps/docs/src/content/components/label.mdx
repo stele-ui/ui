@@ -1,0 +1,92 @@
+---
+title: Label
+group: forms
+description: Field label for Stele UI: Inter 14px/500, aligned with the first line of the control. Inside Field it binds itself through for and id.
+keywords: [label, field label, caption, solidjs label, tailwind label, forms, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A caption for a control: clicking the text moves focus into the field. It uses
+the same 14px size as the values — weight and colour carry the hierarchy, not
+size.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Label } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="label" />
+
+```tsx
+import { Checkbox, CheckboxControl, CheckboxIndicator, Input, Label } from "@stele-ui/ui";
+
+<Label for="nickname">Display name</Label>
+<Input id="nickname" placeholder="stele" />;
+
+<div class="flex items-start gap-2">
+  <Checkbox id="terms">
+    <CheckboxControl>
+      <CheckboxIndicator />
+    </CheckboxControl>
+  </Checkbox>
+  <Label for="terms">I accept the terms</Label>
+</div>;
+```
+
+You only need to pair `for` with `id` by hand outside `<Field>`. Inside `<Field>`
+both `Label` and `FieldLabel` fill them from the field context automatically. And
+when only a checkbox or a switch needs a caption, both ship their own part —
+`CheckboxLabel` and `SwitchLabel`: they bind to the control themselves and can
+show a hint as a separate block.
+
+## Variants and functional specification
+
+| Part | When to use |
+| --- | --- |
+| `Label` | a universal label: works both standalone with an explicit `for` and inside `<Field>` |
+| `FieldLabel` | the dedicated `<Field>` label slot (`data-slot="field-label"`) |
+| `FieldLegend` | a group heading in a `<fieldset>`, set in mono caps |
+
+* **Base behaviour**: native `<label>` set in Inter 14px/500 that dims
+  next to a disabled peer control (`peer-disabled:cursor-not-allowed peer-disabled:opacity-50`)
+  or inside a disabled field (`group-data-[disabled]/field:cursor-not-allowed group-data-[disabled]/field:opacity-50`).
+* **Stele UI additions**:
+  * `Label` reads `useField()` and automatically defaults to
+    `for={props.for ?? field?.controlId}` and `id={props.id ?? field?.labelId}`,
+    so it binds inside `<Field>` with zero manual wiring.
+* **Slots**: `data-slot="label"` on the `<label>`.
+
+## API
+
+### Exports
+
+| Export | Kind | Element / `data-slot` | Description |
+| --- | --- | --- | --- |
+| `Label` | component | `<label data-slot="label">` | Form control label |
+| `LabelProps` | type | — | `ComponentProps<"label"> & { class?: string }` |
+
+### `Label` Props (`LabelProps`)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `for` | `string` | `field?.controlId` | The control `id`; filled from `<Field>` context when omitted |
+| `id` | `string` | `field?.labelId` | The label `id`; filled from `<Field>` context when omitted |
+| `class` | `string` | — | Extra classes, applied last |
+
+Every other prop (`title`, `data-*`, `aria-*`, `ref`) goes to the `<label>`.
+
+## Accessibility
+
+* A real `<label>`: clicking the text focuses the control.
+* Binding happens through `for`/`id` or nesting, nothing else. Keep `aria-label`
+  on the control for the case where no visible label exists.
+* In `<Field disabled>` the label dims along with the field
+  (`group-data-[disabled]/field:opacity-50`) and stays readable.
+* Do not use a label as a section heading — that is what `FieldLegend` and the
+  type scale are for.

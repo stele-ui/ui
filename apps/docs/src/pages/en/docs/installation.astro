@@ -1,0 +1,23 @@
+---
+import InstallationGuide from "../../../components/pages/InstallationGuide.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { INSTALLATION } from "../../../lib/content/installation";
+import { fillTemplate } from "../../../lib/i18n";
+import { COUNTS } from "../../../lib/nav";
+
+/* ────────────────────────────────────────────────────────────────────────────
+   /en/docs/installation - English version
+
+   The same component as the Russian route, with only another language: texts,
+   Examples of code and links are taken from the English half of the dictionary of the page.
+   The default language is Russian, no auto-dispatch: this is the way
+   The switch in the hat.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+const t = INSTALLATION.en;
+const description = fillTemplate(t.metaDescription, { total: COUNTS.total });
+---
+
+<BaseLayout title={t.metaTitle} description={description} locale="en">
+  <InstallationGuide locale="en" />
+</BaseLayout>

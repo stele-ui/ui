@@ -10,14 +10,14 @@ import {
 } from "./checkbox";
 import { Field, FieldDescription, FieldError, FieldLabel } from "./field";
 
-/** Разметка флажка: без неё тесты превращаются в копипасту одной и той же пары частей. */
+/** Flag decal: Without it, tests turn into a copy of the same pair of parts. */
 function Terms(props: { label?: string; description?: string }) {
   return (
     <Checkbox>
       <CheckboxControl>
         <CheckboxIndicator />
       </CheckboxControl>
-      <CheckboxLabel>{props.label ?? "Принимаю условия"}</CheckboxLabel>
+      <CheckboxLabel>{props.label ?? "Accepting the conditions"}</CheckboxLabel>
       {props.description ? (
         <CheckboxDescription>{props.description}</CheckboxDescription>
       ) : null}
@@ -26,10 +26,10 @@ function Terms(props: { label?: string; description?: string }) {
 }
 
 describe("Checkbox", () => {
-  it("рендерит флажок с доступным именем и частями по data-slot", () => {
+  it("renders the flag with accessible name and parts by data-slot", () => {
     render(() => <Terms />);
 
-    const checkbox = screen.getByRole("checkbox", { name: "Принимаю условия" });
+    const checkbox = screen.getByRole("checkbox", { name: "Accepting the conditions" });
     const root = checkbox.closest("[data-slot='checkbox']");
 
     expect(root).not.toBeNull();
@@ -39,10 +39,10 @@ describe("Checkbox", () => {
     expect(document.querySelector("[data-slot='checkbox-label']")).not.toBeNull();
   });
 
-  it("переключается по клику и меняет data-state", () => {
+  it("Switches by click and changes data-state", () => {
     render(() => <Terms />);
 
-    const checkbox = screen.getByRole("checkbox", { name: "Принимаю условия" });
+    const checkbox = screen.getByRole("checkbox", { name: "Accepting the conditions" });
     const root = checkbox.closest("[data-slot='checkbox']");
 
     fireEvent.click(checkbox);
@@ -54,10 +54,10 @@ describe("Checkbox", () => {
     expect(root).toHaveAttribute("data-state", "unchecked");
   });
 
-  it("переключается кликом по видимой коробке", () => {
+  it("Switched click on visible box", () => {
     render(() => <Terms />);
 
-    const checkbox = screen.getByRole("checkbox", { name: "Принимаю условия" });
+    const checkbox = screen.getByRole("checkbox", { name: "Accepting the conditions" });
     const control = document.querySelector("[data-slot='checkbox-control']");
 
     fireEvent.click(control as HTMLElement);
@@ -66,32 +66,32 @@ describe("Checkbox", () => {
     expect(control).toHaveAttribute("data-state", "checked");
   });
 
-  it("ставит галочку по defaultChecked", () => {
+  it("Checks the defaultChecked", () => {
     render(() => (
       <Checkbox defaultChecked>
         <CheckboxControl>
           <CheckboxIndicator />
         </CheckboxControl>
-        <CheckboxLabel>Согласие</CheckboxLabel>
+        <CheckboxLabel>Consent</CheckboxLabel>
       </Checkbox>
     ));
 
-    const checkbox = screen.getByRole("checkbox", { name: "Согласие" });
+    const checkbox = screen.getByRole("checkbox", { name: "Consent" });
     expect(checkbox).toBeChecked();
     expect(checkbox.closest("[data-slot='checkbox']")).toHaveAttribute("data-state", "checked");
   });
 
-  it("не переключается, пока контролируемый проп не обновлён", () => {
+  it("Doesn’t switch until the controlled is up to date", () => {
     render(() => (
       <Checkbox checked={false} onChange={() => {}}>
         <CheckboxControl>
           <CheckboxIndicator />
         </CheckboxControl>
-        <CheckboxLabel>Согласие</CheckboxLabel>
+        <CheckboxLabel>Consent</CheckboxLabel>
       </Checkbox>
     ));
 
-    const checkbox = screen.getByRole("checkbox", { name: "Согласие" });
+    const checkbox = screen.getByRole("checkbox", { name: "Consent" });
     const root = checkbox.closest("[data-slot='checkbox']");
 
     fireEvent.click(checkbox);
@@ -100,84 +100,84 @@ describe("Checkbox", () => {
     expect(root).toHaveAttribute("data-state", "unchecked");
   });
 
-  it("принимает фокус и переключается по Space", () => {
+  it("Accepts focus and changes on Space", () => {
     render(() => <Terms />);
 
-    const checkbox = screen.getByRole("checkbox", { name: "Принимаю условия" });
+    const checkbox = screen.getByRole("checkbox", { name: "Accepting the conditions" });
     const control = document.querySelector("[data-slot='checkbox-control']") as HTMLElement;
 
     checkbox.focus();
     expect(checkbox).toHaveFocus();
 
-    // В браузере Space обрабатывает сам `<input>`; Kobalte дублирует обработчик
-    // на коробке, поэтому в jsdom зовём его напрямую.
+    // Space handles it in the browser `<input>`; Kobalte duplicates the processor
+    // On the box, so we call it jsdom directly.
     fireEvent.keyDown(control, { key: " " });
     expect(checkbox).toBeChecked();
   });
 
-  it("отдаёт состояние в onChange", () => {
+  it("gives a fortune to onChange", () => {
     const onChange = vi.fn();
     render(() => (
       <Checkbox onChange={onChange}>
         <CheckboxControl>
           <CheckboxIndicator />
         </CheckboxControl>
-        <CheckboxLabel>Согласие</CheckboxLabel>
+        <CheckboxLabel>Consent</CheckboxLabel>
       </Checkbox>
     ));
 
-    fireEvent.click(screen.getByRole("checkbox", { name: "Согласие" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Consent" }));
 
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledWith(true);
   });
 
-  it("показывает прочерк в смешанном состоянии", () => {
+  it("shows the dip in mixed state", () => {
     render(() => (
       <Checkbox indeterminate>
         <CheckboxControl>
           <CheckboxIndicator />
         </CheckboxControl>
-        <CheckboxLabel>Выбрать всё</CheckboxLabel>
+        <CheckboxLabel>Select All</CheckboxLabel>
       </Checkbox>
     ));
 
     const indicator = document.querySelector("[data-slot='checkbox-indicator']");
     expect(indicator).not.toBeNull();
-    expect((screen.getByRole("checkbox", { name: "Выбрать всё" }) as HTMLInputElement).indeterminate).toBe(
+    expect((screen.getByRole("checkbox", { name: "Select All" }) as HTMLInputElement).indeterminate).toBe(
       true,
     );
   });
 
-  it("недоступен для переключения в состоянии disabled", () => {
+  it("not available for switching in disabled state", () => {
     render(() => (
       <Checkbox disabled>
         <CheckboxControl>
           <CheckboxIndicator />
         </CheckboxControl>
-        <CheckboxLabel>Согласие</CheckboxLabel>
+        <CheckboxLabel>Consent</CheckboxLabel>
       </Checkbox>
     ));
 
-    const checkbox = screen.getByRole("checkbox", { name: "Согласие" });
+    const checkbox = screen.getByRole("checkbox", { name: "Consent" });
     expect(checkbox).toBeDisabled();
 
     fireEvent.click(checkbox);
     expect(checkbox).not.toBeChecked();
   });
 
-  it("помечает ошибку через aria-invalid и показывает текст ошибки", () => {
+  it("Marks error through aria-invalid and shows text of error", () => {
     render(() => (
       <Checkbox invalid>
         <CheckboxControl>
           <CheckboxIndicator />
         </CheckboxControl>
-        <CheckboxLabel>Согласие</CheckboxLabel>
-        <CheckboxErrorMessage>Без согласия нельзя</CheckboxErrorMessage>
+        <CheckboxLabel>Consent</CheckboxLabel>
+        <CheckboxErrorMessage>Without consent</CheckboxErrorMessage>
       </Checkbox>
     ));
 
-    const checkbox = screen.getByRole("checkbox", { name: "Согласие" });
+    const checkbox = screen.getByRole("checkbox", { name: "Consent" });
     const control = document.querySelector("[data-slot='checkbox-control']");
     const error = screen.getByRole("alert");
 
@@ -188,9 +188,9 @@ describe("Checkbox", () => {
     expect(error.className).toContain("text-destructive");
   });
 
-  it("позволяет переопределить класс и пробрасывает произвольные атрибуты", () => {
+  it("allows the class to be re-defined and throws arbitrary attributes", () => {
     render(() => (
-      <Checkbox class="custom-class" data-testid="terms" aria-label="Согласие">
+      <Checkbox class="custom-class" data-testid="terms" aria-label="Consent">
         <CheckboxControl>
           <CheckboxIndicator />
         </CheckboxControl>
@@ -199,35 +199,35 @@ describe("Checkbox", () => {
 
     const root = screen.getByTestId("terms");
     expect(root.className).toContain("custom-class");
-    expect(screen.getByRole("checkbox", { name: "Согласие" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Consent" })).toBeInTheDocument();
   });
 
-  it("внутри Field получает id, описание и признак ошибки", () => {
+  it("In Field receives id, description and error", () => {
     render(() => (
       <Field invalid>
-        <FieldLabel>Согласие</FieldLabel>
+        <FieldLabel>Consent</FieldLabel>
         <Checkbox>
           <CheckboxControl>
             <CheckboxIndicator />
           </CheckboxControl>
         </Checkbox>
-        <FieldDescription>Нужно для публикации</FieldDescription>
-        <FieldError>Отметьте согласие</FieldError>
+        <FieldDescription>Needed for publication</FieldDescription>
+        <FieldError>Note the consent</FieldError>
       </Field>
     ));
 
-    const checkbox = screen.getByRole("checkbox", { name: "Согласие" });
+    const checkbox = screen.getByRole("checkbox", { name: "Consent" });
     const describedBy = checkbox.getAttribute("aria-describedby") ?? "";
 
     expect(checkbox).toHaveAttribute("aria-invalid", "true");
-    expect(describedBy.split(" ")).toContain(screen.getByText("Нужно для публикации").id);
+    expect(describedBy.split(" ")).toContain(screen.getByText("Needed for publication").id);
     expect(describedBy.split(" ")).toContain(screen.getByRole("alert").id);
-    expect(screen.getByText("Согласие")).toHaveAttribute("for", checkbox.id);
+    expect(screen.getByText("Consent")).toHaveAttribute("for", checkbox.id);
   });
 
-  it("держит радиус контрола 4px, как у input и button", () => {
+  it("Keeps the 4px counterval radius like input and button", () => {
     render(() => (
-      <Checkbox aria-label="Условия">
+      <Checkbox aria-label="Conditions">
         <CheckboxControl>
           <CheckboxIndicator />
         </CheckboxControl>

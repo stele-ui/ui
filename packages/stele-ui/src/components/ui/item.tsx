@@ -3,14 +3,14 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 /**
- * Строка списка. `relative` в базовых классах — не декор: на нём держится
- * «растянутая ссылка» (`after:absolute after:inset-0`), которой потребитель
- * делает строку кликабельной, не превращая её в `<div onClick>`.
+ * The line of the list. `relative` In basic classes, it’s not a decor. It’s a real thing
+ * “enlarged reference“ (para(`after:absolute after:inset-0`), which the consumer
+ * Makes the row cliché without turning it into `<div onClick>`.
  */
 export const itemVariants = cva(
   [
-    // `group/item` нужен слотам: по нему `ItemStart` узнаёт, есть ли в строке
-    // описание, и выравнивается по заголовку, а не по центру двух строк.
+    // `group/item` You need the slits: `ItemStart` Finds out if there’s a line
+    // The description is the same and the title is aligned, not the center of the two lines.
     "group/item relative flex items-center gap-3 rounded-md border border-transparent px-3 py-2.5",
     "text-sm text-foreground transition-colors duration-base ease-out",
   ].join(" "),
@@ -18,12 +18,12 @@ export const itemVariants = cva(
     variants: {
       variant: {
         default: "",
-        /** Подложка --surface: строка «шапки» списка или закреплённая запись. */
+        /** Substrate --surface: a string of the list’s “horse“ or a fixed entry. */
         muted: "bg-surface",
-        /** Строка с hairline-границей — когда список без разделителей. */
+        /** The line with the hairline border is when the list is without dividers. */
         bordered: "border-border bg-card",
       },
-      /** Подсветка наведения; выключена у статичных строк, чтобы не мигали. */
+      /** Direction lighting; off in static lines to prevent flashing. */
       interactive: {
         true: "hover:bg-accent focus-within:bg-accent",
         false: "",
@@ -43,13 +43,13 @@ export const itemVariants = cva(
 
 export type ItemProps = ComponentProps<"li"> &
   VariantProps<typeof itemVariants> & {
-    /** Выбранная строка: подсветка `bg-accent` и `data-state="selected"`. */
+    /** Select line: lighting `bg-accent` and `data-state="selected"`. */
     selected?: boolean;
     disabled?: boolean;
   };
 
 /**
- * Строка списка со слотами `start` / `content` / `end`.
+ * List line with slots `start` / `content` / `end`.
  *
  * @example
  * ```tsx
@@ -57,10 +57,10 @@ export type ItemProps = ComponentProps<"li"> &
  *   <Item selected>
  *     <ItemStart><FileText aria-hidden="true" /></ItemStart>
  *     <ItemContent>
- *       <ItemTitle>Контракт</ItemTitle>
- *       <ItemDescription>Обновлён сегодня</ItemDescription>
+ *       <ItemTitle>Contract</ItemTitle>
+ *       <ItemDescription>Updated today</ItemDescription>
  *     </ItemContent>
- *     <ItemEnd>12 КБ</ItemEnd>
+ *     <ItemEnd>12 KB</ItemEnd>
  *   </Item>
  * </ItemGroup>
  * ```
@@ -90,7 +90,7 @@ export function Item(props: ItemProps) {
 
 export type ItemGroupProps = ComponentProps<"ul">;
 
-/** Обёртка списка: убирает маркеры и задаёт шаг между строками. */
+/** The wrapping of the list: removes the markers and steps between the lines. */
 export function ItemGroup(props: ItemGroupProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -104,7 +104,7 @@ export function ItemGroup(props: ItemGroupProps) {
 
 export type ItemStartProps = ComponentProps<"div">;
 
-/** Слот начала строки: иконка, аватар, чекбокс. */
+/** The slot started with the line: icon, avatar, checkbox. */
 export function ItemStart(props: ItemStartProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -112,8 +112,8 @@ export function ItemStart(props: ItemStartProps) {
       data-slot="item-start"
       class={cn(
         "flex shrink-0 items-center text-muted-foreground",
-        // У строки с описанием иконка встаёт на строку заголовка: по центру
-        // двух строк она читается как подпись к описанию.
+        // The icon line is placed on the title line:
+        // Two lines, it reads as a signature to the description.
         "group-has-data-[slot=item-description]/item:mt-0.5",
         "group-has-data-[slot=item-description]/item:self-start",
         local.class,
@@ -125,7 +125,7 @@ export function ItemStart(props: ItemStartProps) {
 
 export type ItemContentProps = ComponentProps<"div">;
 
-/** Содержимое строки: заголовок, описание, метаданные. */
+/** The contents of the line: title, description, metadata. */
 export function ItemContent(props: ItemContentProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -139,7 +139,7 @@ export function ItemContent(props: ItemContentProps) {
 
 export type ItemTitleProps = ComponentProps<"div">;
 
-/** Заголовок строки. */
+/** The title of the line. */
 export function ItemTitle(props: ItemTitleProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -153,7 +153,7 @@ export function ItemTitle(props: ItemTitleProps) {
 
 export type ItemDescriptionProps = ComponentProps<"div">;
 
-/** Второстепенная строка под заголовком. */
+/** The second line under the heading. */
 export function ItemDescription(props: ItemDescriptionProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -167,15 +167,15 @@ export function ItemDescription(props: ItemDescriptionProps) {
 
 export type ItemEndProps = ComponentProps<"div">;
 
-/** Слот конца строки: цена, дата, действие. */
+/** End of line: price, date, action. */
 export function ItemEnd(props: ItemEndProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
     <div
       data-slot="item-end"
       class={cn(
-        // `min-w-0` без `shrink-0`: длинный заголовок не выдавливает метаданные
-        // за край, а неразрывное значение обрезается многоточием.
+        // `min-w-0` without `shrink-0`: Long title does not release metadata
+        // The point is cut off by a laceration.
         "ms-auto flex min-w-0 items-center gap-2 text-muted-foreground",
         "*:min-w-0 *:truncate",
         local.class,

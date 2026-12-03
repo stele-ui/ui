@@ -1,0 +1,163 @@
+---
+import { getEntry, render } from "astro:content";
+
+import { Preview } from "../Preview";
+import InstallationLink from "../InstallationLink.astro";
+import Prose from "../Prose.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import { localeEntries } from "../../lib/content/entries";
+import { componentStatus, translate, type Locale } from "../../lib/i18n";
+import { buildNavGroups, localizedHref } from "../../lib/nav";
+import { SITE_NAME, clampDescription } from "../../lib/site";
+
+interface Props {
+  id: string;
+  locale: Locale;
+}
+
+const { id, locale } = Astro.props;
+const t = (key: Parameters<typeof translate>[1], params?: Record<string, string | number>) =>
+  translate(locale, key, params);
+
+const entry = await getEntry(locale === "ru" ? "componentsRu" : "components", id);
+const data = entry?.data;
+const title = data?.title ?? id;
+const description =
+  data?.description ?? t("component.fallbackDescription", { title, site: SITE_NAME });
+
+// Content Layer API: The Render makes a function `render(entry)` from `astro:content`,
+// She gives the headlines for the list of contents.
+const rendered = entry ? await render(entry) : undefined;
+const Content = rendered?.Content;
+const headings = rendered?.headings ?? [];
+
+/** The nearest group neighbours and the “Previous / Next“ through-line navigation. */
+const { documentedIds, options } = await localeEntries(locale);
+const groups = buildNavGroups(documentedIds, options);
+const ownGroup = groups.find((group) => group.components.some((item) => item.id === id));
+const siblings =
+  ownGroup?.components.filter((item) => item.documented && item.id !== id).slice(0, 6) ?? [];
+
+const orderedComponents = groups.flatMap((group) =>
+  group.components.filter((item) => item.documented),
+);
+const currentIndex = orderedComponents.findIndex((item) => item.id === id);
+const prevComponent = currentIndex > 0 ? orderedComponents[currentIndex - 1] : undefined;
+const nextComponent =
+  currentIndex >= 0 && currentIndex < orderedComponents.length - 1
+    ? orderedComponents[currentIndex + 1]
+    : undefined;
+
+const components = { Preview, InstallationLink };
+---
+
+<BaseLayout
+  title={locale === "ru" ? `${title} для SolidJS` : `${title} for SolidJS`}
+  type="article"
+  description={clampDescription(description)}
+  locale={locale}
+>
+  <DocsLayout headings={headings} locale={locale}>
+    {
+      Content ? (
+        <Prose locale={locale}>
+          <div class="not-prose mb-3 flex flex-wrap items-center gap-2">
+            {ownGroup && (
+              <a
+                href={`${localizedHref("/docs/components", locale)}#${ownGroup.id}`}
+                class="label-mono rounded-xs bg-tag px-2 py-0.5 text-tag-foreground transition-colors duration-fast hover:bg-accent hover:text-foreground"
+              >
+                {ownGroup.shortTitle}
+              </a>
+            )}
+            {data?.status && (
+              <span class="label-mono rounded-xs border border-border px-2 py-0.5">
+                {componentStatus(locale, data.status)}
+              </span>
+            )}
+            {data?.since && (
+              <span class="label-mono rounded-xs border border-border px-2 py-0.5">
+                v{data.since}
+              </span>
+            )}
+          </div>
+
+          {/* Page Heading -- from the frontmatter: MDX starts with the introduction
+              paragraph and without `h1` The page was left without the title of the first
+              The same as the manuals: `h1` Inside `Prose`. */}
+          <h1>{title}</h1>
+
+          <Content components={components} />
+
+          <footer class="not-prose mt-12 flex flex-col gap-6 border-t border-border pt-6">
+            {(prevComponent || nextComponent) && (
+              <nav
+                aria-label={t("sidebar.nav")}
+                class="grid gap-3 sm:grid-cols-2"
+              >
+                {prevComponent ? (
+                  <a
+                    href={prevComponent.href}
+                    class="flex flex-col gap-1 rounded-md border border-border bg-card p-4 transition-colors duration-base hover:border-border-hover hover:bg-surface"
+                  >
+                    <span class="label-mono">← {t("nav.prev")}</span>
+                    <span class="text-sm font-bold text-foreground">{prevComponent.label}</span>
+                  </a>
+                ) : (
+                  <div class="hidden sm:block" />
+                )}
+                {nextComponent && (
+                  <a
+                    href={nextComponent.href}
+                    class="flex flex-col gap-1 rounded-md border border-border bg-card p-4 text-right transition-colors duration-base hover:border-border-hover hover:bg-surface sm:items-end"
+                  >
+                    <span class="label-mono">{t("nav.next")} →</span>
+                    <span class="text-sm font-bold text-foreground">{nextComponent.label}</span>
+                  </a>
+                )}
+              </nav>
+            )}
+
+            {siblings.length > 0 && (
+              <div>
+                <h2 class="label-mono pb-2">{t("component.siblings")}</h2>
+                <ul class="flex flex-wrap gap-2">
+                  {siblings.map((sibling) => (
+                    <li>
+                      <a
+                        href={sibling.href}
+                        class="inline-flex h-control-sm items-center rounded-md border border-border bg-card px-3 text-sm transition-colors duration-fast hover:border-border-hover hover:bg-tag"
+                      >
+                        {sibling.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </footer>
+        </Prose>
+      ) : (
+        <div class="flex flex-col gap-4">
+          <h1 class="text-3xl font-bold tracking-tight">{t("component.missingTitle")}</h1>
+          <p class="max-w-2xl text-sm text-muted-foreground">{t("component.missingText")}</p>
+          <div class="flex flex-wrap gap-2">
+            <a
+              href={localizedHref("/docs/components", locale)}
+              class="inline-flex h-control-md items-center rounded-md border border-primary bg-primary px-4 text-sm font-bold text-primary-foreground transition-opacity duration-fast hover:opacity-85"
+            >
+              {t("component.missingCatalog")}
+            </a>
+            <a
+              href={localizedHref("/", locale)}
+              class="inline-flex h-control-md items-center rounded-md border border-border bg-card px-4 text-sm font-bold transition-colors duration-fast hover:border-border-hover hover:bg-tag"
+            >
+              {t("component.missingHome")}
+            </a>
+          </div>
+        </div>
+      )
+    }
+  </DocsLayout>
+</BaseLayout>

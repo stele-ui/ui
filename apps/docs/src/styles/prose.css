@@ -1,0 +1,280 @@
+/* ════════════════════════════════════════════════════════════════════════════
+   MDX-BORDER TYPRODRAGE
+   ────────────────────────────────────────────────────────────────────────────
+   Astro gives the TML from MDX without classes, and the plagine typography in the whale is not and not
+   So the content design lives here in the
+   The base layer of the docks and is built on the currents only: the grey stage,
+   HARLINE-BORDERS, radii 2/4px, kegle at least 14px.
+
+   Cagle: Body 14px, lead 16px, headline up.
+   Color values come only from `var(--*)` The whale’s theme, so
+   The lines below are marked with an exception marker for `tools/check-tokens.mjs`.
+
+   The rule of prose does not fall into the COMPONENTs(<Preview>) Any other business
+   the whale is marked `data-slot`, and their support from the selections is excluded
+   through `:not(:where([data-slot] *))`Otherwise, the docks `p { margin-block: 12px }`,
+   `li { margin-block: 4px }`, `th { Mono-caps }`, `:is(th, td) { border }` and
+   `pre { overflow-x: auto }` They went over the demo and blew it up
+   The gaps. `:where()` leaves the specifics of the past, so priorities
+   The prose itself is not changing.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+@layer components {
+  .prose-stele {
+    color: var(--foreground); /* stele-allow-hardcoded-color */
+    font-size: 14px;
+    line-height: 1.7;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+
+  /* ── Headings ─────────────────────────────────────────────────────────── */
+
+  .prose-stele :is(h1, h2, h3, h4):not(:where([data-slot] *, .not-prose, .not-prose *)) {
+    color: var(--foreground); /* stele-allow-hardcoded-color */
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    scroll-margin-top: 80px;
+  }
+
+  /* Title headings are direct children of prose: no examples are available until the end of the chapter. */
+
+  .prose-stele > h1 {
+    font-size: clamp(26px, 4vw, 32px);
+    line-height: 1.2;
+    margin-block: 0 12px;
+  }
+
+  .prose-stele > h2 {
+    font-size: clamp(19px, 2.8vw, 22px);
+    line-height: 1.3;
+    margin-block: 36px 12px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .prose-stele > h3 {
+    /* Kegle whale token: same value `typography.tsx`. */
+    font-size: var(--text-h3);
+    line-height: 1.4;
+    margin-block: 28px 8px;
+  }
+
+  .prose-stele > h4 {
+    font-size: 14px;
+    margin-block: 20px 6px;
+  }
+
+  /* The first heading should not be torn off by over-retreating. */
+  .prose-stele > :first-child {
+    margin-top: 0;
+  }
+
+  /* ── Text ─────────────────────────────────────────────────────────────── */
+
+  .prose-stele > :is(p, ul, ol, blockquote):not(:where(.not-prose)) {
+    max-width: 78ch;
+  }
+
+  .prose-stele p:not(:where([data-slot] *, .not-prose, .not-prose *)),
+  .prose-stele ul:not(:where([data-slot] *, .not-prose, .not-prose *)),
+  .prose-stele ol:not(:where([data-slot] *, .not-prose, .not-prose *)),
+  .prose-stele blockquote:not(:where([data-slot] *, .not-prose, .not-prose *)),
+  .prose-stele table:not(:where([data-slot] *, .not-prose, .not-prose *)),
+  .prose-stele pre:not(:where([data-slot] *, .not-prose, .not-prose *)) {
+    margin-block: 12px;
+  }
+
+  .prose-stele a:not(:where([data-slot] *, .not-prose, .not-prose *)) {
+    color: var(--foreground); /* stele-allow-hardcoded-color */
+    text-decoration: underline;
+    text-decoration-color: var(--border-hover);
+    text-underline-offset: 3px;
+    transition: text-decoration-color var(--transition-fast);
+  }
+
+  .prose-stele a:not(:where([data-slot] *, .not-prose, .not-prose *)):hover {
+    text-decoration-color: var(--foreground);
+  }
+
+  .prose-stele strong:not(:where([data-slot] *, .not-prose, .not-prose *)) {
+    font-weight: 600;
+  }
+
+  .prose-stele ul:not(:where([data-slot] *, .not-prose, .not-prose *)),
+  .prose-stele ol:not(:where([data-slot] *, .not-prose, .not-prose *)) {
+    padding-left: 20px;
+  }
+
+  .prose-stele ul:not(:where([data-slot] *, .not-prose, .not-prose *)) {
+    list-style: disc;
+  }
+
+  .prose-stele ol:not(:where([data-slot] *, .not-prose, .not-prose *)) {
+    list-style: decimal;
+  }
+
+  .prose-stele li:not(:where([data-slot] *, .not-prose, .not-prose *)) {
+    margin-block: 4px;
+  }
+
+  .prose-stele li:not(:where([data-slot] *, .not-prose, .not-prose *))::marker {
+    color: var(--muted-foreground); /* stele-allow-hardcoded-color */
+  }
+
+  .prose-stele hr:not(:where([data-slot] *, .not-prose, .not-prose *)) {
+    margin-block: 32px;
+    border: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .prose-stele blockquote:not(:where([data-slot] *, .not-prose, .not-prose *)) {
+    padding-left: 16px;
+    border-left: 2px solid var(--border);
+    color: var(--muted-foreground); /* stele-allow-hardcoded-color */
+  }
+
+  /* ── Code ───────────────────────────────────────────────────────────────── */
+
+  /* Code surface — same group `--code-*`, that the whale’s window is in
+     The light theme is bright, dark dark
+     The docs are not necessary; the tokens are announced in both subjects. */
+
+  .prose-stele :not(pre) > code:not(:where([data-slot] *, .not-prose, .not-prose *)) {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    background: var(--code-chrome); /* stele-allow-hardcoded-color */
+    color: var(--code-text); /* stele-allow-hardcoded-color */
+    border-radius: 2px;
+    padding: 2px 5px;
+    overflow-wrap: break-word;
+  }
+
+  .prose-stele pre:not(:where([data-slot] *, .not-prose, .not-prose *)) {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--code-bg); /* stele-allow-hardcoded-color */
+    color: var(--code-text); /* stele-allow-hardcoded-color */
+    border: 1px solid var(--code-line);
+    border-radius: 4px;
+    padding: 14px 16px;
+  }
+
+  /* Shiki with `defaultColor: false` Doesn’t paint the text by itself: every tokon brings
+     A couple of variables `--shiki-light` / `--shiki-dark`, and the doc picks the topic.
+     `!important` No need: online `color` No tokens, enough
+     Specificities `.dark`.
+
+     The shift Shiki hangs on the very `<pre>` (color of “other text“) therefore
+     as at `<code>` They are covered by whale current: gaps, lines and
+     text inside JSX is painted like `--code-text`, And tokens with their own color
+     (their online variable is stronger). */
+  .prose-stele pre:not(:where([data-slot] *, .not-prose, .not-prose *)) > code {
+    --shiki-light: var(--code-text);
+    --shiki-dark: var(--code-text);
+  }
+
+  .prose-stele pre:not(:where([data-slot] *, .not-prose, .not-prose *)) :is(span, code) {
+    color: var(--shiki-light, var(--code-text)); /* stele-allow-hardcoded-color */
+  }
+
+  .dark .prose-stele pre:not(:where([data-slot] *, .not-prose, .not-prose *)) :is(span, code) {
+    color: var(--shiki-dark, var(--code-text)); /* stele-allow-hardcoded-color */
+  }
+
+  .prose-stele pre:not(:where([data-slot] *, .not-prose, .not-prose *)) code {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── Tables ───────────────────────────────────────────────────────────── */
+
+  .prose-stele .prose-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-block: 16px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--card); /* stele-allow-hardcoded-color */
+  }
+
+  .prose-stele table:not(:where([data-slot] *, .not-prose, .not-prose *)) {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card); /* stele-allow-hardcoded-color */
+  }
+
+  .prose-stele .prose-table-wrap > table:not(:where([data-slot] *, .not-prose, .not-prose *)) {
+    margin-block: 0;
+  }
+
+  /* Before the wrapping is initialized on the narrow screens, the table will hide itself,
+     I’m not trying to move the model horizontally. */
+  @media (max-width: 767px) {
+    .prose-stele > table:not(:where([data-slot] *, .not-prose, .not-prose *)) {
+      display: block;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+  }
+
+  .prose-stele :is(th, td):not(:where([data-slot] *, .not-prose, .not-prose *)) {
+    border: 1px solid var(--border);
+    padding: 9px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .prose-stele .prose-table-wrap :is(th, td):not(:where([data-slot] *, .not-prose, .not-prose *)):first-child {
+    border-left: 0;
+  }
+
+  .prose-stele .prose-table-wrap :is(th, td):not(:where([data-slot] *, .not-prose, .not-prose *)):last-child {
+    border-right: 0;
+  }
+
+  .prose-stele .prose-table-wrap thead tr:first-child th:not(:where([data-slot] *, .not-prose, .not-prose *)) {
+    border-top: 0;
+  }
+
+  .prose-stele .prose-table-wrap tbody tr:last-child td:not(:where([data-slot] *, .not-prose, .not-prose *)) {
+    border-bottom: 0;
+  }
+
+  .prose-stele td:not(:where([data-slot] *, .not-prose, .not-prose *)):first-child code {
+    white-space: nowrap;
+  }
+
+  .prose-stele th:not(:where([data-slot] *, .not-prose, .not-prose *)) {
+    background: var(--surface); /* stele-allow-hardcoded-color */
+    color: var(--muted-foreground); /* stele-allow-hardcoded-color */
+    font-family: var(--font-mono);
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* ── Images and all kinds of ──────────────────────────────────────────────── */
+
+  .prose-stele img:not(:where([data-slot] *, .not-prose, .not-prose *)) {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+
+  .prose-stele kbd:not(:where([data-slot] *, .not-prose, .not-prose *)) {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    border: 1px solid var(--border);
+    border-bottom-width: 2px;
+    border-radius: 2px;
+    padding: 1px 5px;
+    white-space: nowrap;
+  }
+}

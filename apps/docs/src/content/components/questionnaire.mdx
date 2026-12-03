@@ -1,0 +1,101 @@
+---
+title: Questionnaire
+group: ai
+description: A Stele UI clarifying questionnaire: single and multiple choice, submit through a real form, and a read-only answered state.
+keywords: [questionnaire, clarifying questions, radio, checkbox, solidjs questionnaire, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A questionnaire holds the questions a model asks before working: answer format,
+scope, sources. The root is a real form, so submitting works from the button and
+from Enter.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Questionnaire, QuestionnaireOption, QuestionnaireQuestion } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="questionnaire" />
+
+```tsx
+import { Questionnaire, QuestionnaireOption, QuestionnaireQuestion } from "@stele-ui/ui";
+
+<Questionnaire title="I’ll get the details straight" onSubmit={(answers) => send(answers)}>
+  <QuestionnaireQuestion question="What’s the format of the answer?" name="format">
+    <QuestionnaireOption value="short">Short</QuestionnaireOption>
+    <QuestionnaireOption value="full">Detailed</QuestionnaireOption>
+  </QuestionnaireQuestion>
+
+  <QuestionnaireQuestion question="What do you want?" name="sources" multiple>
+    <QuestionnaireOption value="docs">Documentation</QuestionnaireOption>
+    <QuestionnaireOption value="tests">Tests</QuestionnaireOption>
+  </QuestionnaireQuestion>
+</Questionnaire>;
+```
+
+`onSubmit` receives `{ format: ["short"], sources: ["docs", "tests"] }` — values
+grouped by the question `name`.
+
+## Variants
+
+A questionnaire lives in two states — waiting for an answer or showing the one
+already sent:
+
+| State | What happens |
+| --- | --- |
+| Waiting | A "Send" button, options are active |
+| `answered` | Options are `disabled`, the button is replaced by "Replies sent" |
+| Submitting twice | `onSubmit` is not called: the form is already answered |
+
+The button and confirmation texts are overridden with `submitLabel` and
+`answeredLabel`. A single option is blocked with `disabled` — for example when it
+needs data the model does not have yet.
+
+## API
+
+| Component | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `Questionnaire` | `title` | `string` | — | Questionnaire title |
+| `Questionnaire` | `description` | `string` | — | Explanation under the title |
+| `Questionnaire` | `submitLabel` | `string` | "Send" | Button label |
+| `Questionnaire` | `answered` | `boolean` | `false` | Answered mode: read-only (`data-answered`) |
+| `Questionnaire` | `answeredLabel` | `string` | "Replies sent" | Confirmation text |
+| `Questionnaire` | `onSubmit` | `(answers: QuestionnaireAnswers) => void` | — | Answers by question `name` |
+| `QuestionnaireQuestion` | `question` | `string` | — | Question text, also the `legend` |
+| `QuestionnaireQuestion` | `name` | `string` | — | Field name in the answers |
+| `QuestionnaireQuestion` | `description` | `string` | — | Explanation under the question |
+| `QuestionnaireQuestion` | `multiple` | `boolean` | `false` | Checkboxes instead of radios (`data-multiple`) |
+| `QuestionnaireOption` | `value` | `string` | — | Option value |
+| `QuestionnaireOption` | `checked` | `boolean` | — | Controlled checked state |
+| `QuestionnaireOption` | `defaultChecked` | `boolean` | — | Pre-selected option in uncontrolled mode |
+| `QuestionnaireOption` | `onChange` | `JSX.EventHandler<HTMLInputElement, Event>` | — | Change handler of the native control |
+| `QuestionnaireOption` | `disabled` | `boolean` | from `answered` | Block one option |
+| any | `class` | `string` | — | Classes, applied last |
+
+Exported types: `QuestionnaireAnswers`, `QuestionnaireProps`,
+`QuestionnaireQuestionProps`, `QuestionnaireOptionProps`. All `data-slot`
+markup slots: `questionnaire`, `questionnaire-header`, `questionnaire-title`,
+`questionnaire-description`, `questionnaire-questions`, `questionnaire-footer`,
+`questionnaire-submit`, `questionnaire-answered`, `questionnaire-question`,
+`questionnaire-legend`, `questionnaire-question-description`,
+`questionnaire-options`, `questionnaire-option`, `questionnaire-indicator`,
+`questionnaire-control`, `questionnaire-option-label`.
+
+## Accessibility
+
+- Every question is a `fieldset` with a `legend`: a screen reader reads the
+  question before each option instead of a faceless "radio button, not selected".
+- The group is labelled through `aria-labelledby` on the `legend` and gets
+  `role="radiogroup"` or `role="group"` — single or multiple choice is audible.
+- Native `radio` and `checkbox` sit inside: arrows, Space, Home/End and autofill
+  work without a single line of script.
+- Focus is visible on the indicator: the transparent control is stretched over
+  the visible frame, so the ring is drawn on it instead of somewhere off-screen.
+- The confirmation block is a live region: after submitting, a screen reader
+  announces it without interrupting the user.

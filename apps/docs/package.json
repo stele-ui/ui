@@ -1,0 +1,31 @@
+{
+  "name": "@stele-ui/docs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Steel UI - Astro + SolidJS, GitHub Pages",
+  "scripts": {
+    "predev": "node ../../tools/generate.mjs",
+    "dev": "astro dev",
+    "prebuild": "node ../../tools/generate.mjs",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "astro check"
+  },
+  "dependencies": {
+    "lucide-solid": "^1.84.0",
+    "@stele-ui/ui": "workspace:*"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/mdx": "^8",
+    "@astrojs/sitemap": "^3.7.6",
+    "@astrojs/solid-js": "^7",
+    "@tailwindcss/vite": "^4",
+    "@types/node": "^26.6.11",
+    "astro": "^7",
+    "solid-js": "1.9.20",
+    "tailwindcss": "^4",
+    "typescript": "^6"
+  }
+}

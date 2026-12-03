@@ -1,0 +1,125 @@
+---
+title: Toast
+group: feedback
+description: Kobalte toasts: an imperative toast(), a stack in the bottom-right corner of at most three, auto-dismiss paused on hover and focus, Escape to close.
+keywords: [toast, notification, snackbar, solidjs toast, tailwind toast, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A short message about something that happened on its own: a draft was saved,
+an index was refreshed, the server returned an error. It floats above the page
+and asks for no answer — when an answer is needed, use `Alert` or `Dialog`.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Toaster, toast } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="toast" />
+
+`Toaster` renders once per app, next to the root of your markup. Toasts are
+shown imperatively — from event handlers, not from a component body:
+
+```tsx
+import { Button, Toaster, toast } from "@stele-ui/ui";
+
+<>
+  <Button
+    variant="primary"
+    onClick={() =>
+      toast({
+        title: "Saved",
+        description: "Draft updated at 14:32",
+        variant: "success",
+      })
+    }
+  >
+    Save
+  </Button>
+  <Toaster />
+</>;
+```
+
+## Variants
+
+| Variant | Icon | When it fits |
+| --- | --- | --- |
+| `default` | `Info` | neutral news about work in progress |
+| `success` | `CircleCheck` | an action finished successfully |
+| `warning` | `TriangleAlert` | the result needs attention |
+| `destructive` | `CircleAlert` | the action failed |
+
+Useful fields: `action` — a button or action inside the card, `closeLabel` —
+accessible label of the close button, `duration` — lifetime in milliseconds,
+`persistent` — never hide on a timer, `priority: "low"` — for background tasks,
+`icon: null` — a toast without an icon.
+
+## API
+
+| `toast` method | Type | Description |
+| --- | --- | --- |
+| `toast(options)` | `(options: ToastOptions) => number` | show a toast, return its id |
+| `toast.dismiss(id)` | `(id: number) => number` | close one toast |
+| `toast.clear()` | `() => void` | close every toast, queue included |
+
+| `ToastOptions` field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `JSX.Element` | — | toast title |
+| `description` | `JSX.Element` | — | explanation below the title |
+| `variant` | `"default" \| "success" \| "warning" \| "destructive"` | `"default"` | status, top border colour and default icon |
+| `icon` | `JSX.Element \| null` | variant icon | custom icon; `null` hides the icon |
+| `action` | `JSX.Element` | — | interactive action inside the toast |
+| `closeLabel` | `string` | `"Close notice"` (“Close notification”) | accessible `aria-label` of the close button; pass `closeLabel` to localize |
+| `duration` | `number` | `5000` | toast lifetime in ms |
+| `persistent` | `boolean` | `false` | do not hide on a timer |
+| `priority` | `"high" \| "low"` | `"high"` | screen reader urgency (`assertive` / `polite`) |
+
+| `Toaster` prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | `"Notifications"` (“Notifications”) | accessible name of the region; pass `label` to localize |
+| `duration` | `number` | `5000` | default toast lifetime |
+| `limit` | `number` | `3` | how many toasts are visible at once |
+| `pauseOnInteraction` | `boolean` | `true` | pause on hover and focus |
+| `pauseOnPageIdle` | `boolean` | `false` | pause when the page is idle |
+| `topLayer` | `boolean` | — | render the region in the top layer |
+| `id` | `string` | — | HTML `id` of the region |
+| `class` | `string` | — | extra classes on the `Toaster` region |
+
+To localize the interface, override the default region label (`"Notifications"`)
+with `<Toaster label="Notifications" />` and the close button label
+(`"Close notice"`) with `closeLabel: "Close notification"` in
+`toast(options)`.
+
+Module exports: `Toaster`, the imperative `toast` helper, the `toastVariants`
+generator, and types `ToastVariant`, `ToastOptions`, `ToastHelper`,
+`ToasterProps`.
+
+Markup attributes: `data-slot="toaster"`, `toaster-list`, `toast`,
+`toast-icon`, `toast-title`, `toast-description`, `toast-action`,
+`toast-close`, plus
+`data-variant="default" | "success" | "warning" | "destructive"` and Kobalte’s
+`data-opened` / `data-closed` transition attributes on each toast card.
+
+A toast slides in from below and fades out on close. Reduced motion disables
+the animation.
+
+## Accessibility
+
+* The toast region is a `role="region"` with an accessible name; `Alt + T`
+  moves focus into it, and the region shows a visible focus ring.
+* Every toast is `role="status"` with `aria-atomic="true"`. Urgency comes from
+  `priority`: `high` maps to `aria-live="assertive"`, `low` to
+  `aria-live="polite"`.
+* Auto-dismiss pauses while the pointer or focus is inside the toast, so the
+  text has time to be read.
+* The close control is a real `<button>` named `"Close notice"` (“Close
+  notification”) by default and customizable via `closeLabel`; Escape closes
+  the toast from the keyboard.
+* Colour is never the only carrier: each variant has its own icon, title and
+  description.

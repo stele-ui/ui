@@ -14,11 +14,11 @@ import { cn } from "../../lib/cn";
 import { mergeDescribedBy, useField } from "./field";
 
 /**
- * Атрибуты, которые Kobalte навешивает только на скрытый `<input>`.
+ * Attributes that Kobalte only hangs on the hidden `<input>`.
  *
- * Роль, доступное имя и submit-значение живут именно на нём, а `<input>`
- * рисует `CheckboxControl` — поэтому корень отдаёт значения вниз контекстом,
- * а не пропсами через голову потребителя.
+ * The role, the available name and submit value live on it, and `<input>`
+ * Paints `CheckboxControl` - so the root gives values down by context,
+ * Not piss over the head.
  */
 type CheckboxInputProps = {
   id?: string;
@@ -27,11 +27,11 @@ type CheckboxInputProps = {
   "aria-describedby"?: string;
 };
 
-/** Связка корня с частями: нормализованное состояние и доступное имя контрола. */
+/** Link root to parts: normalized state and available name of the counterol. */
 type CheckboxControlContextValue = {
-  /** `checked` / `unchecked` — единый словарь состояний кита (CONTRACT §4.3). */
+  /** `checked` / `unchecked` is a single dictionary of library condition (CONTRACT §4.3). */
   state: Accessor<"checked" | "unchecked">;
-  /** Нужен `CheckboxIndicator`, чтобы выбрать галочку или прочерк. */
+  /** I need it `CheckboxIndicator`, to pick a tick or a pen. */
   indeterminate: Accessor<boolean>;
   input: Accessor<CheckboxInputProps>;
 };
@@ -39,18 +39,18 @@ type CheckboxControlContextValue = {
 const CheckboxControlContext = createContext<CheckboxControlContextValue>();
 
 export type CheckboxProps = ComponentProps<typeof KobalteCheckbox> & {
-  /** Ошибка контрола: `aria-invalid` на `<input>` и `validationState="invalid"`. */
+  /** Countercolor error: `aria-invalid` as at `<input>` and `validationState="invalid"`. */
   invalid?: boolean;
   class?: string;
 };
 
 /**
- * Флажок Stele UI: коробка 16px, галочка из `lucide-solid`.
+ * Stele UI flag: Box 16px, tick from `lucide-solid`.
  *
- * Внутри `<Field>` сам получает id контрола, `aria-describedby` и признак
- * ошибки. Видимая часть — `CheckboxControl`, но фокус и значение живут на
- * скрытом `<input>` внутри неё, поэтому клик по контролу обрабатывает Kobalte,
- * а не собственная разметка.
+ * Inside `<Field>` He gets his own id counterol, `aria-describedby` and sign
+ * The visible part is `CheckboxControl`, but focus and meaning live on
+ * hidden `<input>` Inside it, so the counterol clicks Kobalte,
+ * It’s not my own markings.
  *
  * @example
  * ```tsx
@@ -58,7 +58,7 @@ export type CheckboxProps = ComponentProps<typeof KobalteCheckbox> & {
  *   <CheckboxControl>
  *     <CheckboxIndicator />
  *   </CheckboxControl>
- *   <CheckboxLabel>Принимаю условия</CheckboxLabel>
+ *   <CheckboxLabel>Accepting the conditions</CheckboxLabel>
  * </Checkbox>
  * ```
  */
@@ -78,17 +78,17 @@ export function Checkbox(props: CheckboxProps) {
     "aria-invalid",
   ]);
 
-  // Зеркало состояния: Kobalte сообщает о переключении только через `onChange`,
-  // а `data-state` нужен снаружи — в общем словаре состояний кита.
+  // Status mirror: Kobalte only reports the switch via `onChange`,
+  // a `data-state` The whole dictional of the library’s state.
   const [checked, setChecked] = createSignal(local.defaultChecked ?? local.checked ?? false);
 
   createEffect(() => {
-    // Контролируемый проп сильнее зеркала: как только он появился или
-    // изменился, подтягиваемся к нему.
+    // Controlled is so much stronger than the mirror: once it appeared or
+    // Changed, drawn to him.
     if (local.checked !== undefined) setChecked(local.checked);
   });
 
-  /** Ошибка приходит пропом, `aria-invalid` или из `<Field>` — ведём к одному признаку. */
+  /** The mistake comes in blank, `aria-invalid` or from `<Field>` - we’re on the same page. */
   const invalid = (): boolean => {
     if (local.invalid !== undefined) return local.invalid;
     if (local["aria-invalid"] === true || local["aria-invalid"] === "true") return true;
@@ -99,7 +99,7 @@ export function Checkbox(props: CheckboxProps) {
     state: () => (checked() ? "checked" : "unchecked"),
     indeterminate: () => props.indeterminate ?? false,
     input: () => ({
-      // id контрола, а не обёртки: на него смотрит `label[for]` из `Field`.
+      // id counterlock, not wrappers: he’s looking at `label[for]` from `Field`.
       id: local.id ?? field?.controlId,
       "aria-label": local["aria-label"],
       "aria-labelledby": local["aria-labelledby"],
@@ -113,15 +113,15 @@ export function Checkbox(props: CheckboxProps) {
         data-slot="checkbox"
         data-state={control.state()}
         class={cn("group/checkbox flex items-start gap-2", local.class)}
-        // Контролируемый режим задаёт именно проп: `checked` уходит в Kobalte
-        // как значение, `defaultChecked` — как стартовое.
+        // The monitored mode is the one that is missing: `checked` Goes to Kobalte
+        // as a value, `defaultChecked` - like a starter.
         checked={local.checked}
         defaultChecked={local.defaultChecked}
         disabled={local.disabled ?? field?.disabled()}
         validationState={invalid() ? "invalid" : "valid"}
         onChange={(value) => {
-          // В контролируемом режиме Kobalte сам значение не меняет — иначе
-          // `data-state` разъехался бы с реальным состоянием.
+          // In controlled mode, Kobalte does not change the value itself; otherwise
+          // `data-state` I’d be leaving with real fortune.
           setChecked(local.checked ?? value);
           local.onChange?.(value);
         }}
@@ -136,8 +136,8 @@ export type CheckboxControlProps = ComponentProps<typeof KobalteCheckbox.Control
 };
 
 /**
- * Видимая коробка флажка. Внутри лежит скрытый `<input>`: без него у контрола
- * не было бы ни роли, ни доступного имени, ни значения в форме.
+ * The visible box of the flag inside is hidden `<input>`: without it at the counterlock
+ * There would be no role, no name, no form.
  */
 export function CheckboxControl(props: CheckboxControlProps) {
   const control = useContext(CheckboxControlContext);
@@ -148,12 +148,12 @@ export function CheckboxControl(props: CheckboxControlProps) {
       data-slot="checkbox-control"
       data-state={control?.state()}
       class={cn(
-        // Радиус контрола — 4px (`rounded-md`), как у `input` и `button`;
-        // 2px в теме оставлены плашкам и тегам.
+        // The counterval radius is 4px(`rounded-md`), as a `input` and `button`;
+        // 2px is left with the tags and the caps.
         "size-4 shrink-0 rounded-md border border-input bg-card",
         "grid place-content-center transition-colors duration-base ease-out",
         "hover:border-border-hover",
-        // Кольцо фокуса носит скрытый `<input>`, поэтому подсвечиваем коробку.
+        // The trick ring wears a hidden one `<input>`, so we light the box.
         "has-focus-visible:border-ring",
         "data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground",
         "data-invalid:border-destructive",
@@ -172,7 +172,7 @@ export type CheckboxIndicatorProps = ComponentProps<typeof KobalteCheckbox.Indic
   class?: string;
 };
 
-/** Галочка (или прочерк в смешанном состоянии) внутри коробки. */
+/** A tick (or a cross-section) inside the box. */
 export function CheckboxIndicator(props: CheckboxIndicatorProps) {
   const control = useContext(CheckboxControlContext);
   const [local, rest] = splitProps(props, ["class"]);
@@ -197,7 +197,7 @@ export type CheckboxLabelProps = ComponentProps<typeof KobalteCheckbox.Label> & 
   class?: string;
 };
 
-/** Подпись флажка: клик по ней переключает состояние. */
+/** Flag signature: The click changes state. */
 export function CheckboxLabel(props: CheckboxLabelProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -214,7 +214,7 @@ export type CheckboxDescriptionProps = ComponentProps<typeof KobalteCheckbox.Des
   class?: string;
 };
 
-/** Пояснение под подписью. Попадает в `aria-describedby` автоматически. */
+/** A description signed `aria-describedby` automatically. */
 export function CheckboxDescription(props: CheckboxDescriptionProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -232,8 +232,8 @@ export type CheckboxErrorMessageProps = ComponentProps<typeof KobalteCheckbox.Er
 };
 
 /**
- * Текст ошибки. Kobalte показывает его только при `validationState="invalid"`,
- * поэтому пустой абзац в разметке не висит.
+ * The text of the error. Kobalte only shows it at the time of the error `validationState="invalid"`,
+ * So the empty paragraph isn’t hanging.
  */
 export function CheckboxErrorMessage(props: CheckboxErrorMessageProps) {
   const [local, rest] = splitProps(props, ["class"]);

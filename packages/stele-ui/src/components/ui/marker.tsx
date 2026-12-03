@@ -3,8 +3,8 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 /**
- * Вид метки: `separator` — визуальная линия потока, `note` — обычная строка
- * текста. Смысл разный, поэтому и роль в разметке разная.
+ * Type of label: `separator` - visual flow line, `note` - normal line
+ * The meaning is different, so the role in marking varies.
  */
 export const markerVariants = cva("flex w-full items-center gap-3", {
   variants: {
@@ -18,28 +18,28 @@ export const markerVariants = cva("flex w-full items-center gap-3", {
 
 export type MarkerProps = ComponentProps<"div"> &
   VariantProps<typeof markerVariants> & {
-    /** Иконка перед подписью: шаг инструмента, переключение модели. */
+    /** Icon before signature: tool step, model switching. */
     icon?: JSX.Element;
     /**
-     * Доступное имя разделителя. У `role="separator"` вложенный текст не
-     * зачитывается, поэтому подпись дублируется явно — или берётся из
-     * текстовых детей.
+     * The name of the divider is available `role="separator"` not inserted
+     * is read out, so the signature is duplicated clearly — or from
+     * Text children.
      */
     label?: string;
     class?: string;
   };
 
 /**
- * Метка-разделитель внутри потока сообщений: «Начало диалога», «Модель
- * переключена», шаг инструмента.
+ * Sub-set label inside message stream: “The dialogue started“, “The model“
+ * Reset, tool step.
  *
- * `variant="separator"` ставит `role="separator"` и рисует hairline по бокам —
- * для чисто навигационных пометок. `variant="note"` оставляет обычный текст:
- * его читает скринридер, и он же несёт смысл, а не только делит ленту.
+ * `variant="separator"` Sets `role="separator"` And draw a hairline on the sides,
+ * for pure navigation markings. `variant="note"` leaves the normal text:
+ * He reads the screenwriter, and he makes sense, not just sharing the tape.
  *
  * @example
  * ```tsx
- * <Marker icon={<Sparkles />} label="Начало диалога">Начало диалога</Marker>
+ * <Marker icon={<Sparkles />} label="Commencement of dialogue">Commencement of dialogue</Marker>
  * ```
  */
 export function Marker(props: MarkerProps) {

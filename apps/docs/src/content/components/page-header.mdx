@@ -1,0 +1,66 @@
+---
+title: PageHeader
+group: navigation
+description: A page header — breadcrumbs, an h1, a description and actions on the right; it stacks into a column on narrow screens.
+keywords: [page header, header, solidjs page header, tailwind header, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Gathers the page context: where the reader is, what this page is and what can be
+done with it. Breadcrumbs come from an array, the heading is always an `h1` —
+one per page.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { PageHeader } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="page-header" />
+
+## Variants
+
+| Prop | Values | Meaning |
+| --- | --- | --- |
+| `breadcrumbs` | `{ label, href? }[]` | Breadcrumb trail; the last item has no `href` and gets `aria-current="page"` |
+| `breadcrumbLabel` | `string` | Accessible `aria-label` for the `<nav>` landmark (`"Breadcrumbs"` by default) |
+| `description` | `string` | Explanation under the heading |
+| `actions` | `JSX.Element` | Buttons and toggles on the right |
+| `children` | `JSX.Element` | An extra line under the description, tags or metadata for instance |
+
+Breadcrumbs, description and actions are optional — the header is assembled from
+whatever you pass. A long heading wraps instead of pushing the actions out of the
+container.
+
+## API
+
+| Prop / Export | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` | — | `h1` heading, required |
+| `description` | `string` | — | Description under the heading (`max-w-[70ch]`) |
+| `breadcrumbs` | `PageHeaderCrumb[]` | — | Breadcrumbs: `{ label: string; href?: string }` |
+| `breadcrumbLabel` | `string` | `"Breadcrumbs"` | Accessible `aria-label` forwarded to the breadcrumb `<nav>` landmark |
+| `actions` | `JSX.Element` | — | Actions on the right |
+| `children` | `JSX.Element` | — | Extra content inside the left column below the description |
+| `class` | `string` | — | Header classes: spacing, border |
+| `PageHeaderProps` | type | — | Props type for `PageHeader` |
+| `PageHeaderCrumb` | type | — | Item type for the `breadcrumbs` array (`{ label: string; href?: string }`) |
+
+Markup slots (`data-slot`): `page-header` (root `<header>`), `page-header-content` (left column), `page-header-breadcrumb` (nested `<Breadcrumb>` navigation), `page-header-title` (`<h1>`), `page-header-description` (`<p>`), `page-header-actions` (right actions wrapper).
+
+## Accessibility
+
+- The markup is a `<header>` with exactly one `h1`: the page gets a single main
+  entry point for heading navigation.
+- Breadcrumbs come from the same `Breadcrumb` component: its `<nav>` defaults to
+  `aria-label="Breadcrumbs"` (override it with `breadcrumbLabel="Breadcrumb"`
+  in an English interface), an `<ol>` and `aria-current="page"` on the last item.
+- On narrow screens the header stacks into a column: actions move below the
+  description and wrapping stays intact.
+- Put real buttons and links into `actions`, not a `div` with a handler — they
+  are then keyboard accessible with no extra work.

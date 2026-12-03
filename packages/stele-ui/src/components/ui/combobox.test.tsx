@@ -19,13 +19,13 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "./field";
 type City = { name: string; region: string };
 
 const CITIES: City[] = [
-  { name: "Москва", region: "Центр" },
-  { name: "Мурманск", region: "Север" },
-  { name: "Казань", region: "Поволжье" },
-  { name: "Якутск", region: "Якутия" },
+  { name: "Moscow", region: "Centre" },
+  { name: "Murmansk", region: "North" },
+  { name: "Kazan", region: "Tatarstan" },
+  { name: "Yakutsk", region: "Yakutia" },
 ];
 
-/** Типовое поле — ровно то, что показывает демо в доке. */
+/** The model field is exactly what demo shows on the dock. */
 function CityPicker(props: {
   onChange?: (value: City | null) => void;
   disabled?: boolean;
@@ -39,7 +39,7 @@ function CityPicker(props: {
       options={CITIES}
       optionValue="name"
       optionTextValue="name"
-      placeholder="Начните вводить город"
+      placeholder="Start entering the city"
       allowsEmptyCollection
       onChange={props.onChange}
       disabled={props.disabled}
@@ -55,33 +55,33 @@ function CityPicker(props: {
     >
       <ComboboxControl>
         <ComboboxInput
-          aria-label="Город"
+          aria-label="City"
           data-testid={props["data-testid"]}
           class={props.inputClass}
         />
-        <ComboboxTrigger aria-label="Показать города" />
+        <ComboboxTrigger aria-label="Show Cities" />
       </ComboboxControl>
       <ComboboxContent>
-        <ComboboxEmpty>Ничего не найдено</ComboboxEmpty>
+        <ComboboxEmpty>Nothing found</ComboboxEmpty>
         <ComboboxListbox />
       </ComboboxContent>
     </Combobox>
   );
 }
 
-/** Ввод в поле так, как это делает браузер: значение + событие `input`. */
+/** Induction into field as the browser does: value + event `input`. */
 function type(input: HTMLElement, value: string) {
   (input as HTMLInputElement).value = value;
   fireEvent.input(input);
 }
 
 describe("Combobox", () => {
-  it("рендерит поле с доступным именем и плейсхолдером", () => {
+  it("renders field with accessible name and playholdr", () => {
     render(() => <CityPicker />);
 
-    const input = screen.getByRole("combobox", { name: "Город" });
+    const input = screen.getByRole("combobox", { name: "City" });
     expect(input).toHaveAttribute("data-slot", "combobox-input");
-    expect(input).toHaveAttribute("placeholder", "Начните вводить город");
+    expect(input).toHaveAttribute("placeholder", "Start entering the city");
     expect(input.className).toContain("placeholder:text-muted-foreground");
     expect(input).toHaveAttribute("aria-expanded", "false");
 
@@ -90,74 +90,74 @@ describe("Combobox", () => {
     expect(control?.className).toContain("focus-within:border-ring");
   });
 
-  it("фильтрует список по вводу", async () => {
+  it("filter the input list", async () => {
     render(() => <CityPicker />);
 
-    const input = screen.getByRole("combobox", { name: "Город" });
-    type(input, "Мур");
+    const input = screen.getByRole("combobox", { name: "City" });
+    type(input, "Murm");
 
     const listbox = await screen.findByRole("listbox");
     const options = within(listbox).getAllByRole("option");
 
     expect(options).toHaveLength(1);
-    expect(options[0]).toHaveTextContent("Мурманск");
-    expect(within(listbox).getByText("Север")).toHaveAttribute(
+    expect(options[0]).toHaveTextContent("Murmansk");
+    expect(within(listbox).getByText("North")).toHaveAttribute(
       "data-slot",
       "combobox-item-description",
     );
-    expect(screen.queryByText("Ничего не найдено")).not.toBeInTheDocument();
+    expect(screen.queryByText("Nothing found")).not.toBeInTheDocument();
   });
 
-  it("показывает пустое состояние, когда фильтр ничего не нашёл", async () => {
+  it("Shows empty state when the filter hasn’t found anything", async () => {
     render(() => <CityPicker />);
 
-    const input = screen.getByRole("combobox", { name: "Город" });
-    type(input, "Атлантида");
+    const input = screen.getByRole("combobox", { name: "City" });
+    type(input, "Atlantis");
 
     const listbox = await screen.findByRole("listbox");
     expect(within(listbox).queryAllByRole("option")).toHaveLength(0);
-    expect(screen.getByText("Ничего не найдено")).toHaveAttribute(
+    expect(screen.getByText("Nothing found")).toHaveAttribute(
       "data-slot",
       "combobox-empty",
     );
   });
 
-  it("выбирает пункт и подставляет его метку в поле", async () => {
+  it("Selects a point and sets its mark in the field", async () => {
     const onChange = vi.fn();
     render(() => <CityPicker onChange={onChange} />);
 
-    const input = screen.getByRole("combobox", { name: "Город" });
-    type(input, "Каз");
+    const input = screen.getByRole("combobox", { name: "City" });
+    type(input, "Kaz");
 
-    const option = await screen.findByRole("option", { name: /Казань/ });
+    const option = await screen.findByRole("option", { name: /Kazan/ });
     fireEvent.pointerDown(option, { pointerId: 1, pointerType: "mouse" });
     fireEvent.pointerUp(option, { pointerId: 1, pointerType: "mouse" });
 
     await waitFor(() => expect(onChange).toHaveBeenCalledTimes(1));
     expect(onChange.mock.calls[0]?.[0]).toStrictEqual(CITIES[2]);
-    expect((input as HTMLInputElement).value).toBe("Казань");
+    expect((input as HTMLInputElement).value).toBe("Kazan");
   });
 
-  it("открывает список кнопкой-раскрывашкой", async () => {
+  it("Opens the list with a button", async () => {
     render(() => <CityPicker />);
 
-    const trigger = screen.getByRole("button", { name: "Показать города" });
+    const trigger = screen.getByRole("button", { name: "Show Cities" });
     fireEvent.pointerDown(trigger, { pointerId: 1, pointerType: "mouse", button: 0 });
 
     const listbox = await screen.findByRole("listbox");
     expect(within(listbox).getAllByRole("option")).toHaveLength(CITIES.length);
   });
 
-  it("не открывается и не принимает ввод в состоянии disabled", () => {
+  it("does not open or accept entry in disabled state", () => {
     render(() => <CityPicker disabled />);
 
-    const input = screen.getByRole("combobox", { name: "Город" });
+    const input = screen.getByRole("combobox", { name: "City" });
     expect(input).toBeDisabled();
     expect(document.querySelector('[data-slot="combobox-control"]')).toHaveAttribute(
       "data-disabled",
     );
 
-    fireEvent.pointerDown(screen.getByRole("button", { name: "Показать города" }), {
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Show Cities" }), {
       pointerId: 1,
       pointerType: "mouse",
       button: 0,
@@ -165,7 +165,7 @@ describe("Combobox", () => {
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });
 
-  it("поддерживает выбор нескольких значений с плашками в поле", async () => {
+  it("Supports the selection of multiple values with the caps in the field", async () => {
     const onChange = vi.fn();
     render(() => (
       <Combobox
@@ -191,58 +191,58 @@ describe("Combobox", () => {
                     {city.name}
                     <button
                       type="button"
-                      aria-label={`Убрать ${city.name}`}
+                      aria-label={`Remove ${city.name}`}
                       onClick={() => state.remove(city)}
                     />
                   </span>
                 )}
               </For>
-              <ComboboxInput aria-label="Города" />
+              <ComboboxInput aria-label="Cities" />
               <ComboboxTrigger />
             </>
           )}
         </ComboboxControl>
         <ComboboxContent>
-          <ComboboxEmpty>Ничего не найдено</ComboboxEmpty>
+          <ComboboxEmpty>Nothing found</ComboboxEmpty>
           <ComboboxListbox />
         </ComboboxContent>
       </Combobox>
     ));
 
-    const input = screen.getByRole("combobox", { name: "Города" });
-    type(input, "Мос");
+    const input = screen.getByRole("combobox", { name: "Cities" });
+    type(input, "Mos");
 
-    const option = await screen.findByRole("option", { name: "Москва" });
+    const option = await screen.findByRole("option", { name: "Moscow" });
     fireEvent.pointerDown(option, { pointerId: 1, pointerType: "mouse" });
     fireEvent.pointerUp(option, { pointerId: 1, pointerType: "mouse" });
 
     await waitFor(() => expect(onChange).toHaveBeenCalledTimes(1));
     expect(onChange.mock.calls[0]?.[0]).toStrictEqual([CITIES[0]]);
 
-    // Выбранное значение показывает потребитель — рендер-проп `ComboboxControl`.
-    const chip = await screen.findByText("Москва", { selector: '[data-slot="test-chip"]' });
+    // The selected value is shown by the consumer--and-prop `ComboboxControl`.
+    const chip = await screen.findByText("Moscow", { selector: '[data-slot="test-chip"]' });
     expect(chip).toHaveAttribute("data-slot", "test-chip");
 
-    fireEvent.click(screen.getByRole("button", { name: "Убрать Москва" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove Moscow" }));
     await waitFor(() => expect(onChange).toHaveBeenCalledTimes(2));
     expect(onChange.mock.calls[1]?.[0]).toStrictEqual([]);
   });
 
-  it("позволяет переопределить классы и пробрасывает произвольные атрибуты", () => {
+  it("allows classes to be re-defined and throws arbitrary attributes", () => {
     render(() => (
       <CityPicker rootClass="root-class" inputClass="custom-class" data-testid="city" />
     ));
 
     const input = screen.getByTestId("city");
     expect(input.className).toContain("custom-class");
-    expect(input).toHaveAttribute("aria-label", "Город");
+    expect(input).toHaveAttribute("aria-label", "City");
     expect(document.querySelector('[data-slot="combobox"]')?.className).toContain("root-class");
   });
 
-  it("внутри Field получает id, описание и признак ошибки", () => {
+  it("In Field receives id, description and error", () => {
     render(() => (
       <Field invalid>
-        <FieldLabel>Город</FieldLabel>
+        <FieldLabel>City</FieldLabel>
         <Combobox
           options={CITIES}
           optionValue="name"
@@ -261,24 +261,24 @@ describe("Combobox", () => {
             <ComboboxListbox />
           </ComboboxContent>
         </Combobox>
-        <FieldDescription>Город прописки</FieldDescription>
-        <FieldError>Город не найден</FieldError>
+        <FieldDescription>City of propiska</FieldDescription>
+        <FieldError>No city found</FieldError>
       </Field>
     ));
 
     const input = screen.getByRole("combobox");
     const describedBy = input.getAttribute("aria-describedby") ?? "";
 
-    expect(input).toHaveAttribute("id", screen.getByText("Город").getAttribute("for"));
+    expect(input).toHaveAttribute("id", screen.getByText("City").getAttribute("for"));
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(document.querySelector('[data-slot="combobox-control"]')).toHaveAttribute(
       "data-invalid",
     );
-    expect(describedBy.split(" ")).toContain(screen.getByText("Город прописки").id);
+    expect(describedBy.split(" ")).toContain(screen.getByText("City of propiska").id);
     expect(describedBy.split(" ")).toContain(screen.getByRole("alert").id);
   });
 
-  it("переносит содержимое рамки: плашки multiple не выдавливают триггер", () => {
+  it("The contents of the frame are not out of the trigger", () => {
     render(() => (
       <Combobox<City>
         multiple
@@ -292,7 +292,7 @@ describe("Combobox", () => {
         )}
       >
         <ComboboxControl>
-          <ComboboxInput aria-label="Маршрут" />
+          <ComboboxInput aria-label="Route" />
           <ComboboxTrigger />
         </ComboboxControl>
         <ComboboxContent>
@@ -302,14 +302,14 @@ describe("Combobox", () => {
     ));
 
     const control = document.querySelector('[data-slot="combobox-control"]');
-    // Фиксированная высота и `flex-nowrap` заставляли плашки уезжать за
-    // границу поля: замер показывал scrollWidth 424 при clientWidth 382.
+    // Fixed height and `flex-nowrap` They made the rainbows go away for
+    // Field boundary: measurement showed scrollWidth 424 at lineWidth 382.
     expect(control?.className).toContain("flex-wrap");
     expect(control?.className).toContain("min-h-control-md");
     expect(control?.className.split(" ")).not.toContain("h-control-md");
   });
 
-  it("принимает размер рамки", () => {
+  it("Accepts the size of the framework", () => {
     render(() => (
       <Combobox<City>
         options={CITIES}
@@ -322,7 +322,7 @@ describe("Combobox", () => {
         )}
       >
         <ComboboxControl size="lg">
-          <ComboboxInput aria-label="Город" />
+          <ComboboxInput aria-label="City" />
         </ComboboxControl>
       </Combobox>
     ));

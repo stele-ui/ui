@@ -21,17 +21,17 @@ import { mergeDescribedBy, mergeLabelledBy, useField } from "./field";
 import { controlSurface, listItemSurface, popoverSurface } from "../../lib/surfaces";
 
 /**
- * Select Stele UI — выбор одного или нескольких значений из списка.
+ * Select Stele UI is the selection of one or more values from the list.
  *
- * Поведение и ARIA целиком на `@kobalte/core/select`: роль `listbox`, навигация
- * стрелками/Home/End, поиск по первой букве, возврат фокуса на триггер.
- * Список — не поле ввода: печатать в него нельзя, поэтому «поверхность
- * контрола» живёт на триггере.
+ * Conduct and ARIA are all over `@kobalte/core/select`: role `listbox`, navigation
+ * By the arrows/Home/ End, search the first letter, focus back on the trigger.
+ * List is not a field of entry: it cannot be printed, so “surface“
+ * The countervale lives on a trigger.
  *
- * Пункты списка Kobalte собирает из пропса `options`, а разметку пункта
- * запрашивает через `itemComponent`. Это его штатный контракт: `<SelectItem>`
- * и соседи предназначены для использования внутри `itemComponent` /
- * `sectionComponent`, а не как самостоятельные дети `SelectContent`.
+ * Kobalte’s list items are collected from the prop `options`, and the marking of the item
+ * Requests through `itemComponent`This is his regular contract: `<SelectItem>`
+ * and neighbours are intended for use within `itemComponent` /
+ * `sectionComponent`, not as a separate child `SelectContent`.
  *
  * @example
  * ```tsx
@@ -39,7 +39,7 @@ import { controlSurface, listItemSurface, popoverSurface } from "../../lib/surfa
  *   options={COUNTRIES}
  *   optionValue="code"
  *   optionTextValue="name"
- *   placeholder="Выберите страну"
+ *   placeholder="Select Country"
  *   itemComponent={(props) => (
  *     <SelectItem item={props.item}>
  *       <SelectItemLabel>{props.item.rawValue.name}</SelectItemLabel>
@@ -62,15 +62,15 @@ export type SelectProps<Option, OptGroup = never> = PolymorphicProps<
   "div",
   KobalteSelectRootProps<Option, OptGroup, "div">
 > & {
-  /** Ошибка поля: триггер получает `data-invalid` и красную рамку. */
+  /** Field error: Trigger received `data-invalid` And the red frame. */
   invalid?: boolean;
   class?: string;
 };
 
 /**
- * Корень списка. Внутри `<Field>` сам получает `disabled` и признак ошибки —
- * связывать вручную ничего не нужно. `id` остаётся за `SelectTrigger`: именно
- * триггер — фокусируемый контрол, на него смотрит `label[for]` поля.
+ * The root of the list, inside `<Field>` He’s getting it himself `disabled` And the sign of error,
+ * You don’t need to tie anything by hand. `id` stays behind `SelectTrigger`:: Exactly
+ * Trigger is a focused control, looking at it `label[for]` Fields.
  */
 export function Select<Option, OptGroup = never>(props: SelectProps<Option, OptGroup>) {
   const field = useField();
@@ -84,9 +84,9 @@ export function Select<Option, OptGroup = never>(props: SelectProps<Option, OptG
     <KobalteSelect
       data-slot="select"
       disabled={local.disabled ?? field?.disabled()}
-      // Kobalte красит триггер по `validationState`: булев `invalid` кита
-      // переводим в его словарь. "valid" по умолчанию — чтобы data-атрибут
-      // состояния всегда был на месте, а не появлялся только при ошибке.
+      // Kobalte paints the trigger `validationState`: Bull `invalid` library
+      // We’re going to translate it into his dictionary. "valid" default - to data-attribute
+      // The condition was always there, not just in error.
       validationState={local.invalid ?? field?.invalid() ? "invalid" : "valid"}
       class={cn("w-full", local.class)}
       {...rest}
@@ -103,9 +103,9 @@ export type SelectTriggerProps = PolymorphicProps<
   };
 
 /**
- * Размеры триггера — та же шкала, что у `Input`: 28 / 36 / 44px. Держим её
- * здесь, а не в `lib/surfaces.ts`: поверхность контрола общая с `date-picker`,
- * а высота триггера — только его.
+ * Trigger dimensions are the same scale as the y `Input`: 28 / 36 / 44px
+ * here, not in `lib/surfaces.ts`: counter-oil surface common with `date-picker`,
+ * And the Trigger height is just his.
  */
 export const selectTriggerVariants = cva(
   "flex items-center justify-between gap-2 text-left",
@@ -122,9 +122,9 @@ export const selectTriggerVariants = cva(
 );
 
 /**
- * Триггер списка — кнопка с ролью `button` и `aria-haspopup="listbox"`.
- * Рамка — общая `controlSurface`, фокус подсвечивает границу, кольцо кита
- * приходит из базового слоя темы.
+ * Trigger List - A Role button `button` and `aria-haspopup="listbox"`.
+ * Framework — Common `controlSurface`, the trick lights the border, the library ring
+ * comes from the core of the subject.
  */
 export function SelectTrigger(props: SelectTriggerProps) {
   const field = useField();
@@ -144,9 +144,9 @@ export function SelectTrigger(props: SelectTriggerProps) {
       id={local.id ?? field?.controlId}
       disabled={local.disabled ?? field?.disabled()}
       aria-invalid={local["aria-invalid"] ?? (field?.invalid() || undefined)}
-      // Kobalte сам ставит сюда id значения, а `aria-labelledby` перебивает
-      // нативный `label[for]`. Без id метки поля триггер остаётся без
-      // доступного имени: скринридер читает только выбранное значение.
+      // Kobalte puts id in here, and `aria-labelledby` Interrupted
+      // oral `label[for]`Without the id tag, the trigger is left without
+      // Available name: Screenwriter reads only the selected value.
       aria-labelledby={mergeLabelledBy(local["aria-labelledby"], field)}
       aria-describedby={mergeDescribedBy(local["aria-describedby"], field)}
       class={cn(
@@ -168,17 +168,17 @@ export type SelectValueProps<Option = unknown> = PolymorphicProps<
 };
 
 /**
- * Выбранное значение. Без детей Kobalte ничего не покажет — он не знает, как
- * печатать объект опции, поэтому текст задаётся рендер-пропом:
+ * The value chosen. Without the children, Kobalte will show nothing. He doesn’t know how
+ * Print the subject of the option, so the text is asked by the text-prop:
  *
  * ```tsx
  * <SelectValue<Country>>{(state) => state.selectedOption().name}</SelectValue>
  * ```
  *
- * Плейсхолдер приходит из пропса `placeholder` корня. Признак «значение не
- * выбрано» ставим сами (`data-placeholder`, словарь состояний кита): Kobalte
- * вешает на этот же узел свой `data-placeholder-shown`, но по контракту кита
- * имена состояний пишутся руками — так же, как в `native-select`.
+ * Playsholder comes from piss `placeholder` The sign “no meaning of the
+ * “Pick“ (pick(`data-placeholder`, library’s state dictionary): Kobalte
+ * hangs on the same knot `data-placeholder-shown`, but under the library contract
+ * The names of the state are written with their hands, just like in `native-select`.
  */
 export function SelectValue<Option = unknown>(props: SelectValueProps<Option>) {
   const context = useSelectContext();
@@ -205,7 +205,7 @@ export type SelectIconProps = PolymorphicProps<"span", KobalteSelectIconProps<"s
   class?: string;
 };
 
-/** Шеврон справа. Kobalte по умолчанию рисует текстовый «▼» — заменяем иконкой. */
+/** Chevron on the right. Kobalte defaults on the text “x“, replacing the icon. */
 export function SelectIcon(props: SelectIconProps) {
   const [local, rest] = splitProps(props, ["class", "children"]);
 
@@ -228,9 +228,9 @@ export type SelectContentProps = ComponentProps<"div"> &
   };
 
 /**
- * Выпадающий список вместе с порталом: `Select.Portal` внутри, поэтому
- * потребитель о портале не думает. Слой уходит в `document.body` — иначе его
- * срежет `overflow` родителя.
+ * The list that falls along with the portal: `Select.Portal` Inside, so
+ * The consumer doesn’t think about the portal `document.body` - or his
+ * Cuts it `overflow` I’m just saying, you’re a parent.
  */
 export function SelectContent(props: SelectContentProps) {
   const [local, rest] = splitProps(props, ["class", "children"]);
@@ -248,26 +248,26 @@ export function SelectContent(props: SelectContentProps) {
   );
 }
 
-// `children` у списка занят виртуализацией Kobalte, а пункты приходят из
-// `itemComponent` корня — потребителю этот слот не нужен, поэтому убираем.
+// `children` The list is busy virtualizing Kobalte, and the items come from
+// `itemComponent` The root is the consumer does not need this slot, so clean it up.
 export type SelectListboxProps = Omit<ComponentProps<"ul">, "children"> & {
-  /** Ссылка на прокручиваемый элемент — если список скроллится не сам. */
+  /** The reference to a spinable element is if the list doesn’t hide itself. */
   scrollRef?: Accessor<HTMLElement | undefined>;
-  /** Прокрутка к пункту при виртуализации. */
+  /** Roll to the point with virtualization. */
   scrollToItem?: (key: string) => void;
   class?: string;
 };
 
 /**
- * Список пунктов: `<ul role="listbox">`. Пункты приходят из `itemComponent`
- * корня, поэтому детей у него нет.
+ * List of items: `<ul role="listbox">`Paragraphs come from `itemComponent`
+ * The root, so he doesn’t have any children.
  *
- * Кольцо фокуса здесь гасим сознательно. Kobalte при открытии переносит
- * настоящий фокус на сам список, и общее правило темы (`:focus-visible`)
- * рисовало вокруг поповера второй кадр 2px цветом `--ring` — в светлой теме
- * чёрный, в тёмной белый. Признак фокуса для клавиатуры остаётся: активный
- * пункт подсвечен через `data-highlighted` (см. `listItemSurface`), ровно как
- * в меню кита.
+ * The trick ring here is consciously gasim
+ * a real focus on the list itself and a general rule of the topic (in the case of the(`:focus-visible`)
+ * Painted around the front of the second shot of 2px in color `--ring` - on a bright topic
+ * Black, dark white
+ * Point illuminated via `data-highlighted` (see para. `listItemSurface`), just like
+ * It’s a library menu.
  */
 export function SelectListbox(props: SelectListboxProps) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -286,9 +286,9 @@ export type SelectSectionProps = PolymorphicProps<"li", KobalteSelectSectionProp
 };
 
 /**
- * Группа пунктов. Kobalte рендерит её как отдельный `<li role="presentation">`,
- * а сами пункты группы идут следом плоским списком — вложенности в DOM нет.
- * Нужен заголовок — берите `SelectGroup` или вложите `SelectGroupLabel`.
+ * Group of points. Kobalte rendezvouss it as a separate item `<li role="presentation">`,
+ * The group’s own points follow the flat list — there is no DOM input.
+ * You need a headline. Take it `SelectGroup` or put it in `SelectGroupLabel`.
  */
 export function SelectSection(props: SelectSectionProps) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -304,7 +304,7 @@ export function SelectSection(props: SelectSectionProps) {
 
 export type SelectGroupProps = SelectSectionProps & { class?: string };
 
-/** Группа пунктов вместе с заголовком — короткая форма `SelectSection`. */
+/** Group of items with title - short form `SelectSection`. */
 export function SelectGroup(props: SelectGroupProps) {
   const [local, rest] = splitProps(props, ["class", "children"]);
 
@@ -317,7 +317,7 @@ export function SelectGroup(props: SelectGroupProps) {
 
 export type SelectGroupLabelProps = ComponentProps<"div"> & { class?: string };
 
-/** Заголовок группы: приглушённый текст, не пункт списка. */
+/** Group title: muffled text, not a list item. */
 export function SelectGroupLabel(props: SelectGroupLabelProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -335,8 +335,8 @@ export type SelectItemProps = PolymorphicProps<"li", KobalteSelectItemProps<"li"
 };
 
 /**
- * Пункт списка. `item` — узел коллекции Kobalte: его отдаёт `itemComponent`
- * корня, руками такой объект не собирается.
+ * List item. `item` - Kobalte collection node: it’s given `itemComponent`
+ * The root, the hands of such an object are not going to be.
  */
 export function SelectItem(props: SelectItemProps) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -354,9 +354,9 @@ export type SelectItemLabelProps = PolymorphicProps<
 };
 
 /**
- * Метка пункта. Kobalte связывает её с опцией через `aria-labelledby`, поэтому
- * доступное имя пункта берётся отсюда, а не из текста всего пункта.
- * `flex-1` раздвигает пункт так, что индикатор выбора уезжает вправо.
+ * The mark of the item. Kobalte links it to the option via `aria-labelledby`, so
+ * The name of the paragraph is taken from here, not from the entire paragraph.
+ * `flex-1` The point is then moved so that the selection indicator goes to the right.
  */
 export function SelectItemLabel(props: SelectItemLabelProps) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -377,7 +377,7 @@ export type SelectItemDescriptionProps = PolymorphicProps<
   class?: string;
 };
 
-/** Уточнение под меткой пункта: попадает в `aria-describedby` опции. */
+/** Clarification under the paragraph: `aria-describedby` Options. */
 export function SelectItemDescription(props: SelectItemDescriptionProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -398,8 +398,8 @@ export type SelectItemIndicatorProps = PolymorphicProps<
 };
 
 /**
- * Галочка выбранного пункта. Показывается только у выбранных — этим Kobalte
- * закрывает требование «выбор виден не только цветом».
+ * The selected item box. Only the selected ones show -- this Kobalte
+ * it closes the requirement “choice is not only visible in colour“.
  */
 export function SelectItemIndicator(props: SelectItemIndicatorProps) {
   const [local, rest] = splitProps(props, ["class", "children"]);
@@ -419,7 +419,7 @@ export function SelectItemIndicator(props: SelectItemIndicatorProps) {
 
 export type SelectLabelProps = ComponentProps<"span"> & { class?: string };
 
-/** Метка списка для случая без `<Field>`: по клику переводит фокус на триггер. */
+/** List label for case without `<Field>`:: by click translates focus into trigger. */
 export function SelectLabel(props: SelectLabelProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -434,7 +434,7 @@ export function SelectLabel(props: SelectLabelProps) {
 
 export type SelectDescriptionProps = ComponentProps<"div"> & { class?: string };
 
-/** Подсказка списка: Kobalte сам добавляет её id в `aria-describedby` триггера. */
+/** The clue to the list is: Kobalte adds her id to the list `aria-describedby` Trigger. */
 export function SelectDescription(props: SelectDescriptionProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -449,7 +449,7 @@ export function SelectDescription(props: SelectDescriptionProps) {
 
 export type SelectErrorMessageProps = ComponentProps<"div"> & { class?: string };
 
-/** Текст ошибки: Kobalte включает его в `aria-describedby`, роль — `alert`. */
+/** Error text: Kobalte includes it in `aria-describedby`, role-- `alert`. */
 export function SelectErrorMessage(props: SelectErrorMessageProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -464,7 +464,7 @@ export function SelectErrorMessage(props: SelectErrorMessageProps) {
 
 export type SelectSeparatorProps = ComponentProps<"hr"> & { class?: string };
 
-/** Горизонтальный разделитель между секциями или пунктами выпадающего списка. */
+/** Horizontal divider between sections or points of the fall list. */
 export function SelectSeparator(props: SelectSeparatorProps) {
   const [local, rest] = splitProps(props, ["class"]);
 

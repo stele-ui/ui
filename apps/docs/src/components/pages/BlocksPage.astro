@@ -1,0 +1,119 @@
+---
+import { Blocks, BookOpen, CalendarDays, ChartNoAxesCombined, Cloud, Mail, PanelLeft, UserRound } from "lucide-solid";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { blocks, blockHref, blockIds, type BlockId } from "../../lib/content/blocks";
+import { translate, type Locale } from "../../lib/i18n";
+import { localizedHref } from "../../lib/nav";
+import { AuthBlock } from "../blocks/auth";
+import { DocumentationBlock } from "../blocks/documentation";
+import { FinanceBlock } from "../blocks/finance";
+import { MailBlock } from "../blocks/mail";
+import { SaasBlock } from "../blocks/saas";
+import { SidebarsBlock } from "../blocks/sidebars";
+import { TasksBlock } from "../blocks/tasks";
+
+interface Props {
+  id: BlockId;
+  layout: string;
+  locale: Locale;
+}
+
+const { id, layout, locale } = Astro.props;
+const block = blocks[id];
+const title = translate(locale, "guide.blocks.label");
+const selectedLayout = block.layouts.find((option) => option.id === layout) ?? block.layouts[0];
+const isDefaultLayout = selectedLayout === block.layouts[0];
+const pageTitle = id === "finance" && isDefaultLayout
+  ? title
+  : [block.title[locale], ...(isDefaultLayout ? [] : [selectedLayout.label[locale]]), title].join(" · ");
+const isRussian = locale === "ru";
+const icons = {
+  finance: ChartNoAxesCombined,
+  saas: Cloud,
+  auth: UserRound,
+  sidebars: PanelLeft,
+  documentation: BookOpen,
+  mail: Mail,
+  tasks: CalendarDays,
+};
+---
+
+<BaseLayout title={pageTitle} description={block.description[locale]} locale={locale}>
+  <main id="main" class="container-page min-w-0 flex-1 py-8 sm:py-12">
+    <div class="mb-6">
+      <h1 class="flex items-center gap-3 text-3xl font-bold tracking-tight sm:text-4xl">
+        <Blocks class="size-6 shrink-0" aria-hidden="true" />
+        {title}
+      </h1>
+      <p class="mt-2 text-base text-muted-foreground">
+        {isRussian ? "Посмотрите, как компоненты Stele UI работают вместе в готовых примерах экранов." : "Interactive screen layouts built with Stele UI components."}
+      </p>
+    </div>
+
+    <nav aria-label={title} class="mb-5 flex flex-wrap gap-1 border-b border-border pb-3">
+      {blockIds.map((key) => {
+        const Icon = icons[key];
+        return (
+          <a
+            href={blockHref(key, locale)}
+            aria-current={key === id ? "location" : undefined}
+            class:list={[
+              "inline-flex min-h-control-md items-center gap-2 rounded-md px-2.5 text-sm transition-colors duration-fast",
+              key === id ? "bg-primary font-semibold text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground",
+            ]}
+          >
+            <Icon class="size-4 shrink-0" aria-hidden="true" />
+            {blocks[key].title[locale]}
+          </a>
+        );
+      })}
+    </nav>
+
+    <section id="block-preview" class="scroll-mt-20" aria-labelledby="block-title">
+      <h2 id="block-title" class="text-xl font-bold tracking-tight">{block.title[locale]}</h2>
+      <p class="mt-1 mb-4 text-sm text-muted-foreground">{block.description[locale]}</p>
+
+      <nav aria-label={isRussian ? "Варианты примера" : "Example layouts"} class="mb-3 flex flex-wrap items-center gap-1">
+        <span class="me-2 text-sm text-muted-foreground">{isRussian ? "Вариант" : "Layout"}</span>
+        {block.layouts.map((option) => (
+          <a
+            href={`${blockHref(id, locale, option.id)}#block-preview`}
+            aria-current={option.id === selectedLayout.id ? "page" : undefined}
+            class:list={[
+              "inline-flex min-h-control-md items-center rounded-md border px-3 text-sm transition-colors duration-fast",
+              option.id === selectedLayout.id
+                ? "border-border bg-card font-semibold text-foreground"
+                : "border-transparent text-muted-foreground hover:bg-accent hover:text-foreground",
+            ]}
+          >{option.label[locale]}</a>
+        ))}
+      </nav>
+
+      <div class="isolate min-w-0 rounded-lg border border-border bg-card">
+        {id === "finance" && <FinanceBlock client:load locale={locale} layout={selectedLayout.id} />}
+        {id === "saas" && <SaasBlock client:load locale={locale} layout={selectedLayout.id} />}
+        {id === "auth" && <AuthBlock client:load locale={locale} layout={selectedLayout.id} />}
+        {id === "sidebars" && (
+          <SidebarsBlock client:only="solid" locale={locale} layout={selectedLayout.id}>
+            <p slot="fallback" class="grid min-h-80 place-items-center text-sm text-muted-foreground">
+              {isRussian ? "Загрузка примера…" : "Loading example…"}
+            </p>
+          </SidebarsBlock>
+        )}
+        {id === "documentation" && <DocumentationBlock client:load locale={locale} layout={selectedLayout.id} />}
+        {id === "mail" && <MailBlock client:load locale={locale} layout={selectedLayout.id} />}
+        {id === "tasks" && <TasksBlock client:load locale={locale} layout={selectedLayout.id} />}
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center gap-2 text-sm">
+        <span class="me-1 text-muted-foreground">{isRussian ? "Компоненты в примере" : "Components used"}</span>
+        {Object.entries(block.components).map(([slug, label]) => (
+          <a
+            href={localizedHref(`/components/${slug}`, locale)}
+            class="inline-flex min-h-control-sm items-center rounded-xs border border-border bg-card px-2 font-mono hover:bg-accent"
+          >{label}</a>
+        ))}
+      </div>
+    </section>
+  </main>
+</BaseLayout>

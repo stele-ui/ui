@@ -3,24 +3,24 @@ import { describe, expect, it } from "vitest";
 import { DescriptionItem, DescriptionList } from "./description-list";
 
 describe("DescriptionList", () => {
-  it("рендерит пары «термин → значение»", () => {
+  it("renders “termin × value“ pairs", () => {
     const { container } = render(() => (
       <DescriptionList>
-        <DescriptionItem term="Стек">SolidJS 1.9</DescriptionItem>
-        <DescriptionItem term="Стили">Tailwind CSS v4</DescriptionItem>
+        <DescriptionItem term="Stack">SolidJS 1.9</DescriptionItem>
+        <DescriptionItem term="Steeles">Tailwind CSS v4</DescriptionItem>
       </DescriptionList>
     ));
 
     expect(container.querySelector("[data-slot=description-list]")?.tagName).toBe("DL");
-    expect(screen.getByText("Стек").tagName).toBe("DT");
+    expect(screen.getByText("Stack").tagName).toBe("DT");
     expect(screen.getByText("SolidJS 1.9").tagName).toBe("DD");
     expect(container.querySelectorAll("[data-slot=description-item]")).toHaveLength(2);
   });
 
-  it("разворачивает пары в одну колонку на мобильных", () => {
+  it("Turns pairs into one column on a mobile", () => {
     const { container } = render(() => (
       <DescriptionList>
-        <DescriptionItem term="Лицензия">MIT</DescriptionItem>
+        <DescriptionItem term="Licensing">MIT</DescriptionItem>
       </DescriptionList>
     ));
 
@@ -31,20 +31,20 @@ describe("DescriptionList", () => {
     expect(row?.className).toContain("border-border");
   });
 
-  it("показывает прочерк, когда значения нет", () => {
+  it("Shows the symbol when value is not available", () => {
     render(() => (
       <DescriptionList>
-        <DescriptionItem term="Обновлено" />
+        <DescriptionItem term="Updated" />
       </DescriptionList>
     ));
 
     expect(screen.getByText("—")).toBeInTheDocument();
   });
 
-  it("принимает класс снаружи и произвольные атрибуты на списке и строке", () => {
+  it("takes class from the outside and arbitrary attributes on the list and line", () => {
     const { container } = render(() => (
-      <DescriptionList class="custom" aria-label="Характеристики">
-        <DescriptionItem term="Версия" data-testid="row-version" class="item-custom">
+      <DescriptionList class="custom" aria-label="Characteristics">
+        <DescriptionItem term="Version" data-testid="row-version" class="item-custom">
           0.1.0
         </DescriptionItem>
       </DescriptionList>
@@ -52,7 +52,7 @@ describe("DescriptionList", () => {
 
     const list = container.querySelector("[data-slot=description-list]");
     expect(list?.className).toContain("custom");
-    expect(list).toHaveAttribute("aria-label", "Характеристики");
+    expect(list).toHaveAttribute("aria-label", "Characteristics");
 
     const item = screen.getByTestId("row-version");
     expect(item).toHaveAttribute("data-slot", "description-item");

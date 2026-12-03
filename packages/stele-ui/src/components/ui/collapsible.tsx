@@ -3,20 +3,20 @@ import { Collapsible as KobalteCollapsible } from "@kobalte/core/collapsible";
 import { cn } from "../../lib/cn";
 
 /**
- * Раскрывающийся блок. Поведение и ARIA — Kobalte: триггер получает
- * `aria-expanded` и `aria-controls` (последний — только у открытого блока),
- * содержимое — обычный элемент с `id`, на который ссылается триггер.
+ * The opening block
+ * `aria-expanded` and `aria-controls` (last one is open block only),
+ * contents - a normal element with `id`, The trigger that’s referring to.
  *
- * `role="region"` на содержимом Kobalte не ставит — в отличие от
- * `AccordionContent`. Это заметная разница между двумя компонентами:
- * у аккордеона секция объявляется ориентиром, у одиночного блока —
- * нет, и имя ему даёт только триггер.
+ * `role="region"` on the content of Kobalte does not, unlike
+ * `AccordionContent`This is a marked difference between the two components:
+ * The accordion section is declared a reference, the single block is a reference unit
+ * No, and only a trigger gives him a name.
  *
  * @example
  * ```tsx
  * <Collapsible>
- *   <CollapsibleTrigger>Подробности</CollapsibleTrigger>
- *   <CollapsibleContent>Текст, который был скрыт.</CollapsibleContent>
+ *   <CollapsibleTrigger>Details</CollapsibleTrigger>
+ *   <CollapsibleContent>A text that was hidden.</CollapsibleContent>
  * </Collapsible>
  * ```
  */
@@ -35,7 +35,7 @@ export function Collapsible(props: CollapsibleProps) {
   );
 }
 
-/** Кнопка-переключатель. Настоящий `<button>` — работает с клавиатуры и в формах. */
+/** The switch button `<button>` - works with keyboards and uniforms. */
 export function CollapsibleTrigger(props: CollapsibleTriggerProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -54,9 +54,9 @@ export function CollapsibleTrigger(props: CollapsibleTriggerProps) {
 }
 
 /**
- * Содержимое. Высота анимируется переходом от `0` к вычисленной Kobalte
- * высоте (`--kb-collapsible-content-height`); при `prefers-reduced-motion`
- * базовый слой гасит переход, и блок просто появляется.
+ * Content: Height is captured by transition from `0` to the calculated Kobalte
+ * height (`--kb-collapsible-content-height`); c) in the case of a vehicle with a vehicle or a vehicle or a vehicle or a vehicle or a vehicle or a vehicle or a vehicle or a vehicle or unit or unit of equipment; `prefers-reduced-motion`
+ * The base layer is shutting down the transition, and the block just shows up.
  */
 export function CollapsibleContent(props: CollapsibleContentProps) {
   const [local, rest] = splitProps(props, ["class"]);

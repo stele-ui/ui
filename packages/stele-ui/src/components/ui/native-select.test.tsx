@@ -4,48 +4,48 @@ import { NativeSelect, NativeSelectOption, NativeSelectOptGroup } from "./native
 import { Field, FieldDescription, FieldLabel } from "./field";
 
 describe("NativeSelect", () => {
-  it("рендерит нативный список с доступным именем и опциями", () => {
+  it("Re-navigating the list with available names and options", () => {
     render(() => (
       <>
-        <label for="city">Город</label>
+        <label for="city">City</label>
         <NativeSelect id="city" value="msk">
-          <NativeSelectOption value="msk">Москва</NativeSelectOption>
-          <NativeSelectOption value="spb">Санкт-Петербург</NativeSelectOption>
+          <NativeSelectOption value="msk">Moscow</NativeSelectOption>
+          <NativeSelectOption value="spb">St. Petersburg</NativeSelectOption>
         </NativeSelect>
       </>
     ));
 
-    const select = screen.getByRole("combobox", { name: "Город" });
+    const select = screen.getByRole("combobox", { name: "City" });
     expect(select).toHaveAttribute("data-slot", "native-select-control");
     expect(screen.getAllByRole("option")).toHaveLength(2);
     expect(select.className).toContain("appearance-none");
   });
 
-  it("сообщает о смене значения", () => {
+  it("Report change of value", () => {
     const onChange = vi.fn();
     render(() => (
-      <NativeSelect aria-label="Город" onChange={onChange}>
-        <NativeSelectOption value="msk">Москва</NativeSelectOption>
-        <NativeSelectOption value="spb">Санкт-Петербург</NativeSelectOption>
+      <NativeSelect aria-label="City" onChange={onChange}>
+        <NativeSelectOption value="msk">Moscow</NativeSelectOption>
+        <NativeSelectOption value="spb">St. Petersburg</NativeSelectOption>
       </NativeSelect>
     ));
 
-    fireEvent.change(screen.getByRole("combobox", { name: "Город" }), {
+    fireEvent.change(screen.getByRole("combobox", { name: "City" }), {
       target: { value: "spb" },
     });
 
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 
-  it("помечает пустое значение как плейсхолдер в неконтролируемом режиме", () => {
+  it("Marks the empty value as a playsholdr in uncontrolled mode", () => {
     render(() => (
-      <NativeSelect aria-label="Статус">
-        <NativeSelectOption value="">Выберите статус</NativeSelectOption>
-        <NativeSelectOption value="done">Готово</NativeSelectOption>
+      <NativeSelect aria-label="Status">
+        <NativeSelectOption value="">Select status</NativeSelectOption>
+        <NativeSelectOption value="done">Done</NativeSelectOption>
       </NativeSelect>
     ));
 
-    const select = screen.getByRole("combobox", { name: "Статус" });
+    const select = screen.getByRole("combobox", { name: "Status" });
     expect(select).toHaveAttribute("data-placeholder");
     expect(select.className).toContain("data-placeholder:text-muted-foreground");
 
@@ -53,69 +53,69 @@ describe("NativeSelect", () => {
     expect(select).not.toHaveAttribute("data-placeholder");
   });
 
-  it("поддерживает optgroup и переопределение классов", () => {
+  it("Supports the optic and re-definition of classes", () => {
     render(() => (
-      <NativeSelect aria-label="Тариф" class="custom-class" data-testid="tariff">
-        <NativeSelectOptGroup label="Месяц">
-          <NativeSelectOption value="m1">Старт</NativeSelectOption>
+      <NativeSelect aria-label="Tariff" class="custom-class" data-testid="tariff">
+        <NativeSelectOptGroup label="Month">
+          <NativeSelectOption value="m1">Start</NativeSelectOption>
         </NativeSelectOptGroup>
       </NativeSelect>
     ));
 
     const select = screen.getByTestId("tariff");
     expect(select.className).toContain("custom-class");
-    expect(screen.getByRole("group", { name: "Месяц" })).toHaveAttribute(
+    expect(screen.getByRole("group", { name: "Month" })).toHaveAttribute(
       "data-slot",
       "native-select-optgroup",
     );
   });
 
-  it("недоступен в состоянии disabled", () => {
+  it("not available in disabled state", () => {
     render(() => (
-      <NativeSelect aria-label="Город" disabled>
-        <NativeSelectOption value="msk">Москва</NativeSelectOption>
+      <NativeSelect aria-label="City" disabled>
+        <NativeSelectOption value="msk">Moscow</NativeSelectOption>
       </NativeSelect>
     ));
 
-    expect(screen.getByRole("combobox", { name: "Город" })).toBeDisabled();
+    expect(screen.getByRole("combobox", { name: "City" })).toBeDisabled();
   });
 
-  it("внутри Field получает id, описание и признак ошибки", () => {
+  it("In Field receives id, description and error", () => {
     render(() => (
       <Field invalid>
-        <FieldLabel>Город</FieldLabel>
+        <FieldLabel>City</FieldLabel>
         <NativeSelect>
-          <NativeSelectOption value="msk">Москва</NativeSelectOption>
+          <NativeSelectOption value="msk">Moscow</NativeSelectOption>
         </NativeSelect>
-        <FieldDescription>Влияет на срок доставки</FieldDescription>
+        <FieldDescription>Impact on delivery time</FieldDescription>
       </Field>
     ));
 
-    const select = screen.getByRole("combobox", { name: "Город" });
+    const select = screen.getByRole("combobox", { name: "City" });
     expect(select).toHaveAttribute("aria-invalid", "true");
     expect(select.getAttribute("aria-describedby")).toBe(
-      screen.getByText("Влияет на срок доставки").id,
+      screen.getByText("Impact on delivery time").id,
     );
   });
 
-  it("принимает размер поля из общей шкалы кита", () => {
+  it("Accepts the size of the field from the total library scale", () => {
     render(() => (
-      <NativeSelect aria-label="Город" size="sm">
-        <NativeSelectOption value="msk">Москва</NativeSelectOption>
+      <NativeSelect aria-label="City" size="sm">
+        <NativeSelectOption value="msk">Moscow</NativeSelectOption>
       </NativeSelect>
     ));
 
-    const select = screen.getByRole("combobox", { name: "Город" });
-    // 28px — та же ступень, что у `Input size="sm"`; правый паддинг шире
-    // левого на ширину шеврона, иначе текст заезжает под иконку.
+    const select = screen.getByRole("combobox", { name: "City" });
+    // 28px is the same step as y `Input size="sm"`; right-wing padding is wider
+    // Left over the chevron, otherwise the text goes under the icon.
     expect(select.className).toContain("h-control-sm");
     expect(select.className).toContain("pr-7");
   });
 
-  it("держит иконку по центру и не перехватывает клик", () => {
+  it("Keeps the icon in the center and doesn’t intercept the click", () => {
     const { container } = render(() => (
-      <NativeSelect aria-label="Город">
-        <NativeSelectOption value="msk">Москва</NativeSelectOption>
+      <NativeSelect aria-label="City">
+        <NativeSelectOption value="msk">Moscow</NativeSelectOption>
       </NativeSelect>
     ));
 

@@ -1,0 +1,116 @@
+---
+title: Menubar
+group: overlays
+description: Соберите строку меню вроде «Файл», «Правка» и «Вид». Между меню можно переходить стрелками, внутри доступны подменю и флажки.
+keywords: [строка меню, menubar, меню приложения, solidjs menubar, tailwind menubar, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Полоса меню приложения: несколько меню в одной строке. Внутри каждого действуют
+правила выпадающего меню, а между ними переключают стрелки влево-вправо — как в
+настольных программах.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import {
+  Menubar,
+  MenubarContent,
+  MenubarItem,
+  MenubarMenu,
+  MenubarTrigger,
+} from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="menubar" />
+
+```tsx
+<Menubar>
+  <MenubarMenu>
+    <MenubarTrigger>Файл</MenubarTrigger>
+    <MenubarContent>
+      <MenubarItem>
+        Новый компонент
+        <MenubarShortcut>⌘N</MenubarShortcut>
+      </MenubarItem>
+    </MenubarContent>
+  </MenubarMenu>
+  <MenubarMenu>
+    <MenubarTrigger>Правка</MenubarTrigger>
+    <MenubarContent>
+      <MenubarItem>Отменить</MenubarItem>
+    </MenubarContent>
+  </MenubarMenu>
+</Menubar>
+```
+
+## Варианты
+
+| Вариант | Часть | Когда использовать |
+| --- | --- | --- |
+| Размер полосы | `Menubar size="sm"`, `"md"`, `"lg"` | Высота 28, 36 или 44 px |
+| Обычный пункт | `MenubarItem` | Команда меню |
+| Опасный пункт | `MenubarItem variant="destructive"` | Удаление и другие необратимые действия |
+| С отступом | `inset` на `MenubarItem`, `MenubarLabel`, `MenubarSubTrigger` | Строка без галочки: текст встаёт на одну вертикаль с соседними (`pl-8`) |
+| Флажок | `MenubarCheckboxItem` + `MenubarItemIndicator` | Независимые режимы: сетка, линейка |
+| Радио-группа | `MenubarRadioGroup` + `MenubarRadioItem` | Взаимоисключающий выбор: масштаб, тема |
+| Подменю | `MenubarSub` + `MenubarSubTrigger` + `MenubarSubContent` | Вложенный уровень: панели, экспорт |
+| Группа с меткой | `MenubarGroup` + `MenubarLabel` | Разделы внутри одного меню |
+| Разделитель и шорткат | `MenubarSeparator` / `MenubarShortcut` | Граница между группами и подсказка горячей клавиши |
+
+Меню принимает иконку и подпись внутри `MenubarTrigger`. Помечайте
+декоративную иконку атрибутом `aria-hidden="true"`. Ширину каждой панели можно
+задать отдельно через `class` на `MenubarContent`.
+
+## API
+
+| Часть | `data-slot` | Назначение |
+| --- | --- | --- |
+| `Menubar` | `menubar` | Полоса меню: `value`, `defaultValue`, `onValueChange`, `autoFocusMenu`, `focusOnAlt`, `loop` |
+| `MenubarMenu` | — | Одно меню полосы: `value`, `onOpenChange`, `placement`, `gutter` |
+| `MenubarTrigger` | `menubar-trigger` | Пункт полосы: «Файл», «Правка», «Вид» (`disabled`) |
+| `MenubarPortal` | — | Портал в `document.body` |
+| `MenubarContent` | `menubar-content` | Панель меню вместе с порталом |
+| `MenubarGroup` | `menubar-group` | Смысловая группа пунктов |
+| `MenubarLabel` | `menubar-label` | Заголовок группы (`inset`) |
+| `MenubarItem` | `menubar-item` | Пункт меню: `variant`, `inset`, `onSelect`, `disabled`, `closeOnSelect` |
+| `MenubarCheckboxItem` | `menubar-checkbox-item` | Пункт-флажок: `checked`, `onChange`, `disabled`, `closeOnSelect` |
+| `MenubarItemIndicator` | `menubar-item-indicator` | Галочка выбранного пункта |
+| `MenubarRadioGroup` | `menubar-radio-group` | Группа радиопунктов: `value`, `onChange`, `disabled` |
+| `MenubarRadioItem` | `menubar-radio-item` | Радиопункт: `value`, `disabled`, `closeOnSelect` |
+| `MenubarSeparator` | `menubar-separator` | Разделитель, роль `separator` |
+| `MenubarShortcut` | `menubar-shortcut` | Подсказка клавиши |
+| `MenubarSub` | — | Контейнер подменю |
+| `MenubarSubTrigger` | `menubar-sub-trigger` | Пункт, раскрывающий подменю (`inset`, `disabled`) |
+| `MenubarSubContent` | `menubar-sub-content` | Панель подменю в отдельном портале |
+
+| Часть / проп | Тип | По умолчанию |
+| --- | --- | --- |
+| `Menubar.size` | `"sm" \| "md" \| "lg"` | `"md"` |
+| `Menubar.autoFocusMenu` | `boolean` | `false` |
+| `Menubar.focusOnAlt` | `boolean` | `false` |
+| `Menubar.loop` | `boolean` | `true` |
+| `MenubarItem.variant` | `"default" \| "destructive"` | `"default"` |
+| `MenubarItem.inset` | `boolean` | `false` |
+| `MenubarLabel.inset` | `boolean` | `false` |
+| `MenubarSubTrigger.inset` | `boolean` | `false` |
+
+## Доступность
+
+* Корень — `role="menubar"`, пункты полосы и меню — `menuitem`, флажки и радио —
+  `menuitemcheckbox` / `menuitemradio` с `aria-checked`, недоступные пункты
+  получают `aria-disabled`.
+* Клавиатура: `↑` / `↓` и `Home` / `End` внутри меню, `→` / `←` переключают меню
+  полосы (открытое меню переносится на соседний пункт), буква — typeahead,
+  `→` на пункте подменю раскрывает вложенный уровень, `Escape` закрывает.
+* Открыть меню можно кликом и наведением; фокус возвращается на пункт полосы.
+* Метка группы обязана находиться внутри `MenubarGroup`: примитив связывает
+  группу с меткой через `aria-labelledby`.
+* Панели — слой `z-(--z-popover)`: внутри диалога меню не проваливается под
+  подложку, длинный список прокручивается внутри панели. Появление анимируется
+  только прозрачностью.

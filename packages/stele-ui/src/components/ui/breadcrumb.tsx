@@ -5,29 +5,29 @@ import { cn } from "../../lib/cn";
 
 export type BreadcrumbProps = ComponentProps<"nav">;
 export type BreadcrumbListProps = ComponentProps<"ol"> & {
-  /** Перенос пунктов либо прокрутка цепочки в одну строку. */
+  /** Move points or roll the chain into one line. */
   variant?: "wrap" | "scroll";
 };
 export type BreadcrumbItemProps = ComponentProps<"li">;
 
 /**
- * Хлебные крошки — `<nav>` + `<ol>`. Семантику навигации даёт Kobalte
- * (`Breadcrumbs.Root`), разметку списка и ссылок держим свою: пункты должны
- * быть настоящими `<li>` и `<a>`, а последний — `aria-current="page"`.
+ * Bread crumbs - `<nav>` + `<ol>`The semantics of navigation give Kobalte
+ * (`Breadcrumbs.Root`), the list and references are kept: the paragraphs should be
+ * to be real `<li>` and `<a>`, And the last one is `aria-current="page"`.
  *
  * @example
  * ```tsx
  * <Breadcrumb>
  *   <BreadcrumbList>
- *     <BreadcrumbItem><BreadcrumbLink href="/">Главная</BreadcrumbLink></BreadcrumbItem>
+ *     <BreadcrumbItem><BreadcrumbLink href="/">Home</BreadcrumbLink></BreadcrumbItem>
  *     <BreadcrumbSeparator />
- *     <BreadcrumbItem><BreadcrumbPage>Компоненты</BreadcrumbPage></BreadcrumbItem>
+ *     <BreadcrumbItem><BreadcrumbPage>Components</BreadcrumbPage></BreadcrumbItem>
  *   </BreadcrumbList>
  * </Breadcrumb>
  * ```
  */
 export function Breadcrumb(props: BreadcrumbProps) {
-  const merged = mergeProps({ "aria-label": "Хлебные крошки" }, props);
+  const merged = mergeProps({ "aria-label": "Breadcrumbs" }, props);
   const [local, rest] = splitProps(merged, ["class"]);
 
   return (
@@ -40,16 +40,16 @@ export function Breadcrumb(props: BreadcrumbProps) {
 }
 
 /**
- * Список крошек: строка с переносом, без маркеров и отступов списка.
+ * The list of crumbs: a line with a carry-over, no markers, no retreats.
  *
- * `list-none` и `p-0` стоят здесь не для красоты: крошки попадают в текстовые
- * контейнеры (`.prose`, статьи), где `<ol>` получает маркеры и
- * `padding-inline-start` из типографики родителя.
+ * `list-none` and `p-0` They’re not here for beauty. They’re in textual
+ * containers (`.prose`, Articles), where `<ol>` gets markers and
+ * `padding-inline-start` from the printing of the parent.
  *
- * Перенос держится на трёх правилах: список переносится сам (`flex-wrap`),
- * пункт может сжаться (`min-w-0 max-w-full`), а текст пункта рвётся по буквам
- * (`wrap-anywhere`) — иначе одно длинное слово вроде адреса страницы
- * вытолкнуло бы всю цепочку за контейнер.
+ * The transfer is held on three rules: the list is moved by itself (the list is moved by itself(`flex-wrap`),
+ * the point may be compressed (`min-w-0 max-w-full`), and the paragraph is in letters
+ * (`wrap-anywhere`) — Otherwise one long word like a page address
+ * I’d push the whole chain over the container.
  */
 export function BreadcrumbList(props: BreadcrumbListProps) {
   const [local, rest] = splitProps(props, ["class", "variant"]);
@@ -71,7 +71,7 @@ export function BreadcrumbList(props: BreadcrumbListProps) {
   );
 }
 
-/** Пункт крошек. */
+/** Baby’s point. */
 export function BreadcrumbItem(props: BreadcrumbItemProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -84,13 +84,13 @@ export function BreadcrumbItem(props: BreadcrumbItemProps) {
 }
 
 export type BreadcrumbLinkProps = ComponentProps<"a"> & {
-  /** Пункт соответствует текущей странице — добавит `aria-current="page"`. */
+  /** The paragraph corresponds to the current page - add `aria-current="page"`. */
   current?: boolean;
 };
 
 /**
- * Ссылка крошек. Последний пункт обычно не ссылка, а `BreadcrumbPage`:
- * ссылка на саму себя в навигации не нужна.
+ * Reference to babies: The last paragraph is usually not a reference, but a reference `BreadcrumbPage`:
+ * You don’t need a reference to yourself in navigation.
  */
 export function BreadcrumbLink(props: BreadcrumbLinkProps) {
   const [local, rest] = splitProps(props, ["class", "current"]);
@@ -112,7 +112,7 @@ export function BreadcrumbLink(props: BreadcrumbLinkProps) {
 
 export type BreadcrumbPageProps = ComponentProps<"span">;
 
-/** Текущая страница: не ссылка, а текст с `aria-current="page"`. */
+/** Current page: not reference, but text c `aria-current="page"`. */
 export function BreadcrumbPage(props: BreadcrumbPageProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -129,7 +129,7 @@ export function BreadcrumbPage(props: BreadcrumbPageProps) {
 
 export type BreadcrumbSeparatorProps = ComponentProps<"li">;
 
-/** Разделитель между пунктами: декоративная иконка, скрытая от скринридеров. */
+/** The division between the points: decorative icon hidden from the screenriders. */
 export function BreadcrumbSeparator(props: BreadcrumbSeparatorProps) {
   const [local, rest] = splitProps(props, ["class", "children"]);
   return (
@@ -146,15 +146,15 @@ export function BreadcrumbSeparator(props: BreadcrumbSeparatorProps) {
 }
 
 export type BreadcrumbEllipsisProps = ComponentProps<"span"> & {
-  /** Скрытая подпись для скринридера. */
+  /** Hidden signature for the screenrider. */
   label?: string;
 };
 
 /**
- * Усечение длинной цепочки: «…» вместо середины пути. Это знак пропуска,
- * а не действие, — поэтому он не фокусируется и не объявляется ссылкой,
- * но у скринридера всё же есть текст «Пропущенные пункты»: путь не выглядит
- * оборванным. Подпись меняется пропом `label` — для другой локали.
+ * The accumulation of the long chain: “...“ instead of the middle of the road,
+ * Not an action, so it’s not focused or declared reference,
+ * But the screenr does have the text “Leaved paragraphs“: the path does not look like
+ * The signature is changed by the missing sign `label` - for another loco.
  */
 export function BreadcrumbEllipsis(props: BreadcrumbEllipsisProps) {
   const [local, rest] = splitProps(props, ["class", "label"]);
@@ -168,7 +168,7 @@ export function BreadcrumbEllipsis(props: BreadcrumbEllipsisProps) {
       {...rest}
     >
       <MoreHorizontal class="size-4" aria-hidden="true" />
-      <span class="sr-only">{local.label ?? "Пропущенные пункты"}</span>
+      <span class="sr-only">{local.label ?? "Missed items"}</span>
     </span>
   );
 }

@@ -1,0 +1,97 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { translate, type Locale } from "../lib/i18n";
+import { guideNav, localizedHref } from "../lib/nav";
+
+interface View {
+  locale: Locale;
+  t: (key: Parameters<typeof translate>[1], params?: Record<string, string | number>) => string;
+  shortcuts: { href: string; label: string }[];
+  title: string;
+  description: string;
+}
+
+const build = (locale: Locale): View => {
+  const t = (key: Parameters<typeof translate>[1], params?: Record<string, string | number>) =>
+    translate(locale, key, params);
+
+  return {
+    locale,
+    t,
+    shortcuts: guideNav(locale).map(({ href, label }) => ({ href, label })),
+    title: t("notFound.title"),
+    description: t("notFound.description"),
+  };
+};
+
+const primary = build("canonical");
+const views = [primary];
+---
+
+<BaseLayout
+  title={primary.title}
+  description={primary.description}
+  noindex
+  locale="canonical"
+>
+  <main id="main" class="container-page flex-1 py-10">
+    <div class="flex max-w-2xl flex-col gap-4">
+      {/* Heading one per document: file 404 serves both languages and two languages `h1`
+          (let and hidden second) - extra for both search and transition
+          The text is the script below. */}
+      <h1 class="text-3xl font-bold tracking-tight" data-i18n="notFound.title">
+        {primary.t("notFound.title")}
+      </h1>
+
+      {
+        views.map((view) => (
+          <div
+            class="flex max-w-2xl flex-col gap-4"
+            data-locale-block={view.locale}
+          >
+            <span class="label-mono">{view.t("notFound.code")}</span>
+            <p class="text-sm text-muted-foreground">{view.t("notFound.text")}</p>
+
+          <div class="mt-2 flex flex-wrap gap-2">
+            <a
+              href={localizedHref("/docs/components", view.locale)}
+              class="inline-flex h-control-md items-center rounded-md border border-primary bg-primary px-4 text-sm font-bold text-primary-foreground transition-opacity duration-fast hover:opacity-85"
+            >
+              {view.t("notFound.catalog")}
+            </a>
+            <a
+              href={localizedHref("/", view.locale)}
+              class="inline-flex h-control-md items-center rounded-md border border-border bg-card px-4 text-sm font-bold transition-colors duration-fast hover:border-border-hover hover:bg-tag"
+            >
+              {view.t("notFound.home")}
+            </a>
+          </div>
+
+          <p class="mt-2 text-sm text-muted-foreground">
+            {view.t("notFound.searchBefore")}
+            <kbd class="mono mx-1 rounded-xs border border-border px-1.5">⌘K</kbd>
+            {view.t("notFound.searchAfter")}
+          </p>
+
+          <nav aria-label={view.t("notFound.shortcutsLabel")} class="mt-4 border-t border-border pt-4">
+            <h2 class="label-mono pb-2">{view.t("notFound.shortcutsTitle")}</h2>
+            <ul class="flex flex-wrap gap-2">
+              {view.shortcuts.map((item) => (
+                <li>
+                  <a
+                    href={item.href}
+                    class="inline-flex h-control-sm items-center rounded-md border border-border bg-card px-3 text-sm text-muted-foreground transition-colors duration-fast hover:border-border-hover hover:text-foreground"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          </div>
+        ))
+      }
+    </div>
+  </main>
+
+</BaseLayout>

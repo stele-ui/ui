@@ -1,0 +1,122 @@
+---
+import { translate, type Locale } from "../lib/i18n";
+
+/* ────────────────────────────────────────────────────────────────────────────
+   THE LAUNCH OF THE LIST
+
+   Headings come from MDX(`entry.render()` → `headings`), therefore the list
+   Always matches the contents and does not require manual support
+   formed using the same algorithm as in Astro, from `slug` Headings.
+   The title of the block is in the language of the page.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+  locale: Locale;
+  /** At what level do you want to show h2 default on page one. */
+  minDepth?: number;
+  maxDepth?: number;
+  title?: string;
+  class?: string;
+}
+
+const {
+  headings,
+  locale,
+  minDepth = 2,
+  maxDepth = 3,
+  title = translate(locale, "toc.title"),
+  class: className,
+} = Astro.props;
+
+const visible = headings.filter(
+  (heading) => heading.depth >= minDepth && heading.depth <= maxDepth,
+);
+---
+
+{
+  visible.length > 0 && (
+    <nav aria-label={title} class:list={["flex flex-col gap-2", className]}>
+      <h2 class="label-mono">{title}</h2>
+      <ul class="flex flex-col gap-0.5 border-l border-border">
+        {visible.map((heading) => (
+          <li>
+            <a
+              href={`#${heading.slug}`}
+              data-toc-link={heading.slug}
+              class:list={[
+                "-ml-px block rounded-r-xs border-l border-transparent py-1 text-sm text-muted-foreground",
+                "transition-colors duration-fast hover:border-border-hover hover:text-foreground",
+                "aria-[current=location]:border-ring aria-[current=location]:bg-accent aria-[current=location]:text-foreground",
+                heading.depth >= 3 ? "pl-5" : "pl-3",
+              ]}
+            >
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<script>
+  const main = document.querySelector("main#main");
+  if (main) {
+    // Mobile and desktop content have common headings and active location.
+    const linksByHeading = new Map<HTMLElement, HTMLAnchorElement[]>();
+    for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]")) {
+      const heading = document.getElementById(link.dataset.tocLink ?? "");
+      if (!heading || !main.contains(heading)) continue;
+      const links = linksByHeading.get(heading) ?? [];
+      links.push(link);
+      linksByHeading.set(heading, links);
+    }
+
+    const headings = [...linksByHeading.keys()];
+    const [firstHeading] = headings;
+    if (firstHeading) {
+      // The threshold matches the anchor retreat from the sticky hat.
+      const offset = (parseFloat(getComputedStyle(firstHeading).scrollMarginTop) || 0) + 1;
+      let active: HTMLElement | undefined;
+      let frame = 0;
+
+      const update = () => {
+        frame = 0;
+        const atBottom = window.scrollY > 0 &&
+          window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+        let current = firstHeading;
+        for (const heading of headings) {
+          if (!atBottom && heading.getBoundingClientRect().top > offset) break;
+          current = heading;
+        }
+
+        if (active === current) return;
+        for (const link of active ? linksByHeading.get(active) ?? [] : []) {
+          link.removeAttribute("aria-current");
+        }
+        for (const link of linksByHeading.get(current) ?? []) {
+          link.setAttribute("aria-current", "location");
+        }
+        active = current;
+      };
+
+      const scheduleUpdate = () => {
+        if (!frame) frame = requestAnimationFrame(update);
+      };
+
+      window.addEventListener("scroll", scheduleUpdate, { passive: true });
+      window.addEventListener("resize", scheduleUpdate);
+      window.addEventListener("hashchange", scheduleUpdate);
+      window.addEventListener("pageshow", scheduleUpdate);
+      new ResizeObserver(scheduleUpdate).observe(main);
+      scheduleUpdate();
+    }
+  }
+</script>

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { Tag } from "./tag";
 
 describe("Tag", () => {
-  it("рендерит тег портом .tag-pill", () => {
+  it("renders theg port .tag-pill", () => {
     render(() => <Tag>SolidJS</Tag>);
 
     const tag = screen.getByText("SolidJS");
@@ -14,7 +14,7 @@ describe("Tag", () => {
     expect(tag.className).toContain("font-semibold");
   });
 
-  it("в варианте ghost оставляет только границу", () => {
+  it("in ghost leaves only the boundary", () => {
     render(() => <Tag variant="ghost">Tailwind</Tag>);
 
     const tag = screen.getByText("Tailwind");
@@ -22,15 +22,15 @@ describe("Tag", () => {
     expect(tag.className).not.toContain("bg-tag");
   });
 
-  it("принимает класс снаружи и произвольные атрибуты", () => {
+  it("takes class from the outside and arbitrary attributes", () => {
     render(() => (
-      <Tag class="custom" data-testid="tag" title="Метка">
+      <Tag class="custom" data-testid="tag" title="Mark">
         SSR
       </Tag>
     ));
 
     const tag = screen.getByTestId("tag");
     expect(tag.className).toContain("custom");
-    expect(tag).toHaveAttribute("title", "Метка");
+    expect(tag).toHaveAttribute("title", "Mark");
   });
 });

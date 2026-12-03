@@ -1,0 +1,156 @@
+---
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { THEME_BOOTSTRAP } from "../lib/theme";
+import { THEME_COLOR_LIGHT } from "../lib/theme-tokens";
+import { LANGUAGE_STORAGE_KEY, languageForLocale, stripLocale, translate, type Locale } from "../lib/i18n";
+import { localizedHref, pathWithoutBase } from "../lib/nav";
+import {
+  SITE_NAME,
+  assetPath,
+  assetUrl,
+  absoluteUrl,
+  clampDescription,
+  pageTitle,
+  siteDescription,
+  siteOgLocale,
+} from "../lib/site";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Path to OG card relative `base`; default is common. */
+  image?: string;
+  type?: "website" | "article";
+  noindex?: boolean;
+  /** JSON-LD: object or array of objects. */
+  schema?: Record<string, unknown> | Record<string, unknown>[];
+  /** Page language; default is from address. */
+  locale?: Locale;
+}
+
+const {
+  title,
+  image = "/og.png",
+  type = "website",
+  noindex = false,
+  schema,
+} = Astro.props;
+
+const base = import.meta.env.BASE_URL;
+const current = pathWithoutBase(Astro.url.pathname, base);
+const { locale: detected, path: bare } = stripLocale(current);
+const locale = Astro.props.locale ?? detected;
+const language = languageForLocale(locale);
+const englishPath = localizedHref(bare, "canonical", base);
+const russianPath = localizedHref(bare, "ru", base);
+const pageUrl = (path: string) => absoluteUrl(path.replace(/\/+$/, "") + "/", Astro.site);
+const englishUrl = pageUrl(englishPath);
+const russianUrl = pageUrl(russianPath);
+const canonical = language === "ru" ? russianUrl : englishUrl;
+const usePreferredHome = current === "/" && locale === "canonical" && !noindex;
+const description = Astro.props.description ?? siteDescription(locale);
+
+const fullTitle = pageTitle(title, locale);
+const metaDescription = clampDescription(description);
+const ogImage = assetUrl(image, Astro.site);
+const schemaJson = schema ? JSON.stringify(schema).replace(/</g, "\\u003c") : null;
+
+---
+
+<!doctype html>
+<html lang={language} data-doc-route={locale} class="h-full">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={metaDescription} />
+    {!noindex && <link rel="canonical" href={canonical} />}
+    {!noindex && (
+      <>
+        <link rel="alternate" hreflang="en" href={englishUrl} />
+        <link rel="alternate" hreflang="ru" href={russianUrl} />
+        <link rel="alternate" hreflang="x-default" href={englishUrl} />
+      </>
+    )}
+    <meta name="generator" content={Astro.generator} />
+
+    {/* One tag: value = calculated `--background` (see ThEME_BOOTSTRAC and
+        `syncThemeColor`) The media-ray pair of hex-literals was not good enough
+        She followed the system theme, not the choice of interface. */}
+    <meta name="theme-color" content={THEME_COLOR_LIGHT} />
+    <meta name="color-scheme" content="light dark" />
+
+    <link rel="icon" type="image/svg+xml" href={assetPath("favicon.svg")} />
+    <link rel="sitemap" type="application/xml" href={assetPath("sitemap-index.xml")} />
+
+    <!-- Preload the interface fonts to avoid layout shifts. -->
+    <link
+      rel="preload"
+      href={assetPath("fonts/Inter-Regular.woff2")}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href={assetPath("fonts/Inter-Bold.woff2")}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content={siteOgLocale(locale)} />
+    {!noindex && <meta property="og:locale:alternate" content={siteOgLocale(language === "ru" ? "canonical" : "ru")} />}
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${SITE_NAME} — ${metaDescription}`} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={metaDescription} />
+    <meta name="twitter:image" content={ogImage} />
+
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    {usePreferredHome && (
+      <script define:vars={{ key: LANGUAGE_STORAGE_KEY, russianPath }}>
+        try {
+          if (localStorage.getItem(key) === "ru") {
+            location.replace(russianPath + location.search + location.hash);
+          }
+        } catch {
+          // Locale links still work when browser storage is unavailable.
+        }
+      </script>
+    )}
+    <script is:inline set:html={THEME_BOOTSTRAP} />
+
+    {schemaJson && <script type="application/ld+json" set:html={schemaJson} />}
+
+    <slot name="head" />
+  </head>
+
+  <body class="flex min-h-full flex-col bg-background text-foreground">
+    <a
+      href="#main"
+      data-i18n="site.skipToContent"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-(--z-toast) focus:rounded-md focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:text-background"
+    >
+      {translate(locale, "site.skipToContent")}
+    </a>
+
+    <Header locale={locale} pagePath={noindex ? "/" : bare} />
+
+    <slot />
+
+    <Footer locale={locale} />
+  </body>
+</html>

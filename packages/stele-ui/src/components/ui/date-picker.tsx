@@ -29,9 +29,9 @@ export const datePickerVariants = cva(
 );
 
 export type DatePickerLabels = CalendarLabels & {
-  /** Кнопка «сегодня» в подвале поповера. */
+  /** The “today“ button is in the basement. */
   today?: string;
-  /** Кнопка сброса значения. */
+  /** The drop button. */
   clear?: string;
 };
 
@@ -48,25 +48,25 @@ export type DatePickerProps = Omit<
     minValue?: CalendarValue;
     maxValue?: CalendarValue;
     isDateUnavailable?: (date: DateValue) => boolean;
-    /** Текст, когда дата не выбрана. */
+    /** Text when no date is selected. */
     placeholder?: string;
-    /** Показывать ли подвал с кнопками «Сегодня» и «Очистить». */
+    /** Whether to show the basement with the “Today“ and “Purify“ buttons. */
     clearable?: boolean;
-    /** Признак ошибки поля: выставляет `aria-invalid` и окрашивает рамку триггера. */
+    /** Field error: `aria-invalid` And paints the trigger frame. */
     invalid?: boolean;
-    /** Классы поповера с календарём. */
+    /** The real-time class. */
     contentClass?: string;
     labels?: DatePickerLabels;
     class?: string;
   };
 
 /**
- * Выбор даты: кнопка-триггер в общей поверхности контролов плюс поповер с
- * календарём.
+ * Date selection: Trigger button in the total surface of the counter-ol plus over with
+ * We’ll do it.
  *
- * Поповер собран на примитиве Kobalte напрямую (а не на компоненте `Popover`
- * группы оверлеев), чтобы группа форм не зависела от чужого файла: контракт
- * запрещает править чужие компоненты, а дублировать их API — тем более.
+ * The truth is collected directly on the Kobalte Primitive (not on the component) `Popover`
+ * The Panel recommends no compensation for loss of profits
+ * It prohibits the control of other people’s components, and it also prohibits the duplication of their API.
  */
 export function DatePicker(props: DatePickerProps) {
   const field = useField();
@@ -92,7 +92,7 @@ export function DatePicker(props: DatePickerProps) {
     "aria-describedby",
   ]);
 
-  const locale = () => local.locale ?? "ru-RU";
+  const locale = () => local.locale ?? "en-US";
   const timeZone = getLocalTimeZone();
   const [open, setOpen] = createSignal(false);
   const [internal, setInternal] = createSignal<DateValue | null>(
@@ -106,7 +106,7 @@ export function DatePicker(props: DatePickerProps) {
   );
 
   const displayValue = () =>
-    selected() ? formatter().format(selected()!.toDate(timeZone)) : (local.placeholder ?? "Выберите дату");
+    selected() ? formatter().format(selected()!.toDate(timeZone)) : (local.placeholder ?? "Select a date");
 
   const commit = (value: DateValue | null) => {
     if (local.value === undefined) setInternal(value);
@@ -145,8 +145,8 @@ export function DatePicker(props: DatePickerProps) {
         {...rest}
       >
         <CalendarDays class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        {/* `min-w-0` обязателен: без него flex-элемент не сжимается ниже текста
-            и длинная дата вылезает за кнопку вместо обрезки. */}
+        {/* `min-w-0` Mandatory: without it the flex element shall not compress below the text
+            and a long date comes out of the button instead of the trimming. */}
         <span data-slot="date-picker-value" class="min-w-0 truncate">
           {displayValue()}
         </span>
@@ -188,7 +188,7 @@ export function DatePicker(props: DatePickerProps) {
                   setOpen(false);
                 }}
               >
-                {local.labels?.today ?? "Сегодня"}
+                {local.labels?.today ?? "Today"}
               </button>
               <button
                 type="button"
@@ -199,7 +199,7 @@ export function DatePicker(props: DatePickerProps) {
                   setOpen(false);
                 }}
               >
-                {local.labels?.clear ?? "Очистить"}
+                {local.labels?.clear ?? "Clear"}
               </button>
             </div>
           </Show>

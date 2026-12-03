@@ -1,0 +1,164 @@
+---
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import { THEMING, type Swatch } from "../../lib/content/theming";
+import { fillTemplate, type Locale } from "../../lib/i18n";
+import { GUIDE_PATHS, localizedHref } from "../../lib/nav";
+import Prose from "../Prose.astro";
+
+/* ────────────────────────────────────────────────────────────────────────────
+   TOKENS
+
+   One mark in two languages, data in `lib/content/theming.ts`Bands
+   are drawn directly by the value of the current(`var(--token)`), not by classes:
+   The page shows the values as they are and does not depend on whether or not the class is in
+   So the kid has an inline wall from the current -- that’s why it’s a..
+   The only way to show the real meaning.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = THEMING[locale];
+
+const links: Record<string, string> = Object.fromEntries(
+  Object.entries(GUIDE_PATHS).map(([id, path]) => [id, localizedHref(path, locale)]),
+);
+const fill = (value: string) => fillTemplate(value, links);
+
+const headings = Object.entries(t.headings).map(([id, text]) => ({ depth: 2, slug: id, text }));
+
+/** The color is the variable itself. */
+const swatch = (row: Swatch, kind: "fill" | "border") =>
+  kind === "border"
+    ? { style: `border-color: var(${row.token})`, class: "h-8 w-12 shrink-0 rounded-xs border-2" }
+    : { style: `background: var(${row.token})`, class: "size-8 shrink-0 rounded-xs border border-border" };
+---
+
+<DocsLayout headings={headings} locale={locale}>
+  <Prose locale={locale}>
+    <h1>{t.title}</h1>
+    <p class="text-base text-muted-foreground" set:html={fill(t.intro)} />
+
+    <h2 id="tokens">{t.headings.tokens}</h2>
+    {t.tokens.map((paragraph) => <p set:html={fill(paragraph)} />)}
+
+    <h2 id="surfaces">{t.headings.surfaces}</h2>
+    <p set:html={fill(t.surfaces.lead)} />
+    <ul class="not-prose grid gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-2">
+      {
+        t.surfaces.rows.map((row) => (
+          <li class="flex items-center gap-3 bg-card p-3">
+            <span class={swatch(row, "fill").class} style={swatch(row, "fill").style} aria-hidden="true" />
+            <span class="flex min-w-0 flex-col">
+              <code class="mono text-sm">{row.label}</code>
+              <span class="text-sm text-muted-foreground">{row.note}</span>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <h2 id="text">{t.headings.text}</h2>
+    <p set:html={fill(t.text.lead)} />
+    <ul class="not-prose grid gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-2">
+      {
+        t.text.rows.map((row) => (
+          <li class="flex items-center gap-3 bg-card p-3">
+            <span class={swatch(row, "fill").class} style={swatch(row, "fill").style} aria-hidden="true" />
+            <span class="flex min-w-0 flex-col">
+              <code class="mono text-sm">{row.label}</code>
+              <span class="text-sm text-muted-foreground">{row.note}</span>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <h2 id="borders">{t.headings.borders}</h2>
+    <p set:html={fill(t.borders.lead)} />
+    <ul class="not-prose grid gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-2">
+      {
+        t.borders.rows.map((row) => (
+          <li class="flex items-center gap-3 bg-card p-3">
+            <span
+              class={swatch(row, "border").class}
+              style={swatch(row, "border").style}
+              aria-hidden="true"
+            />
+            <span class="flex min-w-0 flex-col">
+              <code class="mono text-sm">{row.label}</code>
+              <span class="text-sm text-muted-foreground">{row.note}</span>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <h2 id="sizes">{t.headings.sizes}</h2>
+    <p set:html={fill(t.sizes.lead)} />
+    <table>
+      <thead>
+        <tr>{t.sizes.columns.map((column) => <th>{column}</th>)}</tr>
+      </thead>
+      <tbody>
+        {
+          t.sizes.sizes.map((row) => (
+            <tr>
+              <td set:html={fill(row[0] ?? "")} />
+              <td class="mono">{row[1]}</td>
+              <td>{row[2]}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    <table>
+      <thead>
+        <tr>{t.sizes.columns.map((column) => <th>{column}</th>)}</tr>
+      </thead>
+      <tbody>
+        {
+          t.sizes.radii.map((row) => (
+            <tr>
+              <td set:html={fill(row[0] ?? "")} />
+              <td class="mono">{row[1]}</td>
+              <td>{row[2]}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+
+    <h2 id="typography">{t.headings.typography}</h2>
+    <p set:html={fill(t.typography.lead)} />
+    <table>
+      <thead>
+        <tr>{t.typography.columns.map((column) => <th>{column}</th>)}</tr>
+      </thead>
+      <tbody>
+        {
+          t.typography.rows.map((row) => (
+            <tr>
+              <td set:html={fill(row[0] ?? "")} />
+              <td class="mono">{row[1]}</td>
+              <td>{row[2]}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    <p set:html={fill(t.typography.fonts)} />
+
+    <h2 id="dark">{t.headings.dark}</h2>
+    <p set:html={fill(t.dark.lead)} />
+    <pre><code class="mono">{fill(t.dark.snippet)}</code></pre>
+    <p set:html={fill(t.dark.note)} />
+
+    <h2 id="override">{t.headings.override}</h2>
+    <p set:html={fill(t.override.lead)} />
+    <pre><code class="mono">{fill(t.override.snippet)}</code></pre>
+    <p set:html={fill(t.override.note)} />
+  </Prose>
+</DocsLayout>

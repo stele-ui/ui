@@ -13,9 +13,9 @@ import { cn } from "../../lib/cn";
 import { mergeDescribedBy, useField } from "./field";
 
 /**
- * Раскладка группы. Kobalte сообщает ориентацию в `aria-orientation`, поэтому
- * горизонтальная группа обязана выглядеть строкой — иначе разметка врёт
- * скринридеру.
+ * The group’s layout `aria-orientation`, so
+ * The horizontal group has to look like a line, otherwise the markings lie
+ * The screenr.
  */
 export const radioGroupVariants = cva("flex flex-col gap-2", {
   variants: {
@@ -28,44 +28,44 @@ export const radioGroupVariants = cva("flex flex-col gap-2", {
 });
 
 /**
- * Зеркало выбранного значения группы.
+ * The mirror of the group selected.
  *
- * Пункту нужно знать своё состояние (`data-state` — единый словарь кита,
- * CONTRACT §4.3), а Kobalte отдаёт его только внутри себя: `onChange` корня
- * плюс контролируемый проп. Свой контекст держит это значение рядом с
- * разметкой и не заставляет потребителя прокидывать `value` в каждый пункт.
+ * The point needs to know its state(`data-state` - A single library dictionary,
+ * CONTRACT §4.3) and Kobalte only gives it to himself: `onChange` root
+ * plus controlled prop. His context holds this value near
+ * by marking and not forcing the consumer to roll `value` Every single point.
  */
 const RadioGroupValueContext = createContext<Accessor<string>>();
 
 /**
- * Состояние конкретного пункта — для `RadioGroupItemControl`, которому
- * Kobalte не отдаёт значение соседнего пункта.
+ * Status of the specific paragraph — for `RadioGroupItemControl`, which
+ * Kobalte does not give the value of the next point.
  */
 const RadioGroupItemStateContext = createContext<Accessor<"checked" | "unchecked">>();
 
 export type RadioGroupProps = ComponentProps<typeof KobalteRadioGroup> &
   VariantProps<typeof radioGroupVariants> & {
-    /** Ошибка группы: `validationState="invalid"` и `data-invalid` у пунктов. */
+    /** Group error: `validationState="invalid"` and `data-invalid` At points. */
     invalid?: boolean;
     class?: string;
   };
 
 /**
- * Группа радиокнопок: один выбор из списка.
+ * Radio button group: One choice from the list.
  *
- * Клавиатура и ARIA — Kobalte: `role="radiogroup"`, стрелки и Space, один
- * `tabindex` на группу. Внутри `<Field>` группа получает id, `aria-describedby`
- * и признак ошибки, а описания и текст ошибки попадают в `aria-describedby`
- * каждого пункта.
+ * Keyboard and ARIA - Kobalte: `role="radiogroup"`, arrows and Space, one
+ * `tabindex` Into the group `<Field>` The group gets id, `aria-describedby`
+ * and sign of error, and the descriptions and text of the error are in `aria-describedby`
+ * Every item.
  *
  * @example
  * ```tsx
- * <RadioGroup defaultValue="md" aria-label="Плотность">
+ * <RadioGroup defaultValue="md" aria-label="Density">
  *   <RadioGroupItem value="sm">
  *     <RadioGroupItemControl>
  *       <RadioGroupItemIndicator />
  *     </RadioGroupItemControl>
- *     <RadioGroupItemLabel>Плотно</RadioGroupItemLabel>
+ *     <RadioGroupItemLabel>Tight</RadioGroupItemLabel>
  *   </RadioGroupItem>
  * </RadioGroup>
  * ```
@@ -85,17 +85,17 @@ export function RadioGroup(props: RadioGroupProps) {
     "aria-describedby",
   ]);
 
-  // Зеркало значения: Kobalte сообщает о выборе только через `onChange`,
-  // а `data-state` пунктов живёт снаружи.
+  // Mirror of values: Kobalte only communicates the choice through `onChange`,
+  // a `data-state` The points live outside.
   const [value, setValue] = createSignal(local.defaultValue ?? local.value ?? "");
 
   createEffect(() => {
-    // Контролируемый проп сильнее зеркала: как только он появился или
-    // изменился, подтягиваемся к нему.
+    // Controlled is so much stronger than the mirror: once it appeared or
+    // Changed, drawn to him.
     if (local.value !== undefined) setValue(local.value);
   });
 
-  /** Ошибка приходит пропом, `aria-invalid` или из `<Field>` — ведём к одному признаку. */
+  /** The mistake comes in blank, `aria-invalid` or from `<Field>` - we’re on the same page. */
   const invalid = (): boolean => {
     if (local.invalid !== undefined) return local.invalid;
     if (local["aria-invalid"] === true || local["aria-invalid"] === "true") return true;
@@ -115,8 +115,8 @@ export function RadioGroup(props: RadioGroupProps) {
         validationState={invalid() ? "invalid" : "valid"}
         aria-describedby={mergeDescribedBy(local["aria-describedby"], field)}
         onChange={(next) => {
-          // В контролируемом режиме Kobalte сам значение не меняет — иначе
-          // `data-state` пунктов разъехался бы с реальным выбором.
+          // In controlled mode, Kobalte does not change the value itself; otherwise
+          // `data-state` I’d have to go with the real choice.
           setValue(local.value ?? next);
           local.onChange?.(next);
         }}
@@ -130,7 +130,7 @@ export type RadioGroupLabelProps = ComponentProps<typeof KobalteRadioGroup.Label
   class?: string;
 };
 
-/** Заголовок группы: связывается с `role="radiogroup"` через `aria-labelledby`. */
+/** Group Heading: Connects to `role="radiogroup"` through `aria-labelledby`. */
 export function RadioGroupLabel(props: RadioGroupLabelProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -147,7 +147,7 @@ export type RadioGroupDescriptionProps = ComponentProps<typeof KobalteRadioGroup
   class?: string;
 };
 
-/** Пояснение к группе: попадает в `aria-describedby` каждого пункта. */
+/** Description to group: Intakes `aria-describedby` Every item. */
 export function RadioGroupDescription(props: RadioGroupDescriptionProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -165,8 +165,8 @@ export type RadioGroupErrorMessageProps = ComponentProps<typeof KobalteRadioGrou
 };
 
 /**
- * Текст ошибки группы. Kobalte показывает его только при
- * `validationState="invalid"`, поэтому пустой абзац в разметке не висит.
+ * The text of the band error. Kobalte only shows it at the time of the error
+ * `validationState="invalid"`, so the blank paragraph is not hanging.
  */
 export function RadioGroupErrorMessage(props: RadioGroupErrorMessageProps) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -185,7 +185,7 @@ export type RadioGroupItemProps = ComponentProps<typeof KobalteRadioGroup.Item> 
   class?: string;
 };
 
-/** Пункт группы: строка «кружок + подпись». */
+/** Group paragraph: line “rounds + “Signed.“ */
 export function RadioGroupItem(props: RadioGroupItemProps) {
   const groupValue = useContext(RadioGroupValueContext);
   const [local, rest] = splitProps(props, ["class", "value"]);
@@ -211,8 +211,8 @@ export type RadioGroupItemControlProps = ComponentProps<typeof KobalteRadioGroup
 };
 
 /**
- * Видимый кружок пункта. Внутри — скрытый `<input type="radio">`: без него у
- * пункта не было бы ни роли, ни доступного имени, ни значения в форме.
+ * The visible circle of the point is hidden inside `<input type="radio">`: without it
+ * The paragraph would have no role, no name, no form value.
  */
 export function RadioGroupItemControl(props: RadioGroupItemControlProps) {
   const state = useContext(RadioGroupItemStateContext);
@@ -226,7 +226,7 @@ export function RadioGroupItemControl(props: RadioGroupItemControlProps) {
         "size-4 shrink-0 rounded-full border border-input bg-card",
         "grid place-content-center transition-colors duration-base ease-out",
         "hover:border-border-hover",
-        // Кольцо фокуса носит скрытый `<input>`, поэтому подсвечиваем кружок.
+        // The trick ring wears a hidden one `<input>`, so we light up the club.
         "has-focus-visible:border-ring",
         "data-checked:border-primary",
         "data-invalid:border-destructive",
@@ -247,15 +247,15 @@ export type RadioGroupItemIndicatorProps = ComponentProps<
   class?: string;
 };
 
-/** Точка внутри кружка. Kobalte рисует её только у выбранного пункта. */
+/** The dot inside the circle. Kobalte only draws it at the selected point. */
 export function RadioGroupItemIndicator(props: RadioGroupItemIndicatorProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return (
     <KobalteRadioGroup.ItemIndicator
       data-slot="radio-group-item-indicator"
-      // 8px, а не 6px: внутри 16px-кружка с рамкой точка должна читаться
-      // силуэтом, а не зависеть от контраста с фоном (эталон shadcn — size-2).
+      // 8px, not 6px: inside 16px circle with frame point should read
+      // It’s a silhouette, not a background contrast.
       class={cn("size-2 rounded-full bg-primary", local.class)}
       {...rest}
     />
@@ -266,7 +266,7 @@ export type RadioGroupItemLabelProps = ComponentProps<typeof KobalteRadioGroup.I
   class?: string;
 };
 
-/** Подпись пункта: клик по ней выбирает пункт. */
+/** The paragraph is signed: the click selects the paragraph. */
 export function RadioGroupItemLabel(props: RadioGroupItemLabelProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -285,7 +285,7 @@ export type RadioGroupItemDescriptionProps = ComponentProps<
   class?: string;
 };
 
-/** Пояснение к пункту: попадает в `aria-describedby` его `<input>`. */
+/** Description of paragraph: To be entered in `aria-describedby` of the child `<input>`. */
 export function RadioGroupItemDescription(props: RadioGroupItemDescriptionProps) {
   const [local, rest] = splitProps(props, ["class"]);
 

@@ -3,14 +3,14 @@ import { describe, expect, it } from "vitest";
 import { TypingIndicator } from "./typing-indicator";
 
 describe("TypingIndicator", () => {
-  it("объявляет статус набора с доступным именем", () => {
+  it("Declares the status of a recruitment with an accessible name", () => {
     render(() => <TypingIndicator />);
 
-    const status = screen.getByRole("status", { name: "Модель печатает" });
+    const status = screen.getByRole("status", { name: "Model Prints" });
     expect(status).toHaveAttribute("data-slot", "typing-indicator");
   });
 
-  it("гасит анимацию при reduced motion, оставляя статичную подпись", () => {
+  it("Disables the animation when re-educated action, leaving a static signature", () => {
     render(() => <TypingIndicator />);
 
     const dots = document.querySelector("[data-slot=typing-indicator-dots]");
@@ -20,17 +20,17 @@ describe("TypingIndicator", () => {
     expect(dot?.className).toContain("animate-bounce");
     expect(dot?.className).toContain("[animation-delay:-0.3s]");
 
-    const caption = screen.getByText("Модель печатает");
+    const caption = screen.getByText("Model Prints");
     expect(caption).toHaveAttribute("data-slot", "typing-indicator-label");
     expect(caption.className).toContain("motion-reduce:inline");
   });
 
-  it("локализуется через проп label", () => {
-    render(() => <TypingIndicator label="Печатает…" />);
-    expect(screen.getByRole("status", { name: "Печатает…" })).toBeInTheDocument();
+  it("is located via prop label", () => {
+    render(() => <TypingIndicator label="Printing..." />);
+    expect(screen.getByRole("status", { name: "Printing..." })).toBeInTheDocument();
   });
 
-  it("переопределяет класс и пробрасывает атрибуты", () => {
+  it("Re-identifies class and drops attributes", () => {
     render(() => <TypingIndicator class="custom-class" data-testid="typing" />);
     const indicator = screen.getByTestId("typing");
     expect(indicator.className).toContain("custom-class");

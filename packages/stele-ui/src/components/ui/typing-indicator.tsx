@@ -2,16 +2,16 @@ import { splitProps, type ComponentProps } from "solid-js";
 import { cn } from "../../lib/cn";
 
 export type TypingIndicatorProps = Omit<ComponentProps<"div">, "role"> & {
-  /** Подпись и доступное имя. Локализуется потребителем. */
+  /** Signature and available name, localized by the user. */
   label?: string;
 };
 
 /**
- * Индикатор набора: три точки, которые пульсируют, пока модель отвечает.
+ * Set indicator: Three points that pulsate while the model answers.
  *
- * При `prefers-reduced-motion: reduce` анимация гаснет, но подпись остаётся
- * видимой — пустая плашка без движения не сообщила бы ничего. Смысл несёт
- * `role="status"` с доступным именем, а не движение.
+ * Prix `prefers-reduced-motion: reduce` Animation is going out, but the signature remains
+ * The point is, an empty cap without movement wouldn’t tell you anything
+ * `role="status"` With an accessible name, not a movement.
  *
  * @example
  * ```tsx
@@ -20,7 +20,7 @@ export type TypingIndicatorProps = Omit<ComponentProps<"div">, "role"> & {
  */
 export function TypingIndicator(props: TypingIndicatorProps) {
   const [local, rest] = splitProps(props, ["class", "label"]);
-  const label = () => local.label ?? "Модель печатает";
+  const label = () => local.label ?? "Model Prints";
 
   return (
     <div

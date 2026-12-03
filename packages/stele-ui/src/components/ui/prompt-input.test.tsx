@@ -10,39 +10,39 @@ function typeInto(field: HTMLElement, text: string) {
 }
 
 describe("PromptInput", () => {
-  it("рендерит поле с подсказкой и доступной кнопкой отправки", () => {
+  it("renders field with a clue and an accessible dispatch button", () => {
     render(() => <PromptInput />);
 
-    const textbox = screen.getByRole("textbox", { name: "Спросите что-нибудь" });
+    const textbox = screen.getByRole("textbox", { name: "Ask me something" });
     expect(textbox).toHaveAttribute("data-slot", "prompt-input-textarea");
-    expect(screen.getByRole("button", { name: "Отправить" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
     expect(screen.getByText("Enter")).toBeInTheDocument();
     expect(screen.getByText("Shift + Enter")).toBeInTheDocument();
   });
 
-  it("позволяет задать отдельное доступное имя поля через inputLabel", () => {
-    render(() => <PromptInput inputLabel="Промпт для модели" placeholder="Введите вопрос" />);
-    expect(screen.getByRole("textbox", { name: "Промпт для модели" })).toBeInTheDocument();
+  it("allows a separate field name to be given via the inputLabel", () => {
+    render(() => <PromptInput inputLabel="Model Prompto" placeholder="Enter question" />);
+    expect(screen.getByRole("textbox", { name: "Model Prompto" })).toBeInTheDocument();
   });
 
-  it("отправляет промпт по Enter и очищает поле", async () => {
+  it("Sends the prompt on Enter and clears the field", async () => {
     const onSubmit = vi.fn();
     render(() => <PromptInput onSubmit={onSubmit} />);
 
     const field = screen.getByRole("textbox");
-    typeInto(field, "Собери отчёт");
+    typeInto(field, "Gather the report");
     field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
 
-    expect(onSubmit).toHaveBeenCalledWith("Собери отчёт");
+    expect(onSubmit).toHaveBeenCalledWith("Gather the report");
     expect(field).toHaveValue("");
   });
 
-  it("по Shift+Enter переносит строку, а не отправляет", () => {
+  it("On the Shift+Enter carries the string instead of sending", () => {
     const onSubmit = vi.fn();
     render(() => <PromptInput onSubmit={onSubmit} />);
 
     const field = screen.getByRole("textbox");
-    typeInto(field, "Первая строка");
+    typeInto(field, "First line");
     const event = new KeyboardEvent("keydown", {
       key: "Enter",
       shiftKey: true,
@@ -55,20 +55,20 @@ describe("PromptInput", () => {
     expect(event.defaultPrevented).toBe(false);
   });
 
-  it("во время генерации блокирует поле и показывает остановку", () => {
+  it("during generation lock field and show stop", () => {
     const onStop = vi.fn();
-    render(() => <PromptInput busy onStop={onStop} defaultValue="Пока идёт ответ" />);
+    render(() => <PromptInput busy onStop={onStop} defaultValue="As long as the answer goes on" />);
 
     const root = document.querySelector("[data-slot=prompt-input]");
     expect(root).toHaveAttribute("aria-busy", "true");
     expect(screen.getByRole("textbox")).toBeDisabled();
-    expect(screen.queryByRole("button", { name: "Отправить" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Send" })).not.toBeInTheDocument();
 
-    screen.getByRole("button", { name: "Остановить генерацию" }).click();
+    screen.getByRole("button", { name: "Stop Generator" }).click();
     expect(onStop).toHaveBeenCalledTimes(1);
   });
 
-  it("показывает счётчик при подходе к лимиту символов", () => {
+  it("Shows the meter when approaching the symbol limit", () => {
     render(() => <PromptInput maxLength={20} defaultValue="123456789012345" />);
 
     expect(screen.queryByText("15 / 20")).not.toBeInTheDocument();
@@ -77,16 +77,16 @@ describe("PromptInput", () => {
     expect(screen.getByRole("textbox")).toHaveAttribute("aria-describedby");
   });
 
-  it("работает управляемым: значение приходит снаружи", () => {
-    const [value, setValue] = createSignal("Привет");
+  it("operating in a controlled way: value coming from outside", () => {
+    const [value, setValue] = createSignal("Hey");
     render(() => <PromptInput value={value()} onValueChange={setValue} />);
 
-    expect(screen.getByRole("textbox")).toHaveValue("Привет");
-    typeInto(screen.getByRole("textbox"), "Привет, Stele");
-    expect(value()).toBe("Привет, Stele");
+    expect(screen.getByRole("textbox")).toHaveValue("Hey");
+    typeInto(screen.getByRole("textbox"), "Hey, Steele");
+    expect(value()).toBe("Hey, Steele");
   });
 
-  it("держит вложения в отдельном слоте", () => {
+  it("holds the deposits in a separate slot", () => {
     render(() => <PromptInput attachments={<span>brief.pdf</span>} hint={false} />);
 
     expect(screen.getByText("brief.pdf").parentElement).toHaveAttribute(
@@ -96,8 +96,8 @@ describe("PromptInput", () => {
     expect(document.querySelector("[data-slot=prompt-input-hint]")).not.toBeInTheDocument();
   });
 
-  it("переопределяет класс и пробрасывает атрибуты", () => {
-    render(() => <PromptInput class="custom-class" data-testid="prompt" aria-label="Промпт" />);
+  it("Re-identifies class and drops attributes", () => {
+    render(() => <PromptInput class="custom-class" data-testid="prompt" aria-label="Prompte" />);
     const root = screen.getByTestId("prompt");
     expect(root.className).toContain("custom-class");
     expect(root).toHaveAttribute("data-slot", "prompt-input");

@@ -1,0 +1,118 @@
+---
+title: Command
+group: overlays
+description: Command palette for Stele UI: a search field, fuzzy matching, groups with headings, an empty state and scrolling for long lists.
+keywords: [command palette, search, solidjs command, tailwind command, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A command palette: one search field and a filtered list of actions, components and
+destinations. Matching is fuzzy — the query is split into words and each one is
+looked up as a character subsequence in an item's title or keywords: "dlg" finds
+"Dialog".
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+  CommandShortcut,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="command" />
+
+```tsx
+<CommandDialog open={open()} onOpenChange={setOpen}>
+  <CommandInput placeholder="Find a component…" />
+  <CommandList>
+    <CommandEmpty>Nothing found</CommandEmpty>
+    <CommandGroup heading="Overlays">
+      <CommandItem keywords={["dialog", "modal"]} onSelect={openDialog}>
+        Dialog
+        <CommandShortcut>⌘D</CommandShortcut>
+      </CommandItem>
+    </CommandGroup>
+  </CommandList>
+</CommandDialog>
+```
+
+Open the example with the palette button. On this site, `⌘K` / `Ctrl+K`
+opens documentation search. Your app can assign its own shortcut through
+`open` and `onOpenChange`.
+
+## Variants
+
+| Variant | How to enable | When to use |
+| --- | --- | --- |
+| In a modal | `CommandDialog` | The main case: a palette above the page |
+| In place | `Command` without a dialog | An inline search in a sidebar or on a page |
+| With groups | `CommandGroup heading="…"` | List sections: Overlays, Menus, Actions |
+| With keywords | `keywords={["dialog", "modal"]}` | Synonyms and translated names for search |
+| Disabled item | `disabled` | The action is visible but not available yet |
+
+A group without matches hides as a whole, so no orphan headings are left behind.
+`CommandEmpty` renders the empty state.
+
+## API
+
+| Part | `data-slot` | Purpose |
+| --- | --- | --- |
+| `Command` | `command` | Root: query (`value`, `onValueChange`), item registry, keyboard handling |
+| `CommandDialog` | `dialog-content` | The palette in a modal: `Command` + `Dialog` (`title`, `description`, `showCloseButton`) |
+| `CommandInput` | `command-input-wrapper` / `command-input` | Wrapper with search icon (`wrapperClass`) and search field (`role="combobox"`) |
+| `CommandList` | `command-list` | `role="listbox"` list that scrolls inside the panel |
+| `CommandGroup` | `command-group` / `command-group-heading` | A group of items with a heading (`heading`, `forceMount`) |
+| `CommandItem` | `command-item` | `role="option"` item: `value`, `keywords`, `disabled`, `onSelect` |
+| `CommandEmpty` | `command-empty` | Empty state with `aria-live="polite"` |
+| `CommandSeparator` | `command-separator` | Separator between groups |
+| `CommandShortcut` | `command-shortcut` | Keyboard hint on the right; excluded from search |
+
+| Part / prop | Type | Default |
+| --- | --- | --- |
+| `Command.value` | `string` | — |
+| `Command.onValueChange` | `(value: string) => void` | — |
+| `CommandDialog.title` | `string` | `"Command palette"` |
+| `CommandDialog.description` | `string` | — |
+| `CommandDialog.showCloseButton` | `boolean` | `false` |
+| `CommandInput.placeholder` | `string` | `"Search…"` |
+| `CommandInput.wrapperClass` | `string` | — |
+| `CommandList["aria-label"]` | `string` | `"Command List"` |
+| `CommandEmpty.children` | `JSX.Element` | `"Nothing found"` |
+| `CommandGroup.heading` | `string` | — |
+| `CommandGroup.forceMount` | `boolean` | `false` |
+| `CommandItem.value` | `string` | item text without shortcut |
+| `CommandItem.keywords` | `string[]` | `[]` |
+| `CommandItem.disabled` | `boolean` | `false` |
+| `CommandItem.onSelect` | `(value: string) => void` | — |
+
+The list height is capped at `max-h-72`, so a long list scrolls inside the panel.
+The active item is scrolled into view automatically.
+
+## Accessibility
+
+* The list contract: `role="listbox"` on `CommandList`, `role="option"` and
+  `aria-selected` on items, and the active item announced through
+  `aria-activedescendant` on the search field.
+* An item is a `div` with the `option` role rather than a button: buttons inside a
+  `listbox` break the list semantics, and selection lives on the input. Clicks and
+  hover only complement the keyboard.
+* Keyboard: `↓` / `↑` move between items, `Home` / `End` jump to the edges,
+  `Enter` selects, `Escape` (in `CommandDialog`) closes. Disabled items are skipped
+  during navigation.
+* A group heading is tied to its group through `aria-labelledby`; a group without
+  matches leaves the accessibility tree via the `hidden` attribute, not just
+  visually.
+* Service labels such as `⌘D` are not searchable — otherwise an item would match
+  on the letters of its own shortcut.

@@ -6,29 +6,29 @@ import { InputGroup, InputGroupAddon, InputGroupText } from "./input-group";
 import { Field, FieldDescription, FieldLabel } from "./field";
 
 describe("InputGroup", () => {
-  it("рендерит поле с аддоном в общей рамке", () => {
+  it("renders field with addon in common frame", () => {
     render(() => (
-      <InputGroup aria-label="Поиск по каталогу">
+      <InputGroup aria-label="Catalogue Search">
         <InputGroupAddon>
           <Search />
         </InputGroupAddon>
-        <Input aria-label="Запрос" placeholder="Найти" />
+        <Input aria-label="Query" placeholder="Find" />
       </InputGroup>
     ));
 
-    const group = screen.getByRole("group", { name: "Поиск по каталогу" });
+    const group = screen.getByRole("group", { name: "Catalogue Search" });
     expect(group).toHaveAttribute("data-slot", "input-group");
     expect(group.querySelector("[data-slot=input-group-addon]")).toHaveAttribute(
       "data-align",
       "start",
     );
-    expect(screen.getByRole("textbox", { name: "Запрос" })).toHaveAttribute("data-slot", "input");
+    expect(screen.getByRole("textbox", { name: "Query" })).toHaveAttribute("data-slot", "input");
   });
 
-  it("снимает рамку с вложенного поля и оставляет её группе", () => {
+  it("removes the frame from the field and leaves it to the group", () => {
     render(() => (
-      <InputGroup aria-label="Сумма" data-testid="group">
-        <Input aria-label="Сумма" />
+      <InputGroup aria-label="Amount" data-testid="group">
+        <Input aria-label="Amount" />
         <InputGroupAddon align="end">
           <InputGroupText>₽</InputGroupText>
         </InputGroupAddon>
@@ -42,62 +42,62 @@ describe("InputGroup", () => {
     expect(screen.getByText("₽")).toHaveAttribute("data-slot", "input-group-text");
   });
 
-  it("принимает размер и переопределение класса", () => {
-    render(() => <InputGroup aria-label="Поле" data-testid="group" size="lg" class="custom-class" />);
+  it("Accepts class size and redefinition", () => {
+    render(() => <InputGroup aria-label="Field" data-testid="group" size="lg" class="custom-class" />);
 
     const group = screen.getByTestId("group");
     expect(group.className).toContain("h-control-lg");
     expect(group.className).toContain("custom-class");
   });
 
-  it("красит общую рамку, когда ошибка помечена на самой группе", () => {
-    render(() => <InputGroup aria-label="Адрес" invalid data-testid="group" />);
+  it("Paints the overall frame when the error is marked in the group itself", () => {
+    render(() => <InputGroup aria-label="Address" invalid data-testid="group" />);
 
     const group = screen.getByTestId("group");
     expect(group).toHaveAttribute("data-invalid");
-    // Раньше ошибка искалась только у вложенного контрола (`has-[…]`), и
-    // `invalid` на самой группе не красил ничего.
+    // The only fault that ever came out of the box was the counterwall that was involved(`has-[…]`), i) and
+    // `invalid` I didn’t paint anything in the group.
     expect(group.className).toContain("data-invalid:border-destructive");
   });
 
-  it("растягивает аддон на высоту группы", () => {
+  it("It’s a big addon to the height of the group", () => {
     render(() => (
-      <InputGroup aria-label="Сумма">
-        <Input aria-label="Сумма" />
+      <InputGroup aria-label="Amount">
+        <Input aria-label="Amount" />
         <InputGroupAddon align="end" divider data-testid="addon">
-          <InputGroupText>в год</InputGroupText>
+          <InputGroupText>per year</InputGroupText>
         </InputGroupAddon>
       </InputGroup>
     ));
 
-    // Без `self-stretch` разделитель рисовался бы чёрточкой по центру.
+    // Without `self-stretch` The dime would have been drawn in the middle.
     const addon = screen.getByTestId("addon");
     expect(addon.className).toContain("self-stretch");
     expect(addon.className).toContain("border-s");
     expect(addon.className).toContain("bg-muted");
   });
 
-  it("внутри Field получает описание и признак ошибки", () => {
+  it("within Field receives description and error", () => {
     render(() => (
       <Field invalid>
-        <FieldLabel>Сумма</FieldLabel>
-        <InputGroup aria-label="Сумма">
+        <FieldLabel>Amount</FieldLabel>
+        <InputGroup aria-label="Amount">
           <Input />
           <InputGroupAddon align="end">
             <InputGroupText>₽</InputGroupText>
           </InputGroupAddon>
         </InputGroup>
-        <FieldDescription>Без учёта доставки</FieldDescription>
+        <FieldDescription>Without delivery count</FieldDescription>
       </Field>
     ));
 
     const group = document.querySelector("[data-slot=input-group]");
     expect(group).toHaveAttribute("data-invalid");
-    expect(group?.getAttribute("aria-describedby")).toBe(screen.getByText("Без учёта доставки").id);
+    expect(group?.getAttribute("aria-describedby")).toBe(screen.getByText("Without delivery count").id);
   });
 
-  it("пробрасывает id на корневой элемент группы", () => {
-    render(() => <InputGroup id="price-group" aria-label="Цена" />);
-    expect(screen.getByRole("group", { name: "Цена" })).toHaveAttribute("id", "price-group");
+  it("drops id on the root element of the group", () => {
+    render(() => <InputGroup id="price-group" aria-label="Price" />);
+    expect(screen.getByRole("group", { name: "Price" })).toHaveAttribute("id", "price-group");
   });
 });

@@ -1,0 +1,73 @@
+---
+title: Accordion
+group: navigation
+description: Stele UI accordion on Kobalte: aria-expanded and aria-controls, animated height, hairline dividers and prefers-reduced-motion support.
+keywords: [accordion, solidjs accordion, tailwind accordion, stele ui, kobalte, disclosure]
+status: stable
+since: 0.1.0
+---
+
+An accordion is a list of collapsible sections. Hairline dividers separate them,
+a transition animates the height, and Kobalte supplies behaviour and ARIA.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  Accordion,
+  AccordionItem,
+  AccordionHeader,
+  AccordionTrigger,
+  AccordionContent,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="accordion" />
+
+## Variants
+
+| Prop | Values | Meaning |
+| --- | --- | --- |
+| `multiple` | `boolean` | Allow several sections open at once |
+| `collapsible` | `boolean` | Allow closing the only open section |
+| `defaultValue` / `value` | `string[]` | Uncontrolled and controlled state |
+| `AccordionItem.disabled` | `boolean` | Section is unavailable |
+| `AccordionHeader.as` | tag | Heading level, `h3` by default |
+
+The section draws the divider, not the list: the last section has no bottom
+border, so the accordion does not end with a line hanging in mid-air.
+
+## API
+
+| Part | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `Accordion` | `value` / `defaultValue` | `string[]` | `[]` | Controlled and initial open sections |
+| `Accordion` | `onChange` / `onValueChange` | `(value: string[]) => void` | — | Called on every toggle (both callbacks are supported) |
+| `Accordion` | `multiple` | `boolean` | `false` | Allow several sections open at once |
+| `Accordion` | `collapsible` | `boolean` | `false` | Allow closing the only open section |
+| `AccordionItem` | `value` | `string` | — | Section id, required |
+| `AccordionItem` | `disabled` | `boolean` | `false` | Disables the section |
+| `AccordionHeader` | `as` | tag | `"h3"` | Heading level of the section |
+| `AccordionTrigger` | `children` | `JSX.Element` | — | Section label; the chevron is added for you |
+| `AccordionItem` | `forceMount` | `boolean` | `true` | Keep the content in the DOM for the collapse animation |
+| `AccordionContent` | `class` | `string` | — | Classes of the content region (children are automatically wrapped in an inner `pb-4` container) |
+
+## Accessibility
+
+- The trigger is a real `<button>` with `aria-expanded` and `aria-controls`; the
+  content gets `role="region"` and `aria-labelledby`, so the whole section reads
+  as one unit.
+- The heading is `h3` by default. Change it with `as` to keep the page heading
+  outline correct.
+- Keyboard: Arrow Up and Arrow Down move between triggers, `Home` and `End` jump
+  to the first and the last.
+- The height changes over 200 ms. With `prefers-reduced-motion: reduce`, the
+  height changes immediately and the content fades in.
+- The chevron rotates when the section opens. With reduced motion, its angle
+  changes immediately. Closed content stays out of
+  the focus order and the accessibility tree.
+- A disabled section cannot take focus, its trigger is `disabled`.

@@ -4,24 +4,24 @@ import { cn } from "../../lib/cn";
 import { useMessage, type MessageRole } from "./message";
 
 /**
- * Поверхность пузыря. Хвостик не рисуется: кит прямоугольный, роль реплики
- * читается ступенью серого и положением в ленте, а не формой облачка.
+ * The surface of the bubble. The tail does not draw: the library is rectangular, the role of the line
+ * is read by the gray step and the position in the tape, not the form of the cloud.
  */
 export const bubbleVariants = cva(
   [
     "flex w-fit max-w-full min-w-0 flex-col gap-1.5 rounded-md px-3 py-2 text-sm",
-    // Длинные слова, ссылки и код не должны растягивать ленту по горизонтали:
-    // `wrap-anywhere` рвёт и неразрывные строки вроде хэша или URL.
+    // Long words, references and code shall not stretch tape horizontally:
+    // `wrap-anywhere` And the unbreakable lines are like hash or UrL.
     "wrap-anywhere [&_pre]:overflow-x-auto",
   ].join(" "),
   {
     variants: {
       variant: {
-        /** Ответ модели: карточка с hairline-границей. */
+        /** Model response: a card with a hairline border. */
         outline: "border border-border bg-card text-card-foreground",
-        /** Реплика пользователя: плашка-тег. */
+        /** User’s recitation: a cap-teg. */
         filled: "border border-transparent bg-tag text-tag-foreground",
-        /** Служебная вставка: без фона, приглушённым текстом. */
+        /** Service box: no background, muffled text. */
         ghost: "border border-transparent bg-transparent text-muted-foreground",
       },
     },
@@ -31,7 +31,7 @@ export const bubbleVariants = cva(
 
 export type BubbleVariant = "outline" | "filled" | "ghost";
 
-/** Роль сообщения задаёт поверхность пузыря по умолчанию. */
+/** The message function sets the default bubble surface. */
 const ROLE_VARIANT: Record<MessageRole, BubbleVariant> = {
   user: "filled",
   assistant: "outline",
@@ -42,11 +42,11 @@ export type BubbleProps = ComponentProps<"div"> &
   VariantProps<typeof bubbleVariants> & { class?: string };
 
 /**
- * Пузырь реплики внутри `Message`. Вне сообщения берёт вариант `outline`.
+ * The bulge of the line inside `Message`.. Out of the message takes the option `outline`.
  *
  * @example
  * ```tsx
- * <Bubble variant="filled">Собери отчёт за квартал</Bubble>
+ * <Bubble variant="filled">Get the quarter report</Bubble>
  * ```
  */
 export function Bubble(props: BubbleProps) {
@@ -67,11 +67,11 @@ export function Bubble(props: BubbleProps) {
 export type BubbleContentProps = ComponentProps<"div">;
 
 /**
- * Текстовая часть пузыря: сохраняет переводы строк, ломает длинные слова.
+ * Textal part of the bubble: Saves the translation of the lines, breaks long words.
  *
- * Внутри бывает не только проза: `pre` получает свою подложку и прокрутку,
- * строчный `code` — моноширинный шрифт, ссылка — подчёркивание. Так ответ
- * модели читается, не превращаясь в набор одинаковых абзацев.
+ * It’s not just the prose inside: `pre` gets his substrate and roll,
+ * Lower-line `code` - A single-brained font, a link, a underlined one
+ * Models are read without becoming a set of identical paragraphs.
  */
 export function BubbleContent(props: BubbleContentProps) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -79,17 +79,17 @@ export function BubbleContent(props: BubbleContentProps) {
     <div
       data-slot="bubble-content"
       class={cn(
-        // Поток текста, а не flex: строчный `code` и ссылка остаются внутри
-        // строки. Во flex каждый из них стал бы отдельным блоком, и точка в
-        // конце предложения уезжала бы на свою строку.
+        // Text flow, not flex: lowercase `code` and the reference remains inside
+        // In flex, each of them would be a separate block, and a point in
+        // The end of the sentence would go to her line.
         "min-w-0 whitespace-pre-wrap",
-        // Блок кода — единственный блочный ребёнок, которому нужны и отступ,
-        // и своя поверхность с прокруткой.
+        // The code block is the only child in the world who needs to be removed,
+        // And a surface with a spin-off.
         "[&_pre]:my-2 [&_pre]:overflow-x-auto [&_pre]:rounded-xs [&_pre]:border [&_pre]:border-border [&_pre]:bg-surface [&_pre]:p-2",
         "[&_code]:font-mono",
         "[&_a]:underline [&_a]:decoration-muted-foreground [&_a]:underline-offset-[3px] [&_a:hover]:decoration-foreground",
-        // Списки и абзацы: markdown-ответ приходит готовой разметкой, и без
-        // этого пункты теряли маркеры, а абзацы слипались в один.
+        // Lists and paragraphs: Markdown response comes with a ready markup and no
+        // The paragraphs were lost and the paragraphs were stuck together.
         "[&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-4 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-4",
         "[&_li]:my-0.5 [&_p]:my-2 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0",
         local.class,
@@ -101,14 +101,14 @@ export function BubbleContent(props: BubbleContentProps) {
 
 export type BubbleAttachmentsProps = ComponentProps<"div">;
 
-/** Полка вложений внутри пузыря: сюда кладутся `Attachment`. */
+/** The shelf of investments inside the bubble: `Attachment`. */
 export function BubbleAttachments(props: BubbleAttachmentsProps) {
   const [local, rest] = splitProps(props, ["class", "aria-label"]);
   return (
     <div
       data-slot="bubble-attachments"
       role="group"
-      aria-label={local["aria-label"] ?? "Вложения"}
+      aria-label={local["aria-label"] ?? "Investments"}
       class={cn("flex flex-wrap gap-2", local.class)}
       {...rest}
     />
@@ -117,14 +117,14 @@ export function BubbleAttachments(props: BubbleAttachmentsProps) {
 
 export type BubbleReactionsProps = ComponentProps<"div">;
 
-/** Полка реакций под текстом пузыря. */
+/** A reaction shelf under the text of a bubble. */
 export function BubbleReactions(props: BubbleReactionsProps) {
   const [local, rest] = splitProps(props, ["class", "aria-label"]);
   return (
     <div
       data-slot="bubble-reactions"
       role="group"
-      aria-label={local["aria-label"] ?? "Реакции"}
+      aria-label={local["aria-label"] ?? "Reactions"}
       class={cn("flex flex-wrap items-center gap-1", local.class)}
       {...rest}
     />
@@ -132,17 +132,17 @@ export function BubbleReactions(props: BubbleReactionsProps) {
 }
 
 export type BubbleReactionProps = Omit<ComponentProps<"button">, "aria-label"> & {
-  /** Эмодзи или иконка реакции. */
+  /** Emoji or a reaction icon. */
   icon: JSX.Element;
-  /** Сколько раз поставили реакцию. */
+  /** How many times have they responded? */
   count?: number;
-  /** Доступное имя: эмодзи скринридер не читает. */
+  /** The available name: Emodie does not read the screenr. */
   "aria-label": string;
-  /** Выбрана ли реакция текущим пользователем. */
+  /** Whether the current user has chosen the reaction. */
   pressed?: boolean;
 };
 
-/** Кнопка реакции: эмодзи и счётчик. Состояние отдаётся через `aria-pressed`. */
+/** Response button: emosis and counter. Status is given via `aria-pressed`. */
 export function BubbleReaction(props: BubbleReactionProps) {
   const [local, rest] = splitProps(props, ["class", "icon", "count", "aria-label", "pressed"]);
   return (

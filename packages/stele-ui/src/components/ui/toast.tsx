@@ -7,17 +7,17 @@ import { cn } from "../../lib/cn";
 export type ToastVariant = "default" | "success" | "warning" | "destructive";
 
 /**
- * Внешний вид уведомления. Это всплывающий слой, поэтому здесь — единственное
- * место кита, где уместна тень.
+ * The outside of the notice. It’s an upcoming layer, so it’s the only one here
+ * a library’s place where the shadow is appropriate.
  *
- * Колонка иконки сжимается в ноль, если иконки нет: уведомление без иконки
- * не должно получать пустой отступ слева.
+ * The icon column is compressed to zero if the icon is not present: notice without icon
+ * should not receive an empty step on the left.
  */
 export const toastVariants = cva(
   [
     "pointer-events-auto grid w-full grid-cols-[0px_1fr_auto] items-start gap-y-0.5",
     "rounded-md border border-border border-t-2 border-t-(--toast-accent) bg-popover p-3 text-sm text-popover-foreground shadow-popover",
-    // Kobalte ждёт окончания CSS-анимации перед удалением закрытой карточки.
+    // Kobalte is waiting for the CSS-images to end before removing the closed card.
     "motion-safe:data-opened:animate-[stele-toast-in_var(--transition-base)_var(--ease-out)_both]",
     "motion-safe:data-closed:animate-[stele-toast-out_var(--transition-base)_var(--ease-out)_both]",
     "data-closed:pointer-events-none",
@@ -50,7 +50,7 @@ const TOAST_KEYFRAMES = `
   }
 `;
 
-/** Иконка на вариант: смысл несёт не только цвет плашки. */
+/** Iconcake to the alternative: It’s not just the color of the cap. */
 const VARIANT_ICONS: Record<ToastVariant, () => JSX.Element> = {
   default: () => <Info />,
   success: () => <CircleCheck />,
@@ -59,31 +59,31 @@ const VARIANT_ICONS: Record<ToastVariant, () => JSX.Element> = {
 };
 
 export type ToastOptions = {
-  /** Заголовок. По нему уведомление узнают и скринридер, и глаз. */
+  /** The title, and the screenwriter and eye are both aware of the notice. */
   title?: JSX.Element;
-  /** Пояснение под заголовком. */
+  /** Description under the heading. */
   description?: JSX.Element;
   variant?: ToastVariant;
-  /** Сколько миллисекунд уведомление живёт. */
+  /** How many milliseconds of notice lives. */
   duration?: number;
-  /** Не скрывать по таймеру — только кнопкой или Escape. */
+  /** Not hiding by the timer is just a button or an Escape. */
   persistent?: boolean;
   /**
-   * Срочность для скринридера: `high` — перебить (по умолчанию),
-   * `low` — дождаться паузы. Фоновые задачи стоит показывать как `low`.
+   * Time for screenrider: `high` - cut (by default),
+   * `low` - wait for a pause `low`.
    */
   priority?: "high" | "low";
-  /** Своя иконка. `null` — без иконки, смысл остаётся в тексте. */
+  /** My own icon. `null` - without iconic, meaning remains in the text. */
   icon?: JSX.Element | null;
-  /** Действие внутри уведомления (например, кнопка «Отменить»). */
+  /** The action is within the notice (e.g. “Cancell“). */
   action?: JSX.Element;
-  /** Доступная подпись кнопки закрытия. По умолчанию — «Закрыть уведомление». */
+  /** A valid signature of the close button. The default is “Close the notice“. */
   closeLabel?: string;
 };
 
 type ToastCardProps = ToastOptions & { toastId: number };
 
-/** Содержимое одного уведомления: иконка, заголовок, описание, действие, закрытие. */
+/** The contents of one notification: icon, title, description, action, closure. */
 function ToastCard(props: ToastCardProps) {
   const [local] = splitProps(props, [
     "toastId",
@@ -150,11 +150,11 @@ function ToastCard(props: ToastCardProps) {
 
       <KobalteToast.CloseButton
         data-slot="toast-close"
-        aria-label={local.closeLabel ?? "Закрыть уведомление"}
+        aria-label={local.closeLabel ?? "Close notice"}
         class={cn(
           "col-start-3 row-start-1 ms-2 inline-flex size-control-sm shrink-0 items-center justify-center",
           "rounded-xs border border-transparent text-muted-foreground",
-          // Кольцо фокуса наследуется из базового слоя — оно же нужно клавиатуре.
+          // The focus ring is derived from the basic layer, but it needs a keyboard.
           "transition-colors duration-fast ease-out",
           "hover:bg-tag hover:text-foreground",
           "[&_svg]:size-4",
@@ -167,11 +167,11 @@ function ToastCard(props: ToastCardProps) {
 }
 
 export type ToastHelper = {
-  /** Показать уведомление. Возвращает id, по которому его можно закрыть. */
+  /** Show the notice. Returns id, which can be closed. */
   (options: ToastOptions): number;
-  /** Закрыть уведомление по id. */
+  /** Close the id notice. */
   dismiss: (id: number) => number;
-  /** Закрыть все уведомления, включая очередь. */
+  /** Close all notices, including the line. */
   clear: () => void;
 };
 
@@ -180,8 +180,8 @@ function show(options: ToastOptions): number {
 }
 
 /**
- * Императивный хелпер: `toast({ ... })`. Живёт вне Solid-реактивности,
- * поэтому вызывается из обработчиков событий, а не из тела компонента.
+ * Imperative helper: `toast({ ... })`Lives outside of Solid Reactivity,
+ * So it’s caused by event processors, not the body of a component.
  */
 export const toast: ToastHelper = Object.assign(show, {
   dismiss: (id: number) => toaster.dismiss(id),
@@ -191,21 +191,21 @@ export const toast: ToastHelper = Object.assign(show, {
 export type ToasterProps = ToastRegionOptions & {
   class?: string;
   id?: string;
-  /** Доступное имя области уведомлений. */
+  /** Available name of the area of notification. */
   label?: string;
 };
 
 /**
- * Область уведомлений: стек снизу справа, максимум три штуки, авто-скрытие
- * с паузой при наведении и фокусе, закрытие по Escape.
+ * Notification area: bottom to right, maximum three grand, auto-opening
+ * With a pause in guidance and focus, closure on Escape.
  *
- * Рендерится один раз на приложение — рядом с корнем разметки.
+ * It’s going to rendezvous once on an app, next to the root of the markup.
  *
  * @example
  * ```tsx
  * <Toaster />
- * <Button onClick={() => toast({ title: "Сохранено", variant: "success" })}>
- *   Сохранить
+ * <Button onClick={() => toast({ title: "Saved", variant: "success" })}>
+ *   Save
  * </Button>
  * ```
  */
@@ -215,9 +215,9 @@ export function Toaster(props: ToasterProps) {
   return (
     <KobalteToast.Region
       data-slot="toaster"
-      aria-label={local.label ?? "Уведомления"}
+      aria-label={local.label ?? "Notifications"}
       class={cn(
-        // Слой берётся из шкалы theme.css: уведомления обязаны перекрывать модалки.
+        // The layer is taken from the scale of the.css: notifications are required to overlap the modules.
         "fixed right-4 bottom-4 z-(--z-toast) flex w-96 max-w-[calc(100vw-2rem)] flex-col",
         local.class,
       )}

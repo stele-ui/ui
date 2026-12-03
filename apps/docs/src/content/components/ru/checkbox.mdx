@@ -1,0 +1,131 @@
+---
+title: Checkbox
+group: forms
+description: Добавьте независимый выбор, например подписку или выделение строки. Смешанное состояние показывает частичный выбор.
+keywords: [чекбокс, флажок, checkbox, solidjs checkbox, stele ui, формы]
+status: stable
+since: 0.1.0
+---
+
+Флажок подходит для независимого выбора, например подписки на новости или выделения
+строки. Размер квадрата — 16 px, скругление — 4 px, как у поля ввода и кнопки.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import {
+  Checkbox,
+  CheckboxControl,
+  CheckboxIndicator,
+  CheckboxLabel,
+} from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="checkbox" />
+
+```tsx
+import { Checkbox, CheckboxControl, CheckboxIndicator, CheckboxLabel } from "@stele-ui/ui";
+
+<Checkbox defaultChecked>
+  <CheckboxControl>
+    <CheckboxIndicator />
+  </CheckboxControl>
+  <CheckboxLabel>Принимаю условия публикации</CheckboxLabel>
+</Checkbox>;
+```
+
+Корень — строка, а не колонка: коробка слева, всё остальное справа. Подпись с
+подсказкой складывайте в отдельный блок — тогда описание встанет под текстом, а
+не сбоку.
+
+```tsx
+<Checkbox>
+  <CheckboxControl>
+    <CheckboxIndicator />
+  </CheckboxControl>
+  <div class="grid gap-1">
+    <CheckboxLabel>Новости продукта</CheckboxLabel>
+    <CheckboxDescription>Релизы и изменения в API.</CheckboxDescription>
+  </div>
+</Checkbox>
+```
+
+Внутри `<Field>` флажок сам получает `id`, `aria-describedby` и `aria-invalid`.
+
+## Состояния и функциональная спецификация
+
+| Состояние | Как включить | Что видно |
+| --- | --- | --- |
+| Выключен (`data-state="unchecked"`) | по умолчанию | тонкая рамка `--input` на фоне карточки |
+| Включён (`data-state="checked"`) | `checked` / `defaultChecked` | заливка `--primary`, галочка цветом `--primary-foreground` |
+| Смешанный (`data-indeterminate`) | `indeterminate` | вместо галочки прочерк — смысл не только в цвете |
+| Ошибка (`data-invalid`, `aria-invalid`) | `invalid` или `<Field invalid>` | рамка `border-destructive` на `CheckboxControl` и текст `CheckboxErrorMessage` |
+| Недоступен (`data-disabled`) | `disabled` или `<Field disabled>` | прозрачность 50 %, клики игнорируются |
+
+Смешанное состояние рисует родительский флажок «выбрано не всё»: значение формы
+при этом остаётся `checked` или `unchecked`, поэтому прочерк не заменяет подпись.
+
+* **Базовое поведение**: контролируемый и неконтролируемый режимы,
+  смешанное состояние `indeterminate`, участие в нативных `<form>` через скрытый
+  `<input type="checkbox">` и индикация ошибки `data-[invalid]:border-destructive`.
+* **Особенности Stele UI**:
+  * составная архитектура из шести частей со встроенными `CheckboxLabel`,
+    `CheckboxDescription` и `CheckboxErrorMessage`;
+  * автоматическая связка с `<Field>` (`id`, `disabled`, `invalid`,
+    `aria-describedby`);
+  * нормализованный атрибут `data-state="checked" | "unchecked"` на корне и
+    коробке контрола.
+
+## Анатомия и части
+
+| Часть | Элемент | `data-slot` | Назначение |
+| --- | --- | --- | --- |
+| `Checkbox` | `<div>` | `checkbox` | Корень флажка (`data-state="checked" \| "unchecked"`) |
+| `CheckboxControl` | `<div>` + `<input type="checkbox">` | `checkbox-control` | Коробка 16×16px со скрытым `<input>`, несущим роль и значение |
+| `CheckboxIndicator` | `<div>` | `checkbox-indicator` | Иконка галочки `Check` (или прочерка `Minus` при `indeterminate`) |
+| `CheckboxLabel` | `<label>` | `checkbox-label` | Подпись; клик по ней переключает флажок |
+| `CheckboxDescription` | `<div>` | `checkbox-description` | Подсказка, автоматически попадает в `aria-describedby` |
+| `CheckboxErrorMessage` | `<div role="alert">` | `checkbox-error` | Текст ошибки, виден только при `invalid` |
+
+## API
+
+### Экспорты
+
+* **Компоненты**: `Checkbox`, `CheckboxControl`, `CheckboxIndicator`, `CheckboxLabel`, `CheckboxDescription`, `CheckboxErrorMessage`.
+* **Типы**: `CheckboxProps`, `CheckboxControlProps`, `CheckboxIndicatorProps`, `CheckboxLabelProps`, `CheckboxDescriptionProps`, `CheckboxErrorMessageProps`.
+
+### Пропсы `Checkbox` (`CheckboxProps`)
+
+| Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `checked` | `boolean` | — | Контролируемое состояние |
+| `defaultChecked` | `boolean` | `false` | Начальное состояние в неконтролируемом режиме |
+| `indeterminate` | `boolean` | `false` | Смешанное состояние: вместо галочки прочерк |
+| `onChange` | `(checked: boolean) => void` | — | Вызывается при переключении |
+| `invalid` | `boolean` | `field?.invalid() ?? false` | `aria-invalid` на `<input>`, `data-invalid` и рамка `border-destructive` |
+| `disabled` | `boolean` | `field?.disabled() ?? false` | Блокировка флажка |
+| `required` | `boolean` | `false` | Флажок обязателен для отправки формы |
+| `name` | `string` | — | Имя поля при отправке формы |
+| `value` | `string` | `"on"` | Значение поля при отправке формы |
+| `id` | `string` | `field?.controlId` | `id` скрытого `<input>` — на него смотрит `label[for]` |
+| `class` | `string` | — | Дополнительные классы корня, применяются последними |
+
+Все дочерние части (`CheckboxControl`, `CheckboxIndicator`, `CheckboxLabel`, `CheckboxDescription`, `CheckboxErrorMessage`) принимают `class?: string` и стандартные атрибуты своего элемента.
+`aria-label`, `aria-labelledby` и `aria-describedby` на корне `Checkbox` адресуются скрытому `<input>`: именно он несёт роль, доступное имя и значение в форме.
+
+## Доступность
+
+* Разметку строит Kobalte: видимая часть — `div`, а роль `checkbox`, фокус и
+  значение для формы живут на скрытом `<input>` внутри `CheckboxControl`.
+* Клавиатура: `Space` переключает, `Tab` уводит фокус дальше. Кольцо фокуса из
+  базового слоя темы подсвечивает коробку через `has-[:focus-visible]`.
+* Подпись связана с `<input>` через `label[for]`: имя читается скринридером, а
+  клик по тексту переключает состояние.
+* `CheckboxDescription` и `CheckboxErrorMessage` регистрируют свои id в
+  `aria-describedby` сами, ошибка дополнительно помечена `role="alert"`.
+* Одиночный флажок в форме — не выбор из вариантов. Для взаимоисключающих
+  значений берите `RadioGroup`, для «включить сразу» — `Switch`.

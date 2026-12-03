@@ -23,11 +23,11 @@ const ToggleGroupContext = createContext<ToggleGroupContextValue>();
 
 export type ToggleGroupProps = Omit<ComponentProps<"div">, "onChange"> &
   VariantProps<typeof toggleVariants> & {
-    /** Выбранное значение: строка или массив при `multiple`. */
+    /** Select value: string or array at `multiple`. */
     value?: string | string[] | null;
     defaultValue?: string | string[] | null;
     onChange?: (value: string | string[] | null) => void;
-    /** Разрешить выбирать несколько пунктов одновременно. */
+    /** Allow multiple points to be selected simultaneously. */
     multiple?: boolean;
     disabled?: boolean;
     orientation?: "horizontal" | "vertical";
@@ -38,11 +38,11 @@ const toSet = (value: string | string[] | null | undefined): Set<string> =>
   new Set(value == null ? [] : Array.isArray(value) ? value : [value]);
 
 /**
- * Группа переключателей: один или несколько активных пунктов, склеенных в
- * общий контрол.
+ * Switch group: one or more active points glued to
+ * Common control.
  *
- * Клавиатура — от Kobalte (стрелки перемещают фокус, Space/Enter переключают),
- * выделение читается через `data-state` (`on`/`off`) и `aria-pressed`.
+ * Keyboards are from Kobalte (floats move focus, Space/Enter switch),
+ * Select is read via `data-state` (`on`/`off`) and `aria-pressed`.
  */
 export function ToggleGroup(props: ToggleGroupProps) {
   const [local, rest] = splitProps(props, [
@@ -73,8 +73,8 @@ export function ToggleGroup(props: ToggleGroupProps) {
       <KobalteToggleGroup
         data-slot="toggle-group"
         data-orientation={local.orientation ?? "horizontal"}
-        // Kobalte типизирует onChange объединением «одиночный | множественный»;
-        // нормализуем оба случая в массив и отдаём наружу как есть.
+        // Kobalte typels onChange by “single | Multiple“;
+        // We’re gonna normalize both cases into the array and let them go out as they are.
         multiple={local.multiple as true}
         value={local.value as string & string[]}
         defaultValue={local.defaultValue as string & string[]}
@@ -101,7 +101,7 @@ export type ToggleGroupItemProps = Omit<ComponentProps<"button">, "value"> &
     class?: string;
   };
 
-/** Пункт группы. Наследует вариант и размер группы, может переопределить их. */
+/** Group point: He will inherit the option and size of the group, and he can re-defined them. */
 export function ToggleGroupItem(props: ToggleGroupItemProps) {
   const group = useContext(ToggleGroupContext);
   const [local, rest] = splitProps(props, ["class", "variant", "size", "value", "disabled"]);
@@ -120,14 +120,14 @@ export function ToggleGroupItem(props: ToggleGroupItemProps) {
           variant: local.variant ?? group?.variant(),
           size: local.size ?? group?.size(),
         }),
-        // Склейка: общий шов 1px вместо 2px и радиусы только у внешних краёв.
-        // Ось берётся у группы: в вертикальной раскладке шов горизонтальный,
-        // иначе соседние пункты наезжали бы друг на друга по горизонтали.
+        // Scene: common suture 1px instead of 2px and radius only for outer edges.
+        // The axis is taken from the group: horizontal in the vertical position of the seam,
+        // Otherwise, the neighbouring points would be horizontal.
         vertical()
           ? "not-first:-mt-px not-first:rounded-t-none not-last:rounded-b-none"
           : "not-first:-ms-px not-first:rounded-s-none not-last:rounded-e-none",
-        // Рамка выбранного пункта должна перекрывать общий шов, даже если
-        // соседний пункт под курсором или в фокусе.
+        // The frame of the selected point shall overlap the common seam even if
+        // The next point is under the crucifix or focus.
         "focus-visible:z-10 data-pressed:z-20 data-pressed:focus-visible:z-30",
         local.class,
       )}
@@ -138,13 +138,13 @@ export function ToggleGroupItem(props: ToggleGroupItemProps) {
 
 export type ToggleGroupSeparatorProps = ComponentProps<"div"> & { class?: string };
 
-/** Hairline между смысловыми блоками группы. Ось берётся у группы. */
+/** The narline between the group’s point blocks. */
 export function ToggleGroupSeparator(props: ToggleGroupSeparatorProps) {
   const group = useContext(ToggleGroupContext);
   const [local, rest] = splitProps(props, ["class"]);
 
-  // Разделитель идёт поперёк раскладки: в строке он вертикальный, в колонке —
-  // горизонтальный.
+  // The divider goes forward: in a row it is vertical, in a column -
+  // Horizontal.
   const horizontal = () => group?.orientation() === "vertical";
 
   return (

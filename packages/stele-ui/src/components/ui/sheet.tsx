@@ -6,21 +6,21 @@ import { cn } from "../../lib/cn";
 import { buttonVariants } from "./button";
 
 /**
- * Sheet Stele UI — панель, выезжающая с края экрана. Тот же модальный диалог
- * Kobalte (фокус-трап, Escape, подложка), но сдвинутый к стороне и растянутый
- * по контенту.
+ * Shet Stele UI is a panel that moves from the edge of the screen
+ * Kobalte (focal-trip, Escape, substrate), but pushed to the side and stretched
+ * I’m going to do content.
  *
- * Появление — сдвиг на `duration-slow`; при `prefers-reduced-motion` тема
- * оставляет только смену прозрачности, поэтому панель просто проявляется на
- * месте, без движения.
+ * The Show — A Change to `duration-slow`; at `prefers-reduced-motion` theme
+ * leaves only a change in transparency, so the panel just shows up on
+ * No, no, no, no, no, no, no, no, no, no, no, no, no.
  *
  * @example
  * ```tsx
  * <Sheet>
- *   <SheetTrigger>Фильтры</SheetTrigger>
+ *   <SheetTrigger>Filters</SheetTrigger>
  *   <SheetContent side="right">
  *     <SheetHeader>
- *       <SheetTitle>Фильтры</SheetTitle>
+ *       <SheetTitle>Filters</SheetTitle>
  *     </SheetHeader>
  *   </SheetContent>
  * </Sheet>
@@ -30,14 +30,14 @@ import { buttonVariants } from "./button";
 export type SheetSide = "top" | "right" | "bottom" | "left";
 export type SheetSize = "content" | "half" | "wide";
 
-/** Корень шторки: те же пропсы, что у диалога. Сторона задаётся в `SheetContent`. */
+/** The root of the curtains: the same props as the dialogue `SheetContent`. */
 export const Sheet = KobalteDialog;
 export type SheetProps = ComponentProps<typeof Sheet>;
 
-/** Портал в `document.body`. */
+/** Portal at `document.body`. */
 export const SheetPortal = KobalteDialog.Portal;
 
-/** Затемнение под шторкой. */
+/** The blackout under the curtain. */
 export function SheetOverlay(props: ComponentProps<typeof KobalteDialog.Overlay>) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -54,7 +54,7 @@ export function SheetOverlay(props: ComponentProps<typeof KobalteDialog.Overlay>
 }
 
 /**
- * Положение, граница и стартовый сдвиг зависят от стороны.
+ * Position, boundary and starting point are dependent on the side.
  */
 const sideClasses: Record<SheetSide, string> = {
   right: "inset-y-0 right-0 h-dvh border-l starting:translate-x-full",
@@ -63,8 +63,8 @@ const sideClasses: Record<SheetSide, string> = {
   bottom: "inset-x-0 bottom-0 w-full border-t starting:translate-y-full",
 };
 
-// Процент отсчитывается по оси движения. На узком экране у панели
-// остаётся вся доступная площадь — независимо от выбранной стороны.
+// The percentage is calculated by the axis of motion
+// The area available is the same as the one on the selected side.
 const horizontalSizes: Record<SheetSize, string> = {
   content: "w-fit min-w-[min(100%,18rem)] max-w-[calc(100vw-3rem)]",
   half: "w-full max-md:border-0 md:w-1/2",
@@ -78,15 +78,15 @@ const verticalSizes: Record<SheetSize, string> = {
 };
 
 export type SheetContentProps = ComponentProps<typeof KobalteDialog.Content> & {
-  /** Сторона, с которой выезжает панель. */
+  /** The side that the panel is leaving with. */
   side?: SheetSide;
-  /** Размер по оси движения. `half` и `wide` занимают весь экран ниже `md`. */
+  /** Axle-to-axle dimension. `half` and `wide` take the whole screen below `md`. */
   size?: SheetSize;
-  /** Крестик в правом верхнем углу. */
+  /** The cross is in the upper right corner. */
   showCloseButton?: boolean;
 };
 
-/** Содержимое шторки вместе с порталом и подложкой. */
+/** The contents of the curtains with the portal and the substrate. */
 export function SheetContent(props: SheetContentProps) {
   const [local, rest] = splitProps(props, ["class", "children", "side", "size", "showCloseButton"]);
   const context = useDialogContext();
@@ -114,7 +114,7 @@ export function SheetContent(props: SheetContentProps) {
         {local.children}
         <Show when={local.showCloseButton ?? true}>
           <SheetClose
-            aria-label="Закрыть"
+            aria-label="Close"
             variant="ghost"
             size="icon-sm"
             class="absolute right-2 top-2"
@@ -130,7 +130,7 @@ export function SheetContent(props: SheetContentProps) {
 export type SheetTriggerProps = ComponentProps<typeof KobalteDialog.Trigger> &
   VariantProps<typeof buttonVariants> & { class?: string };
 
-/** Кнопка, открывающая шторку. */
+/** The button opening the curtain. */
 export function SheetTrigger(props: SheetTriggerProps) {
   const [local, rest] = splitProps(props, ["class", "variant", "size"]);
 
@@ -150,11 +150,11 @@ export function SheetTrigger(props: SheetTriggerProps) {
 export type SheetCloseProps = Omit<ComponentProps<"button">, "onClick"> &
   VariantProps<typeof buttonVariants> & {
     class?: string;
-    /** Вызывается перед закрытием. */
+    /** Call before closing. */
     onClick?: JSX.EventHandler<HTMLButtonElement, MouseEvent>;
   };
 
-/** Кнопка, закрывающая шторку. */
+/** The button that closes the curtain. */
 export function SheetClose(props: SheetCloseProps) {
   const [local, rest] = splitProps(props, ["class", "variant", "size", "aria-label", "onClick"]);
   const context = useDialogContext();
@@ -163,7 +163,7 @@ export function SheetClose(props: SheetCloseProps) {
     <button
       data-slot="sheet-close"
       type="button"
-      aria-label={local["aria-label"] ?? (props.children === undefined ? "Закрыть" : undefined)}
+      aria-label={local["aria-label"] ?? (props.children === undefined ? "Close" : undefined)}
       onClick={(event) => {
         local.onClick?.(event);
         context.close();
@@ -177,7 +177,7 @@ export function SheetClose(props: SheetCloseProps) {
   );
 }
 
-/** Шапка шторки. */
+/** A curtain hat. */
 export function SheetHeader(props: ComponentProps<"div">) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -190,7 +190,7 @@ export function SheetHeader(props: ComponentProps<"div">) {
   );
 }
 
-/** Подвал шторки: действия прижаты к нижнему краю. */
+/** The basement of the curtain: action is pressed to the lower edge. */
 export function SheetFooter(props: ComponentProps<"div">) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -203,7 +203,7 @@ export function SheetFooter(props: ComponentProps<"div">) {
   );
 }
 
-/** Заголовок шторки. */
+/** The curtain title. */
 export function SheetTitle(props: ComponentProps<typeof KobalteDialog.Title>) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -216,7 +216,7 @@ export function SheetTitle(props: ComponentProps<typeof KobalteDialog.Title>) {
   );
 }
 
-/** Описание шторки. */
+/** Description of the curtain. */
 export function SheetDescription(props: ComponentProps<typeof KobalteDialog.Description>) {
   const [local, rest] = splitProps(props, ["class"]);
 

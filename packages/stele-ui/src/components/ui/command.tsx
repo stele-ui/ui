@@ -19,26 +19,26 @@ import { cn } from "../../lib/cn";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./dialog";
 
 /**
- * Command Stele UI — палитра команд: поле поиска и фильтруемый список.
+ * The Command Stele UI is a palitator of the command: a search field and a filterable list.
  *
- * Своя реализация вместо Kobalte Combobox: у палитры нестандартная разметка
- * (группы с заголовками, пустое состояние, произвольное содержимое пунктов), а
- * ARIA-контракт списка сохраняется полностью — `role="listbox"` у списка,
- * `role="option"` и `aria-selected` у пунктов, активный пункт объявляется через
- * `aria-activedescendant` на поле ввода.
+ * Implementation instead of Kobalte Combobox: Palitera has a non-standard marking
+ * (group with headings, empty state, arbitrary contents of paragraphs) a
+ * ARIA contract of the list is retained in its entirety — `role="listbox"` At the list,
+ * `role="option"` and `aria-selected` at points, active point declared via
+ * `aria-activedescendant` on the input field.
  *
- * Поиск нечёткий: запрос разбивается на слова, каждое ищется как
- * подпоследовательность символов в названии пункта или в его ключевых словах.
+ * Searching is unclear: Request is broken down by words, each one is looking like
+ * The following is the sequence of characters in the title of the paragraph or in its key words.
  *
  * @example
  * ```tsx
  * <CommandDialog open={open()} onOpenChange={setOpen}>
- *   <CommandInput placeholder="Найти компонент…" />
+ *   <CommandInput placeholder="Find the component..." />
  *   <CommandList>
- *     <CommandEmpty>Ничего не найдено</CommandEmpty>
- *     <CommandGroup heading="Компоненты">
- *       <CommandItem keywords={["dialog", "модалка"]} onSelect={openDialog}>
- *         Диалог
+ *     <CommandEmpty>Nothing found</CommandEmpty>
+ *     <CommandGroup heading="Components">
+ *       <CommandItem keywords={["dialog", "Modular"]} onSelect={openDialog}>
+ *         Dialogue
  *       </CommandItem>
  *     </CommandGroup>
  *   </CommandList>
@@ -48,12 +48,12 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./dialog"
 
 type CommandItemMeta = {
   id: string;
-  /** Текст пункта: используется и для поиска, и для доступного имени. */
+  /** Text: Used for both search and accessible name. */
   value: Accessor<string>;
-  /** Дополнительные слова для поиска: синонимы, английские названия. */
+  /** Additional words for searching: synonyms, English names. */
   keywords: Accessor<string[]>;
   disabled: Accessor<boolean>;
-  /** id группы, если пункт лежит в `CommandGroup`. */
+  /** id groups if the paragraph is `CommandGroup`. */
   group: string | undefined;
   select: () => void;
 };
@@ -81,13 +81,13 @@ function useCommand() {
   const context = useContext(CommandContext);
 
   if (!context) {
-    throw new Error("[stele-ui]: части Command должны использоваться внутри <Command>");
+    throw new Error("[stele-ui]: Parts of the Common should be used internally <Command>");
   }
 
   return context;
 }
 
-/** Подпоследовательность символов: «кпр» находит «Копировать». */
+/** Sub-sync of characters: “kpr“ finds “Copi“. */
 function isSubsequence(needle: string, haystack: string): boolean {
   if (needle.length === 0) return true;
 
@@ -101,8 +101,8 @@ function isSubsequence(needle: string, haystack: string): boolean {
 }
 
 /**
- * Нечёткий поиск: каждое слово запроса должно найтись в названии или в
- * ключевых словах. Пустой запрос пропускает всё.
+ * A vague search: every word of a request must be in the name or in
+ * The blank request misses everything.
  */
 function matchesQuery(query: string, value: string, keywords: string[]): boolean {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -115,7 +115,7 @@ function matchesQuery(query: string, value: string, keywords: string[]): boolean
 
 const groupContext = createContext<string>();
 
-/** Текст пункта без служебных подписей: пробелы схлопываются в один. */
+/** Text of paragraph without official signatures: gaps overlap. */
 function extractItemText(element: HTMLElement | undefined): string {
   if (!element) return "";
 
@@ -129,15 +129,15 @@ function extractItemText(element: HTMLElement | undefined): string {
 
 export type CommandProps = Omit<ComponentProps<"div">, "onKeyDown"> & {
   class?: string;
-  /** Поисковый запрос в управляемом режиме. */
+  /** Search in controlled mode. */
   value?: string;
-  /** Обработчик смены поискового запроса. */
+  /** The search request guy. */
   onValueChange?: (value: string) => void;
-  /** Вызывается перед встроенной навигацией по списку. */
+  /** It’s called before the built-in navigation on the list. */
   onKeyDown?: JSX.EventHandler<HTMLDivElement, KeyboardEvent>;
 };
 
-/** Корень палитры: держит запрос, список пунктов и активную строку. */
+/** Palitera root: holds request, list of items and active line. */
 export function Command(props: CommandProps) {
   const [local, rest] = splitProps(props, [
     "class",
@@ -166,7 +166,7 @@ export function Command(props: CommandProps) {
   const visibleItems = createMemo(() => items().filter(matches));
   const navigableItems = createMemo(() => visibleItems().filter((meta) => !meta.disabled()));
 
-  /** Активный пункт всегда существует, пока есть совпадения. */
+  /** An active point always exists as long as there’s a match. */
   createEffect(() => {
     const visible = visibleItems();
     const current = untrack(activeId);
@@ -267,7 +267,7 @@ export function Command(props: CommandProps) {
               moveToEdge("last");
               break;
             case "Enter":
-              // Enter в поле поиска выбирает активный пункт, а не отправляет форму.
+              // Enter in the field, picks an active point, not sends a form.
               event.preventDefault();
               selectActive();
               break;
@@ -283,11 +283,11 @@ export function Command(props: CommandProps) {
 
 export type CommandInputProps = Omit<ComponentProps<"input">, "value" | "onInput"> & {
   class?: string;
-  /** Класс обёртки с иконкой поиска. */
+  /** It’s a wrapper with a search icon. */
   wrapperClass?: string;
 };
 
-/** Поле поиска. Роль `combobox`, список связан через `aria-controls`. */
+/** Search Field `combobox`, the list is bound through `aria-controls`. */
 export function CommandInput(props: CommandInputProps) {
   const [local, rest] = splitProps(props, ["class", "wrapperClass", "placeholder"]);
   const context = useCommand();
@@ -297,7 +297,7 @@ export function CommandInput(props: CommandInputProps) {
       data-slot="command-input-wrapper"
       class={cn(
         "flex h-control-lg shrink-0 items-center gap-2 border-b border-border px-3",
-        // Кольцо рисуется внутри строки, чтобы рамка палитры его не обрезала.
+        // The ring is drawn inside the line so that the frame of the palette does not cut it.
         "focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-ring",
         local.wrapperClass,
       )}
@@ -313,7 +313,7 @@ export function CommandInput(props: CommandInputProps) {
         aria-controls={context.listId}
         aria-autocomplete="list"
         aria-activedescendant={context.activeId()}
-        placeholder={local.placeholder ?? "Поиск…"}
+        placeholder={local.placeholder ?? "Search…"}
         value={context.query()}
         onInput={(event) => context.setQuery(event.currentTarget.value)}
         class={cn(
@@ -328,7 +328,7 @@ export function CommandInput(props: CommandInputProps) {
 
 export type CommandListProps = ComponentProps<"div">;
 
-/** Список пунктов: `role="listbox"`, прокрутка ограничена по высоте. */
+/** List of items: `role="listbox"`, spinning is limited in height. */
 export function CommandList(props: CommandListProps) {
   const [local, rest] = splitProps(props, ["class", "aria-label"]);
   const context = useCommand();
@@ -338,7 +338,7 @@ export function CommandList(props: CommandListProps) {
       data-slot="command-list"
       id={context.listId}
       role="listbox"
-      aria-label={local["aria-label"] ?? "Список команд"}
+      aria-label={local["aria-label"] ?? "Command List"}
       class={cn("max-h-72 min-h-0 overflow-y-auto overflow-x-hidden p-1", local.class)}
       {...rest}
     />
@@ -347,7 +347,7 @@ export function CommandList(props: CommandListProps) {
 
 export type CommandEmptyProps = ComponentProps<"div">;
 
-/** Пустое состояние: показывается, когда под запрос не подошёл ни один пункт. */
+/** A void: it shows when no single item is requested. */
 export function CommandEmpty(props: CommandEmptyProps) {
   const [local, rest] = splitProps(props, ["class", "children"]);
   const context = useCommand();
@@ -356,27 +356,27 @@ export function CommandEmpty(props: CommandEmptyProps) {
     <Show when={context.visibleItems().length === 0}>
       <div
         data-slot="command-empty"
-        // Объявление для скринридера: список изменился, но результатов нет.
+        // The Screenrider announcement: The list has changed, but no results.
         aria-live="polite"
         class={cn("px-3 py-6 text-center text-sm text-muted-foreground", local.class)}
         {...rest}
       >
-        {local.children ?? "Ничего не найдено"}
+        {local.children ?? "Nothing found"}
       </div>
     </Show>
   );
 }
 
 export type CommandGroupProps = ComponentProps<"div"> & {
-  /** Заголовок группы: связывается с группой через `aria-labelledby`. */
+  /** Group Heading: Connects to Group via `aria-labelledby`. */
   heading?: string;
-  /** Показывать группу даже без совпадений. */
+  /** Show the group without any coincidences. */
   forceMount?: boolean;
 };
 
 /**
- * Группа пунктов с заголовком. Скрывается целиком, если ни один её пункт не
- * подошёл под запрос, — иначе в списке остаются висячие заголовки.
+ * Group of items with title. Hides in their entirety if no item is
+ * I’ve come to the fore, or there’s a lot of headlines on the list.
  */
 export function CommandGroup(props: CommandGroupProps) {
   const [local, rest] = splitProps(props, ["class", "children", "heading", "forceMount"]);
@@ -387,9 +387,9 @@ export function CommandGroup(props: CommandGroupProps) {
   const hasMatches = () =>
     context.visibleItems().some((meta) => meta.group === id) || local.forceMount;
 
-  // Дети рендерятся всегда: пункты обязаны смонтироваться и зарегистрироваться,
-  // иначе группа так и не узнает, что в ней есть совпадения. Пустая группа
-  // прячется атрибутом `hidden` — он убирает её и из дерева доступности.
+  // Children always get a beef: the points are required to be installed and registered,
+  // Otherwise, the band will never know there’s a match in it
+  // Hiding by an attribute `hidden` - he’s taking it out of the accessibility tree.
   return (
     <div
       data-slot="command-group"
@@ -416,21 +416,21 @@ export function CommandGroup(props: CommandGroupProps) {
 export type CommandItemProps = Omit<ComponentProps<"div">, "onSelect"> & {
   class?: string;
   /**
-   * Текст для поиска и доступного имени. По умолчанию берётся содержимое
-   * пункта; задавайте явно, если внутри сложная разметка.
+   * Text for search and name available. By default, the contents are taken
+   * Point; ask for obvious if the markings are difficult inside.
    */
   value?: string;
-  /** Синонимы и английские названия для поиска. */
+  /** Synonyms and English names for searching. */
   keywords?: string[];
   disabled?: boolean;
-  /** Выбор пункта мышью или клавиатурой. */
+  /** Selecting a mouse or keyboard point. */
   onSelect?: (value: string) => void;
 };
 
 /**
- * Пункт списка. Это `div` с ролью `option`, а не кнопка: внутри `listbox`
- * кнопки ломают семантику списка, а выбор идёт через `aria-activedescendant`
- * на поле ввода. Клик и наведение дополняют клавиатуру.
+ * The item on the list `div` with a role `option`, not the button: inside `listbox`
+ * The buttons break the semantics of the list and the choice goes through `aria-activedescendant`
+ * The keyboard is supplemented by the click and the keyboard.
  */
 export function CommandItem(props: CommandItemProps) {
   const [local, rest] = splitProps(props, [
@@ -457,8 +457,8 @@ export function CommandItem(props: CommandItemProps) {
   };
 
   onMount(() => {
-    // Служебные подписи (горячие клавиши) не входят в текст для поиска:
-    // «⌘D» не должен находиться по буквам названия и наоборот.
+    // Service signatures (hot keys) are not included in the search text:
+    // “Oh, D“ should not be in the letter of the name and vice versa.
     setDetectedText(extractItemText(element));
 
     context.register({
@@ -482,8 +482,8 @@ export function CommandItem(props: CommandItemProps) {
       id={id}
       role="option"
       ref={element}
-      // Скрытые пункты остаются в реестре (порядок важен для стрелок),
-      // но уходят из дерева доступности.
+      // Hidden points remain in the register (order important for shooters),
+      // But they leave the tree of accessibility.
       hidden={!isVisible()}
       aria-selected={isActive() ? "true" : "false"}
       aria-disabled={local.disabled ? "true" : undefined}
@@ -509,8 +509,8 @@ export function CommandItem(props: CommandItemProps) {
 }
 
 /**
- * Разделитель между группами: роль `separator`. Прячется, когда под запрос не
- * подошёл ни один пункт, — иначе над пустым состоянием висела бы черта.
+ * Group divider: role `separator`Hiding when not requested
+ * No point came up, otherwise the empty state would be a line.
  */
 export function CommandSeparator(props: ComponentProps<"div">) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -527,7 +527,7 @@ export function CommandSeparator(props: ComponentProps<"div">) {
   );
 }
 
-/** Подсказка горячей клавиши справа от пункта. */
+/** A tip of the hot key to the right of the point. */
 export function CommandShortcut(props: ComponentProps<"span">) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -542,21 +542,21 @@ export function CommandShortcut(props: ComponentProps<"span">) {
 
 export type CommandDialogProps = ComponentProps<typeof Dialog> & {
   class?: string;
-  /** Доступное имя модального окна (скрыто визуально через `sr-only`). */
+  /** Available name of the mode window (disclosed visually through `sr-only`). */
   title?: string;
-  /** Доступное описание модального окна (скрыто визуально через `sr-only`). */
+  /** Available description of the mode window (disclosed visually through `sr-only`). */
   description?: string;
-  /** Крестик закрытия в правом верхнем углу. По умолчанию скрыт. */
+  /** The lock cross is in the upper right corner. The default is hidden. */
   showCloseButton?: boolean;
   children?: JSX.Element;
 };
 
 /**
- * Палитра в модальном окне: `Dialog` + `Command`. Модалка даёт фокус-трап,
- * `Escape` и возврат фокуса, палитра — поиск и список.
+ * Palitary in the mode window: `Dialog` + `Command`The mole gives the trick-trip,
+ * `Escape` And return the trick, palette is search and list.
  *
- * Сочетание клавиш (обычно ⌘K / Ctrl+K) навешивает приложение: кит не
- * перехватывает глобальные горячие клавиши.
+ * The combination of keys (usually   K / Ctrl+K) hangs the application: no library
+ * Intercepting global hot keys.
  */
 export function CommandDialog(props: CommandDialogProps) {
   const [local, rest] = splitProps(props, [
@@ -576,9 +576,9 @@ export function CommandDialog(props: CommandDialogProps) {
           local.class,
         )}
       >
-        {/* Заголовок нужен для доступного имени модалки: поле поиска
-            подписывает список, но не само окно. */}
-        <DialogTitle class="sr-only">{local.title ?? "Командная палитра"}</DialogTitle>
+        {/* Heading required for the username of the module: field of search
+            He signs the list, but not the window itself. */}
+        <DialogTitle class="sr-only">{local.title ?? "Command palette"}</DialogTitle>
         <Show when={local.description}>
           <DialogDescription class="sr-only">{local.description}</DialogDescription>
         </Show>

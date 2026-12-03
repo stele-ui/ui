@@ -6,40 +6,40 @@ import { cn } from "../../lib/cn";
 import { buttonVariants } from "./button";
 
 /**
- * Alert Dialog Stele UI — диалог, который прерывает пользователя и требует
- * решения: он не закрывается кликом мимо, а роль `alertdialog` заставляет
- * скринридер прочитать его немедленно.
+ * Alert Dialog Stele UI is a dialogue that interrupts user and requires
+ * solutions: it does not close by click, but the role `alertdialog` Makes you
+ * The screenr read it immediately.
  *
- * Поведение и вид наследуются от `dialog`; отличается только реакция на
- * внешние события — подложка не закрывает окно, выход есть лишь через
- * `AlertDialogAction` / `AlertDialogCancel` или `Escape`.
+ * The conduct and the kind will inherit from `dialog`; only different response to
+ * External events — the substrate does not close the window; there is only an exit through
+ * `AlertDialogAction` / `AlertDialogCancel` or `Escape`.
  *
  * @example
  * ```tsx
  * <AlertDialog>
- *   <AlertDialogTrigger>Удалить</AlertDialogTrigger>
+ *   <AlertDialogTrigger>Delete</AlertDialogTrigger>
  *   <AlertDialogContent>
  *     <AlertDialogHeader>
- *       <AlertDialogTitle>Удалить файл?</AlertDialogTitle>
- *       <AlertDialogDescription>Файл исчезнет безвозвратно.</AlertDialogDescription>
+ *       <AlertDialogTitle>Do you want to delete the file?</AlertDialogTitle>
+ *       <AlertDialogDescription>The file will disappear irrecoverably.</AlertDialogDescription>
  *     </AlertDialogHeader>
  *     <AlertDialogFooter>
- *       <AlertDialogCancel>Отмена</AlertDialogCancel>
- *       <AlertDialogAction variant="destructive">Удалить</AlertDialogAction>
+ *       <AlertDialogCancel>Cancel</AlertDialogCancel>
+ *       <AlertDialogAction variant="destructive">Delete</AlertDialogAction>
  *     </AlertDialogFooter>
  *   </AlertDialogContent>
  * </AlertDialog>
  * ```
  */
 
-/** Корень предупреждающего диалога: те же пропсы, что у `Dialog`. */
+/** The root of the warning dialogue: the same props as the one used in the test `Dialog`. */
 export const AlertDialog = KobalteAlertDialog;
 export type AlertDialogProps = ComponentProps<typeof AlertDialog>;
 
-/** Портал в `document.body`. */
+/** Portal at `document.body`. */
 export const AlertDialogPortal = KobalteAlertDialog.Portal;
 
-/** Затемнение под диалогом. */
+/** The blackout under the dialogue. */
 export function AlertDialogOverlay(props: ComponentProps<typeof KobalteAlertDialog.Overlay>) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -56,11 +56,11 @@ export function AlertDialogOverlay(props: ComponentProps<typeof KobalteAlertDial
 }
 
 export type AlertDialogContentProps = ComponentProps<typeof KobalteAlertDialog.Content> & {
-  /** Размер панели: стандартный (`sm:max-w-lg`) или компактный (`sm:max-w-sm`). */
+  /** Panel size: standard (`sm:max-w-lg`) c) or compact (c(`sm:max-w-sm`). */
   size?: "default" | "sm";
 };
 
-/** Содержимое вместе с порталом и подложкой. Клик мимо окно не закрывает. */
+/** The contents with the portal and the substrate. The clicks don’t close the window by. */
 export function AlertDialogContent(props: AlertDialogContentProps) {
   const [local, rest] = splitProps(props, [
     "class",
@@ -78,9 +78,9 @@ export function AlertDialogContent(props: AlertDialogContentProps) {
         data-slot="alert-dialog-content"
         data-size={local.size ?? "default"}
         aria-modal={context.modal() ? "true" : undefined}
-        // Внешние события Kobalte превращает в закрытие; для alert-диалога это
-        // запрещено, поэтому гасим их всегда — обработчик пользователя при этом
-        // всё равно вызывается.
+        // The external events of Kobalte turn into a closure; for an allert-dialogue, this is
+        // prohibited, so we always go with them -- the user handler
+        // It’s still called.
         onPointerDownOutside={(event) => {
           local.onPointerDownOutside?.(event);
           event.preventDefault();
@@ -91,7 +91,7 @@ export function AlertDialogContent(props: AlertDialogContentProps) {
         }}
         class={cn(
           "fixed left-1/2 top-1/2 z-(--z-overlay) grid w-full -translate-x-1/2 -translate-y-1/2 gap-4",
-          // Поля по 16px на узком экране — панель не липнет к краям.
+          // The field on the 16px screen is not sticking to the edges.
           "max-w-[calc(100%-2rem)]",
           local.size === "sm" ? "sm:max-w-sm" : "sm:max-w-lg",
           "rounded-lg border border-border bg-popover p-4 text-popover-foreground shadow-overlay",
@@ -109,7 +109,7 @@ export function AlertDialogContent(props: AlertDialogContentProps) {
 export type AlertDialogTriggerProps = ComponentProps<typeof KobalteAlertDialog.Trigger> &
   VariantProps<typeof buttonVariants> & { class?: string };
 
-/** Кнопка, открывающая предупреждающий диалог. */
+/** A button opening a warning dialogue. */
 export function AlertDialogTrigger(props: AlertDialogTriggerProps) {
   const [local, rest] = splitProps(props, ["class", "variant", "size"]);
 
@@ -129,11 +129,11 @@ export function AlertDialogTrigger(props: AlertDialogTriggerProps) {
 type AlertDialogButtonProps = Omit<ComponentProps<"button">, "onClick"> &
   VariantProps<typeof buttonVariants> & {
     class?: string;
-    /** Вызывается перед закрытием. */
+    /** Call before closing. */
     onClick?: JSX.EventHandler<HTMLButtonElement, MouseEvent>;
   };
 
-/** Общая кнопка выбора: закрывает диалог и отдаёт событие наружу. */
+/** The general choice button: closes the dialogue and gives the event outside. */
 function AlertDialogChoice(
   props: AlertDialogButtonProps & { slot: string; defaultVariant: "outline" | "primary" },
 ) {
@@ -167,7 +167,7 @@ function AlertDialogChoice(
 export type AlertDialogActionProps = AlertDialogButtonProps;
 
 /**
- * Подтверждающее действие. Закрывает диалог; опасные действия помечайте
+ * Confirming action: Closes dialogue; Mark dangerous actions
  * `variant="destructive"`.
  */
 export function AlertDialogAction(props: AlertDialogActionProps) {
@@ -176,19 +176,19 @@ export function AlertDialogAction(props: AlertDialogActionProps) {
 
 export type AlertDialogCancelProps = AlertDialogButtonProps;
 
-/** Отказ от действия: закрывает диалог, ничего не меняя. */
+/** Non-action: Closes dialogue without changing anything. */
 export function AlertDialogCancel(props: AlertDialogCancelProps) {
   return <AlertDialogChoice slot="alert-dialog-cancel" defaultVariant="outline" {...props} />;
 }
 
 export type AlertDialogCloseProps = AlertDialogButtonProps;
 
-/** Нейтральное закрытие — для случаев, когда своих кнопок в подвале нет. */
+/** A neutral closure is for cases where there are no buttons in the basement. */
 export function AlertDialogClose(props: AlertDialogCloseProps) {
   return <AlertDialogChoice slot="alert-dialog-close" defaultVariant="outline" {...props} />;
 }
 
-/** Шапка: заголовок и описание. */
+/** Head: Heading and description. */
 export function AlertDialogHeader(props: ComponentProps<"div">) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -197,7 +197,7 @@ export function AlertDialogHeader(props: ComponentProps<"div">) {
   );
 }
 
-/** Подвал: выбор действия. Без него alert-диалог теряет смысл. */
+/** The basement: choice of action. Without it, the alert-dialogue is meaningless. */
 export function AlertDialogFooter(props: ComponentProps<"div">) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -211,12 +211,12 @@ export function AlertDialogFooter(props: ComponentProps<"div">) {
 }
 
 /**
- * Медальон под иконку или иллюстрацию — ставят над заголовком, когда у диалога
- * есть зрительный якорь: удаление, предупреждение, отзыв доступа.
+ * The medallion to the icon or the illustration is placed above the title when the dialogue has
+ * There’s an eye anchor: removal, warning, withdrawal.
  *
- * Пропорции эталона сохранены (у shadcn 64px и иконка 32px), но приведены к
- * нашей шкале: 40px и декоративная иконка 20px. Иконку помечайте
- * `aria-hidden="true"` — смысл несёт текст диалога, а не картинка.
+ * The arrays of the standard are saved (in shadcn 64px and icon 32px), but are given to
+ * Our scale is 40px and the decorative icon 20px
+ * `aria-hidden="true"` - It’s the text of the dialogue, not the picture.
  */
 export function AlertDialogMedia(props: ComponentProps<"div">) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -234,7 +234,7 @@ export function AlertDialogMedia(props: ComponentProps<"div">) {
   );
 }
 
-/** Заголовок: доступное имя диалога. */
+/** Heading: a name for dialogue. */
 export function AlertDialogTitle(props: ComponentProps<typeof KobalteAlertDialog.Title>) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -247,7 +247,7 @@ export function AlertDialogTitle(props: ComponentProps<typeof KobalteAlertDialog
   );
 }
 
-/** Описание: что именно случится после подтверждения. */
+/** Description: What exactly will happen after confirmation. */
 export function AlertDialogDescription(
   props: ComponentProps<typeof KobalteAlertDialog.Description>,
 ) {

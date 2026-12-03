@@ -1,0 +1,60 @@
+---
+title: Badge
+group: data
+description: Stele UI status badge: 2px radius, Inter 14px/600 and six variants — from the inverted one to status badges with a 10% fill.
+keywords: [badge, status badge, solidjs badge, tailwind badge, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A badge for statuses and counters: 2px radius, Inter 14px/600, about 26px tall.
+The badge text carries the meaning — colour only supports it with a 10% fill.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Badge } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="badge" />
+
+## Variants
+
+| Variant | Look | When to use |
+| --- | --- | --- |
+| `default` | inverted: `bg-primary text-primary-foreground` | The primary status of a record |
+| `secondary` | `bg-secondary text-secondary-foreground` | A neutral label, a version |
+| `outline` | card background `bg-card`, `border-border` border | An outlined label on a page surface |
+| `success` | `text-success`, `border-success/40` border, `bg-success/10` fill | Success, published |
+| `warning` | `text-warning`, `border-warning/40` border, `bg-warning/10` fill | Needs attention |
+| `destructive` | `text-destructive`, `border-destructive/40` border, `bg-destructive/10` fill | Error, rejected |
+
+An icon inside a badge inherits the 16px size (`size-4`); set a custom size with
+a class on the icon itself.
+
+## API
+
+Exports the `Badge` component (`data-slot="badge"`), the `badgeVariants` helper
+and the `BadgeProps` type.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `default \| secondary \| outline \| success \| warning \| destructive` | `default` | Badge look |
+| `class` | `string` | — | Classes on top of the component styles |
+
+The badge renders as a `<span>`; the remaining props (`aria-*`, `data-*`,
+`title`) go to the element. The variants are also exported separately as
+`badgeVariants`, so they can be applied to a link or a list item.
+
+## Accessibility
+
+* The badge is not interactive: it never receives focus and has no role.
+* Colour is not the only carrier of meaning: the status text is always next to
+  it ("Published", "Rejected"), and the status variants differ in wording as
+  well, not just in hue.
+* Text-on-background contrast stays at or above 4.5:1 in both themes: `--success`
+  and `--destructive` are chosen to meet that rule.

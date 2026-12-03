@@ -1,0 +1,64 @@
+---
+title: Collapsible
+group: navigation
+description: Stele UI collapsible block: aria-expanded and aria-controls, animated height and correct behaviour under prefers-reduced-motion.
+keywords: [collapsible, disclosure, solidjs collapsible, tailwind collapsible, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A single collapsible block: a trigger and hidden content. Unlike an accordion
+there is no list of sections and no shared logic — just a button and a region.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="collapsible" />
+
+## Variants
+
+| Prop | Values | Meaning |
+| --- | --- | --- |
+| `open` / `defaultOpen` | `boolean` | Controlled and initial state |
+| `onOpenChange` | `(open: boolean) => void` | Called on every toggle |
+| `disabled` | `boolean` | Blocks opening |
+| `forceMount` | `boolean` | Keep the content in the DOM while hidden |
+
+The trigger is a plain button, so it follows the typography of the kit:
+`font-bold`, a 2px radius, an `--accent` hover. A custom chevron goes inside and
+rotates on `aria-expanded`, as in the example.
+
+## API
+
+| Component | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `Collapsible` | `defaultOpen` | `boolean` | `false` | Whether the block is open on first render |
+| `Collapsible` | `open` / `onOpenChange` | `boolean` / `(open: boolean) => void` | — | Controlled state |
+| `Collapsible` | `disabled` | `boolean` | `false` | The block is unavailable |
+| `Collapsible` | `forceMount` | `boolean` | `false` | Keep the content in the DOM while closed |
+| `CollapsibleTrigger` | `children` | `JSX.Element` | — | Content of the button |
+| `CollapsibleContent` | `forceMount` | `boolean` | `false` | Keep the content region in the DOM while closed |
+| `CollapsibleContent` | `class` | `string` | — | Classes of the region |
+
+## Accessibility
+
+- The trigger is a `<button>` with `aria-expanded`. Once the block is open it
+  also gets `aria-controls` pointing at the content region.
+- The content is a plain element with an `id`. Kobalte does **not** put
+  `role="region"` on it here, unlike `AccordionContent`: an accordion announces
+  its sections as landmarks, a single block does not. The trigger is the only
+  thing that names it, so its label has to carry the meaning.
+- The height animates through the `--kb-collapsible-content-height` variable;
+  under `prefers-reduced-motion: reduce` the base layer cancels the transition
+  and the content appears without movement.
+- While the block is closed the content is not in the DOM, so hidden text cannot
+  be reached by a screen reader and never traps focus. Turn on `forceMount` to
+  keep it in the markup at all times — hiding it from the keyboard then becomes
+  your responsibility.

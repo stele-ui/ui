@@ -3,8 +3,8 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 /**
- * Пропорции задаются вариантами, а не инлайновым `aspect-ratio`: так значение
- * живёт в одном месте, попадает в `class` и переопределяется снаружи.
+ * The proxies are set by options, not by online `aspect-ratio`: So the value
+ * Lives in one place, goes to `class` and re-defined from the outside.
  * `photo` — 4/3, `wide` — 21/9, `portrait` — 3/4.
  */
 export const aspectRatioVariants = cva("block w-full overflow-hidden", {
@@ -24,17 +24,17 @@ export const aspectRatioVariants = cva("block w-full overflow-hidden", {
 
 export type AspectRatioProps = ComponentProps<"div"> &
   VariantProps<typeof aspectRatioVariants> & {
-    /** Радиус срезается по желанию: у превью он обычно есть, у картинки — нет. */
+    /** The radio is cut at will: the predator usually has it, the picture doesn’t. */
     rounded?: boolean;
   };
 
 /**
- * Держит пропорции содержимого: обложки, превью, видео, аватары-заглушки.
+ * It holds the proportions of the contents: cover, veal, video, plug avatars.
  *
  * @example
  * ```tsx
  * <AspectRatio ratio="video" class="rounded-md border border-border">
- *   <img src="/cover.png" alt="Обложка релиза" />
+ *   <img src="/cover.png" alt="Release cover" />
  * </AspectRatio>
  * ```
  */

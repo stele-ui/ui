@@ -1,0 +1,80 @@
+---
+title: Tooltip
+group: overlays
+description: Поясните назначение иконки или напомните горячую клавишу. Подсказка появляется при наведении и при фокусе с клавиатуры.
+keywords: [тултип, подсказка, tooltip, solidjs tooltip, tailwind tooltip, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Подпишите иконку, покажите горячую клавишу или добавьте короткое пояснение. Подсказка
+появляется с задержкой и оставляет фокус на самом элементе.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import { Tooltip, TooltipContent, TooltipTrigger } from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="tooltip" />
+
+```tsx
+<Tooltip>
+  <TooltipTrigger aria-label="Сохранить" size="icon-sm">
+    <Save class="size-4" aria-hidden="true" />
+  </TooltipTrigger>
+  <TooltipContent>Сохранить — ⌘S</TooltipContent>
+</Tooltip>
+```
+
+## Варианты
+
+| Вариант | Как включить | Когда использовать |
+| --- | --- | --- |
+| Обычная задержка | по умолчанию (200 мс) | Кнопки, иконки, поля |
+| Долгая задержка | `openDelay={500}` | Плотные панели инструментов: подсказка не мешает движению курсора |
+| Без задержки | `openDelay={0}` | Тесты и обучающие сценарии |
+| Только по фокусу | `triggerOnFocusOnly` | Мышь не должна вызывать подсказки |
+| Отключён | `disabled` | Режим без подсказок, сенсорный ввод |
+
+Триггер — обычная кнопка с вариантами `buttonVariants`: подсказку вешают и на
+текстовую кнопку, и на квадратную иконку `size="icon-sm"`. Текст подсказки
+ограничен `max-w-72` и переносится по словам.
+
+## API
+
+| Часть | `data-slot` | Назначение |
+| --- | --- | --- |
+| `Tooltip` | — | Корень: `open`, `defaultOpen`, `onOpenChange`, `openDelay`, `closeDelay`, `disabled`, `triggerOnFocusOnly` |
+| `TooltipTrigger` | `tooltip-trigger` | Элемент, к которому привязана подсказка |
+| `TooltipPortal` | — | Портал в `document.body` |
+| `TooltipContent` | `tooltip-content` | Текст подсказки; роль `tooltip` |
+
+| Часть / проп | Тип | По умолчанию |
+| --- | --- | --- |
+| `Tooltip.openDelay` | `number` | `200` |
+| `Tooltip.closeDelay` | `number` | `100` |
+| `Tooltip.placement` | `Placement` | `"top"` |
+| `Tooltip.gutter` | `number` | `8` |
+| `Tooltip.triggerOnFocusOnly` | `boolean` | `false` |
+| `Tooltip.disabled` | `boolean` | `false` |
+| `TooltipTrigger.variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"outline"` |
+| `TooltipTrigger.size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"md"` |
+
+Задержки по умолчанию: `openDelay` — 200 мс, `closeDelay` — 100 мс.
+
+## Доступность
+
+* Содержимое роли `tooltip`, у триггера появляется `aria-describedby`: подсказка
+  читается скринридером при фокусе, но доступное имя не заменяет.
+* Иконке без текста нужен `aria-label` — подсказка визуальна, а имя кнопки
+  обязательно.
+* Фокус остаётся на триггере: слой не фокусируется и не перехватывает `Tab`.
+* Подсказка показывается и по наведению, и по фокусу с клавиатуры; `Escape`
+  скрывает её, не уводя фокус.
+* Появление анимируется только прозрачностью — при `prefers-reduced-motion`
+  подсказка просто проявляется.

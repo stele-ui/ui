@@ -1,0 +1,84 @@
+---
+title: InputGroup
+group: forms
+description: An input with addons: an icon, a unit of measure or a button inside one frame. Focus and error highlight the shared frame, not the nested field.
+keywords: [input group, input addon, prefix, suffix, solidjs, tailwind, stele ui]
+status: stable
+since: 0.1.0
+---
+
+An input with addons on the sides: a search icon, a currency, a unit of measure, a
+button. There is one frame for the whole group, so it reads as a single control
+instead of two.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { InputGroup, InputGroupAddon, InputGroupText } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="input-group" />
+
+```tsx
+import { Search } from "lucide-solid";
+import { Input, InputGroup, InputGroupAddon } from "@stele-ui/ui";
+
+<InputGroup aria-label="Search the catalog">
+  <InputGroupAddon>
+    <Search />
+  </InputGroupAddon>
+  <Input placeholder="Find a component" />
+</InputGroup>;
+```
+
+## Parts and slots
+
+| Part | `data-slot` | Purpose |
+| --- | --- | --- |
+| `InputGroup` | `input-group` | The shared frame (`role="group"`): focus and error highlight it, not the field |
+| `InputGroupAddon` | `input-group-addon` | An addon at the start (`align="start"`) or at the end (`align="end"`), sets `data-align` |
+| `InputGroupText` | `input-group-text` | A mono caption for an addon: "₽", "kg", `https://` |
+| `InputGroupButton` | `input-group-button` | A button inside the group, ghost (`variant="ghost"`) and compact (`size="sm"`) by default |
+
+The nested `Input` hands its frame, background and focus ring to the group and
+takes all the room between the addons. The `divider` prop gives the addon a
+muted background and separates it from the field with a full-height border.
+
+## API
+
+| Prop `InputGroup` | Type | Default | Description |
+| --- | --- | --- | --- |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | group height (28 / 36 / 44 px, `inputGroupVariants`) |
+| `invalid` | `boolean` | `false` | paints the shared frame with `destructive` and sets `data-invalid` |
+| `id` | `string` | — | id of the root `<div data-slot="input-group">` |
+| `class` | `string` | — | extra classes, applied last |
+
+| Prop `InputGroupAddon` | Type | Default | Description |
+| --- | --- | --- | --- |
+| `align` | `"start" \| "end"` | `"start"` | side of the addon (`data-align`) |
+| `divider` | `boolean` | `false` | a muted addon background and a border between the addon and the field |
+| `class` | `string` | — | extra classes for the addon |
+
+| Prop `InputGroupButton` | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"ghost"` | button visual variant (`buttonVariants`) |
+| `size` | `"sm" \| "md" \| "lg" \| "icon"` | `"sm"` | button size (`buttonVariants`) |
+| `type` | `"button" \| "submit" \| "reset"` | `"button"` | HTML button type |
+| `class` | `string` | — | extra classes for the button |
+
+## Accessibility
+
+* The group is `role="group"`; its name is set on the group (`aria-label`), while
+  the control inside keeps its own label.
+* The focus ring is drawn by the shared frame: the nested field does not duplicate
+  the border and never shows a second ring.
+* An error is visible both in the frame and in the `<FieldError>` text next to it —
+  colour is not the only carrier of meaning. The `invalid` prop on the group and
+  `aria-invalid` on the nested control behave the same way.
+* Inside `<Field>` the group receives `aria-describedby` and `data-invalid`, while
+  the nested `<Input>` automatically binds to `<FieldLabel>` (via
+  `field.controlId`) and inherits `disabled`, `aria-invalid` and `aria-describedby`.

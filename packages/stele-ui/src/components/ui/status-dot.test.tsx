@@ -3,25 +3,25 @@ import { describe, expect, it } from "vitest";
 import { StatusDot } from "./status-dot";
 
 describe("StatusDot", () => {
-  it("несёт текстовый статус в доступном имени", () => {
+  it("is text-based in an accessible name", () => {
     const { container } = render(() => <StatusDot status="online" showLabel />);
 
-    const dot = screen.getByRole("img", { name: "В сети" });
+    const dot = screen.getByRole("img", { name: "Online" });
     expect(dot).toHaveAttribute("data-slot", "status-dot");
     expect(container.querySelector("[data-slot=status-dot-core]")?.className).toContain("bg-success");
-    expect(container.querySelector("[data-slot=status-dot-label]")).toHaveTextContent("В сети");
+    expect(container.querySelector("[data-slot=status-dot-label]")).toHaveTextContent("Online");
   });
 
-  it("переводит статус в свой цвет и подпись", () => {
+  it("Translates status into its color and signature", () => {
     const { container } = render(() => <StatusDot status="busy" showLabel />);
 
-    expect(screen.getByRole("img", { name: "Занят" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Busy" })).toBeInTheDocument();
     expect(container.querySelector("[data-slot=status-dot-core]")?.className).toContain(
       "bg-destructive",
     );
   });
 
-  it("рисует пульсацию только по запросу и гасит её при reduce", () => {
+  it("Paints pulse only on request and extinguishes it at reduce", () => {
     const { container } = render(() => <StatusDot pulse />);
 
     const pulse = container.querySelector("[data-slot=status-dot-pulse]");
@@ -29,20 +29,20 @@ describe("StatusDot", () => {
     expect(pulse?.className).toContain("motion-reduce:hidden");
   });
 
-  it("без pulse пульсации нет", () => {
+  it("No pulse without pulse", () => {
     const { container } = render(() => <StatusDot />);
 
     expect(container.querySelector("[data-slot=status-dot-pulse]")).toBeNull();
   });
 
-  it("меняет размер, подпись и переопределяется классом снаружи", () => {
+  it("changes size, signature and re-defined by the class outside", () => {
     const { container } = render(() => (
-      <StatusDot size="lg" label="Идёт запись" class="custom-dot" data-testid="dot" />
+      <StatusDot size="lg" label="Recording" class="custom-dot" data-testid="dot" />
     ));
 
     const dot = screen.getByTestId("dot");
     expect(dot.className).toContain("custom-dot");
-    expect(dot).toHaveAttribute("aria-label", "Идёт запись");
+    expect(dot).toHaveAttribute("aria-label", "Recording");
     expect(container.querySelector("[data-slot=status-dot-core]")?.className).toContain("size-3");
   });
 });

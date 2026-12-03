@@ -1,0 +1,78 @@
+---
+title: Pagination
+group: navigation
+description: Разбейте длинный список на страницы. Компонент выделяет текущую страницу и заменяет пропущенные номера многоточием.
+keywords: [пагинация, pagination, solidjs pagination, tailwind pagination, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Покажите, на какой странице списка находится пользователь, и дайте перейти к соседним.
+Kobalte рассчитывает видимые номера и места для многоточий, а Stele UI выделяет текущую
+страницу.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import {
+  Pagination,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationItems,
+  PaginationNext,
+  PaginationPrevious,
+} from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="pagination" />
+
+## Варианты
+
+| Проп | Значения | Смысл |
+| --- | --- | --- |
+| `count` | `number` | Всего страниц, обязателен |
+| `siblingCount` | `number` | Сколько страниц вокруг текущей (по умолчанию 1) |
+| `showFirst` / `showLast` | `boolean` | Всегда показывать первую и последнюю |
+| `fixedItems` | `boolean \| "no-ellipsis"` | Держать одинаковое число кнопок |
+
+Своя разметка собирается из частей: `PaginationPrevious`, `PaginationItems`,
+`PaginationNext`, `PaginationItem`, `PaginationEllipsis`. Если передать `children`,
+готовый набор не рендерится.
+
+## API
+
+| Компонент | Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- | --- |
+| `Pagination` | `count` | `number` | — | Всего страниц |
+| `Pagination` | `page` / `onPageChange` | `number` / `(page: number) => void` | — | Контролируемое состояние |
+| `Pagination` | `defaultPage` | `number` | `1` | Страница при первом рендере |
+| `Pagination` | `siblingCount` | `number` | `1` | Соседей слева и справа |
+| `Pagination` | `showFirst` / `showLast` | `boolean` | `true` | Показывать первую / последнюю страницу |
+| `Pagination` | `fixedItems` | `boolean \| "no-ellipsis"` | `false` | Держать постоянное число кнопок |
+| `Pagination` | `disabled` | `boolean` | `false` | Блокирует всю навигацию |
+| `Pagination` | `labels` | `{ navigation?, previous?, next?, ellipsis?, page? }` | русские подписи | Локализация навигации, кнопок, многоточия и `aria-label` страниц (`labels.page?: (page: number) => string`) |
+| `Pagination` | `children` | `JSX.Element` | — | Своя разметка внутри навигации |
+| `PaginationItems` | — | — | — | Рендерит вычисленный диапазон номеров и многоточий |
+| `PaginationItem` | `page` | `number` | — | Номер страницы (обязателен) |
+| `PaginationPrevious` | `children` | `JSX.Element` | `"Назад"` | Подпись кнопки перехода к предыдущей странице |
+| `PaginationNext` | `children` | `JSX.Element` | `"Вперёд"` | Подпись кнопки перехода к следующей странице |
+| `PaginationEllipsis` | `label` | `string` | `"Пропущенные страницы"` | Скрытая подпись (`.sr-only`) у многоточия |
+
+## Доступность
+
+- Корень — `<nav aria-label="Пагинация">`. Имя меняется пропом
+  `labels.navigation`, подписи кнопок — `labels.previous` и `labels.next`,
+  скрытая подпись многоточия — `labels.ellipsis`, а доступное имя кнопок номеров страниц — функцией `labels.page` (по умолчанию `` (p) => `Страница ${p}` ``).
+- Кнопки «назад» и «вперёд» — настоящие `<button>` с текстовыми именами; на
+  первой и последней странице они получают `disabled` и выпадают из Tab-порядка.
+- Текущая страница помечена `aria-current="page"` и `data-current`, у номера
+  есть доступное имя вида «Страница 4» (или локализованное через `labels.page`).
+- Пропущенный диапазон заменяется многоточием со скрытой подписью «Пропущенные
+  страницы» — скринридер не читает пустую кнопку.
+- Многоточие не фокусируется: это не действие, а знак пропуска.
+- Ряд переносится по строкам: на узком экране кнопки уходят на вторую строку,
+  а не вылезают за контейнер.

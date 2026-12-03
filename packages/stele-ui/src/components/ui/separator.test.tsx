@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { Separator } from "./separator";
 
 describe("Separator", () => {
-  it("рендерит смысловой разделитель с ролью separator", () => {
+  it("renders the point divider with the role of separator", () => {
     render(() => <Separator data-testid="separator" />);
 
     const separator = screen.getByRole("separator");
@@ -12,7 +12,7 @@ describe("Separator", () => {
     expect(separator.className).toContain("h-px");
   });
 
-  it("помечает вертикальный разделитель aria-orientation", () => {
+  it("Marks the vertical aria-orientation divider", () => {
     render(() => <Separator orientation="vertical" data-testid="separator" />);
 
     const separator = screen.getByRole("separator");
@@ -20,20 +20,20 @@ describe("Separator", () => {
     expect(separator.className).toContain("w-px");
   });
 
-  it("скрывает декоративный разделитель от скринридеров", () => {
+  it("hides the decorative separation from the screen reader", () => {
     render(() => <Separator decorative data-testid="separator" />);
 
     expect(screen.queryByRole("separator")).not.toBeInTheDocument();
     expect(screen.getByTestId("separator")).toHaveAttribute("role", "none");
   });
 
-  it("позволяет переопределить класс снаружи", () => {
+  it("allows the class to be re-defined from the outside", () => {
     render(() => <Separator class="custom" data-testid="separator" />);
     expect(screen.getByTestId("separator").className).toContain("custom");
   });
 
-  it("пробрасывает произвольные атрибуты", () => {
-    render(() => <Separator aria-label="Граница блока" data-testid="separator" />);
-    expect(screen.getByTestId("separator")).toHaveAttribute("aria-label", "Граница блока");
+  it("Throws away arbitrary attributes", () => {
+    render(() => <Separator aria-label="Block boundary" data-testid="separator" />);
+    expect(screen.getByTestId("separator")).toHaveAttribute("aria-label", "Block boundary");
   });
 });

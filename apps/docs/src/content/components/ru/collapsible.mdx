@@ -1,0 +1,63 @@
+---
+title: Collapsible
+group: navigation
+description: Сверните подробности под одной кнопкой. Компонент анимирует раскрытие и учитывает системную настройку уменьшения движения.
+keywords: [раскрывающийся блок, collapsible, solidjs collapsible, tailwind collapsible, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Спрячьте дополнительное описание, настройки или список под одной кнопкой. `Collapsible`
+управляет одной областью. Для нескольких связанных разделов подойдёт `Accordion`.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="collapsible" />
+
+## Варианты
+
+| Проп | Значения | Смысл |
+| --- | --- | --- |
+| `open` / `defaultOpen` | `boolean` | Контролируемое и начальное состояние |
+| `onOpenChange` | `(open: boolean) => void` | Реакция на переключение |
+| `disabled` | `boolean` | Блокирует раскрытие |
+| `forceMount` | `boolean` | Держать содержимое в DOM скрытым |
+
+Триггер — обычная кнопка, поэтому он подчиняется общей типографике кита:
+`font-bold`, радиус 2px, hover на `--accent`. Свой шеврон кладётся внутрь и
+крутится по `aria-expanded`, как в примере.
+
+## API
+
+| Компонент | Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- | --- |
+| `Collapsible` | `defaultOpen` | `boolean` | `false` | Открыт ли блок при первом рендере |
+| `Collapsible` | `open` / `onOpenChange` | `boolean` / `(open: boolean) => void` | — | Контролируемое состояние |
+| `Collapsible` | `disabled` | `boolean` | `false` | Блок недоступен |
+| `Collapsible` | `forceMount` | `boolean` | `false` | Держать содержимое в DOM в закрытом состоянии |
+| `CollapsibleTrigger` | `children` | `JSX.Element` | — | Содержимое кнопки |
+| `CollapsibleContent` | `forceMount` | `boolean` | `false` | Держать область содержимого в DOM в закрытом состоянии |
+| `CollapsibleContent` | `class` | `string` | — | Классы области |
+
+## Доступность
+
+- Триггер — `<button>` с `aria-expanded`. Когда блок открыт, к нему добавляется
+  `aria-controls` со ссылкой на область содержимого.
+- Содержимое — обычный элемент с `id`. `role="region"` Kobalte здесь **не**
+  ставит, в отличие от `AccordionContent`: аккордеон объявляет секцию
+  ориентиром, а одиночный блок — нет. Имя блоку даёт триггер, поэтому подпись
+  кнопки должна быть содержательной.
+- Высота анимируется через переменную `--kb-collapsible-content-height`; при
+  `prefers-reduced-motion: reduce` переход гасится базовым слоем, содержимое
+  появляется без движения.
+- Пока блок закрыт, содержимого нет в DOM — скрытый текст не попадает в обход
+  скринридером и не ловит фокус. Если он нужен в разметке всегда, включите
+  `forceMount`; тогда ответственность за скрытие с клавиатуры — на вас.

@@ -6,104 +6,104 @@ function Demo() {
   return (
     <Tabs defaultValue="props">
       <TabsList variant="pill">
-        <TabsTrigger value="props">Пропсы</TabsTrigger>
-        <TabsTrigger value="a11y">Доступность</TabsTrigger>
+        <TabsTrigger value="props">Props</TabsTrigger>
+        <TabsTrigger value="a11y">Accessibility</TabsTrigger>
       </TabsList>
-      <TabsContent value="props">Таблица пропсов</TabsContent>
-      <TabsContent value="a11y">Клавиатура и ARIA</TabsContent>
+      <TabsContent value="props">Table of props</TabsContent>
+      <TabsContent value="a11y">Keyboard and ARIA</TabsContent>
     </Tabs>
   );
 }
 
 describe("Tabs", () => {
-  it("рендерит список вкладок и панель активной", () => {
+  it("Re-deletion of tab list and active panel", () => {
     render(() => <Demo />);
 
     expect(screen.getByRole("tablist")).toHaveAttribute("data-variant", "pill");
     expect(screen.getAllByRole("tab")).toHaveLength(2);
-    expect(screen.getByRole("tabpanel")).toHaveTextContent("Таблица пропсов");
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("Table of props");
   });
 
-  it("помечает активную вкладку data-state и aria-selected", () => {
+  it("Notes active tab data-state and aria-selected", () => {
     render(() => <Demo />);
 
-    const active = screen.getByRole("tab", { name: "Пропсы" });
+    const active = screen.getByRole("tab", { name: "Props" });
     expect(active).toHaveAttribute("data-state", "active");
     expect(active).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("tab", { name: "Доступность" })).toHaveAttribute(
+    expect(screen.getByRole("tab", { name: "Accessibility" })).toHaveAttribute(
       "data-state",
       "inactive",
     );
   });
 
-  it("связывает вкладку и панель через aria-controls и aria-labelledby", () => {
+  it("connects tab and panel via aria-controls and aria-labelledby", () => {
     render(() => <Demo />);
 
-    const tab = screen.getByRole("tab", { name: "Пропсы" });
+    const tab = screen.getByRole("tab", { name: "Props" });
     const panel = screen.getByRole("tabpanel");
 
     expect(tab).toHaveAttribute("aria-controls", panel.id);
     expect(panel).toHaveAttribute("aria-labelledby", tab.id);
   });
 
-  it("переключает панель по клику", () => {
+  it("Switches the panel click", () => {
     render(() => <Demo />);
 
-    screen.getByRole("tab", { name: "Доступность" }).click();
+    screen.getByRole("tab", { name: "Accessibility" }).click();
 
-    expect(screen.getByRole("tab", { name: "Доступность" })).toHaveAttribute(
+    expect(screen.getByRole("tab", { name: "Accessibility" })).toHaveAttribute(
       "data-state",
       "active",
     );
-    expect(screen.getByRole("tabpanel")).toHaveTextContent("Клавиатура и ARIA");
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("Keyboard and ARIA");
   });
 
-  it("переключает вкладки стрелками с клавиатуры", () => {
+  it("Switches the arrow tabs from the keyboard", () => {
     render(() => <Demo />);
 
-    const first = screen.getByRole("tab", { name: "Пропсы" });
+    const first = screen.getByRole("tab", { name: "Props" });
     first.focus();
     fireEvent.keyDown(first, { key: "ArrowRight" });
 
-    expect(screen.getByRole("tab", { name: "Доступность" })).toHaveAttribute(
+    expect(screen.getByRole("tab", { name: "Accessibility" })).toHaveAttribute(
       "data-state",
       "active",
     );
   });
 
-  it("позволяет переопределить класс снаружи и пробрасывает атрибуты", () => {
+  it("allows the class to be re-defined from the outside and throws out attributes", () => {
     render(() => (
-      <Tabs defaultValue="one" class="custom" data-testid="tabs" aria-label="Разделы компонента">
+      <Tabs defaultValue="one" class="custom" data-testid="tabs" aria-label="Component sections">
         <TabsList class="custom-list">
-          <TabsTrigger value="one">Первый</TabsTrigger>
+          <TabsTrigger value="one">First</TabsTrigger>
         </TabsList>
         <TabsContent value="one" class="custom-content">
-          Содержимое
+          Content
         </TabsContent>
       </Tabs>
     ));
 
     expect(screen.getByTestId("tabs").className).toContain("custom");
-    expect(screen.getByTestId("tabs")).toHaveAttribute("aria-label", "Разделы компонента");
+    expect(screen.getByTestId("tabs")).toHaveAttribute("aria-label", "Component sections");
     expect(screen.getByRole("tablist").className).toContain("custom-list");
     expect(screen.getByRole("tabpanel").className).toContain("custom-content");
   });
 
-  it("поддерживает вертикальную ориентацию", () => {
+  it("Supports vertical orientation", () => {
     render(() => (
       <Tabs defaultValue="props" orientation="vertical" data-testid="vertical-tabs">
         <TabsList variant="line">
-          <TabsTrigger value="props">Пропсы</TabsTrigger>
-          <TabsTrigger value="a11y">Доступность</TabsTrigger>
+          <TabsTrigger value="props">Props</TabsTrigger>
+          <TabsTrigger value="a11y">Accessibility</TabsTrigger>
         </TabsList>
-        <TabsContent value="props">Таблица пропсов</TabsContent>
-        <TabsContent value="a11y">Клавиатура и ARIA</TabsContent>
+        <TabsContent value="props">Table of props</TabsContent>
+        <TabsContent value="a11y">Keyboard and ARIA</TabsContent>
       </Tabs>
     ));
 
     const root = screen.getByTestId("vertical-tabs");
     const list = screen.getByRole("tablist");
-    const first = screen.getByRole("tab", { name: "Пропсы" });
+    const first = screen.getByRole("tab", { name: "Props" });
 
     expect(root).toHaveAttribute("data-orientation", "vertical");
     expect(root.className).toContain("data-[orientation=vertical]:flex-row");
@@ -114,7 +114,7 @@ describe("Tabs", () => {
 
     first.focus();
     fireEvent.keyDown(first, { key: "ArrowDown" });
-    expect(screen.getByRole("tab", { name: "Доступность" })).toHaveAttribute(
+    expect(screen.getByRole("tab", { name: "Accessibility" })).toHaveAttribute(
       "data-state",
       "active",
     );

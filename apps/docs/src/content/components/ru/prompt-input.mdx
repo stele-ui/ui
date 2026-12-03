@@ -1,0 +1,99 @@
+---
+title: PromptInput
+group: ai
+description: Соберите поле запроса для чата. Оно растёт по мере ввода, отправляет по Enter и может показывать вложения и счётчик символов.
+keywords: [поле промпта, prompt input, чат, textarea, автовысота, solidjs prompt, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Поле запроса растёт по мере ввода до `maxRows`. Enter отправляет запрос, Shift+Enter
+добавляет строку. Пока модель готовит ответ, на месте кнопки отправки можно показать
+кнопку остановки.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import { PromptInput } from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="prompt-input" />
+
+```tsx
+import { Paperclip } from "lucide-solid";
+import { Attachment, Button, PromptInput } from "@stele-ui/ui";
+
+<PromptInput
+  busy={generating}
+  maxRows={6}
+  placeholder="Спросите что-нибудь"
+  attachments={<Attachment name="brief.pdf" type="application/pdf" size={243712} onRemove={drop} />}
+  onSubmit={(value) => send(value)}
+  onStop={stop}
+>
+  <Button variant="ghost" size="icon-sm" aria-label="Прикрепить файл">
+    <Paperclip aria-hidden="true" />
+  </Button>
+</PromptInput>;
+```
+
+## Варианты
+
+Поведение задают `busy`, `maxRows` и `maxLength`:
+
+| Действие | Результат |
+| --- | --- |
+| `Enter` | Отправляет промпт, если есть текст и нет генерации |
+| `Shift + Enter` | Переносит строку |
+| Enter во время IME | Принадлежит вводу иероглифов и не отправляет |
+| Рост текста | Поле растёт до `maxRows`, дальше появляется внутренняя прокрутка |
+| `busy` | Поле блокируется, кнопка отправки сменяется остановкой |
+| 80 % от `maxLength` | Появляется счётчик; у предела он желтеет, на нуле остатка краснеет |
+
+Компонент держит собственный `textarea`: у поля своя логика высоты, лимита и
+клавиш, а токены, шрифт и радиусы — общие с остальными полями кита.
+
+## API
+
+| Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `value` / `defaultValue` | `string` | `""` | Управляемое и начальное значение |
+| `onValueChange` | `(value: string) => void` | — | Изменение текста |
+| `onSubmit` | `(value: string) => void` | — | Отправка: Enter или кнопка |
+| `onStop` | `() => void` | — | Остановка генерации |
+| `busy` | `boolean` | `false` | Идёт генерация: поле блокируется, кнопка меняется |
+| `disabled` | `boolean` | `false` | Поле выключено совсем |
+| `maxRows` | `number` | `8` | До скольких строк растёт поле |
+| `maxLength` | `number` | `4000` | Лимит символов и точка включения счётчика |
+| `placeholder` | `string` | «Спросите что-нибудь» | Подсказка в пустом поле |
+| `inputLabel` | `string` | `placeholder ?? "Спросите что-нибудь"` | Доступное имя (`aria-label`) элемента `textarea` |
+| `attachments` | `JSX.Element` | — | Слот вложений над полем |
+| `hint` | `string \| false` | подсказка по клавишам | Своя подсказка или отключение |
+| `submitLabel` / `stopLabel` | `string` | «Отправить» / «Остановить генерацию» | Доступные имена кнопок |
+| `children` | `JSX.Element` | — | Действия в тулбаре слева |
+| `class` | `string` | — | Классы, применяются последними |
+
+Остальные пропсы `PromptInput` (`Omit<ComponentProps<"form">, "onSubmit">`)
+пробрасываются на корневой элемент `<form>`. Экспортируется тип
+`PromptInputProps`. Слоты разметки: `prompt-input`,
+`prompt-input-attachments`, `prompt-input-textarea`, `prompt-input-toolbar`,
+`prompt-input-actions`, `prompt-input-counter`, `prompt-input-hint`,
+`prompt-input-submit`, `prompt-input-stop`.
+
+## Доступность
+
+- Поле — настоящий `textarea`; счётчик связан с ним через `aria-describedby`, а
+  сам объявляет изменения как live-регион, поэтому остаток лимита не теряется.
+- Кнопки иконочные, поэтому у обеих есть `aria-label`; подписи настраиваются
+  через `submitLabel` и `stopLabel` — под другой язык или другой смысл.
+- Пока идёт генерация, у формы `aria-busy="true"`, а поле выключено: случайный
+  Enter не отправит второй запрос.
+- Кольцо фокуса рисуется вокруг всей плашки
+  (`has-[textarea:focus-visible]:outline-*`) — рамка видна целиком, а не
+  обрезается внутренним полем.
+- Подсказка о клавишах набрана `kbd` и скрыта на узких экранах: на телефоне
+  физической клавиатуры нет, а место в тулбаре нужно кнопке.

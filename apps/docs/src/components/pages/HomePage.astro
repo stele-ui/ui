@@ -1,0 +1,332 @@
+---
+import { badgeVariants, buttonVariants, SectionTitle, tagVariants } from "@stele-ui/ui";
+import { HomeSetupQuestions } from "../HomeSetupQuestions";
+import { HeroWorkbench, HomeShowcaseGrid } from "../HomeShowcase";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { HOME } from "../../lib/content/home";
+import { localeEntries } from "../../lib/content/entries";
+import { componentsCount, fillTemplate, languageForLocale, type Locale } from "../../lib/i18n";
+import { COUNTS, GUIDE_PATHS, buildNavGroups, guideNav, localizedHref } from "../../lib/nav";
+import {
+  SITE_NAME,
+  SITE_VERSION,
+  absoluteUrl,
+} from "../../lib/site";
+
+/* ────────────────────────────────────────────────────────────────────────────
+   The main one is `/` and `/en/`
+
+   Three questions: what is this design system, how it works?
+   The components live and where to start the connection. All numbers are taken from
+   `registry.json`, links from navigation, interactive window collected from
+   Real components `stele-ui`.
+
+   JSON-LD describes the documentation site in the page language.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = HOME[locale];
+const base = import.meta.env.BASE_URL;
+
+const { documentedIds, options } = await localeEntries(locale);
+const groups = buildNavGroups(documentedIds, options);
+
+const fill = (value: string) =>
+  fillTemplate(value, {
+    total: COUNTS.total,
+    componentCount: componentsCount(locale, COUNTS.total),
+    version: SITE_VERSION,
+  });
+
+const catalogHref = localizedHref("/docs/components", locale);
+const quickStartHref = localizedHref("/docs/installation", locale);
+const agentHref = localizedHref(GUIDE_PATHS["agent-skill"], locale);
+const description = fill(t.metaDescription);
+const topicLinkClass =
+  "mt-3 inline-block text-sm font-medium underline decoration-border-hover underline-offset-[3px] transition-colors duration-fast hover:decoration-foreground";
+
+const stats = [
+  { value: String(COUNTS.total), label: t.stats.components },
+  { value: String(groups.length), label: t.stats.groups },
+  { value: "WCAG AA", label: t.stats.contrast },
+  { value: "0 hex", label: t.stats.tokens },
+];
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: SITE_NAME,
+  description,
+  url: absoluteUrl(Astro.url.pathname, Astro.site),
+  inLanguage: languageForLocale(locale),
+};
+---
+
+<BaseLayout
+  title={t.title}
+  description={description}
+  locale={locale}
+  schema={schema}
+>
+  <main id="main" class="flex-1">
+    <!-- ── Hero ─────────────────────────────────────────────────────────── -->
+    <section class="border-b border-border">
+      <div
+        class="container-page grid items-start gap-8 py-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-12 lg:py-16"
+      >
+        <div class="flex min-w-0 flex-col items-start gap-5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class={badgeVariants({ variant: "outline" })}>v{SITE_VERSION}</span>
+            <span class={tagVariants({ variant: "default" })}>SolidJS 1.9</span>
+            <span class={tagVariants({ variant: "default" })}>Tailwind CSS v4</span>
+            <span class={tagVariants({ variant: "default" })}>@kobalte/core</span>
+          </div>
+
+          <h1 class="max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
+            {t.title}
+          </h1>
+
+          <p class="max-w-xl text-base leading-relaxed text-muted-foreground">
+            {fill(t.heroLead)}
+          </p>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a href={quickStartHref} class={buttonVariants({ variant: "primary", size: "md" })}>
+              {t.actions.quickStart}
+            </a>
+            <a href={catalogHref} class={buttonVariants({ variant: "outline", size: "md" })}>
+              {t.actions.catalog}
+            </a>
+            <a href={agentHref} class={buttonVariants({ variant: "ghost", size: "md" })}>
+              {t.actions.agent}
+            </a>
+          </div>
+
+          <dl class="mt-2 grid w-full grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
+            {
+              stats.map((stat) => (
+                <div class="flex min-w-0 flex-col gap-1 rounded-md border border-border bg-card p-3.5 sm:p-4">
+                  <dt class="mono text-xl font-bold tracking-tight sm:text-2xl">{stat.value}</dt>
+                  <dd class="text-sm text-muted-foreground">{stat.label}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+
+        <div class="min-w-0 w-full">
+          <HeroWorkbench
+            locale={locale}
+            quickStartCode={fill(t.quickStart)}
+            base={base}
+            client:load
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Interactive component window ─────────────────────────────── -->
+    <section class="border-b border-border">
+      <div class="container-page py-12 sm:py-16">
+        <div class="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div class="flex flex-col gap-1.5">
+            <span class="label-mono">{t.showcase.label}</span>
+            <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">{t.showcase.title}</h2>
+            <p class="max-w-2xl text-sm text-muted-foreground">{fill(t.showcase.lead)}</p>
+          </div>
+          <a
+            href={catalogHref}
+            class="shrink-0 text-sm font-medium text-foreground underline decoration-border-hover underline-offset-[3px] transition-colors duration-fast hover:decoration-foreground"
+          >
+            {fill(t.showcase.exploreCatalog)}
+          </a>
+        </div>
+
+        <HomeShowcaseGrid locale={locale} base={base} client:load />
+      </div>
+    </section>
+
+    <section aria-labelledby="use-cases" class="border-b border-border">
+      <div class="container-page py-12 sm:py-16">
+        <h2 id="use-cases" class="max-w-3xl text-2xl font-bold tracking-tight sm:text-3xl">
+          {t.useCases.title}
+        </h2>
+        <div class="mt-6 grid gap-6 border-t border-border pt-6 md:grid-cols-3">
+          {t.useCases.items.map(({ title, text, link }) => (
+            <div class="min-w-0">
+              <h3 class="text-base font-bold">{title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p>
+              <a href={localizedHref(link.path, locale)} class={topicLinkClass}>{link.label}</a>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Principles of the system ──────────────────────────────────────────────── -->
+    <section class="border-b border-border">
+      <div class="container-page py-12 sm:py-16">
+        <div class="flex flex-col gap-1.5">
+          <span class="label-mono">{t.features.label}</span>
+          <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">{t.features.title}</h2>
+          <p class="max-w-2xl text-sm text-muted-foreground">{t.features.lead}</p>
+        </div>
+
+        <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {
+            t.features.items.map((feature) => (
+              <li class="flex min-w-0 flex-col justify-between gap-4 rounded-md border border-border bg-card p-5">
+                <div class="flex flex-col gap-2">
+                  <span class="label-mono">{feature.code}</span>
+                  <h3 class="text-base font-bold text-foreground">{fill(feature.title)}</h3>
+                  <p class="text-sm text-muted-foreground">{fill(feature.text)}</p>
+                </div>
+                <div class="flex flex-wrap gap-1.5 border-t border-border pt-3">
+                  {feature.tags.map((tag) => (
+                    <span class={tagVariants({ variant: "ghost" })}>{tag}</span>
+                  ))}
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <!-- ── Group composition ─────────────────────────────────────────────── -->
+    <section class="border-b border-border">
+      <div class="container-page py-12 sm:py-16">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div class="flex flex-col gap-1.5">
+            <span class="label-mono">{t.kit.label}</span>
+            <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">{t.kit.title}</h2>
+            <p class="max-w-2xl text-sm text-muted-foreground">{t.kit.lead}</p>
+          </div>
+          <a
+            href={catalogHref}
+            class="shrink-0 text-sm font-medium text-foreground underline decoration-border-hover underline-offset-[3px] transition-colors duration-fast hover:decoration-foreground"
+          >
+            {t.kit.link}
+          </a>
+        </div>
+
+        <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {
+            groups.map((group) => {
+              const previewItems = group.components.slice(0, 7);
+              const remaining = group.components.length - previewItems.length;
+              return (
+                <div class="flex min-w-0 flex-col justify-between gap-4 rounded-md border border-border bg-card p-5">
+                  <div class="flex flex-col gap-3">
+                    <div class="flex items-baseline justify-between gap-2 border-b border-border pb-2.5">
+                      <a
+                        href={`${catalogHref}#${group.id}`}
+                        class="text-base font-bold text-foreground transition-colors duration-fast hover:text-muted-foreground"
+                      >
+                        {group.shortTitle}
+                      </a>
+                      <span class="label-mono">{group.components.length}</span>
+                    </div>
+
+                    <div class="flex flex-wrap gap-1.5">
+                      {previewItems.map((component) =>
+                        component.documented ? (
+                          <a
+                            href={component.href}
+                            class="rounded-xs border border-border bg-surface px-2 py-0.5 text-sm text-foreground transition-colors duration-fast hover:border-border-hover hover:bg-tag"
+                          >
+                            {component.label}
+                          </a>
+                        ) : (
+                          <span class="rounded-xs border border-border bg-surface px-2 py-0.5 text-sm text-muted-foreground">
+                            {component.label}
+                          </span>
+                        ),
+                      )}
+                      {remaining > 0 && (
+                        <a
+                          href={`${catalogHref}#${group.id}`}
+                          class="rounded-xs bg-tag px-2 py-0.5 text-sm font-medium text-tag-foreground transition-colors duration-fast hover:bg-accent hover:text-foreground"
+                        >
+                          +{remaining} {t.kit.more}
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          }
+
+          <!-- Eighth grid card 4×2 - transition to the whole catalogue-->
+          <div class="flex min-w-0 flex-col justify-between gap-4 rounded-md border border-border bg-surface p-5">
+            <div class="flex flex-col gap-2">
+              <span class="label-mono">{SITE_NAME}</span>
+              <h3 class="text-base font-bold text-foreground">{fill(t.kit.allCardTitle)}</h3>
+              <p class="text-sm text-muted-foreground">{fill(t.kit.allCardText)}</p>
+            </div>
+            <div>
+              <a href={catalogHref} class={buttonVariants({ variant: "primary", size: "sm" })}>
+                {t.kit.allCardAction}
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Documentation sections ──────────────────────────────────────────── -->
+    <section>
+      <div class="container-page py-12 sm:py-16">
+        <div class="flex flex-col gap-1.5">
+          <span class="label-mono">{t.docs.label}</span>
+          <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">{t.docs.title}</h2>
+          <p class="max-w-2xl text-sm text-muted-foreground">{t.docs.lead}</p>
+        </div>
+
+        <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {
+            guideNav(locale).map((link, index) => (
+              <li class="flex">
+                <a
+                  href={link.href}
+                  class="flex w-full flex-col justify-between gap-3 rounded-md border border-border bg-card p-5 transition-colors duration-base hover:border-border-hover hover:bg-surface"
+                >
+                  <div class="flex flex-col gap-1.5">
+                    <span class="label-mono">0{index + 1}</span>
+                    <span class="text-base font-bold text-foreground">{link.label}</span>
+                    <span class="text-sm text-muted-foreground">{link.description}</span>
+                  </div>
+                  <span class="label-mono text-foreground">→</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section aria-labelledby="common-questions" class="border-t border-border">
+      <div class="container-page grid items-start gap-6 py-12 sm:py-16 md:grid-cols-3 md:gap-8 lg:gap-12">
+        <SectionTitle id="common-questions" class="scroll-mt-header text-2xl tracking-tight sm:text-3xl">
+          {t.questions.title}
+        </SectionTitle>
+        <div class="min-w-0 md:col-span-2">
+          <HomeSetupQuestions
+            items={t.questions.items.map(({ title, text, link }) => ({
+              title,
+              text,
+              href: localizedHref(link.path, locale),
+              label: link.label,
+            }))}
+            client:visible
+          />
+        </div>
+      </div>
+    </section>
+  </main>
+</BaseLayout>

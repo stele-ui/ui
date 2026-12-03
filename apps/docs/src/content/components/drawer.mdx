@@ -1,0 +1,104 @@
+---
+title: BottomSheetDialog
+group: overlays
+description: BottomSheetDialog for Stele UI built on @corvu/drawer: rubber-band dragging, swipe to close, snap points and a modal look on desktop.
+keywords: [drawer, bottom sheet, swipe, solidjs drawer, tailwind drawer, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A bottom panel you drag with a mouse or a finger: it resists past the last snap
+point, settles at the heights you define and closes on a downward swipe. On wide
+screens it opens as a modal from below, with a scrim, a hairline border and a
+shadow. Existing `Drawer` imports continue to use the same API.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  BottomSheetDialog,
+  BottomSheetDialogClose,
+  BottomSheetDialogContent,
+  BottomSheetDialogDescription,
+  BottomSheetDialogFooter,
+  BottomSheetDialogHeader,
+  BottomSheetDialogTitle,
+  BottomSheetDialogTrigger,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="drawer" />
+
+```tsx
+<BottomSheetDialog>
+  <BottomSheetDialogTrigger>Cart</BottomSheetDialogTrigger>
+  <BottomSheetDialogContent>
+    <BottomSheetDialogHeader>
+      <BottomSheetDialogTitle>Cart</BottomSheetDialogTitle>
+      <BottomSheetDialogDescription>Drag the panel down to close it.</BottomSheetDialogDescription>
+    </BottomSheetDialogHeader>
+    <BottomSheetDialogFooter>
+      <BottomSheetDialogClose variant="primary">Delete</BottomSheetDialogClose>
+    </BottomSheetDialogFooter>
+  </BottomSheetDialogContent>
+</BottomSheetDialog>
+```
+
+## Variants
+
+| Variant | How to enable | When to use |
+| --- | --- | --- |
+| Single snap point | default | A short form, a confirmation, a cart |
+| Half and full height | `snapPoints={[0, 0.5, 1]}` + `defaultSnapPoint={0.5}` | Logs and long lists: the user picks the height |
+| Custom edge | `side="left"` | Navigation on a tablet |
+| Alongside scrolling | `handleScrollableElements` | A scrollable list inside: the primitive tells a drag from a scroll |
+
+Snap points go from smallest to largest; `defaultSnapPoint` sets the height the
+panel opens at. Numeric values between 0 and 1 are relative to the full panel height.
+
+## API
+
+| Part | `data-slot` | Purpose |
+| --- | --- | --- |
+| `BottomSheetDialog` | — | Root: `open`, `initialOpen`, `onOpenChange`, `side`, `snapPoints`, `defaultSnapPoint` |
+| `BottomSheetDialogTrigger` | `drawer-trigger` | Opens the drawer |
+| `BottomSheetDialogPortal` | — | Portal into `document.body` |
+| `BottomSheetDialogOverlay` | `drawer-overlay` | `bg-overlay` scrim |
+| `BottomSheetDialogContent` | `drawer-content` | Panel with portal, scrim and grab handle |
+| `BottomSheetDialogHandle` | `drawer-handle` | Drag handle; `aria-hidden` (hidden automatically for `side="left"` and `side="right"`) |
+| `BottomSheetDialogHeader` | `drawer-header` | Header: title and description |
+| `BottomSheetDialogFooter` | `drawer-footer` | Footer: actions pinned to the bottom |
+| `BottomSheetDialogTitle` | `drawer-title` | Title; the accessible name of the panel |
+| `BottomSheetDialogDescription` | `drawer-description` | Description of the panel |
+| `BottomSheetDialogClose` | `drawer-close` | Closes the drawer |
+
+| Part / prop | Type | Default |
+| --- | --- | --- |
+| `BottomSheetDialog.side` | `"bottom" \| "top" \| "left" \| "right"` | `"bottom"` |
+| `BottomSheetDialog.snapPoints` | ``(number \| `${number}px`)[]`` | `[0, 1]` |
+| `BottomSheetDialog.defaultSnapPoint` | ``number \| `${number}px` `` | `1` |
+| `BottomSheetDialogTrigger.variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"outline"` |
+| `BottomSheetDialogTrigger.size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"md"` |
+| `BottomSheetDialogClose.variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"outline"` |
+| `BottomSheetDialogClose.size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"md"` |
+
+The root is `@corvu/drawer`, so its props are available too: `snapPoints`,
+`breakPoints`, `defaultSnapPoint`, `dampFunction`, `velocityFunction`,
+`allowSkippingSnapPoints`, `handleScrollableElements`, `transitionResize`.
+
+## Accessibility
+
+* Role `dialog` with `aria-modal="true"`: the title is wired through
+  `aria-labelledby`, the description through `aria-describedby`.
+* Focus stays inside the panel and returns to the trigger on close (`trapFocus`
+  and `restoreFocus` are on by default).
+* Closing works from a downward swipe, a click on the scrim, `Escape` and the
+  `BottomSheetDialogClose` button.
+* The handle is `aria-hidden`: it is a hint for the eye, the whole panel is
+  draggable, and there is nothing for a screen reader to announce.
+* The panel slides while the scrim fades in or out. With
+  `prefers-reduced-motion`, the panel appears without sliding.

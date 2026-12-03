@@ -3,23 +3,23 @@ import { describe, expect, it } from "vitest";
 import { Chart, type ChartPoint } from "./chart";
 
 const DATA: ChartPoint[] = [
-  { label: "Пн", value: 12 },
-  { label: "Вт", value: 18 },
-  { label: "Ср", value: 9 },
+  { label: "Mon", value: 12 },
+  { label: "Tue", value: 18 },
+  { label: "Wed", value: 9 },
 ];
 
 describe("Chart", () => {
-  it("объявляет себя изображением со сводкой данных", () => {
-    render(() => <Chart data={DATA} label="Визиты" />);
+  it("Declares himself an image of a data sheet", () => {
+    render(() => <Chart data={DATA} label="Visits" />);
 
-    const chart = screen.getByRole("img", { name: /Визиты/ });
+    const chart = screen.getByRole("img", { name: /Visits/ });
     expect(chart).toHaveAttribute("data-slot", "chart-svg");
-    expect(chart.getAttribute("aria-label")).toContain("Точек: 3");
-    expect(chart.getAttribute("aria-label")).toContain("Минимум: 9");
-    expect(chart.getAttribute("aria-label")).toContain("Последнее значение: 9");
+    expect(chart.getAttribute("aria-label")).toContain("Point: 3");
+    expect(chart.getAttribute("aria-label")).toContain("Minimum: 9");
+    expect(chart.getAttribute("aria-label")).toContain("Last value: 9");
   });
 
-  it("открывает подсказку с клавиатуры", () => {
+  it("Opens the keyboard clue", () => {
     const { container } = render(() => <Chart data={DATA} />);
     const chart = screen.getByRole("img");
 
@@ -30,48 +30,48 @@ describe("Chart", () => {
 
     const tooltip = container.querySelector("[data-slot=chart-tooltip]");
     expect(tooltip).not.toBeNull();
-    expect(tooltip?.textContent).toContain("Вт");
+    expect(tooltip?.textContent).toContain("Tue");
     expect(tooltip?.textContent).toContain("18");
     expect(container.querySelector("[data-slot=chart-active]")).not.toBeNull();
   });
 
-  it("рисует столбцы по числу точек", () => {
+  it("Draws columns by number of points", () => {
     const { container } = render(() => <Chart data={DATA} type="bar" />);
 
     expect(container.querySelectorAll("rect")).toHaveLength(DATA.length);
   });
 
-  it("сопоставляет сравнение по подписи и показывает оба значения", () => {
+  it("Comparison by signature and show both values", () => {
     const { container } = render(() => (
       <Chart
         data={DATA}
-        seriesLabel="Эта неделя"
+        seriesLabel="This week"
         comparison={{
-          label: "Прошлая неделя",
-          data: [{ label: "Вт", value: 30 }, { label: "Пн", value: 0 }],
+          label: "Last week",
+          data: [{ label: "Tue", value: 30 }, { label: "Mon", value: 0 }],
         }}
       />
     ));
 
-    const chart = screen.getByRole("img", { name: /Эта неделя.*Прошлая неделя/ });
+    const chart = screen.getByRole("img", { name: /This week.*Last week/ });
     expect(container.querySelector("[data-slot=chart-comparison]")).toHaveAttribute("stroke-dasharray");
     fireEvent.focus(chart);
     fireEvent.keyDown(chart, { key: "Home" });
     expect(container.querySelector("[data-slot=chart-tooltip]")?.textContent)
-      .toContain("Эта неделя12Прошлая неделя0");
+      .toContain("This week12Last week0");
     fireEvent.keyDown(chart, { key: "ArrowRight" });
     expect(container.querySelector("[data-slot=chart-tooltip]")?.textContent)
-      .toContain("Эта неделя18Прошлая неделя30");
+      .toContain("This week18Last week30");
   });
 
-  it("показывает пустое состояние без данных", () => {
+  it("shows empty state without data", () => {
     render(() => <Chart data={[]} />);
 
-    expect(screen.getByText("Нет данных")).toHaveAttribute("data-slot", "chart-empty");
+    expect(screen.getByText("No data")).toHaveAttribute("data-slot", "chart-empty");
     expect(screen.queryByRole("img")).toBeNull();
   });
 
-  it("принимает класс снаружи и произвольные атрибуты", () => {
+  it("takes class from the outside and arbitrary attributes", () => {
     const { container } = render(() => (
       <Chart data={DATA} class="custom" data-testid="chart" aria-describedby="hint" />
     ));

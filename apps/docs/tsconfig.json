@@ -1,0 +1,38 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist"],
+  "compilerOptions": {
+    "jsx": "preserve",
+    "jsxImportSource": "solid-js",
+    "types": ["astro/client"],
+    "allowJs": true,
+    "noEmit": true,
+    /* Application, not library: declarations not emit'# And the flag #
+       `declaration` from the base confiscation, forces TS to verify the transportability
+       and valite `astro check` on content diagram where zod
+       it’s an internal connection `$strip`We’re shutting down exactly what’s not here
+       I do. */
+    "declaration": false,
+    "declarationMap": false,
+    "paths": {
+      /* Doca works from whale source: `dist/` The package isn’t going to, so..
+         Without these paths `astro check` Doesn’t find any exports
+         Comparisons are duplicated by aliasami in `astro.config.mjs`. */
+      "@stele-ui/ui": ["../../packages/stele-ui/src/index.ts"],
+      "@stele-ui/ui/theme.css": ["../../packages/stele-ui/src/styles/theme.css"],
+      "@stele-ui/ui/fonts.css": ["../../packages/stele-ui/src/styles/fonts.css"],
+      "@stele-ui/ui/*": ["../../packages/stele-ui/src/*"],
+
+      /* Live examples are sometimes imported `lucide-solid` Directly, and this is
+         The kid’s package, not the doc, pnpm isolates her
+         same symbolic link as the Vite-plagin `kit-deps`,
+         So the types and the assembly see the same package. */
+      "lucide-solid": ["../../packages/stele-ui/node_modules/lucide-solid"],
+
+      /* `vite` - Astro transit dependence; only type of plagin is needed
+         Doc (`plugins/*.ts`), In the Ratima, Astro is the one who sets her up. */
+      "vite": ["../../packages/stele-ui/node_modules/vite/dist/node/index.d.ts"]
+    }
+  }
+}

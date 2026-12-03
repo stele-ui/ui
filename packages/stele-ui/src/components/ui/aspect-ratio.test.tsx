@@ -3,19 +3,19 @@ import { describe, expect, it } from "vitest";
 import { AspectRatio } from "./aspect-ratio";
 
 describe("AspectRatio", () => {
-  it("по умолчанию держит пропорции 16/9 и рендерит содержимое", () => {
+  it("default 16/9 and rendezvous the contents", () => {
     render(() => (
       <AspectRatio data-testid="ratio">
-        <img src="/cover.png" alt="Обложка релиза" />
+        <img src="/cover.png" alt="Release cover" />
       </AspectRatio>
     ));
 
     expect(screen.getByTestId("ratio")).toHaveAttribute("data-slot", "aspect-ratio");
     expect(screen.getByTestId("ratio").className).toContain("aspect-video");
-    expect(screen.getByAltText("Обложка релиза")).toBeInTheDocument();
+    expect(screen.getByAltText("Release cover")).toBeInTheDocument();
   });
 
-  it("переключает пропорции вариантом ratio", () => {
+  it("changes proportions with the ratuo version", () => {
     render(() => (
       <>
         <AspectRatio ratio="square" data-testid="square" />
@@ -31,7 +31,7 @@ describe("AspectRatio", () => {
     expect(screen.getByTestId("portrait").className).toContain("aspect-3/4");
   });
 
-  it("обрезает углы только по пропу rounded", () => {
+  it("Cuts corners only on the skip of the runded", () => {
     render(() => (
       <>
         <AspectRatio data-testid="plain" />
@@ -43,13 +43,13 @@ describe("AspectRatio", () => {
     expect(screen.getByTestId("rounded").className).toContain("rounded-md");
   });
 
-  it("позволяет переопределить класс снаружи и пробрасывает атрибуты", () => {
+  it("allows the class to be re-defined from the outside and throws out attributes", () => {
     render(() => (
-      <AspectRatio class="custom" aria-label="Превью компонента" data-testid="ratio" />
+      <AspectRatio class="custom" aria-label="Overhead" data-testid="ratio" />
     ));
 
     const ratio = screen.getByTestId("ratio");
     expect(ratio.className).toContain("custom");
-    expect(ratio).toHaveAttribute("aria-label", "Превью компонента");
+    expect(ratio).toHaveAttribute("aria-label", "Overhead");
   });
 });

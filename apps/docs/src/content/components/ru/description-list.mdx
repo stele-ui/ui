@@ -1,0 +1,73 @@
+---
+title: DescriptionList
+group: data
+description: Покажите характеристики или реквизиты парами «название — значение». На узком экране они выстраиваются в одну колонку.
+keywords: [список описаний, description list, dl, dt, dd, характеристики, solidjs, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Покажите реквизиты или свойства объекта списком пар «название — значение». На широком
+экране они стоят рядом, на узком — друг под другом. Строки разделяет тонкая линия. В
+основе разметки — `<dl>`, `<dt>` и `<dd>`.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import {
+  DescriptionList,
+  DescriptionItem,
+  DescriptionTerm,
+  DescriptionDetails,
+} from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="description-list" />
+
+## Варианты
+
+| Часть | Что делает |
+| --- | --- |
+| `DescriptionList` | Корень-`<dl>` (`data-slot="description-list"`) с тонкой линией сверху |
+| `DescriptionItem` | Строка (`data-slot="description-item"`): `term` и значение; на десктопе — колонки `12rem / 1fr` |
+| `DescriptionTerm` / `DescriptionDetails` | Ручная сборка строки (`data-slot="description-term"` / `"description-details"`), когда `DescriptionItem` тесен |
+
+```tsx
+<DescriptionList>
+  <DescriptionItem term="Стек">SolidJS 1.9</DescriptionItem>
+  <DescriptionItem term="Стили">Tailwind CSS v4</DescriptionItem>
+</DescriptionList>
+```
+
+Значение может быть любым JSX: список тегов, ссылка, бейдж. Если значения нет,
+подставляется прочерк — строка не «схлопывается».
+
+## API
+
+Экспортируются компоненты `DescriptionList`, `DescriptionItem`,
+`DescriptionTerm`, `DescriptionDetails` и типы `DescriptionListProps`,
+`DescriptionItemProps`, `DescriptionTermProps`, `DescriptionDetailsProps`.
+
+| Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `term` | `JSX.Element` | — | Термин строки (`DescriptionItemProps`) |
+| `children` | `JSX.Element` | `—` | Значение строки |
+| `class` | `string` | — | Классы поверх стилей компонента |
+
+Все четыре компонента также принимают стандартные HTML-атрибуты своего тега
+(`id`, `data-testid`, `aria-*`).
+
+## Доступность
+
+* Семантика `dl` / `dt` / `dd` сохранена: скринридер связывает термин со
+  значением, а не читает их как два независимых абзаца.
+* `<div>` внутри `<dl>` — валидная разметка (HTML 5.2+), поэтому каждая пара
+  живёт в своей строке и не ловится хрупкими селекторами `[&>dt]`.
+* Две колонки включаются на `md`; на мобильных термин стоит над значением, и
+  строка остаётся читаемой без горизонтальной прокрутки.
+* Прочерк для пустого значения — это текст, а не пустая ячейка: понятно, что
+  данных нет, а не что вёрстка сломалась.

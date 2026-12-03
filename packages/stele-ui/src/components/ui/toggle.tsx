@@ -4,13 +4,13 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 /**
- * Варианты переключателя-кнопки. Экспортируются, чтобы `ToggleGroupItem`
- * (и свои кнопки) выглядели ровно как одиночный `Toggle`.
+ * Options for a switch button. Exported to `ToggleGroupItem`
+ * (and their buttons) looked exactly like a single one `Toggle`.
  *
- * Активное состояние держится на двух каналах сразу: заливке `accent` и рамке
- * `ring`. Одной заливки мало — `hover:bg-tag` и `data-pressed:bg-accent` в
- * этой палитре указывают на одну и ту же ступень серого (`--tag-bg` ===
- * `--accent`), поэтому без рамки наведение и включённый режим не отличить.
+ * Active state is held on two channels at once: `accent` and frame
+ * `ring`. One fill is not enough — `hover:bg-tag` and `data-pressed:bg-accent` in
+ * This palette indicates the same gray step(`--tag-bg` ===
+ * `--accent`), The current system is not designed to distinguish between the two modes (i.e. the one with the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the control of the
  */
 export const toggleVariants = cva(
   [
@@ -22,10 +22,10 @@ export const toggleVariants = cva(
   {
     variants: {
       variant: {
-        /** Прозрачная кнопка: живёт в панелях инструментов и тулбарах. */
+        /** Transparent button: Lives in tool panels and tulbars. */
         default:
           "border-transparent bg-transparent text-muted-foreground hover:bg-tag hover:text-foreground data-pressed:border-ring data-pressed:bg-accent data-pressed:text-accent-foreground",
-        /** Кнопка с рамкой: когда переключатель стоит отдельно от других. */
+        /** Box button: when the switch is separate from the other switch. */
         outline:
           "border-border bg-card text-foreground hover:border-border-hover hover:bg-tag data-pressed:border-ring data-pressed:bg-accent data-pressed:text-accent-foreground",
       },
@@ -33,7 +33,7 @@ export const toggleVariants = cva(
         sm: "h-control-sm px-3 text-xs",
         md: "h-control-md px-4",
         lg: "h-control-lg px-5",
-        /** Квадратный переключатель только под иконку: 36×36, как `md`. */
+        /** Square switch under icon only: 36×36 as `md`. */
         icon: "size-control-md p-0",
       },
     },
@@ -50,10 +50,10 @@ export type ToggleProps = Omit<ComponentProps<"button">, "onChange"> &
   };
 
 /**
- * Переключатель-кнопка: включает режим (жирный шрифт, сетка, фильтр).
+ * Switch button: Includes mode (fat, grid, filter).
  *
- * Состояние отдаётся и нативным `aria-pressed`/`data-pressed` от Kobalte, и
- * нормализованным `data-state` (`on`/`off`) — по нему пишутся стили и тесты.
+ * It’s also a native condition `aria-pressed`/`data-pressed` from Kobalte, and
+ * normalized `data-state` (`on`/`off`) — It is written in styles and tests.
  */
 export function Toggle(props: ToggleProps) {
   const [local, rest] = splitProps(props, [

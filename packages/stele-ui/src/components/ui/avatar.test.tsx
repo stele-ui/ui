@@ -4,38 +4,38 @@ import { describe, expect, it } from "vitest";
 import { Avatar, AvatarGroup, AvatarGroupCount } from "./avatar";
 
 describe("Avatar", () => {
-  it("рендерит изображение с доступным именем", () => {
-    render(() => <Avatar src="/ada.png" alt="Ада Лавлейс" />);
+  it("renders the image with an accessible name", () => {
+    render(() => <Avatar src="/ada.png" alt="Ada Lovelace" />);
 
-    const image = screen.getByRole("img", { name: "Ада Лавлейс" });
+    const image = screen.getByRole("img", { name: "Ada Lovelace" });
     expect(image).toHaveAttribute("data-slot", "avatar-image");
     expect(image).toHaveAttribute("src", "/ada.png");
   });
 
-  it("показывает инициалы, когда изображения нет", () => {
-    const { container } = render(() => <Avatar alt="Анна Петрова" />);
+  it("Shows initials when no image is available", () => {
+    const { container } = render(() => <Avatar alt="Anna Petrov" />);
 
-    expect(screen.getByText("АП")).toHaveAttribute("data-slot", "avatar-fallback");
+    expect(screen.getByText("AP")).toHaveAttribute("data-slot", "avatar-fallback");
     expect(container.querySelector("[data-slot=avatar-image]")).toBeNull();
   });
 
-  it("падает в инициалы, если изображение не загрузилось, и сбрасывает ошибку при смене src", () => {
+  it("falls into initials if the image has not been loaded and drops the error when changing src", () => {
     const [src, setSrc] = createSignal("/broken.png");
-    render(() => <Avatar src={src()} alt="Иван Сергеев" />);
+    render(() => <Avatar src={src()} alt="Ivan Sergeyev" />);
 
-    fireEvent.error(screen.getByRole("img", { name: "Иван Сергеев" }));
-    expect(screen.getByText("ИС")).toHaveAttribute("data-slot", "avatar-fallback");
+    fireEvent.error(screen.getByRole("img", { name: "Ivan Sergeyev" }));
+    expect(screen.getByText("IS")).toHaveAttribute("data-slot", "avatar-fallback");
 
     setSrc("/fixed.png");
-    const recovered = screen.getByRole("img", { name: "Иван Сергеев" });
+    const recovered = screen.getByRole("img", { name: "Ivan Sergeyev" });
     expect(recovered).toHaveAttribute("data-slot", "avatar-image");
     expect(recovered).toHaveAttribute("src", "/fixed.png");
   });
 
-  it("проставляет data-size и подстраивает размер AvatarGroupCount под группу", () => {
+  it("Slide data-size and adjust the size of the AvatarGroupCount to be", () => {
     const { container } = render(() => (
       <AvatarGroup>
-        <Avatar size="sm" alt="Анна Петрова" />
+        <Avatar size="sm" alt="Anna Petrov" />
         <AvatarGroupCount>+3</AvatarGroupCount>
       </AvatarGroup>
     ));
@@ -51,19 +51,19 @@ describe("Avatar", () => {
     expect(count?.className).toContain("group-has-data-[size=lg]/avatar-group:size-control-lg");
   });
 
-  it("подписывает статус текстом, а не только цветом", () => {
-    render(() => <Avatar alt="Пётр" status="busy" />);
+  it("Signed status by text, not just color", () => {
+    render(() => <Avatar alt="Peter" status="busy" />);
 
-    const status = screen.getByText("занят");
+    const status = screen.getByText("busy");
     expect(status).toBeInTheDocument();
     expect(status.closest("[data-slot=avatar-status]")).toHaveAttribute("data-status", "busy");
   });
 
-  it("накладывает аватары группы со сдвигом", () => {
+  it("Fixes group avatars with a shift", () => {
     const { container } = render(() => (
-      <AvatarGroup aria-label="Участники">
-        <Avatar alt="Анна Петрова" />
-        <Avatar alt="Иван Сергеев" />
+      <AvatarGroup aria-label="Members">
+        <Avatar alt="Anna Petrov" />
+        <Avatar alt="Ivan Sergeyev" />
         <AvatarGroupCount>+3</AvatarGroupCount>
       </AvatarGroup>
     ));
@@ -74,9 +74,9 @@ describe("Avatar", () => {
     expect(container.querySelectorAll("[data-slot=avatar]")).toHaveLength(2);
   });
 
-  it("принимает класс снаружи", () => {
+  it("He takes classes outside", () => {
     const { container } = render(() => (
-      <Avatar class="custom" alt="Тест" data-testid="avatar" />
+      <Avatar class="custom" alt="Test" data-testid="avatar" />
     ));
 
     const avatar = container.querySelector("[data-slot=avatar]");
@@ -84,19 +84,19 @@ describe("Avatar", () => {
     expect(screen.getByTestId("avatar")).toHaveAttribute("data-slot", "avatar");
   });
 
-  it("у фолбэка есть доступное имя из `alt`, а не «ИП»", () => {
-    // Инициалы — графика: без имени аватар без картинки был бы для
-    // скринридера безымянной пустотой (иконки внутри `role="img"` не читаются).
-    render(() => <Avatar alt="Иван Петров" />);
+  it("Folback has an accessible name from `alt`, rather than “IP“", () => {
+    // Initials — Graphs: Without a name, without a picture, would be for
+    // screen reader, nameless void (icons inside) `role="img"` (See also “No Read“.
+    render(() => <Avatar alt="Ivan Petrov" />);
 
-    const fallback = screen.getByRole("img", { name: "Иван Петров" });
+    const fallback = screen.getByRole("img", { name: "Ivan Petrov" });
     expect(fallback).toHaveAttribute("data-slot", "avatar-fallback");
-    expect(screen.getByText("ИП")).toBe(fallback);
+    expect(screen.getByText("IP")).toBe(fallback);
   });
 
-  it("без `alt` фолбэк называет себя инициалами", () => {
-    render(() => <Avatar fallback="АП" />);
+  it("without `alt` Folback calls himself initials", () => {
+    render(() => <Avatar fallback="AP" />);
 
-    expect(screen.getByRole("img", { name: "АП" })).toHaveAttribute("data-slot", "avatar-fallback");
+    expect(screen.getByRole("img", { name: "AP" })).toHaveAttribute("data-slot", "avatar-fallback");
   });
 });

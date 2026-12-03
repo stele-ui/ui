@@ -1,0 +1,83 @@
+---
+title: Table
+group: data
+description: Соберите таблицу со своей разметкой на стандартных HTML-элементах. Есть общие стили для строк, заголовков и закреплённой шапки.
+keywords: [таблица, table, solidjs table, tailwind table, stele ui, примитивы]
+status: stable
+since: 0.1.0
+---
+
+Соберите таблицу на стандартных HTML-элементах с готовым оформлением. Высота шапки — 44
+px, строк — 56 px. Тонкие линии `border-border` разделяют строки, а выбранную строку можно
+выделить фоном.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableFooter,
+  TableRow,
+  TableHead,
+  TableCell,
+  TableCaption,
+} from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="table" />
+
+В примере есть таблица с итогами, компактная таблица и широкая таблица.
+Чтобы прокручивать широкую таблицу на телефоне, задайте ей минимальную ширину
+и поместите в именованную область с `overflow-x-auto` и `tabIndex={0}`.
+
+Составные части собираются вручную: `Table` — корень, `TableHeader` и `TableBody` —
+секции, `TableRow` — строка, `TableHead` и `TableCell` — ячейки, `TableCaption` —
+подпись под таблицей.
+
+## Варианты
+
+| Элемент | Что задаёт |
+| --- | --- |
+| `Table` | `data-slot="table"`, `border-separate border-spacing-0` — так `sticky`-шапка не теряет нижнюю линию |
+| `TableHeader` / `TableBody` | `data-slot="table-header"` (`<thead>`) и `data-slot="table-body"` (`<tbody>`) |
+| `TableHead` | `data-slot="table-head"`, 44px (`h-control-lg`), `bg-surface`, `label-mono`, `sticky top-[var(--spacing-header)] z-(--z-sticky)` под шапкой сайта |
+| `TableCell` | `data-slot="table-cell"`, 56px (`h-row`), `border-b border-border`, вертикальное выравнивание по центру |
+| `TableRow` | `data-slot="table-row"`, hover и `data-state="selected"` — подложка `bg-surface` |
+| `TableFooter` | `data-slot="table-footer"`, `[&>tr]:bg-surface [&>tr]:font-semibold [&>td]:border-b-0` для итогов без лишней нижней линии |
+| `TableCaption` | `data-slot="table-caption"`, `caption-bottom pt-3 text-sm text-muted-foreground` |
+
+Числа принято набирать утилитой `mono` — моноширинные цифры с `tabular-nums`:
+`<TableCell class="mono text-right">1 204</TableCell>`.
+
+## API
+
+Экспортируются компоненты `Table`, `TableHeader`, `TableBody`, `TableFooter`,
+`TableRow`, `TableHead`, `TableCell`, `TableCaption` и типы `TableProps`,
+`TableHeaderProps`, `TableBodyProps`, `TableFooterProps`, `TableRowProps`,
+`TableHeadProps`, `TableCellProps`, `TableCaptionProps`.
+
+| Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `class` | `string` | — | Классы поверх стилей компонента, всегда последний аргумент `cn()` |
+| `data-state` | `"selected"` | — | На `TableRow` включает подсветку выделенной строки |
+
+Остальные пропсы уходят на соответствующий DOM-элемент: `colSpan`, `aria-*`,
+`data-*`, `ref`.
+
+## Доступность
+
+* Разметка настоящая: `table` / `thead` / `tbody` / `tfoot` / `tr` / `th` / `td` /
+  `caption`, роли браузер проставляет сам.
+* `sticky top-[var(--spacing-header)] z-(--z-sticky)` рассчитан на шапку сайта
+  56px (`--spacing-header`). Запись через `var()` позволяет переопределить
+  отступ классом `top-*` (например, `top-0`) через `tailwind-merge`.
+* Широкую таблицу оборачивайте в `<div class="overflow-x-auto">`: контейнер
+  прокрутки отменяет «прилипание» шапки к окну, но спасает от обрезки колонок.
+* Подпись таблицы (`TableCaption`) видна всем и дублирует контекст для
+  скринридера — это дешевле, чем `aria-label` на `<table>`.

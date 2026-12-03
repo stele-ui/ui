@@ -6,41 +6,41 @@ import { Bubble, BubbleAttachments, BubbleContent, BubbleReaction, BubbleReactio
 import { Message, MessageContent } from "./message";
 
 describe("Bubble", () => {
-  it("рендерит реплику с текстом и вариантом по умолчанию", () => {
+  it("renders with text and default option", () => {
     render(() => (
       <Bubble>
-        <BubbleContent>Собери отчёт за квартал</BubbleContent>
+        <BubbleContent>Get the quarter report</BubbleContent>
       </Bubble>
     ));
 
-    const bubble = screen.getByText("Собери отчёт за квартал").parentElement;
+    const bubble = screen.getByText("Get the quarter report").parentElement;
     expect(bubble).toHaveAttribute("data-slot", "bubble");
     expect(bubble).toHaveAttribute("data-variant", "outline");
     expect(bubble?.className).toContain("rounded-md");
   });
 
-  it("берёт поверхность из роли сообщения", () => {
+  it("takes the surface from the message", () => {
     render(() => (
       <Message role="user">
         <MessageContent>
-          <Bubble>Моя реплика</Bubble>
+          <Bubble>My line</Bubble>
         </MessageContent>
       </Message>
     ));
 
-    const bubble = screen.getByText("Моя реплика");
+    const bubble = screen.getByText("My line");
     expect(bubble).toHaveAttribute("data-variant", "filled");
     expect(bubble.className).toContain("bg-tag");
   });
 
-  it("поддерживает варианты ghost и filled вне сообщения", () => {
+  it("Supports ghost and filled off-mail options", () => {
     render(() => (
       <>
         <Bubble variant="ghost" data-testid="ghost">
-          Служебная вставка
+          Service box
         </Bubble>
         <Bubble variant="filled" data-testid="filled">
-          Реплика
+          Reline
         </Bubble>
       </>
     ));
@@ -49,53 +49,53 @@ describe("Bubble", () => {
     expect(screen.getByTestId("filled").className).toContain("bg-tag");
   });
 
-  it("вкладывает вложения и реакции", () => {
+  it("Investing and responding", () => {
     render(() => (
       <Bubble>
-        <BubbleContent>Готово</BubbleContent>
+        <BubbleContent>Done</BubbleContent>
         <BubbleAttachments>
           <span>report.pdf</span>
         </BubbleAttachments>
         <BubbleReactions>
-          <BubbleReaction icon={<ThumbsUp />} count={2} aria-label="Полезно" pressed />
+          <BubbleReaction icon={<ThumbsUp />} count={2} aria-label="Useful" pressed />
         </BubbleReactions>
       </Bubble>
     ));
 
-    const attachmentsGroup = screen.getByRole("group", { name: "Вложения" });
+    const attachmentsGroup = screen.getByRole("group", { name: "Investments" });
     expect(attachmentsGroup).toHaveAttribute("data-slot", "bubble-attachments");
     expect(screen.getByText("report.pdf").parentElement).toBe(attachmentsGroup);
-    expect(screen.getByRole("group", { name: "Реакции" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Reactions" })).toBeInTheDocument();
 
-    const reaction = screen.getByRole("button", { name: "Полезно" });
+    const reaction = screen.getByRole("button", { name: "Useful" });
     expect(reaction).toHaveAttribute("aria-pressed", "true");
     expect(reaction).toHaveTextContent("2");
   });
 
-  it("переключает реакцию по клику", () => {
+  it("Switches the click reaction", () => {
     const [pressed, setPressed] = createSignal(false);
     render(() => (
       <BubbleReaction
         icon={<ThumbsUp />}
-        aria-label="Полезно"
+        aria-label="Useful"
         pressed={pressed()}
         onClick={() => setPressed((value) => !value)}
       />
     ));
 
-    const reaction = screen.getByRole("button", { name: "Полезно" });
+    const reaction = screen.getByRole("button", { name: "Useful" });
     expect(reaction).toHaveAttribute("aria-pressed", "false");
     reaction.click();
     expect(reaction).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("держит разметку ответа: списки, абзацы и код", () => {
+  it(":: Holds the answer: lists, paragraphs and code", () => {
     render(() => (
       <Bubble>
         <BubbleContent>
-          <p>Первый абзац</p>
+          <p>First paragraph</p>
           <ul>
-            <li>Пункт списка</li>
+            <li>List item</li>
           </ul>
           <pre>
             <code>const a = 1;</code>
@@ -104,21 +104,21 @@ describe("Bubble", () => {
       </Bubble>
     ));
 
-    const content = screen.getByText("Первый абзац").parentElement;
+    const content = screen.getByText("First paragraph").parentElement;
     expect(content).toHaveAttribute("data-slot", "bubble-content");
-    // Списки и абзацы приходят готовой разметкой, поэтому стили живут
-    // в классах BubbleContent, а не в демо.
+    // Lists and paragraphs come in ready-to-mark, so styles live
+    // in BubbleContent classes, not demo classes.
     expect(content?.className).toContain("[&_ul]:list-disc");
     expect(content?.className).toContain("[&_p]:my-2");
     expect(content?.className).toContain("whitespace-pre-wrap");
     expect(screen.getByText("const a = 1;")).toBeInTheDocument();
   });
 
-  it("переопределяет класс и пробрасывает атрибуты", () => {
+  it("Re-identifies class and drops attributes", () => {
     const onClick = vi.fn();
     render(() => (
       <Bubble class="custom-class" data-testid="bubble" onClick={onClick}>
-        Текст
+        Text
       </Bubble>
     ));
 

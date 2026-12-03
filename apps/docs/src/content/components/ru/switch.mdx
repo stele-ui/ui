@@ -1,0 +1,114 @@
+---
+title: Switch
+group: forms
+description: Добавьте переключатель настройки, которая применяется сразу, например темы. Field помогает связать переключатель с подписью.
+keywords: [переключатель, тумблер, switch, solidjs switch, stele ui, формы]
+status: stable
+since: 0.1.0
+---
+
+Используйте переключатель для настройки, которая применяется сразу, например темы или
+бета-функции. Размер дорожки — 36 × 20 px, бегунка — 14 px. Состояния обозначены как `on`
+и `off`.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import { Switch, SwitchControl, SwitchLabel, SwitchThumb } from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="switch" />
+
+```tsx
+import { Switch, SwitchControl, SwitchLabel, SwitchThumb } from "@stele-ui/ui";
+
+<Switch defaultChecked>
+  <SwitchControl>
+    <SwitchThumb />
+  </SwitchControl>
+  <SwitchLabel>Анонимная статистика</SwitchLabel>
+</Switch>;
+```
+
+`SwitchThumb` можно не писать: без него `SwitchControl` подставит бегунок сам.
+Свой бегунок нужен, только если меняете его классы — например, под крупный трек.
+
+## Состояния и функциональная спецификация
+
+| Состояние | Как включить | Что видно |
+| --- | --- | --- |
+| Выключен (`data-state="off"`) | по умолчанию | трек `--muted`, бегунок `--foreground` у левого края |
+| Включён (`data-state="on"`) | `checked` / `defaultChecked` | трек `--primary`, бегунок `--primary-foreground` у правого |
+| Ошибка (`data-invalid`, `aria-invalid`) | `invalid` или `<Field invalid>` | `aria-invalid`, рамка `border-destructive` на `SwitchControl` и текст `SwitchErrorMessage` |
+| Недоступен (`data-disabled`) | `disabled` или `<Field disabled>` | прозрачность 50 %, клики игнорируются |
+
+Бегунок красится парой токенов, которая переворачивается вместе с темой:
+в светлой теме он тёмный на светлом треке и белый на чёрном, в тёмной —
+наоборот. Поэтому оба состояния читаются в обеих темах, а не только положение
+кружка сообщает о значении.
+
+* **Базовое поведение**: тумблер мгновенного действия с ролью `switch`,
+  контролируемым и неконтролируемым режимами, участием в нативной форме и
+  подсветкой ошибки `data-[invalid]:border-destructive`.
+* **Особенности Stele UI**:
+  * `SwitchControl` сам рисует `<SwitchThumb />` по умолчанию, если `children`
+    не переданы;
+  * контрастная пара токенов бегунка (`bg-foreground` /
+    `data-[checked]:bg-primary-foreground`), читаемая в светлой и тёмной темах;
+  * встроенные части `SwitchLabel`, `SwitchDescription`, `SwitchErrorMessage` и
+    автоматическая связка с `<Field>`;
+  * нормализованный `data-state="on" | "off"` на `Switch` и `SwitchControl`.
+
+## Анатомия и части
+
+| Часть | Элемент | `data-slot` | Назначение |
+| --- | --- | --- | --- |
+| `Switch` | `<div>` | `switch` | Корень тумблера (`data-state="on" \| "off"`) |
+| `SwitchControl` | `<div>` + `<input type="checkbox" role="switch">` | `switch-control` | Трек 36×20px; внутри — бегунок и скрытый `<input>` с ролью `switch` |
+| `SwitchThumb` | `<div>` | `switch-thumb` | Бегунок 14×14px, уезжает на 16px вправо при включении |
+| `SwitchLabel` | `<label>` | `switch-label` | Подпись; клик по ней переключает состояние |
+| `SwitchDescription` | `<div>` | `switch-description` | Подсказка, попадает в `aria-describedby` |
+| `SwitchErrorMessage` | `<div role="alert">` | `switch-error` | Текст ошибки, виден только при `invalid` |
+
+## API
+
+### Экспорты
+
+* **Компоненты**: `Switch`, `SwitchControl`, `SwitchThumb`, `SwitchLabel`, `SwitchDescription`, `SwitchErrorMessage`.
+* **Типы**: `SwitchProps`, `SwitchControlProps`, `SwitchThumbProps`, `SwitchLabelProps`, `SwitchDescriptionProps`, `SwitchErrorMessageProps`.
+
+### Пропсы `Switch` (`SwitchProps`)
+
+| Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `checked` | `boolean` | — | Контролируемое состояние |
+| `defaultChecked` | `boolean` | `false` | Начальное состояние в неконтролируемом режиме |
+| `onChange` | `(checked: boolean) => void` | — | Вызывается при переключении |
+| `invalid` | `boolean` | `field?.invalid() ?? false` | `aria-invalid` на `<input>`, `data-invalid` и рамка `border-destructive` |
+| `disabled` | `boolean` | `field?.disabled() ?? false` | Блокировка тумблера |
+| `required` | `boolean` | `false` | Переключатель обязателен для отправки формы |
+| `name` | `string` | — | Имя поля при отправке формы |
+| `value` | `string` | `"on"` | Значение поля при отправке формы |
+| `id` | `string` | `field?.controlId` | `id` скрытого `<input>` — на него смотрит `label[for]` |
+| `class` | `string` | — | Дополнительные классы корня, применяются последними |
+
+Все дочерние части принимают `class?: string` и стандартные атрибуты своего элемента.
+`aria-label`, `aria-labelledby` и `aria-describedby` на корне `Switch` адресуются скрытому `<input>`: именно он несёт роль `switch`, доступное имя и значение в форме.
+
+## Доступность
+
+* Роль `switch` и фокус живут на скрытом `<input type="checkbox">` внутри
+  `SwitchControl`: для скринридера это переключатель, а не флажок.
+* Клавиатура: `Space` переключает состояние, `Tab` переводит фокус дальше.
+  Кольцо фокуса из базового слоя темы подсвечивает трек через
+  `has-[:focus-visible]`.
+* `data-state` принимает значения `on` и `off` — единый словарь состояний кита;
+  нативные `data-checked` и `data-disabled` Kobalte остаются для стилей.
+* Если тумблер включает что-то важное, подтверждайте это текстом или статусом
+  рядом: положение бегунка — не единственный носитель смысла.
+* `SwitchDescription` и `SwitchErrorMessage` регистрируют свои id в
+  `aria-describedby` сами, ошибка дополнительно помечена `role="alert"`.

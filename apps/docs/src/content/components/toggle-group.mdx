@@ -1,0 +1,99 @@
+---
+title: ToggleGroup
+group: forms
+description: A row of toggles: single and multiple selection, a shared 1px seam, horizontal and vertical layouts, one tab stop for the whole group.
+keywords: [toggle group, toolbar, segmented control, solidjs toggle group, tailwind, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A row of related toggles glued into one control: text alignment, font style,
+filters. Items can be picked one at a time or several at once.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { ToggleGroup, ToggleGroupItem } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="toggle-group" />
+
+```tsx
+import { AlignLeft, AlignCenter, AlignRight } from "lucide-solid";
+import { ToggleGroup, ToggleGroupItem } from "@stele-ui/ui";
+
+<ToggleGroup aria-label="Alignment" defaultValue="left">
+  <ToggleGroupItem value="left" aria-label="Align left">
+    <AlignLeft />
+  </ToggleGroupItem>
+  <ToggleGroupItem value="center" aria-label="Align center">
+    <AlignCenter />
+  </ToggleGroupItem>
+  <ToggleGroupItem value="right" aria-label="Align right">
+    <AlignRight />
+  </ToggleGroupItem>
+</ToggleGroup>;
+```
+
+## Selection modes
+
+| Mode | Prop | What `onChange` receives |
+| --- | --- | --- |
+| single (the default) | — | `string \| null` |
+| multiple | `multiple` | `string[]` |
+
+## Parts and slots
+
+| Part | `data-slot` | Purpose |
+| --- | --- | --- |
+| `ToggleGroup` | `toggle-group` | Root: `role="group"`, `data-orientation`, context and item seam |
+| `ToggleGroupItem` | `toggle-group-item` | Item: required `value`, `aria-pressed`, `data-state="on" \| "off"` |
+| `ToggleGroupSeparator` | `toggle-group-separator` | Hairline (`role="separator"`) between meaningful blocks; the axis comes from the group |
+
+Variant and size are set on the group and inherited by the items; an item can
+override them with the `variant` and `size` props.
+
+Layout drives the seam: in a row the items overlap horizontally (`-ml-px`), in a
+column vertically (`-mt-px`). The seam is 1px either way, radii stay on the outer
+edges of the group only, and the separator turns with the axis.
+
+## API
+
+### `ToggleGroupProps`
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string \| string[] \| null` | — | selected values (controlled; `data-state` stays in sync with `value`) |
+| `defaultValue` | `string \| string[] \| null` | — | initial values |
+| `onChange` | `(value: string \| string[] \| null) => void` | — | the type depends on `multiple` |
+| `multiple` | `boolean` | `false` | allow several pressed items |
+| `variant` | `"default" \| "outline"` | `"default"` | visual variant for all items in the group |
+| `size` | `"sm" \| "md" \| "lg" \| "icon"` | `"md"` | size for all items in the group |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | layout and arrow axis (`data-orientation`) |
+| `disabled` | `boolean` | `false` | disables the whole group |
+| `class` | `string` | — | extra classes for the container |
+
+### `ToggleGroupItemProps` and `ToggleGroupSeparatorProps`
+
+| Component | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `ToggleGroupItem` | `value` | `string` | — | required item identifier |
+| `ToggleGroupItem` | `variant` | `"default" \| "outline"` | from `ToggleGroup` | local variant override |
+| `ToggleGroupItem` | `size` | `"sm" \| "md" \| "lg" \| "icon"` | from `ToggleGroup` | local size override |
+| `ToggleGroupItem` | `disabled` | `boolean` | from `ToggleGroup` | disables this single item |
+| `ToggleGroupItem` | `class` | `string` | — | extra classes for the item |
+| `ToggleGroupSeparator` | `class` | `string` | — | extra classes for the separator |
+
+## Accessibility
+
+* The root is `role="group"` with an accessible name (`aria-label` or
+  `aria-labelledby`).
+* One tab stop for the group: `Tab` enters and leaves it, arrows move focus
+  between items, `Space` and `Enter` switch them.
+* Every item is a `<button>` with `aria-pressed`, so the state is readable
+  without colour: a pressed item differs by its plate, its ring and the attribute.
+* Icons inside items are marked `aria-hidden`; names come from `aria-label`.

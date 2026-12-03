@@ -10,26 +10,26 @@ import {
 } from "../../lib/surfaces";
 
 /**
- * Context Menu Stele UI — меню правого клика. Раскрывается у курсора (или по
- * Shift+F10 с клавиатуры), клавиатурная навигация, typeahead и подменю с
- * задержкой приходят из Kobalte.
+ * The Context Menu Stele UI is a menu of the right click
+ * Shift+F10 with keyboard, keyboard navigation, timeahead and switch with
+ * The delay comes from Kobalte.
  *
  * @example
  * ```tsx
  * <ContextMenu>
- *   <ContextMenuTrigger>Правый клик по этой области</ContextMenuTrigger>
+ *   <ContextMenuTrigger>Right click on this field</ContextMenuTrigger>
  *   <ContextMenuContent>
- *     <ContextMenuItem onSelect={copy}>Копировать</ContextMenuItem>
+ *     <ContextMenuItem onSelect={copy}>Copy</ContextMenuItem>
  *   </ContextMenuContent>
  * </ContextMenu>
  * ```
  */
 
-/** Корень меню: `onOpenChange`, `placement`, `gutter`. */
+/** The root of the menu: `onOpenChange`, `placement`, `gutter`. */
 export const ContextMenu = KobalteContextMenu;
 export type ContextMenuProps = ComponentProps<typeof ContextMenu>;
 
-/** Портал в `document.body`. */
+/** Portal at `document.body`. */
 export const ContextMenuPortal = KobalteContextMenu.Portal;
 
 const checkableItemClass = `${itemClass} pl-8`;
@@ -39,20 +39,20 @@ export type ContextMenuTriggerProps = Omit<
   "onKeyDown"
 > & {
   class?: string;
-  /** Вызывается перед встроенной обработкой Shift+F10. */
+  /** It is called before the integrated processing of the Shift+F10. */
   onKeyDown?: JSX.EventHandler<HTMLDivElement, KeyboardEvent>;
 };
 
 /**
- * Область, в которой работает правый клик. Пунктирная рамка — подсказка, что
- * здесь есть контекстное меню; для своих поверхностей переопределяйте `class`.
+ * The area where the right click works. The dotted frame is a clue that
+ * There’s a context menu; for your surfaces, re-defined `class`.
  *
- * Kobalte открывает меню только событием `contextmenu`, поэтому Shift+F10 и
- * клавишу «Меню» обрабатываем сами — иначе с клавиатуры в меню не попасть
- * (WAI-ARIA APG требует именно это сочетание). Обработчик живёт на области,
- * поэтому область обязана быть фокусируемой: `tabindex="0"` по умолчанию.
- * Своя поверхность (строка таблицы, канвас) может переопределить его —
- * например, `tabindex={-1}`, если фокус уже держит вложенный элемент.
+ * Kobalte only opens the menu with an event `contextmenu`, so, the Shift+F10 and
+ * The “Leen“ key is processed by ourselves, otherwise you can’t get off the keyboard
+ * (The processor lives in the regions,
+ * Therefore, the area has to be focused: `tabindex="0"` default.
+ * The surface of the table, the canvas, canvas, can re-defined it --
+ * e.g, `tabindex={-1}`, if the focus already holds the input element.
  */
 export function ContextMenuTrigger(props: ContextMenuTriggerProps) {
   const [local, rest] = splitProps(props, ["class", "onKeyDown"]);
@@ -94,7 +94,7 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps) {
 
 export type ContextMenuContentProps = ComponentProps<typeof KobalteContextMenu.Content>;
 
-/** Содержимое меню вместе с порталом. */
+/** The contents of the menu are with the portal. */
 export function ContextMenuContent(props: ContextMenuContentProps) {
   const [local, rest] = splitProps(props, ["class", "children"]);
 
@@ -114,11 +114,11 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
 export type ContextMenuItemProps = ComponentProps<typeof KobalteContextMenu.Item> &
   VariantProps<typeof menuItemVariants> & {
     class?: string;
-    /** Декоративная иконка перед подписью. */
+    /** The decorative icon before the signature. */
     icon?: JSX.Element;
   };
 
-/** Пункт меню. `onSelect` вызывается мышью и с клавиатуры. */
+/** The menu item. `onSelect` is caused by the mouse and the keyboard. */
 export function ContextMenuItem(props: ContextMenuItemProps) {
   const [local, rest] = splitProps(props, ["class", "variant", "inset", "icon", "children"]);
   const inset = () => local.inset && local.icon == null;
@@ -147,7 +147,7 @@ export type ContextMenuCheckboxItemProps = ComponentProps<
   typeof KobalteContextMenu.CheckboxItem
 >;
 
-/** Пункт-флажок: состояние приходит в `data-checked` и `aria-checked`. */
+/** Flag point: state comes into `data-checked` and `aria-checked`. */
 export function ContextMenuCheckboxItem(props: ContextMenuCheckboxItemProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -162,7 +162,7 @@ export function ContextMenuCheckboxItem(props: ContextMenuCheckboxItemProps) {
 
 export type ContextMenuRadioGroupProps = ComponentProps<typeof KobalteContextMenu.RadioGroup>;
 
-/** Группа радиопунктов. */
+/** Radio Unit. */
 export function ContextMenuRadioGroup(props: ContextMenuRadioGroupProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -177,7 +177,7 @@ export function ContextMenuRadioGroup(props: ContextMenuRadioGroupProps) {
 
 export type ContextMenuRadioItemProps = ComponentProps<typeof KobalteContextMenu.RadioItem>;
 
-/** Радиопункт: один выбор из группы. */
+/** Radio point: One choice from the group. */
 export function ContextMenuRadioItem(props: ContextMenuRadioItemProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -194,7 +194,7 @@ export type ContextMenuItemIndicatorProps = ComponentProps<
   typeof KobalteContextMenu.ItemIndicator
 >;
 
-/** Индикатор отметки: рендерится только у выбранного пункта. */
+/** Mark indicator: only the selected point is refractory. */
 export function ContextMenuItemIndicator(props: ContextMenuItemIndicatorProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -209,7 +209,7 @@ export function ContextMenuItemIndicator(props: ContextMenuItemIndicatorProps) {
 
 export type ContextMenuGroupProps = ComponentProps<typeof KobalteContextMenu.Group>;
 
-/** Группа пунктов; метка обязана жить внутри неё. */
+/** A group of points; the mark must live inside it. */
 export function ContextMenuGroup(props: ContextMenuGroupProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -223,11 +223,11 @@ export function ContextMenuGroup(props: ContextMenuGroupProps) {
 }
 
 export type ContextMenuLabelProps = ComponentProps<typeof KobalteContextMenu.GroupLabel> & {
-  /** Отступ слева под колонку иконок и индикаторов (`pl-8`). */
+  /** Left step under the column of icons and indicators (indicators(`pl-8`). */
   inset?: boolean;
 };
 
-/** Заголовок группы. Kobalte связывает его с группой через `aria-labelledby`. */
+/** The title of the band `aria-labelledby`. */
 export function ContextMenuLabel(props: ContextMenuLabelProps) {
   const [local, rest] = splitProps(props, ["class", "inset"]);
 
@@ -247,7 +247,7 @@ export function ContextMenuLabel(props: ContextMenuLabelProps) {
 
 export type ContextMenuSeparatorProps = ComponentProps<typeof KobalteContextMenu.Separator>;
 
-/** Разделитель групп: роль `separator`, hairline 1px. */
+/** Group divider: role `separator`, hairline 1px. */
 export function ContextMenuSeparator(props: ContextMenuSeparatorProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -262,7 +262,7 @@ export function ContextMenuSeparator(props: ContextMenuSeparatorProps) {
 
 export type ContextMenuShortcutProps = ComponentProps<"span">;
 
-/** Подсказка горячей клавиши справа от пункта. */
+/** A tip of the hot key to the right of the point. */
 export function ContextMenuShortcut(props: ContextMenuShortcutProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -277,20 +277,20 @@ export function ContextMenuShortcut(props: ContextMenuShortcutProps) {
 
 export type ContextMenuSubProps = ComponentProps<typeof KobalteContextMenu.Sub>;
 
-/** Подменю: открывается с задержкой 100 мс. */
+/** I’ll switch: open with a delay of 100 ms. */
 export function ContextMenuSub(props: ContextMenuSubProps) {
-  // На узком экране подменю может перекрыть край родителя, чтобы остаться видимым.
+  // On a narrow screen, the replacement can close the edge of the parent to remain visible.
   return <KobalteContextMenu.Sub overlap {...props} />;
 }
 
 export type ContextMenuSubTriggerProps = ComponentProps<typeof KobalteContextMenu.SubTrigger> & {
-  /** Отступ слева под колонку иконок и индикаторов (`pl-8`). */
+  /** Left step under the column of icons and indicators (indicators(`pl-8`). */
   inset?: boolean;
-  /** Декоративная иконка перед подписью. */
+  /** The decorative icon before the signature. */
   icon?: JSX.Element;
 };
 
-/** Пункт, раскрывающий подменю. */
+/** The subpoena. */
 export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
   const [local, rest] = splitProps(props, ["class", "children", "inset", "icon"]);
   const inset = () => local.inset && local.icon == null;
@@ -322,7 +322,7 @@ export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
 
 export type ContextMenuSubContentProps = ComponentProps<typeof KobalteContextMenu.SubContent>;
 
-/** Подменю в портале, чтобы прокрутка родительского меню его не обрезала. */
+/** I’ll switch the portal so that the parent menu doesn’t cut it. */
 export function ContextMenuSubContent(props: ContextMenuSubContentProps) {
   const [local, rest] = splitProps(props, ["class"]);
 

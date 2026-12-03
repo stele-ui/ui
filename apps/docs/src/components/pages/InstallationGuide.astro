@@ -1,0 +1,97 @@
+---
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import { INSTALLATION } from "../../lib/content/installation";
+import { fillTemplate, type Locale } from "../../lib/i18n";
+import { COUNTS, GUIDE_PATHS, localizedHref } from "../../lib/nav";
+import { SITE_VERSION } from "../../lib/site";
+import Prose from "../Prose.astro";
+
+/* ────────────────────────────────────────────────────────────────────────────
+   “StAFF“
+
+   One mark in two languages: step-in to the library - requirements, package,
+   The code is based on the code and the code is used in the code
+   `lib/content/installation.ts`, only language comes here.
+
+   The package archive version is consistent with the library version
+   are to be inserted in the text
+   The English version is the English version, the Russian the English version
+   Russians.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = INSTALLATION[locale];
+
+/** Substrate addresses `{theming}`, `{components}` etc. */
+const links: Record<string, string> = Object.fromEntries(
+  Object.entries(GUIDE_PATHS).map(([id, path]) => [id, localizedHref(path, locale)]),
+);
+
+const fill = (value: string) =>
+  fillTemplate(value, {
+    ...links,
+    version: SITE_VERSION,
+    total: COUNTS.total,
+  });
+
+/* Key order in `t.headings` - Order of sections on page: table of contents
+   is from the same object, so it can’t be marked. */
+const headings = Object.entries(t.headings).map(([id, text]) => ({ depth: 2, slug: id, text }));
+---
+
+<DocsLayout headings={headings} locale={locale}>
+  <Prose locale={locale}>
+    <h1>{t.title}</h1>
+    <p class="text-base text-muted-foreground" set:html={fill(t.intro)} />
+
+    <h2 id="requirements">{t.headings.requirements}</h2>
+    <ul>
+      {t.requirements.map((item) => <li set:html={fill(item)} />)}
+    </ul>
+
+    <h2 id="install">{t.headings.install}</h2>
+    <pre><code class="mono">{fill(t.install.command)}</code></pre>
+    <p set:html={fill(t.install.sourceNote)} />
+    <pre><code class="mono">{fill(t.install.sourceCommand)}</code></pre>
+
+    <h2 id="styles">{t.headings.styles}</h2>
+    <p set:html={fill(t.tokens.lead)} />
+    <pre><code class="mono">{fill(t.tokens.snippet)}</code></pre>
+
+    <h2 id="tailwind">{t.headings.tailwind}</h2>
+    <p set:html={fill(t.tailwind.lead)} />
+    <h3>{t.tailwind.vite}</h3>
+    <pre><code class="mono">{t.tailwind.snippets.vite}</code></pre>
+    <h3>{t.tailwind.astro}</h3>
+    <pre><code class="mono">{t.tailwind.snippets.astro}</code></pre>
+
+    <h2 id="first">{t.headings.first}</h2>
+    <p set:html={fill(t.first.lead)} />
+    <pre><code class="mono">{fill(t.first.snippet)}</code></pre>
+    <p set:html={fill(t.first.classLead)} />
+    <pre><code class="mono">{fill(t.first.classSnippet)}</code></pre>
+
+    <h2 id="troubleshooting">{t.headings.troubleshooting}</h2>
+    {t.troubleshooting.map(({ title, answer }) => <><h3>{title}</h3><p set:html={answer} /></>)}
+
+    <h2 id="dark">{t.headings.dark}</h2>
+    <p set:html={fill(t.dark.lead)} />
+    <pre><code class="mono">{fill(t.dark.snippet)}</code></pre>
+    <p set:html={fill(t.dark.note)} />
+
+    <h2 id="next">{t.headings.next}</h2>
+    <ul>
+      {
+        t.next.items.map((item) => (
+          <li>
+            <a href={links[item.href]}>{item.label}</a> — <span set:html={fill(item.text)} />
+          </li>
+        ))
+      }
+    </ul>
+  </Prose>
+</DocsLayout>

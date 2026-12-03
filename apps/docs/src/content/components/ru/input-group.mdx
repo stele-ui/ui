@@ -1,0 +1,83 @@
+---
+title: InputGroup
+group: forms
+description: Добавьте к полю поиска иконку, а к числовому полю — единицу измерения. Поле и дополнения будут выглядеть как один элемент.
+keywords: [input group, поле с иконкой, аддон, префикс, суффикс, solidjs, tailwind, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Добавьте иконку поиска, единицу измерения или кнопку прямо рядом с полем. Одна рамка
+вокруг группы сохраняет ощущение единого поля ввода.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import { InputGroup, InputGroupAddon, InputGroupText } from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="input-group" />
+
+```tsx
+import { Search } from "lucide-solid";
+import { Input, InputGroup, InputGroupAddon } from "@stele-ui/ui";
+
+<InputGroup aria-label="Поиск по каталогу">
+  <InputGroupAddon>
+    <Search />
+  </InputGroupAddon>
+  <Input placeholder="Найти компонент" />
+</InputGroup>;
+```
+
+## Части и слоты
+
+| Часть | `data-slot` | Назначение |
+| --- | --- | --- |
+| `InputGroup` | `input-group` | общая рамка (`role="group"`): фокус и ошибка подсвечивают её, а не поле |
+| `InputGroupAddon` | `input-group-addon` | аддон в начале (`align="start"`) или в конце (`align="end"`), ставит `data-align` |
+| `InputGroupText` | `input-group-text` | mono-подпись аддона: «₽», «кг», `https://` |
+| `InputGroupButton` | `input-group-button` | кнопка внутри группы, по умолчанию призрачная (`variant="ghost"`) и компактная (`size="sm"`) |
+
+Вложенный `Input` отдаёт группе рамку, фон и кольцо фокуса, а сам занимает всё
+место между аддонами. Проп `divider` выделяет аддон приглушённым фоном
+и отделяет его от поля границей на всю высоту контрола.
+
+## API
+
+| Проп `InputGroup` | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | высота группы (28 / 36 / 44 px, `inputGroupVariants`) |
+| `invalid` | `boolean` | `false` | красит общую рамку в `destructive` и ставит `data-invalid` |
+| `id` | `string` | — | идентификатор корневого элемента `<div data-slot="input-group">` |
+| `class` | `string` | — | дополнительные классы, применяются последними |
+
+| Проп `InputGroupAddon` | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `align` | `"start" \| "end"` | `"start"` | сторона аддона (`data-align`) |
+| `divider` | `boolean` | `false` | приглушённый фон аддона и граница между аддоном и полем |
+| `class` | `string` | — | дополнительные классы аддона |
+
+| Проп `InputGroupButton` | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"ghost"` | визуальный вариант кнопки (`buttonVariants`) |
+| `size` | `"sm" \| "md" \| "lg" \| "icon"` | `"sm"` | размер кнопки (`buttonVariants`) |
+| `type` | `"button" \| "submit" \| "reset"` | `"button"` | HTML-тип кнопки |
+| `class` | `string` | — | дополнительные классы кнопки |
+
+## Доступность
+
+* Группа — `role="group"`; имя задаётся на группе (`aria-label`), а контрол
+  внутри сохраняет свою метку.
+* Кольцо фокуса рисует общая рамка: вложенное поле не дублирует границу и не
+  показывает второе кольцо.
+* Ошибку видно и по рамке, и по тексту `<FieldError>` рядом — цвет не
+  единственный носитель смысла. Проп `invalid` на группе и `aria-invalid` на
+  вложенном контроле работают одинаково.
+* Внутри `<Field>` и сама группа получает `aria-describedby` и `data-invalid`,
+  и вложенный `<Input>` автоматически связывается с `<FieldLabel>` (через
+  `field.controlId`), получает `disabled`, `aria-invalid` и `aria-describedby`.

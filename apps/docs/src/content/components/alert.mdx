@@ -1,0 +1,97 @@
+---
+title: Alert
+group: feedback
+description: Inline message with four statuses and slots for an icon, title, description and action. Urgent variants get role=alert, calm ones role=status.
+keywords: [alert, message, notification, status, solidjs alert, tailwind alert, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A message that stays in the page flow: a failed save, a warning about disk
+space, a confirmation that a release went out. It covers nothing and asks for
+no answer — unlike `Dialog`.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertIcon,
+  AlertTitle,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="alert" />
+
+```tsx
+import { TriangleAlert } from "lucide-solid";
+import { Alert, AlertDescription, AlertIcon, AlertTitle } from "@stele-ui/ui";
+
+<Alert variant="warning">
+  <AlertIcon>
+    <TriangleAlert />
+  </AlertIcon>
+  <AlertTitle>Running out of disk space</AlertTitle>
+  <AlertDescription>8% left — the next builds may fail.</AlertDescription>
+</Alert>;
+```
+
+The “icon | text | action” grid adapts to the slots you pass: without an icon
+the text sits flush left, without an action the third column takes no width.
+The order of the parts in the markup does not matter.
+
+## Variants
+
+| Variant | Role | When it fits |
+| --- | --- | --- |
+| `default` | `status` | neutral news: saved, accepted, updated |
+| `success` | `status` | an action finished successfully |
+| `warning` | `alert` | a problem that has not broken anything yet |
+| `destructive` | `alert` | the action failed and needs attention |
+
+Override the role with the `role` prop — `role="note"` suits a hint that lives
+on the page permanently and should not interrupt reading.
+
+Below 22rem (a narrow column or a phone screen) the action moves under the
+description and aligns left. Otherwise the button would take half the title’s
+width and squeeze the text into one word per line.
+
+## API
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `"default" \| "success" \| "warning" \| "destructive"` | `"default"` | message status |
+| `role` | `string` | derived from the variant | ARIA role override |
+| `class` | `string` | — | extra classes, applied last |
+
+Parts: `AlertIcon` (16px, `aria-hidden`), `AlertTitle`, `AlertDescription`,
+`AlertAction`. The icon and the action are optional.
+
+Module exports: `Alert`, `AlertIcon`, `AlertTitle`, `AlertDescription`,
+`AlertAction`, the `alertVariants` generator, and types `AlertProps`,
+`AlertIconProps`, `AlertTitleProps`, `AlertDescriptionProps`,
+`AlertActionProps`.
+
+Markup attributes: `data-slot="alert"`, `alert-icon`, `alert-title`,
+`alert-description`, `alert-action`, plus
+`data-variant="default" | "success" | "warning" | "destructive"` on the root
+element.
+
+## Accessibility
+
+* `warning` and `destructive` carry `role="alert"` and are announced at once.
+  The calm variants carry `role="status"`: they wait for a pause and never talk
+  over the user.
+* The icon is marked `aria-hidden="true"`. The title, the text and the status
+  word carry the meaning; colour only reinforces them, so the block still reads
+  in greyscale.
+* Status colours pass WCAG AA in both themes: every “text on background” pair is
+  measured by `pnpm check:contrast`.
+* The action is a real `<button>` or `<a>` with an accessible name;
+  `AlertAction` only aligns it to the right.

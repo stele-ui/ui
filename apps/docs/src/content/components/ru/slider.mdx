@@ -1,0 +1,87 @@
+---
+title: Slider
+group: forms
+description: Дайте выбрать значение или диапазон, например громкость или границы цены. Ползунок работает с мышью и клавиатурой.
+keywords: [slider, ползунок, диапазон, range, solidjs slider, tailwind slider, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Используйте ползунок для громкости, цены или диапазона значений. Kobalte управляет
+ARIA-атрибутами и клавишами, включая стрелки, `PageUp` / `PageDown` и `Home` / `End`.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import { Slider, SliderTrack, SliderFill, SliderThumb } from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="slider" />
+
+```tsx
+import { Slider, SliderFill, SliderLabel, SliderThumb, SliderTrack, SliderValueLabel } from "@stele-ui/ui";
+
+<Slider defaultValue={[40]} minValue={0} maxValue={100} step={5}>
+  <SliderLabel>Громкость</SliderLabel>
+  <SliderValueLabel />
+  <SliderTrack>
+    <SliderFill />
+    <SliderThumb index={0} />
+  </SliderTrack>
+</Slider>;
+```
+
+## Части и слоты
+
+| Часть | `data-slot` | Назначение |
+| --- | --- | --- |
+| `Slider` | `slider` | корень: состояние, `data-orientation`, `data-disabled`, `data-invalid` |
+| `SliderLabel` | `slider-label` | подпись, связана с бегунком через `aria-labelledby` |
+| `SliderValueLabel` | `slider-value` | текущее значение рядом с бегунком (`mono`) |
+| `SliderTrack` | `slider-track` | жёлоб шкалы |
+| `SliderFill` | `slider-fill` | заполненная часть жёлоба |
+| `SliderThumb` | `slider-thumb` | бегунок; для диапазона — несколько с разными `index` |
+| `SliderInput` | `slider-input` | скрытый `input[type=range]` внутри `<SliderThumb>` для `FormData` и сброса формы |
+| `SliderDescription` | `slider-description` | подсказка под шкалой |
+| `SliderErrorMessage` | `slider-error` | текст ошибки (рендерится при `invalid` или `validationState="invalid"`) |
+
+Диапазон задаётся массивом: `value={[20, 80]}` и два `SliderThumb` с `index={0}`
+и `index={1}` — заливка покажет коридор между бегунками, а не весь жёлоб.
+Вертикальный режим — `orientation="vertical"`. Если ползунок участвует в
+отправке HTML-формы, вложите `<SliderInput />` внутрь каждого `<SliderThumb>`:
+Kobalte свяжет скрытый `input[type=range]` с конкретным бегунком.
+
+Бегунок позиционируется от жёлоба, поэтому живёт внутри `SliderTrack` и
+центрируется по его толщине сам. Высота жёлоба — 6px, бегунка — 16px: обрезки
+нет, потому что `overflow` у жёлоба открыт.
+
+## API
+
+| Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `value` | `number[]` | — | значения бегунков (controlled) |
+| `defaultValue` | `number[]` | `[min]` | значения по умолчанию |
+| `onChange` | `(value: number[]) => void` | — | изменение во время перетаскивания |
+| `onChangeEnd` | `(value: number[]) => void` | — | бегунок отпущен — удобно для запросов |
+| `minValue` / `maxValue` / `step` | `number` | `0` / `100` / `1` | шкала |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | направление |
+| `disabled` | `boolean` | `false` | блокирует ползунок (`data-disabled`) |
+| `invalid` | `boolean` | `false` | помечает ползунок ошибочным (`data-invalid`, активирует `SliderErrorMessage`) |
+| `validationState` | `"valid" \| "invalid"` | — | явное состояние валидации Kobalte |
+| `name` | `string` | — | имя поля для отправки формы через вложенный `<SliderInput />` |
+| `getValueLabel` | `(params: { values: number[] }) => string` | — | форматирует подпись для `SliderValueLabel` и `aria-valuetext` |
+| `class` | `string` | — | дополнительные классы, применяются последними |
+
+## Доступность
+
+* Бегунок — `role="slider"` с `aria-valuenow`, `aria-valuemin`, `aria-valuemax`
+  и `aria-valuetext` из `getValueLabel`.
+* Клавиатура: `←` и `→` (в вертикальном режиме `↑` и `↓`) — шаг,
+  `PageUp`/`PageDown` — крупный шаг, `Home`/`End` — края шкалы.
+* В диапазоне каждый бегунок — отдельная tab-остановка со своим именем.
+* Заблокированный ползунок помечается `data-disabled` и не отвечает на
+  клавиатуру.

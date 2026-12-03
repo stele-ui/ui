@@ -3,7 +3,7 @@ import { Pagination as KobaltePagination } from "@kobalte/core/pagination";
 import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-solid";
 import { cn } from "../../lib/cn";
 
-/** Кнопка страницы: квадрат 32×32, текущая — инвертированная. */
+/** Page button: square 32×32, current invert. */
 const pageButtonClass = cn(
   "inline-flex size-icon-btn items-center justify-center rounded-xs border border-transparent",
   "font-sans text-sm text-muted-foreground transition-colors duration-base ease-out",
@@ -16,38 +16,38 @@ export type PaginationProps = Omit<
   ComponentProps<typeof KobaltePagination>,
   "itemComponent" | "ellipsisComponent" | "children"
 > & {
-  /** Всего страниц. */
+  /** All pages. */
   count: number;
-  /** Текущая страница (1-based), если состояние контролируемое. */
+  /** Current page (1-based) if controlled. */
   page?: number;
-  /** Стартовая страница для неконтролируемого режима. */
+  /** Startup page for uncontrollable mode. */
   defaultPage?: number;
   onPageChange?: (page: number) => void;
-  /** Сколько страниц показывать слева и справа от текущей. */
+  /** How many pages are shown on the left and right of the current one. */
   siblingCount?: number;
-  /** Своя разметка вместо «назад / номера / вперёд». */
+  /** For back/number/first */
   children?: JSX.Element;
-  /** Подписи для локализации. */
+  /** Subscriptions for localization. */
   labels?: {
-    /** `aria-label` навигации. */
+    /** `aria-label` Navigation. */
     navigation?: string;
     previous?: string;
     next?: string;
-    /** Скрытая подпись у многоточия. */
+    /** Hidden signature is at the end of the line. */
     ellipsis?: string;
-    /** `aria-label` для кнопки конкретной страницы (по умолчанию `` (p) => `Страница ${p}` ``). */
+    /** `aria-label` for a page button (by default) `` (p) => `Page ${p}` ``). */
     page?: (page: number) => string;
   };
 };
 
 /**
- * Постраничная навигация. Разметку и усечение диапазона многоточием считает
- * Kobalte, оформление — кита: `<nav aria-label="Пагинация">`, текущая
- * страница помечена `aria-current="page"`.
+ * Strange navigation
+ * Kobalte, design is a library: `<nav aria-label="Pugging">`, current
+ * Page marked `aria-current="page"`.
  *
- * Корень задаёт вид своему `<ul>` потомку: Kobalte строит список сам, а
- * маркеры и отступы списка в текстовом контейнере (`.prose`) дали бы точки
- * слева от номеров — они гасятся здесь, а не в разметке потребителя.
+ * The root gives its appearance `<ul>` The descendant: Kobalte builds the list himself, and
+ * Markers and derogations in the list in the text container (`.prose`) i.e., give points
+ * On the left of the rooms, they’re going to be out here, not in the consumer’s markings.
  *
  * @example
  * ```tsx
@@ -61,10 +61,10 @@ export function Pagination(props: PaginationProps) {
   return (
     <KobaltePagination
       data-slot="pagination"
-      aria-label={local.labels?.navigation ?? "Пагинация"}
+      aria-label={local.labels?.navigation ?? "Pugging"}
       class={cn(
-        // Kobalte оборачивает содержимое в <ul>, поэтому строку собираем
-        // селектором по прямому потомку.
+        // Kobalte turns the contents into <ul>, so we’re going to collect the line
+        // by the direct offspring.
         "flex justify-center",
         "[&>ul]:m-0 [&>ul]:flex [&>ul]:list-none [&>ul]:flex-wrap [&>ul]:items-center [&>ul]:gap-1 [&>ul]:p-0",
         "[&>ul>li]:m-0 [&>ul>li]:list-none",
@@ -73,7 +73,7 @@ export function Pagination(props: PaginationProps) {
       itemComponent={(item) => (
         <PaginationItem
           page={item.page}
-          aria-label={local.labels?.page ? local.labels.page(item.page) : `Страница ${item.page}`}
+          aria-label={local.labels?.page ? local.labels.page(item.page) : `Page ${item.page}`}
         >
           {item.page}
         </PaginationItem>
@@ -97,14 +97,14 @@ export function Pagination(props: PaginationProps) {
   );
 }
 
-/** Набор номеров страниц с усечением. */
+/** Scaling page numbers. */
 export function PaginationItems() {
   return <KobaltePagination.Items />;
 }
 
 export type PaginationItemProps = ComponentProps<typeof KobaltePagination.Item>;
 
-/** Кнопка одной страницы. */
+/** One page button. */
 export function PaginationItem(props: PaginationItemProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -116,7 +116,7 @@ export function PaginationItem(props: PaginationItemProps) {
   );
 }
 
-/** Кнопка «назад». Доступное имя — из содержимого или `aria-label`. */
+/** Back button. The name available is from the contents or `aria-label`. */
 export function PaginationPrevious(
   props: ComponentProps<typeof KobaltePagination.Previous> & { children?: JSX.Element },
 ) {
@@ -128,14 +128,14 @@ export function PaginationPrevious(
       {...rest}
     >
       <ChevronLeft class="size-4 shrink-0" aria-hidden="true" />
-      <Show when={local.children} fallback="Назад">
+      <Show when={local.children} fallback="Back">
         {local.children}
       </Show>
     </KobaltePagination.Previous>
   );
 }
 
-/** Кнопка «вперёд». */
+/** The “go“ button. */
 export function PaginationNext(
   props: ComponentProps<typeof KobaltePagination.Next> & { children?: JSX.Element },
 ) {
@@ -146,7 +146,7 @@ export function PaginationNext(
       class={cn(pageButtonClass, "w-auto gap-1 px-2.5", local.class)}
       {...rest}
     >
-      <Show when={local.children} fallback="Вперёд">
+      <Show when={local.children} fallback="Next">
         {local.children}
       </Show>
       <ChevronRight class="size-4 shrink-0" aria-hidden="true" />
@@ -155,11 +155,11 @@ export function PaginationNext(
 }
 
 export type PaginationEllipsisProps = ComponentProps<typeof KobaltePagination.Ellipsis> & {
-  /** Скрытая подпись для скринридера. */
+  /** Hidden signature for the screenrider. */
   label?: string;
 };
 
-/** Многоточие вместо пропущенного диапазона. */
+/** The lacerations instead of the missed range. */
 export function PaginationEllipsis(props: PaginationEllipsisProps) {
   const [local, rest] = splitProps(props, ["class", "label"]);
   return (
@@ -172,7 +172,7 @@ export function PaginationEllipsis(props: PaginationEllipsisProps) {
       {...rest}
     >
       <MoreHorizontal class="size-4" aria-hidden="true" />
-      <span class="sr-only">{local.label ?? "Пропущенные страницы"}</span>
+      <span class="sr-only">{local.label ?? "Missing pages"}</span>
     </KobaltePagination.Ellipsis>
   );
 }

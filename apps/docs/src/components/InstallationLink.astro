@@ -1,0 +1,12 @@
+---
+import { localeFromPath } from "../lib/i18n";
+import { GUIDE_PATHS, localizedHref, pathWithoutBase } from "../lib/nav";
+
+const locale = localeFromPath(pathWithoutBase(Astro.url.pathname));
+const url = localizedHref(GUIDE_PATHS.installation, locale);
+---
+
+<p>
+  {locale === "ru" ? "Сначала " : "Before your first import, "}
+  <a href={url}>{locale === "ru" ? "установите Stele UI и настройте Tailwind CSS v4" : "install Stele UI and configure Tailwind CSS v4"}</a>.
+</p>

@@ -1,0 +1,57 @@
+---
+title: Kbd
+group: data
+description: Stele UI key: JetBrains Mono 14px, a hairline border and a 2px bottom edge that gives depth without a shadow.
+keywords: [key, kbd, hotkeys, keyboard shortcut, solidjs kbd, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A key or a keyboard shortcut: JetBrains Mono 14px, a hairline border and a 2px
+bottom edge — that is what gives "depth" without a shadow. The background is
+`bg-surface`, like the table header.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Kbd, KbdGroup } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="kbd" />
+
+## Variants
+
+| Part | What it does |
+| --- | --- |
+| `Kbd` | A single key (`data-slot="kbd"`): `<kbd>` with a monospace font, a 2px bottom edge and automatic 14px SVG icon sizing (`size-3.5`) |
+| `KbdGroup` | A shortcut (`data-slot="kbd-group"`): `inline-flex` with 4px between keys |
+
+```tsx
+<KbdGroup>
+  <Kbd>Ctrl</Kbd>
+  <Kbd>K</Kbd>
+</KbdGroup>
+```
+
+## API
+
+Exports `Kbd`, `KbdGroup` and types `KbdProps`, `KbdGroupProps`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `class` | `string` | — | Classes on top of the component styles |
+
+The remaining props (`aria-label`, `data-*`, `title`) go to the matching DOM
+element.
+
+## Accessibility
+
+* The markup is a real `<kbd>`: screen readers and search engines understand that
+  this is a key, not just monospaced text.
+* A key group reads as one phrase: "Ctrl K", not "Ctrl, K".
+* The size is 14px — nothing in the kit goes below that; the "technical" feel
+  comes from the monospace font and the borders, not from shrinking the type.

@@ -1,30 +1,30 @@
 /* ════════════════════════════════════════════════════════════════════════════
    STELE UI — DESIGN TOKENS
    ────────────────────────────────────────────────────────────────────────────
-   Система монохромная: одна нейтральная шкала поверхностей и текста плюс три
-   семантических цвета (success / warning / danger). Никаких декоративных
-   акцентов, градиентов и «брендовых» оттенков — иерархия строится на
-   ступенях серого, hairline-границах и весе шрифта.
+   Monochromous system: one neutral scale of surfaces and text plus three
+   Semantic colors (access / Warning / danger) No decoratives
+   The accents, gradients and “brand“ shades — hierarchy is based on
+   The number of steps is the gray, the hairline border and the weight of the font.
 
-   Файл подключается ПОСЛЕ `@import "tailwindcss"`:
+   File connected after `@import "tailwindcss"`:
 
        @import "tailwindcss";
-       @import "stele-ui/theme.css";
+       @import "@stele-ui/ui/theme.css";
 
-   Здесь НЕТ импорта tailwindcss — файл можно вкладывать в любое приложение
-   на Tailwind v4, не ломая порядок слоёв.
+   Here, no imports of tailwindsss — file can be placed in any application
+   On Tailwind v4, not breaking the order of the layers.
    ════════════════════════════════════════════════════════════════════════════ */
 
 @custom-variant dark (&:is(.dark *));
 
 /* ────────────────────────────────────────────────
-   МОСТ: CSS-переменные → утилиты Tailwind
+   MOST: CSS-shift Tailwind Utilities
    bg-background, text-muted-foreground, border-border, rounded-md,
    h-control-md, h-header, duration-base, font-mono …
    ──────────────────────────────────────────────── */
 
 @theme inline {
-  /* Поверхности */
+  /* Surfaces */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -38,13 +38,13 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-overlay: var(--overlay);
 
-  /* Границы и фокус */
+  /* Boundarys and tricks */
   --color-border: var(--border);
   --color-border-hover: var(--border-hover);
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* Семантика */
+  /* Semantics */
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -57,7 +57,7 @@
   --color-warning-foreground: var(--warning-foreground);
   --color-danger: var(--danger);
 
-  /* Служебные плашки rosherh: тег, тёмный баннер, сетка обложки */
+  /* Service caps rosherh: tag, dark banner, cover grid */
   --color-tag: var(--tag-bg);
   --color-tag-foreground: var(--tag-text);
   --color-banner: var(--banner-bg);
@@ -65,35 +65,31 @@
   --color-banner-muted: var(--banner-text-muted);
   --color-grid-line: var(--grid-line);
 
-  /* Белый поверх тёмных поверхностей: баннер, тосты, тёмные плашки, окно кода. */
+  /* White over dark surfaces: banner, toast, dark caps, code window. */
   --color-on-dark: var(--on-dark);
 
-  /* Типографика */
+  /* Printing */
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* ── Минимальный кегль кита — 14px. ──
-     `text-xs` пришпилен к 14px: ниже этого размера текст в Stele UI не
-     опускается ни в одном компоненте.
-     Проверяется скриптом tools/check-font-floor.mjs. */
+  /* Keep text-xs at the kit’s 14px minimum. */
   --text-xs: 0.875rem;
   --text-xs--line-height: 1.25rem;
   --text-xs--letter-spacing: 0.01em;
 
-  /* `h3` прозы — 17px. Размер живёт токеном, чтобы
-     `typography.tsx` и `prose.css` доки не дублировали магическое число. */
+  /* Share the prose h3 size between Typography and the documentation. */
   --text-h3: 1.0625rem;
   --text-h3--line-height: 1.5;
 
-  /* Радиусы. Система строго прямолинейная: 2px для плашек и тегов,
-     4px для контролов и карточек, 6–10px только для крупных слоёв. */
+  /* Radios: A system that is strictly straight: 2px for the caps and tags,
+     4px for counter-heads and cards, 6-10px for large layers only. */
   --radius-xs: 2px;
   --radius-sm: 3px;
   --radius-md: 4px;
   --radius-lg: 6px;
   --radius-xl: 10px;
 
-  /* Высоты контролов → h-control-sm / h-control-md / h-control-lg,
+  /* H-control-sm / h-control-md / h-control-lg,
      px-control-md, gap-control-md. */
   --spacing-control-sm: 28px;
   --spacing-control-md: 36px;
@@ -101,44 +97,43 @@
   --spacing-icon-btn: 32px;
   --spacing-header: 56px;
 
-  /* Служебные размеры раскладки → w-sidebar, w-sidebar-icon, size-scrollbar. */
+  /* Service dimensions of  w-sidebar, w-sidebar-icon, size-scrollbar. */
   --spacing-sidebar: 256px;
   --spacing-sidebar-icon: 52px;
   --spacing-scrollbar: 6px;
   --spacing-scroll-fade: 24px;
 
-  /* Строка таблицы (56px) — семантически не то же самое,
-     что высота шапки, поэтому отдельный токен. */
+  /* Table rows and page headers have separate tokens so each can change independently. */
   --spacing-row: 56px;
 
-  /* Точка-индикатор: таймлайн, карусель, точки окна кода. */
+  /* Indicator point: Timeline, carousel, the points of the code window. */
   --spacing-dot: 8px;
 
-  /* Минимальная цель нажатия по WCAG 2.2 — 24px. */
+  /* The minimum target for the WCAG 2.2 is 24px. */
   --spacing-control-xs: 24px;
 
-  /* Медленная пульсация для фоновых статусов: скелетон, статус-точка.
-     Дефолтные 2s Tailwind для фона слишком навязчивы. */
+  /* Slow pulse for background status: skeleton, status point.
+     The default 2s Tailwind for the background is too obsessive. */
   --animate-pulse-slow: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 
-  /* Ширина контентного контейнера → max-w-page.
-     Ширина контейнера: 1440px. */
+  /* The width of the content container max-w-page.
+     The wide layout is capped at 1440px. */
   --container-page: 1440px;
 
-  /* Длительности переходов → duration-fast / duration-base / duration-slow. */
+  /* The length of the transitions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . */
   --transition-duration-fast: var(--transition-fast);
   --transition-duration-base: var(--transition-base);
   --transition-duration-slow: var(--transition-slow);
 
-  /* Тени. В монохромной системе тень — не декор, а признак «слой над
-     страницей». В плоских компонентах (карточка, кнопка, инпут) тень не
-     используется вообще: там работают границы и ступени серого. */
+  /* Shadows: In a monochrome system, shadow is not decor, but a sign of “brow above“
+     “In flat components (card, button, input) there is no shadow
+     It is used in general: it has boundaries and grey steps. */
   --shadow-overlay: var(--shadow-overlay-value);
   --shadow-popover: var(--shadow-popover-value);
 }
 
 /* ────────────────────────────────────────────────
-   СВЕТЛАЯ ТЕМА (по умолчанию)
+   LIGHT TOPIC (by default)
    ──────────────────────────────────────────────── */
 
 :root {
@@ -162,17 +157,17 @@
   --input: #e0e0e0;
   --ring: #111111;
 
-  /* primary — инвертированная монохромная кнопка: чёрное на белом. */
+  /* The first button is a black button on white. */
   --primary: #111111;
   --primary-foreground: #ffffff;
   --secondary: #ededed;
   --secondary-foreground: #111111;
 
-  /* Дельта статусов: цвет никогда не единственный носитель смысла — рядом
-     всегда иконка и/или текст. Значения затемнены до прохождения 4.5:1 не
-     только на фоне, но и на собственной 10 %-заливке (`bg-success/10`),
-     которой пользуется `Badge`: худшая пара — 4.93:1 у success.
-     Считается и охраняется скриптом tools/check-contrast.mjs. */
+  /* Delta Status: Color is never the only thing that makes sense, near
+     always icon and/or text
+     only against background, but also on its own 10%-fuel (`bg-success/10`),
+     of which he is using `Badge`:The worst pair is 4.93.1 at the field.
+     It is recognized and protected by the script tools/chesk-control.mjs. */
   --success: #17702f;
   --success-foreground: #ffffff;
   --warning: #855a00;
@@ -190,20 +185,20 @@
   --code-border: transparent;
   --grid-line: rgb(17 17 17 / 0.05);
 
-  /* Цвет «затухания» у края прокручиваемой области (scroll-area,
-     message-scroller). Отдельным токеном, потому что по умолчанию это фон
-     страницы, а на карточке или вложенной панели затухание должно совпадать
-     с их поверхностью: `class="[--scroll-fade-color:var(--card)]"`. */
+  /* The color of “deposit“ at the edge of a spinning area (scroll-area,
+     The default is the background
+     Page, and the blackout on the card or board inserted shall coincide
+     with their surface: `class="[--scroll-fade-color:var(--card)]"`. */
   --scroll-fade-color: var(--background);
 
-  /* ── ОКНО КОДА ──
-     Поверхность кода следует теме документа, как и всё остальное: в светлой
-     теме — светлая, в тёмной — тёмная. Так просил заказчик по итогам осмотра
-     доки («на тёмной теме фон с отображением кода тоже должен быть тёмным»),
-     и это отменяет прежнее решение «окно всегда тёмное, как в VS Code».
-     Токены подсветки — из проверенных палитр GitHub Light/Dark: они дают
-     различимый синтаксис и проходят 4.5:1 на своей поверхности
-     (проверяется tools/check-contrast.mjs). */
+  /* ── CODE OF WING ──
+     The code surface follows the document theme, like everything else:
+     The subject is light, dark is dark, so the customer asked for it after the inspection
+     The docks (“on the dark topic of the code display also has to be dark“),
+     And it cancels the old “window always dark as in the VS Code“.
+     Lighting tones from GitHub Light/Dark: they give
+     The characteristic syntax is passed on 4.5:1 on its surface
+     (checked by tools/chesk-control.mjs). */
   --code-bg: #ffffff;
   --code-chrome: #f6f8fa;
   --code-line: #d8dee4;
@@ -217,7 +212,7 @@
   --code-dot-yellow: #febc2e;
   --code-dot-green: #28c840;
 
-  /* Подсветка синтаксиса: имена токенов общие для кита и доки. */
+  /* Syntax lighting: Token names common to whale and dock. */
   --code-keyword: #cf222e;
   --code-string: #0a3069;
   --code-number: #0550ae;
@@ -230,19 +225,19 @@
   --shadow-overlay-value: 0 8px 24px rgb(17 17 17 / 0.1);
   --shadow-popover-value: 0 4px 16px rgb(17 17 17 / 0.08);
 
-  /* Длительности переходов интерфейса (см. @theme inline → duration-*). */
-  --transition-fast: 150ms; /* цвет текста, фон, opacity */
-  --transition-base: 200ms; /* границы, составные hover-наборы */
-  --transition-slow: 300ms; /* transform: стрелки, мотивы, сдвиги */
+  /* Interface transition times (see @themeline ♪ ♪ ♪ duration- ♪*). */
+  --transition-fast: 150ms; /* text color, background, opacity */
+  --transition-base: 200ms; /* borders, composite household kits */
+  --transition-slow: 300ms; /* transform: arrows, motives, shifts */
 
-  /* Единая кривая на все переходы. Объявление вне @layer перебивает
-     дефолтный --ease-out из слоя theme — так задумано. */
+  /* The single curve for all crossings. The announcement outside @layer interrupts
+     The default -- thee out of the layer of the one -- is so designed. */
   --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
 
-  --radius: 4px; /* значение по умолчанию для rounded-(--radius) */
+  --radius: 4px; /* default value for runded-(-radius) */
 
-  /* Шкала слоёв: один источник правды вместо магических z-50 по компонентам.
-     В разметке — z-(--z-popover) и т. п. */
+  /* Style scale: One source of truth instead of magical z-50s in components.
+     The markings are z-(-z-popover) etc. */
   --z-base: 0;
   --z-sticky: 10;
   --z-sidebar: 40;
@@ -255,9 +250,9 @@
 }
 
 /* ────────────────────────────────────────────────
-   ТЁМНАЯ ТЕМА
-   Поверхности подняты ступенями: фон → карточка → поверхность → баннер,
-   каждая ступень светлее предыдущей, чтобы карточки не «проваливались».
+   THEME OF THEM
+   Surfaces raised by steps: background , , list , surface , banner,
+   Each step is lighter than the previous one so that the cards don’t “fail.“
    ──────────────────────────────────────────────── */
 
 .dark {
@@ -271,9 +266,9 @@
   --popover-foreground: #eaeaea;
   --surface: #27272b;
   --muted: rgb(255 255 255 / 0.1);
-  /* Осветлён до #a8a8ad: прежний #8e8e93 давал 3.53–3.99:1 на
-     `muted`/`accent` — ниже порога для приглушённого текста на плашке.
-     Проверяется tools/check-contrast.mjs. */
+  /* Lighted to #a8a8ad: old #8e8e93 gave 3.53–3.99:1 per
+     `muted`/`accent` - below the threshold for a muffled text on a cap.
+     Checked by tols/chesk-control.mjs. */
   --muted-foreground: #a8a8ad;
   --accent: rgb(255 255 255 / 0.1);
   --accent-foreground: #eaeaea;
@@ -305,8 +300,8 @@
   --code-border: #3a3a3f;
   --grid-line: rgb(255 255 255 / 0.05);
 
-  /* Тёмная поверхность кода: та же роль токенов, что в :root, но палитра
-     GitHub Dark — на тёмном фоне светлые чернила читаются, тёмные нет. */
+  /* Dark surface of code: same role as currents in :root but palette
+     GitHub Dark is a dark background that reads light ink, no dark ink. */
   --code-bg: #1e1e1e;
   --code-chrome: #252526;
   --code-line: #333333;
@@ -330,7 +325,7 @@
 }
 
 /* ────────────────────────────────────────────────
-   БАЗОВЫЙ СЛОЙ
+   BASIC SHOULD
    ──────────────────────────────────────────────── */
 
 @layer base {
@@ -344,9 +339,9 @@
     -webkit-text-size-adjust: 100%;
   }
 
-  /* Базовый кегль кита — 14px.
-     html остаётся 16px, чтобы rem-шкала Tailwind не поехала: 1rem = 16px,
-     а text-sm / text-xs = 0.875rem = 14px. */
+  /* The base bowl of whale is 14px.
+     html leaves 16px so Tailwind doesn’t go: 1rem = 16px,
+     a text-sm / text-xs = 0.875rem = 14px. */
   body {
     background: var(--background);
     color: var(--foreground);
@@ -376,8 +371,8 @@
     color: var(--background);
   }
 
-  /* Единое кольцо фокуса для всего кита. Компоненты не переопределяют его
-     без причины: доступность важнее визуальной самодеятельности. */
+  /* The single trick ring for the whole whale
+     without cause: accessibility is more important than visual activity. */
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
@@ -411,12 +406,12 @@
 }
 
 /* ────────────────────────────────────────────────
-   УТИЛИТЫ
-   Только то, что нельзя выразить классами Tailwind: фоновые паттерны,
-   обрезка строк, hairline. Всё остальное живёт в вариантах компонентов.
+   TUTILES
+   Only what you can’t say in Tailwind classes: background patches,
+   The rest of the stuff lives in the components.
    ──────────────────────────────────────────────── */
 
-/* Тёмная панель модуля: сетка как на обложках, без градиентов. */
+/* The dark panel of the module: grid as on the cover, without gradients. */
 @utility plate-grid {
   background-image:
     linear-gradient(to right, rgb(255 255 255 / 0.055) 1px, transparent 1px),
@@ -458,11 +453,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Техническая подпись: моноширинный капс с разрядкой. Используется в
-   шапках таблиц, метках полей и служебных ярлыках.
+/* Technical signature: mono-stripping capsule with discharge
+   Table hats, field markings and service labels.
 
-   Кегль — те же 14px, что и везде: «техничность» даёт разрядка и капс,
-   а не уменьшение размера. Ниже 14px в ките не опускается ничто. */
+   Kegl is the same 14px as everywhere: “technic“ gives the discharge and the capsule,
+   There’s no lowering anything below 14px in the whale. */
 @utility label-mono {
   font-family: var(--font-mono);
   font-size: 14px;
@@ -473,10 +468,10 @@
 }
 
 /* ────────────────────────────────────────────────
-   УМЕНЬШЕННОЕ ДВИЖЕНИЕ
-   Гасим анимации и пространственные сдвиги, но оставляем смену
-   цвета/прозрачности: иначе hover перестаёт давать любой отклик и
-   интерфейс ощущается «мёртвым».
+   EMERGENCY MOVEMENT
+   Gasmous animation and spatial changes, but leave a change
+   Color/transparency: otherwise the hover ceases to give any feedback and
+   The interface feels dead.
    ──────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {

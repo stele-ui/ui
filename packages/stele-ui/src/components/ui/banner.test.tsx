@@ -4,53 +4,53 @@ import { Megaphone } from "lucide-solid";
 import { Banner, BannerDescription, BannerTitle } from "./banner";
 
 describe("Banner", () => {
-  it("рендерит плашку-объявление с заголовком, описанием и действием", () => {
+  it("Re-nay-to-denominate with title, description and action", () => {
     render(() => (
       <Banner
-        label="Рекламное место"
+        label="Promotional space"
         icon={<Megaphone />}
-        action={<a href="#ad">Подробнее</a>}
+        action={<a href="#ad">More detailed</a>}
       >
-        <BannerTitle>Здесь может быть ваша реклама</BannerTitle>
-        <BannerDescription>Формат 970 × 90, без отслеживания.</BannerDescription>
+        <BannerTitle>This could be your ad</BannerTitle>
+        <BannerDescription>970 x 90 format, no tracking.</BannerDescription>
       </Banner>
     ));
 
-    const banner = screen.getByRole("complementary", { name: "Рекламное место" });
+    const banner = screen.getByRole("complementary", { name: "Promotional space" });
     expect(banner).toHaveAttribute("data-slot", "banner");
     expect(banner.className).toContain("bg-banner");
-    expect(screen.getByText("Здесь может быть ваша реклама")).toHaveAttribute(
+    expect(screen.getByText("This could be your ad")).toHaveAttribute(
       "data-slot",
       "banner-title",
     );
-    expect(screen.getByRole("link", { name: "Подробнее" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "More detailed" })).toBeInTheDocument();
   });
 
-  it("закрывается кнопкой и сообщает об этом наружу", () => {
+  it("Closes with a button and reports it to the outside", () => {
     const onDismiss = vi.fn();
     render(() => (
-      <Banner label="Анонс" onDismiss={onDismiss}>
-        <BannerTitle>Вышла версия 0.2</BannerTitle>
+      <Banner label="Announcement" onDismiss={onDismiss}>
+        <BannerTitle>Version 0.2 came out</BannerTitle>
       </Banner>
     ));
 
-    screen.getByRole("button", { name: "Закрыть объявление" }).click();
+    screen.getByRole("button", { name: "Close the announcement" }).click();
 
     expect(onDismiss).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole("complementary", { name: "Анонс" })).toBeNull();
+    expect(screen.queryByRole("complementary", { name: "Announcement" })).toBeNull();
   });
 
-  it("не показывает кнопку закрытия, когда плашка не закрывается", () => {
+  it("does not show the closing button when the cap does not close", () => {
     render(() => (
-      <Banner label="Анонс" dismissible={false}>
-        <BannerTitle>Обязательное объявление</BannerTitle>
+      <Banner label="Announcement" dismissible={false}>
+        <BannerTitle>Mandatory declaration</BannerTitle>
       </Banner>
     ));
 
-    expect(screen.queryByRole("button", { name: "Закрыть объявление" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Close the announcement" })).toBeNull();
   });
 
-  it("позволяет переопределить подпись кнопки закрытия", () => {
+  it("allows the signature of the closing button to be re-defined", () => {
     render(() => (
       <Banner label="Announcement" closeLabel="Dismiss announcement">
         <BannerTitle>Release 0.2</BannerTitle>
@@ -63,10 +63,10 @@ describe("Banner", () => {
     );
   });
 
-  it("прилипает к верху в варианте sticky", () => {
+  it("sticks to the top in the stikky version", () => {
     render(() => (
-      <Banner variant="sticky" label="Анонс">
-        <BannerTitle>Липкая плашка</BannerTitle>
+      <Banner variant="sticky" label="Announcement">
+        <BannerTitle>Sticky-float</BannerTitle>
       </Banner>
     ));
 
@@ -75,32 +75,32 @@ describe("Banner", () => {
     expect(banner).toHaveAttribute("data-variant", "sticky");
   });
 
-  it("держит иконку у первой строки, а части — без отступов абзаца", () => {
+  it("Keeps the icon at the first line, and the parts at the end of the paragraph", () => {
     const { container } = render(() => (
-      <Banner label="Анонс" icon={<Megaphone />} action={<a href="#more">Подробнее</a>}>
+      <Banner label="Announcement" icon={<Megaphone />} action={<a href="#more">More detailed</a>}>
         <BannerTitle>Stele UI 0.2</BannerTitle>
-        <BannerDescription>Обновление без ломающих изменений.</BannerDescription>
+        <BannerDescription>Update without breaking changes.</BannerDescription>
       </Banner>
     ));
 
-    // Иконка выравнивается по заголовку, а не по центру двухстрочной плашки.
+    // The icon is aligned with the title, not the center of the two-line cap.
     expect(container.querySelector("[data-slot=banner-icon]")?.className).toContain("self-start");
-    // Плашка переносит действие в узком контейнере, а не выдавливает текст.
+    // The cane carries action in a narrow container, not out the text.
     expect(screen.getByRole("complementary").className).toContain("flex-wrap");
-    // Части — `<p>`: без `m-0` их сдвигает типографика страницы-хозяина.
+    // Parts — `<p>`:: without `m-0` They’re being moved by the printing of the host page.
     expect(screen.getByText("Stele UI 0.2").className).toContain("m-0");
-    expect(screen.getByText("Обновление без ломающих изменений.").className).toContain("m-0");
+    expect(screen.getByText("Update without breaking changes.").className).toContain("m-0");
   });
 
-  it("переопределяется классом снаружи и пробрасывает атрибуты", () => {
+  it("Redefined by the class outside and dropped attributes", () => {
     render(() => (
-      <Banner label="Анонс" class="custom-banner" data-testid="banner">
-        <BannerTitle>Текст</BannerTitle>
+      <Banner label="Announcement" class="custom-banner" data-testid="banner">
+        <BannerTitle>Text</BannerTitle>
       </Banner>
     ));
 
     const banner = screen.getByTestId("banner");
     expect(banner.className).toContain("custom-banner");
-    expect(banner).toHaveAttribute("aria-label", "Анонс");
+    expect(banner).toHaveAttribute("aria-label", "Announcement");
   });
 });

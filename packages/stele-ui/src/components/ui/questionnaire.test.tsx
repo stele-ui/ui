@@ -6,14 +6,14 @@ import { Questionnaire, QuestionnaireOption, QuestionnaireQuestion } from "./que
 function Form() {
   const [answers, setAnswers] = createSignal<Record<string, string[]>>({});
   return (
-    <Questionnaire title="Уточню детали" onSubmit={setAnswers}>
-      <QuestionnaireQuestion question="Какой формат ответа?" name="format">
-        <QuestionnaireOption value="short">Коротко</QuestionnaireOption>
-        <QuestionnaireOption value="full">Подробно</QuestionnaireOption>
+    <Questionnaire title="I’ll get the details straight" onSubmit={setAnswers}>
+      <QuestionnaireQuestion question="What’s the format of the answer?" name="format">
+        <QuestionnaireOption value="short">Short</QuestionnaireOption>
+        <QuestionnaireOption value="full">Detailed</QuestionnaireOption>
       </QuestionnaireQuestion>
-      <QuestionnaireQuestion question="Что добавить?" name="extra" multiple>
-        <QuestionnaireOption value="sources">Источники</QuestionnaireOption>
-        <QuestionnaireOption value="examples">Примеры</QuestionnaireOption>
+      <QuestionnaireQuestion question="What do you want me to say?" name="extra" multiple>
+        <QuestionnaireOption value="sources">Sources</QuestionnaireOption>
+        <QuestionnaireOption value="examples">Examples</QuestionnaireOption>
       </QuestionnaireQuestion>
       <output data-testid="answers">{JSON.stringify(answers())}</output>
     </Questionnaire>
@@ -21,24 +21,24 @@ function Form() {
 }
 
 describe("Questionnaire", () => {
-  it("группирует вопросы в fieldset с legend и правильными ролями", () => {
+  it("group questions in fieldset with legend and correct roles", () => {
     render(() => <Form />);
 
-    expect(screen.getByRole("radiogroup", { name: "Какой формат ответа?" })).toHaveAttribute(
+    expect(screen.getByRole("radiogroup", { name: "What’s the format of the answer?" })).toHaveAttribute(
       "data-slot",
       "questionnaire-question",
     );
-    expect(screen.getByRole("group", { name: "Что добавить?" })).toBeInTheDocument();
-    expect(screen.getByRole("radio", { name: "Коротко" })).toBeInTheDocument();
-    expect(screen.getByRole("checkbox", { name: "Источники" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "What do you want me to say?" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Short" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Sources" })).toBeInTheDocument();
   });
 
-  it("собирает ответы и отправляет их по кнопке", async () => {
+  it("Gather answers and send them over the button", async () => {
     render(() => <Form />);
 
-    screen.getByRole("radio", { name: "Подробно" }).click();
-    screen.getByRole("checkbox", { name: "Примеры" }).click();
-    screen.getByRole("button", { name: "Отправить" }).click();
+    screen.getByRole("radio", { name: "Detailed" }).click();
+    screen.getByRole("checkbox", { name: "Examples" }).click();
+    screen.getByRole("button", { name: "Send" }).click();
 
     expect(JSON.parse(screen.getByTestId("answers").textContent ?? "{}")).toEqual({
       format: ["full"],
@@ -46,14 +46,14 @@ describe("Questionnaire", () => {
     });
   });
 
-  it("исключает предвыбранный ответ из нативной отправки до монтирования", () => {
+  it("excludes the selected response from the navigative shipment before the mounting", () => {
     const onSubmit = vi.fn();
     render(() => {
       const form = (
         <Questionnaire onSubmit={onSubmit}>
-          <QuestionnaireQuestion question="Какой формат?" name="format">
+          <QuestionnaireQuestion question="What format?" name="format">
             <QuestionnaireOption value="short" defaultChecked>
-              Коротко
+              Short
             </QuestionnaireOption>
           </QuestionnaireQuestion>
         </Questionnaire>
@@ -64,37 +64,37 @@ describe("Questionnaire", () => {
       return form;
     });
 
-    const button = screen.getByRole("button", { name: "Отправить" });
+    const button = screen.getByRole("button", { name: "Send" });
     expect(button).toBeEnabled();
     button.click();
     expect(onSubmit).toHaveBeenCalledWith({ format: ["short"] });
   });
 
-  it("в состоянии «отвечено» доступен только для чтения", () => {
+  it("available only for reading", () => {
     render(() => (
-      <Questionnaire answered title="Готово">
-        <QuestionnaireQuestion question="Какой формат?" name="format">
+      <Questionnaire answered title="Done">
+        <QuestionnaireQuestion question="What format?" name="format">
           <QuestionnaireOption value="short" checked>
-            Коротко
+            Short
           </QuestionnaireOption>
         </QuestionnaireQuestion>
       </Questionnaire>
     ));
 
-    expect(screen.getByRole("radio", { name: "Коротко" })).toBeDisabled();
-    expect(screen.queryByRole("button", { name: "Отправить" })).not.toBeInTheDocument();
-    expect(screen.getByText("Ответы отправлены")).toHaveAttribute(
+    expect(screen.getByRole("radio", { name: "Short" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Send" })).not.toBeInTheDocument();
+    expect(screen.getByText("Replies sent")).toHaveAttribute(
       "data-slot",
       "questionnaire-answered",
     );
   });
 
-  it("не отправляет форму повторно, когда анкета отвечена", () => {
+  it("does not re-send the form when the questionnaire is answered", () => {
     const onSubmit = vi.fn();
     render(() => (
       <Questionnaire answered onSubmit={onSubmit}>
-        <QuestionnaireQuestion question="Вопрос" name="q">
-          <QuestionnaireOption value="a">А</QuestionnaireOption>
+        <QuestionnaireQuestion question="Question" name="q">
+          <QuestionnaireOption value="a">A</QuestionnaireOption>
         </QuestionnaireQuestion>
       </Questionnaire>
     ));
@@ -104,31 +104,31 @@ describe("Questionnaire", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it("поддерживает предвыбранный вариант через defaultChecked в неуправляемом режиме", () => {
+  it("Supports the selected option via defaultChecked in unmanageable mode", () => {
     const onSubmit = vi.fn();
     render(() => (
       <Questionnaire onSubmit={onSubmit}>
-        <QuestionnaireQuestion question="Какой формат?" name="format">
+        <QuestionnaireQuestion question="What format?" name="format">
           <QuestionnaireOption value="short" defaultChecked>
-            Коротко
+            Short
           </QuestionnaireOption>
-          <QuestionnaireOption value="full">Подробно</QuestionnaireOption>
+          <QuestionnaireOption value="full">Detailed</QuestionnaireOption>
         </QuestionnaireQuestion>
       </Questionnaire>
     ));
 
-    expect(screen.getByRole("radio", { name: "Коротко" })).toBeChecked();
-    screen.getByRole("button", { name: "Отправить" }).click();
+    expect(screen.getByRole("radio", { name: "Short" })).toBeChecked();
+    screen.getByRole("button", { name: "Send" }).click();
     expect(onSubmit).toHaveBeenCalledWith({ format: ["short"] });
   });
 
-  it("переопределяет класс и пробрасывает атрибуты", () => {
+  it("Re-identifies class and drops attributes", () => {
     render(() => (
-      <Questionnaire class="custom-class" data-testid="questionnaire" aria-label="Анкета" />
+      <Questionnaire class="custom-class" data-testid="questionnaire" aria-label="Questionnaire" />
     ));
     const root = screen.getByTestId("questionnaire");
     expect(root.className).toContain("custom-class");
-    expect(root).toHaveAttribute("aria-label", "Анкета");
+    expect(root).toHaveAttribute("aria-label", "Questionnaire");
     expect(root).toHaveAttribute("data-slot", "questionnaire");
   });
 });

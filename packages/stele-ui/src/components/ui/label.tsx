@@ -5,15 +5,15 @@ import { useField } from "./field";
 export type LabelProps = ComponentProps<"label"> & { class?: string };
 
 /**
- * Метка поля: Inter 14px/500, выравнивается по первой строке контрола.
+ * Field label: Inter 14px/500, aligned with the first line of counterol.
  *
- * Внутри `<Field>` сама читает контекст поля и подставляет `for` и `id`, а при
- * `<Field disabled>` приглушается вместе с контролом. Вне `<Field>` работает
- * как самостоятельный `<label>` с явным `for`.
+ * Inside `<Field>` It’s the field context and the setting `for` and `id`, and at the
+ * `<Field disabled>` - It’s dead with the sleeve `<Field>` working
+ * as independent `<label>` with apparent `for`.
  *
  * @example
  * ```tsx
- * <Label for="nickname">Ник</Label>
+ * <Label for="nickname">Nick</Label>
  * ```
  */
 export function Label(props: LabelProps) {
@@ -27,9 +27,9 @@ export function Label(props: LabelProps) {
       for={local.for ?? field?.controlId}
       class={cn(
         "flex w-fit items-center gap-2 text-sm leading-none font-medium text-foreground select-none",
-        // Нативный контрол рядом с меткой: атрибут `disabled` браузер сам
-        // отражает в `:disabled`, а `peer` на контроле включает эти правила.
-        // Внутри `<Field>` ту же роль играет `group-data-[disabled]/field`.
+        // Direct control near the label: attribute `disabled` browser himself
+        // in the `:disabled`, a `peer` The control includes these rules.
+        // Inside `<Field>` The same role is played `group-data-[disabled]/field`.
         "peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
         "group-data-disabled/field:cursor-not-allowed group-data-disabled/field:opacity-50",
         local.class,

@@ -1,0 +1,87 @@
+---
+title: Slider
+group: forms
+description: A slider built on Kobalte: grey track, dark fill, white thumb. A range with two thumbs, a vertical mode and full keyboard support.
+keywords: [slider, range, range slider, solidjs slider, tailwind slider, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A slider for a range, a price or a volume level. Kobalte owns the keyboard
+(arrows, `PageUp`/`PageDown`, `Home`/`End`) and the ARIA roles; this component
+owns the monochrome scale: a grey track, a dark fill, a thumb with a border.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Slider, SliderTrack, SliderFill, SliderThumb } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="slider" />
+
+```tsx
+import { Slider, SliderFill, SliderLabel, SliderThumb, SliderTrack, SliderValueLabel } from "@stele-ui/ui";
+
+<Slider defaultValue={[40]} minValue={0} maxValue={100} step={5}>
+  <SliderLabel>Volume</SliderLabel>
+  <SliderValueLabel />
+  <SliderTrack>
+    <SliderFill />
+    <SliderThumb index={0} />
+  </SliderTrack>
+</Slider>;
+```
+
+## Parts and slots
+
+| Part | `data-slot` | Purpose |
+| --- | --- | --- |
+| `Slider` | `slider` | Root: state, `data-orientation`, `data-disabled`, `data-invalid` |
+| `SliderLabel` | `slider-label` | Label, linked to the thumb through `aria-labelledby` |
+| `SliderValueLabel` | `slider-value` | The current value next to the thumb (`mono`) |
+| `SliderTrack` | `slider-track` | The track |
+| `SliderFill` | `slider-fill` | The filled portion of the track |
+| `SliderThumb` | `slider-thumb` | The thumb; a range uses several with different `index` |
+| `SliderInput` | `slider-input` | A hidden `input[type=range]` nested inside `<SliderThumb>` for `FormData` and form reset |
+| `SliderDescription` | `slider-description` | Hint below the track |
+| `SliderErrorMessage` | `slider-error` | Error message (rendered when `invalid` or `validationState="invalid"`) |
+
+A range is an array: `value={[20, 80]}` with two `SliderThumb`s, `index={0}` and
+`index={1}` — the fill then shows the corridor between the thumbs, not the whole
+track. The vertical mode is `orientation="vertical"`. When the slider participates
+in an HTML form, nest `<SliderInput />` inside each `<SliderThumb>` so Kobalte
+binds the hidden `input[type=range]` to that thumb.
+
+The thumb is positioned against the track, so it lives inside `SliderTrack` and
+centres itself on the track thickness. The track is 6px tall and the thumb 16px:
+nothing is clipped, because the track does not hide its overflow.
+
+## API
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `number[]` | — | thumb values (controlled) |
+| `defaultValue` | `number[]` | `[min]` | initial values |
+| `onChange` | `(value: number[]) => void` | — | fires while dragging |
+| `onChangeEnd` | `(value: number[]) => void` | — | the thumb was released — handy for requests |
+| `minValue` / `maxValue` / `step` | `number` | `0` / `100` / `1` | the scale |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | direction |
+| `disabled` | `boolean` | `false` | disables the slider (`data-disabled`) |
+| `invalid` | `boolean` | `false` | marks the slider as invalid (`data-invalid`, enables `SliderErrorMessage`) |
+| `validationState` | `"valid" \| "invalid"` | — | explicit Kobalte validation state |
+| `name` | `string` | — | field name for form submission via nested `<SliderInput />` |
+| `getValueLabel` | `(params: { values: number[] }) => string` | — | formats the caption for `SliderValueLabel` and `aria-valuetext` |
+| `class` | `string` | — | extra classes, applied last |
+
+## Accessibility
+
+* The thumb is `role="slider"` with `aria-valuenow`, `aria-valuemin`,
+  `aria-valuemax` and `aria-valuetext` taken from `getValueLabel`.
+* Keyboard: `←` and `→` (or `↑` and `↓` in the vertical mode) step by one,
+  `PageUp`/`PageDown` step by a bigger amount, `Home`/`End` jump to the ends.
+* In a range every thumb is its own tab stop with its own name.
+* A disabled slider is marked `data-disabled` and ignores the keyboard.

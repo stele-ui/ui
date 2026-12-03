@@ -6,20 +6,20 @@ export type Direction = "ltr" | "rtl";
 const DirectionContext = createContext<Accessor<Direction>>();
 
 export type DirectionProviderProps = ComponentProps<"div"> & {
-  /** `ltr` — по умолчанию, `rtl` — арабский и иврит. */
+  /** `ltr` - default, `rtl` - Arabic and Hebrew. */
   dir?: Direction;
   class?: string;
 };
 
 /**
- * Направление письма. Компоненты кита набираются логическими свойствами
- * (`ms-*` / `me-*`, `text-start`, `border-s`), поэтому достаточно выставить
- * `dir` на предке — переворачивать раскладку руками не нужно.
+ * Letter direction: The library components are being derived from the logic
+ * (`ms-*` / `me-*`, `text-start`, `border-s`), so that you have enough to put out
+ * `dir` On the ancestor, you don’t have to turn your hands around.
  *
- * Обёртка прозрачна для раскладки (`contents`): `dir` влияет на потомков
- * через DOM, а собственной коробки у неё нет. Из этого следует, что фон,
- * рамка и отступы на самой обёртке не нарисуются — если нужна коробка,
- * передайте `class="block …"`, и `cn()` снимет `contents`.
+ * The wrapper is transparent for folding(`contents`): `dir` affects the offspring
+ * It’s the DOM, and she doesn’t have her own box,
+ * The frame and the exits on the wrappings will not be drawn -- if you need a box,
+ * Please pass `class="block …"`, and `cn()` It’ll take off `contents`.
  *
  * @example
  * ```tsx
@@ -46,8 +46,8 @@ export function DirectionProvider(props: DirectionProviderProps) {
 }
 
 /**
- * Текущее направление письма. Вне `DirectionProvider` возвращает `ltr` —
- * так компонент можно рендерить в изоляции, не заводя провайдер.
+ * Current letter `DirectionProvider` Returns `ltr` —
+ * So you can rent the component in isolation without starting the provider.
  */
 export function useDirection(): Accessor<Direction> {
   const context = useContext(DirectionContext);

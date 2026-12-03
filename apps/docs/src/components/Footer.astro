@@ -1,0 +1,107 @@
+---
+import { translator, type Locale } from "../lib/i18n";
+import { COUNTS, guideNav } from "../lib/nav";
+import { REPOSITORY_HTTP, SITE_NAME, SITE_VERSION } from "../lib/site";
+
+/* ────────────────────────────────────────────────────────────────────────────
+   I’ve got a gun
+
+   References to sections, repository and service information:
+   The year is a static site, and “today“ is always there
+   The text is from the dictionary of the page.
+
+   Each signature is marked `data-i18n`/`data-i18n-attr`:: It is used
+   page 404, with one file in two languages -- it rewrites the chrome into
+   The first drawing (see para. `pages/404.astro`).
+   ──────────────────────────────────────────────────────────────────────────── */
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = translator(locale);
+
+const year = new Date().getFullYear();
+
+const columns = [
+  {
+    title: t("footer.docs"),
+    key: "footer.docs",
+    links: guideNav(locale).map(({ href, label, id }) => ({
+      href,
+      label,
+      key: id ? `guide.${id}.label` : undefined,
+    })),
+  },
+  {
+    title: t("footer.resources"),
+    key: "footer.resources",
+    links: [
+      { href: REPOSITORY_HTTP, label: t("footer.repo"), key: "footer.repo", external: true },
+      {
+        href: `${REPOSITORY_HTTP}#readme`,
+        label: t("footer.readme"),
+        key: "footer.readme",
+        external: true,
+      },
+      { href: "https://kobalte.dev", label: t("footer.kobalte"), key: "footer.kobalte", external: true },
+      { href: "https://lucide.dev", label: t("footer.lucide"), key: "footer.lucide", external: true },
+    ],
+  },
+];
+---
+
+<footer data-print="hide" class="mt-auto w-full border-t border-border bg-background">
+  <div class="container-page grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="flex flex-col gap-2 lg:col-span-2">
+      <span class="text-sm font-bold">{SITE_NAME}</span>
+      <p class="max-w-md text-sm text-muted-foreground" data-i18n="footer.about">
+        {t("footer.about", { total: COUNTS.total })}
+      </p>
+      <span class="label-mono" data-i18n="footer.version">
+        {t("footer.version", { version: SITE_VERSION })}
+      </span>
+    </div>
+
+    {
+      columns.map((column) => (
+        <nav
+          aria-label={column.title}
+          data-i18n-attr={`aria-label:${column.key}`}
+          class="flex flex-col gap-2"
+        >
+          <h2 class="label-mono" data-i18n={column.key}>
+            {column.title}
+          </h2>
+          <ul class="flex flex-col gap-1">
+            {column.links.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  data-i18n={link.key}
+                  target={"external" in link && link.external ? "_blank" : undefined}
+                  rel={"external" in link && link.external ? "noopener noreferrer" : undefined}
+                  class="rounded-xs text-sm text-muted-foreground transition-colors duration-fast hover:text-foreground"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))
+    }
+  </div>
+
+  <div class="border-t border-border">
+    <div
+      class="container-page flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <span class="text-sm text-muted-foreground" data-i18n="footer.license">
+        {t("footer.license", { year })}
+      </span>
+      <span class="label-mono" data-i18n="footer.built">{t("footer.built")}</span>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,99 @@
+---
+title: Carousel
+group: data
+description: Stele UI carousel on embla-carousel-solid: swipe, arrows, dots and the ARIA contract with "N of M" slide labels and keyboard arrows.
+keywords: [carousel, slider, embla, solidjs carousel, swipe, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A carousel on `embla-carousel-solid`: swipe, arrows, dots and the full ARIA
+contract. The markup follows the WAI-ARIA Carousel pattern, so slides are
+labelled "N of M" and the keyboard arrows work while focus is inside the
+carousel.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselPrevious,
+  CarouselNext,
+  CarouselDots,
+  CarouselStatus,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="carousel" />
+
+## Variants
+
+| Part | What it does |
+| --- | --- |
+| `Carousel` | The root (`data-slot="carousel"`, `data-orientation`): `role="region"`, `aria-roledescription="carousel"`, Embla options, orientation and keyboard support |
+| `CarouselContent` | The viewport (`data-slot="carousel-content"`) and track (`data-slot="carousel-track"`): `overflow-hidden` and the Embla mount point |
+| `CarouselItem` | A slide (`data-slot="carousel-item"`): `role="group"`, `aria-roledescription="slide"`, default Russian label `"N of M"` |
+| `CarouselPrevious` / `CarouselNext` | Arrows (`data-slot="carousel-previous"` / `"carousel-next"`) outside the viewport (`-left-12` / `-right-12` or `-top-12` / `-bottom-12`); at the end of the track the button is `disabled` |
+| `CarouselDots` | Dot switches (`data-slot="carousel-dots"` / `"carousel-dot"`): a 32×32px hit area (`size-icon-btn`), an 8px dot (`size-2`) |
+| `CarouselStatus` | An `aria-live` status line (`"Slide N from M"` by default) for screen readers (`data-slot="carousel-status"`) |
+
+Embla options are passed through the `opts` prop, and the scroll axis is set via
+`orientation="horizontal" | "vertical"` (`"horizontal"` by default):
+
+```tsx
+<Carousel opts={{ align: "start", loop: true }} orientation="horizontal" label="Kit principles">
+  …
+</Carousel>
+```
+
+With `orientation="vertical"`, Embla receives `axis: "y"`, `carousel-track`
+switches to `-mt-4 flex-col`, slides use `pt-4`, and the previous/next buttons
+move to the top and bottom (`-top-12` / `-bottom-12`) with `rotate-90`.
+
+The arrows sit **outside** the viewport: a slide is aligned to the
+left edge, so an arrow on top of it would cover the beginning of the first line.
+The carousel therefore needs room on both sides (or top/bottom in vertical mode)
+— at least 48px each: either cap the carousel size itself (`max-w-md` or
+narrower) or pad the container. If that does not suit the layout, override the
+arrow position with a class: `class="left-3"` puts them back inside — then make
+sure the slide content starts after them.
+
+## API
+
+Exports `Carousel`, `CarouselContent`, `CarouselItem`, `CarouselPrevious`,
+`CarouselNext`, `CarouselDots`, `CarouselStatus` and types `CarouselOptions`,
+`CarouselOrientation`, `CarouselProps`, `CarouselContentProps`,
+`CarouselItemProps`, `CarouselDotsProps`, `CarouselButtonProps`,
+`CarouselStatusProps`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `opts` | `CarouselOptions` | — | `loop`, `align`, `slidesToScroll` and the rest of the Embla options |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Scroll axis of the carousel (`data-orientation`) |
+| `label` | `string` | `"Carousel"` | Accessible name of the region |
+| `class` | `string` | — | Classes on top of the component styles |
+
+`CarouselPrevious` and `CarouselNext` accept `label` (`CarouselButtonProps`) —
+a custom accessible name instead of the defaults `"Previous slide"` /
+`"Next slide"`.
+
+## Accessibility
+
+* The root is a `region` with `aria-roledescription="carousel"`; slides are
+  `group`s with `aria-roledescription="slide"` and a default
+  `aria-label` of the form `"1 out of 3"` (override via `aria-label` on
+  `CarouselItem` if needed).
+* `←` / `→` (horizontal) or `↑` / `↓` (vertical) move between slides while focus
+  is inside the carousel; on screen the labelled buttons do the same.
+* The dots are real 32×32px (`size-icon-btn`) `<button>`s with default
+  `aria-label="Slide N"` and `aria-current="true"` on the active one.
+* `CarouselStatus` announces slide changes (`"Slide N from M"`) through
+  `aria-live="polite"`.
+* Motion respects `prefers-reduced-motion`: the scroll speed is set with Embla
+  options (`duration`), and interface animations are disabled by the theme.

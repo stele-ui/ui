@@ -1,0 +1,101 @@
+---
+title: Sheet
+group: overlays
+description: Вынесите фильтры, навигацию или журнал в панель, которая открывается с края экрана. Сторону и размер панели можно выбрать отдельно.
+keywords: [шторка, панель, sheet, drawer, solidjs sheet, tailwind sheet, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Панель с края экрана для фильтров, навигации и журналов. Сторону и размер
+можно выбрать независимо. Фокус остаётся внутри панели, пока она открыта.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="sheet" />
+
+```tsx
+<Sheet>
+  <SheetTrigger>Фильтры</SheetTrigger>
+  <SheetContent side="right" size="half">
+    <SheetHeader>
+      <SheetTitle>Фильтры задач</SheetTitle>
+      <SheetDescription>Отбор по статусу и метке.</SheetDescription>
+    </SheetHeader>
+    <SheetFooter>
+      <SheetClose variant="primary">Применить</SheetClose>
+    </SheetFooter>
+  </SheetContent>
+</Sheet>
+```
+
+## Варианты
+
+| Вариант | Как включить | Когда использовать |
+| --- | --- | --- |
+| Справа | `side="right"` (по умолчанию) | Фильтры, детали записи, корзина |
+| Слева | `side="left"` | Навигация и оглавление |
+| Снизу | `side="bottom"` | Лента событий, быстрые действия, мобильные сценарии |
+| Сверху | `side="top"` | Поиск, объявление, баннер |
+| Без крестика | `showCloseButton={false}` | Панель, где действие только в подвале |
+
+По умолчанию `size="content"` подбирает размер под содержимое. На экранах
+от 768 px `size="half"` занимает 50%, а `size="wide"` — 80% ширины для
+левой и правой панели или высоты для верхней и нижней. На узких экранах
+оба процентных варианта занимают весь экран.
+
+## API
+
+| Часть | `data-slot` | Назначение |
+| --- | --- | --- |
+| `Sheet` | — | Корень: `open`, `defaultOpen`, `onOpenChange`, `modal` |
+| `SheetTrigger` | `sheet-trigger` | Кнопка открытия |
+| `SheetPortal` | — | Портал в `document.body` |
+| `SheetOverlay` | `sheet-overlay` | Затемнение `bg-overlay` |
+| `SheetContent` | `sheet-content` | Панель вместе с порталом и подложкой |
+| `SheetHeader` | `sheet-header` | Шапка: заголовок и описание |
+| `SheetFooter` | `sheet-footer` | Подвал: действия прижаты к нижнему краю |
+| `SheetTitle` | `sheet-title` | Заголовок; доступное имя панели |
+| `SheetDescription` | `sheet-description` | Описание панели |
+| `SheetClose` | `sheet-close` | Кнопка закрытия |
+
+| Часть / проп | Тип | По умолчанию |
+| --- | --- | --- |
+| `SheetContent.side` | `"top" \| "right" \| "bottom" \| "left"` | `"right"` |
+| `SheetContent.size` | `"content" \| "half" \| "wide"` | `"content"` |
+| `SheetContent.showCloseButton` | `boolean` | `true` |
+| `SheetTrigger.variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"outline"` |
+| `SheetTrigger.size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"md"` |
+| `SheetClose.variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"outline"` |
+| `SheetClose.size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"md"` |
+
+Сторона и размер доступны в `data-side` и `data-size`.
+
+## Доступность
+
+* Роль `dialog` и `aria-modal="true"`; фокус замыкается внутри панели и
+  возвращается на триггер при закрытии.
+* Закрывают: `Escape`, клик по подложке и кнопка `SheetClose` — у каждого способа
+  ввода есть свой выход.
+* Появление — сдвиг на `duration-slow` (`transition-transform`). При
+  `prefers-reduced-motion` тема убирает transform из переходов, и панель просто
+  проявляется: содержимое доступно сразу и ничего не «уезжает».
+* Заголовок обязателен для доступного имени. Если описывать панель нечем,
+  снимите связь явно: передайте `aria-describedby={undefined}` на `SheetContent`.

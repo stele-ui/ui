@@ -1,0 +1,53 @@
+---
+title: AspectRatio
+group: navigation
+description: Cover and preview ratios — 16/9, square, 4/3, 21/9 and 3/4 — set by the ratio variant instead of an inline style.
+keywords: [aspect ratio, solidjs aspect ratio, tailwind aspect, image ratio, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Holds the shape of its content: post covers, component previews, screenshots,
+placeholders. The ratio comes from the `ratio` variant, so it is visible in the
+markup and can be overridden with a class.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { AspectRatio, aspectRatioVariants } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="aspect-ratio" />
+
+## Variants
+
+| `ratio` | Ratio | Where it fits |
+| --- | --- | --- |
+| `video` | 16/9 (default) | Post cover, embedded video |
+| `square` | 1/1 | Avatar, component icon |
+| `photo` | 4/3 | Interface screenshot |
+| `wide` | 21/9 | Full-width section banner |
+| `portrait` | 3/4 | Poster, vertical preview |
+
+Stretch an image to fill the box with `class="size-full object-cover"`,
+otherwise a shot with a different ratio leaves empty bands.
+
+## API
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ratio` | `video \| square \| photo \| wide \| portrait` | `video` | Box ratio |
+| `rounded` | `boolean` | `false` | 4px radius |
+| `class` | `string` | — | Box classes: border, background, padding |
+
+## Accessibility
+
+- The box has no role: it adds shape, not meaning.
+- The content speaks for itself — `alt` on an image, a title on a video,
+  `aria-hidden="true"` on a decorative placeholder.
+- The wrapper does not intercept events and never enters the focus order. A
+  button or link inside stays a button or a link.

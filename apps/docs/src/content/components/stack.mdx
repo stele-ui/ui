@@ -1,0 +1,62 @@
+---
+title: Stack
+group: navigation
+description: The base kit layout — a flow with a step from the scale, cross-axis alignment, distribution and wrapping.
+keywords: [layout, stack, solidjs layout, tailwind flex stack, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A flow of elements — the base kit layout. Vertical page rhythm is assembled from
+`gap` steps, so blocks on different pages do not drift apart.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Stack } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="stack" />
+
+## Variants
+
+| Prop | Values |
+| --- | --- |
+| `direction` | `vertical` (default), `horizontal` |
+| `gap` | `none`, `xs`, `sm`, `md`, `lg`, `xl` — 0, 4, 8, 12, 16, 24px |
+| `align` | `start`, `center`, `end`, `stretch`, `baseline` |
+| `justify` | `start`, `center`, `end`, `between` |
+| `wrap` | `boolean` — allow line wrapping |
+
+For a row of mixed sizes — a number and a caption, a label and a value — use
+`align="baseline"`: items land on a shared baseline instead of centring their
+boxes. A horizontal flow does not wrap by default: when the content may not fit,
+pass `wrap`.
+
+## API
+
+| Prop / Export | Type | Default | Description |
+| --- | --- | --- | --- |
+| `direction` | `"vertical" \| "horizontal"` | `"vertical"` | Flow axis of `<div data-slot="stack">` (`flex-col` or `flex-row`) |
+| `gap` | `"none" \| "xs" \| "sm" \| "md" \| "lg" \| "xl"` | `"md"` | Step between items (`0 / 4 / 8 / 12 / 16 / 24px`) |
+| `align` | `"start" \| "center" \| "end" \| "stretch" \| "baseline"` | `"stretch"` | Cross-axis alignment (`items-*`) |
+| `justify` | `"start" \| "center" \| "end" \| "between"` | `"start"` | Main-axis distribution (`justify-*`) |
+| `wrap` | `boolean` | `false` | Item wrapping (`flex-wrap`) |
+| `class` | `string` | — | Additional container classes |
+| `stackVariants` | `cva` | — | Variant class generator for `Stack` |
+| `StackProps` | type | — | Props type for `Stack` |
+
+## Accessibility
+
+- No semantics: `Stack` renders a `div` and adds no roles, so lists stay lists
+  rather than becoming divs in a row.
+- DOM order is reading order: wrapping and alignment never change it, unlike
+  `order-*`.
+- In RTL the flow needs no flipping: the kit's logical properties read `dir`
+  themselves.
+- Build menus and steps from `ItemGroup`, `Tabs` or `Breadcrumb` — `Stack` only
+  handles distance.

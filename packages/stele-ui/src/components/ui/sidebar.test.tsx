@@ -16,7 +16,7 @@ import {
 
 const originalMatchMedia = window.matchMedia;
 
-/** Мобильный режим: jsdom по умолчанию отвечает `matches: false`. */
+/** Mobile mode: jsdom default response `matches: false`. */
 function mockMobile(matches: boolean) {
   window.matchMedia = ((query: string) => ({
     matches,
@@ -43,81 +43,81 @@ function Demo(props: { collapsible?: "icon" | "offcanvas" | "none" }) {
         </SidebarHeader>
         <SidebarContent>
           <SidebarGroup>
-            <SidebarGroupLabel>Компоненты</SidebarGroupLabel>
+            <SidebarGroupLabel>Components</SidebarGroupLabel>
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton href="/components/button" active>
-                  Кнопка
+                  Button
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton>Настройки</SidebarMenuButton>
+                <SidebarMenuButton>Settings</SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroup>
         </SidebarContent>
       </Sidebar>
       <SidebarInset>
-        <p>Содержимое страницы</p>
+        <p>Page contents</p>
       </SidebarInset>
     </SidebarProvider>
   );
 }
 
 describe("Sidebar", () => {
-  it("рендерит панель, пункты и контент рядом", () => {
+  it("renders panel, items and content close", () => {
     render(() => <Demo />);
 
     const sidebar = screen.getByRole("complementary");
     expect(sidebar).toHaveAttribute("data-slot", "sidebar");
     expect(sidebar).toHaveAttribute("data-state", "expanded");
-    expect(screen.getByRole("link", { name: "Кнопка" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Button" })).toHaveAttribute(
       "href",
       "/components/button",
     );
-    expect(screen.getByRole("button", { name: "Настройки" })).toBeInTheDocument();
-    expect(screen.getByText("Содержимое страницы")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Settings" })).toBeInTheDocument();
+    expect(screen.getByText("Page contents")).toBeInTheDocument();
   });
 
-  it("помечает активный пункт aria-current", () => {
+  it("Notes active paragraph aria-surrent", () => {
     render(() => <Demo />);
 
-    expect(screen.getByRole("link", { name: "Кнопка" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("button", { name: "Настройки" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("link", { name: "Button" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("button", { name: "Settings" })).not.toHaveAttribute("aria-current");
   });
 
-  it("сворачивает панель кнопкой в шапке", () => {
+  it("turns the panel with a button in the hat", () => {
     render(() => <Demo />);
 
     const sidebar = screen.getByRole("complementary");
-    const trigger = screen.getByRole("button", { name: "Свернуть меню" });
+    const trigger = screen.getByRole("button", { name: "Cut menu" });
     expect(trigger).toHaveAttribute("aria-expanded", "true");
 
     trigger.click();
 
     expect(sidebar).toHaveAttribute("data-state", "collapsed");
-    expect(screen.getByRole("button", { name: "Развернуть меню" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "Show menu" })).toHaveAttribute(
       "aria-expanded",
       "false",
     );
   });
 
-  it("в режиме icon оставляет узкую полосу под иконки", () => {
+  it("In icon mode, leaves a narrow strip under icons", () => {
     render(() => <Demo collapsible="icon" />);
 
     const sidebar = screen.getByRole("complementary");
-    // Пока панель раскрыта, режим сворачивания не действует: подписи и
-    // заголовки групп на месте, узкая полоса ещё не включилась.
+    // As long as the panel is open, the roll-out mode is not in effect: signatures and
+    // The band headings are on the spot, the narrow strip hasn’t turned on yet.
     expect(sidebar).not.toHaveAttribute("data-collapsible");
     expect(sidebar.className).toContain("w-sidebar");
 
-    screen.getByRole("button", { name: "Свернуть меню" }).click();
+    screen.getByRole("button", { name: "Cut menu" }).click();
 
     expect(sidebar).toHaveAttribute("data-collapsible", "icon");
     expect(sidebar.className).toContain("w-sidebar-icon");
   });
 
-  it("сохраняет доступное имя и title пункта, когда подпись в span или передан tooltip", () => {
+  it("Saves the available name and number of the paragraph when signature to span or given to the tooltip", () => {
     render(() => (
       <SidebarProvider collapsible="icon">
         <Sidebar>
@@ -129,13 +129,13 @@ describe("Sidebar", () => {
               <SidebarMenuItem>
                 <SidebarMenuButton href="/components/button">
                   <svg aria-hidden="true" />
-                  <span>Кнопка</span>
+                  <span>Button</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton tooltip="Открыть настройки">
+                <SidebarMenuButton tooltip="Open Settings">
                   <svg aria-hidden="true" />
-                  <span>Настройки</span>
+                  <span>Settings</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
@@ -144,61 +144,61 @@ describe("Sidebar", () => {
       </SidebarProvider>
     ));
 
-    screen.getByRole("button", { name: "Свернуть меню" }).click();
+    screen.getByRole("button", { name: "Cut menu" }).click();
 
-    const link = screen.getByRole("link", { name: "Кнопка" });
+    const link = screen.getByRole("link", { name: "Button" });
     expect(link.className).toContain("group-data-[collapsible=icon]/sidebar:[&>span]:sr-only");
-    expect(link).toHaveAttribute("title", "Кнопка");
+    expect(link).toHaveAttribute("title", "Button");
 
-    const settingsBtn = screen.getByRole("button", { name: "Настройки" });
-    expect(settingsBtn).toHaveAttribute("title", "Открыть настройки");
+    const settingsBtn = screen.getByRole("button", { name: "Settings" });
+    expect(settingsBtn).toHaveAttribute("title", "Open Settings");
   });
 
-  it("на мобильном выезжает поверх контента с затемнением и синхронизирует aria-expanded триггера с openMobile", () => {
+  it("On a mobile, travels over content with blackout and synchronizes the aria-expanded trigger with an openMobile", () => {
     mockMobile(true);
     render(() => <Demo />);
 
     const sidebar = screen.getByRole("complementary");
     expect(sidebar).toHaveAttribute("data-mobile");
     expect(sidebar.className).toContain("bg-card");
-    // Панель едет внутри каркаса, а не от края окна.
+    // The panel goes inside the frame, not from the edge of the window.
     expect(sidebar.className).toContain("absolute");
     expect(sidebar.className).toContain("-translate-x-full");
-    expect(screen.queryByRole("button", { name: "Закрыть меню" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Close menu" })).not.toBeInTheDocument();
 
-    const triggerClosed = screen.getByRole("button", { name: "Развернуть меню" });
+    const triggerClosed = screen.getByRole("button", { name: "Show menu" });
     expect(triggerClosed).toHaveAttribute("aria-expanded", "false");
     triggerClosed.click();
 
     expect(sidebar.className).toContain("translate-x-0");
-    expect(screen.getByRole("button", { name: "Свернуть меню" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "Cut menu" })).toHaveAttribute(
       "aria-expanded",
       "true",
     );
-    const backdrop = screen.getByRole("button", { name: "Закрыть меню" });
+    const backdrop = screen.getByRole("button", { name: "Close menu" });
     expect(backdrop.className).toContain("bg-overlay");
 
     fireEvent.click(backdrop);
 
-    expect(screen.queryByRole("button", { name: "Закрыть меню" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Развернуть меню" })).toHaveAttribute(
+    expect(screen.queryByRole("button", { name: "Close menu" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show menu" })).toHaveAttribute(
       "aria-expanded",
       "false",
     );
   });
 
-  it("позволяет переопределить класс снаружи и пробрасывает атрибуты", () => {
+  it("allows the class to be re-defined from the outside and throws out attributes", () => {
     render(() => (
       <SidebarProvider class="custom-provider" data-testid="provider">
-        <Sidebar class="custom-sidebar" aria-label="Боковая навигация" data-testid="sidebar">
-          <SidebarMenuButton class="custom-button">Пункт</SidebarMenuButton>
+        <Sidebar class="custom-sidebar" aria-label="Side navigation" data-testid="sidebar">
+          <SidebarMenuButton class="custom-button">Item</SidebarMenuButton>
         </Sidebar>
       </SidebarProvider>
     ));
 
     expect(screen.getByTestId("provider").className).toContain("custom-provider");
     expect(screen.getByTestId("sidebar").className).toContain("custom-sidebar");
-    expect(screen.getByTestId("sidebar")).toHaveAttribute("aria-label", "Боковая навигация");
-    expect(screen.getByRole("button", { name: "Пункт" }).className).toContain("custom-button");
+    expect(screen.getByTestId("sidebar")).toHaveAttribute("aria-label", "Side navigation");
+    expect(screen.getByRole("button", { name: "Item" }).className).toContain("custom-button");
   });
 });

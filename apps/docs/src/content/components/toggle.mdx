@@ -1,0 +1,72 @@
+---
+title: Toggle
+group: forms
+description: A button that holds a mode: state lives in aria-pressed. The pressed state is visible in both light and dark themes — a filled plate plus a ring.
+keywords: [toggle, toggle button, pressed state, solidjs toggle, tailwind toggle, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A toggle button holds one state you switch on and off: bold text, a grid, a
+filter. Two variants, four sizes.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Toggle } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="toggle" />
+
+```tsx
+import { Bold } from "lucide-solid";
+import { Toggle } from "@stele-ui/ui";
+
+<Toggle aria-label="Bold" onChange={(pressed) => console.log(pressed)}>
+  <Bold />
+</Toggle>;
+```
+
+## Variants
+
+| Prop | Values | Description |
+| --- | --- | --- |
+| `variant="default"` | — | a transparent button for toolbars |
+| `variant="outline"` | — | a button with a hairline border |
+| `size` | `"sm" \| "md" \| "lg" \| "icon"` | 28 / 36 / 44 / 36×36 px |
+
+The pressed state carries two signals at once: an `accent` plate and a `ring`
+border. A plate alone is not enough — hover and the pressed state point at the
+same grey step (`--tag-bg` equals `--accent`), so without the ring they cannot be
+told apart in either theme.
+
+The state is readable in two ways: `aria-pressed` for screen readers, and
+`data-state="on" | "off"` plus `data-pressed` from Kobalte for styles and tests.
+The root button carries `data-slot="toggle"`, and the module exports
+`toggleVariants` and `ToggleProps`.
+
+## API
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `pressed` | `boolean` | — | controlled state (`data-state` stays in sync with `pressed`) |
+| `defaultPressed` | `boolean` | `false` | initial state |
+| `onChange` | `(pressed: boolean) => void` | — | called on every switch |
+| `variant` | `"default" \| "outline"` | `"default"` | visual variant (`toggleVariants`) |
+| `size` | `"sm" \| "md" \| "lg" \| "icon"` | `"md"` | button size (`toggleVariants`) |
+| `disabled` | `boolean` | `false` | disables the toggle button |
+| `class` | `string` | — | extra classes, applied last |
+
+## Accessibility
+
+* It is a real `<button>` with `aria-pressed`: the state is announced as
+  "pressed" or "not pressed", not as "on".
+* `Space` and `Enter` switch it; focus uses the shared focus ring of the kit.
+* An icon without text must have an `aria-label`: the word "Bold" tells a screen
+  reader nothing.
+* For a row of related toggles use `ToggleGroup`: one tab stop for the group and
+  arrow keys to move between items.

@@ -15,13 +15,13 @@ import {
 import { cn } from "../../lib/cn";
 import { Button } from "./button";
 
-/** Состояние вложения: файл грузится, загружен или сорвался. */
+/** Intake status: File loaded, loaded or failed. */
 export type AttachmentState = "uploading" | "done" | "error";
 
-/** Тип иконки lucide — берём у самого пакета, чтобы не дублировать пропсы. */
+/** The type of lucide icon is taken from the package itself so we don’t duplicate the props. */
 type MediaIcon = typeof File;
 
-/** Иконка по MIME-типу: у каждого типа свой силуэт, а не только подпись. */
+/** The icon for MIME type: each type has its own silhouette, not just its signature. */
 function mediaIcon(type?: string): MediaIcon {
   const mime = (type ?? "").toLowerCase();
   if (mime.startsWith("image/")) return ImageIcon;
@@ -33,17 +33,17 @@ function mediaIcon(type?: string): MediaIcon {
   return File;
 }
 
-/** Короткий тип файла для подписи: `application/pdf` → `PDF`. */
+/** Short type of signature file: `application/pdf` → `PDF`. */
 function fileKind(type?: string): string {
   const subtype = (type ?? "").toLowerCase().split("/")[1];
   if (!subtype) return "";
   return (subtype.split("+")[0] ?? subtype).toUpperCase();
 }
 
-/** Размер файла в человеческом виде: 1,4 МБ вместо 1468006. */
+/** File size in human form: 1.4 MB instead of 1468006. */
 export function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes < 0) return "";
-  const units = ["Б", "КБ", "МБ", "ГБ", "ТБ"];
+  const units = ["B", "KB", "MB", "GB", "TB"];
   let value = bytes;
   let unit = 0;
   while (value >= 1024 && unit < units.length - 1) {
@@ -51,24 +51,24 @@ export function formatBytes(bytes: number): string {
     unit += 1;
   }
   const rounded = value < 10 && unit > 0 ? Math.round(value * 10) / 10 : Math.round(value);
-  return `${String(rounded).replace(".", ",")} ${units[unit] ?? "Б"}`;
+  return `${String(rounded)} ${units[unit] ?? "B"}`;
 }
 
 export type AttachmentMediaProps = ComponentProps<"div"> & {
-  /** MIME-тип: задаёт иконку. */
+  /** MIME type: Sets the icon. */
   type?: string;
-  /** Источник превью. Если задан и тип картинки — рисуется миниатюра. */
+  /** Source: If you have a type of picture, you can draw a miniatur. */
   src?: string;
   /**
-   * Описание превью. Пустая строка — картинка декоративная.
-   * Сприйд из `Attachment` приходит без `alt`, и тогда имя файла рядом
-   * остаётся единственным, что прочитает скринридер: дублировать его в `alt`
-   * незачем.
+   * The description is a pivot.
+   * Spride from `Attachment` comes without `alt`, and then the file name is next to you
+   * is the only thing that reads the screenwriter: duplicate it to `alt`
+   * No reason.
    */
   alt?: string;
 };
 
-/** Превью вложения: миниатюра картинки или иконка по MIME-типу. */
+/** Pre-investment: image miniatur or icon for MIME type. */
 export function AttachmentMedia(props: AttachmentMediaProps) {
   const [local, rest] = splitProps(props, ["class", "type", "src", "alt"]);
   const isImage = () => Boolean(local.src) && (local.type ?? "").startsWith("image/");
@@ -95,15 +95,15 @@ export function AttachmentMedia(props: AttachmentMediaProps) {
 }
 
 export type AttachmentInfoProps = ComponentProps<"div"> & {
-  /** Имя файла. */
+  /** File name. */
   name: string;
-  /** Размер в байтах. */
+  /** The size of the bytes. */
   size?: number;
-  /** MIME-тип. */
+  /** MIME type. */
   type?: string;
 };
 
-/** Имя файла и метаданные: размер и тип моноширинными цифрами. */
+/** Filename and metadata: size and type of mono-strite numbers. */
 export function AttachmentInfo(props: AttachmentInfoProps) {
   const [local, rest] = splitProps(props, ["class", "name", "size", "type"]);
   const meta = () =>
@@ -130,14 +130,14 @@ export function AttachmentInfo(props: AttachmentInfoProps) {
 }
 
 export type AttachmentProgressProps = {
-  /** Прогресс 0–100. Без значения полоса неопределённая. */
+  /** Progress 0-100, no value, uncertain strip. */
   value?: number;
-  /** Доступное имя прогресса. */
+  /** A name for progress that is available. */
   label?: string;
   class?: string;
 };
 
-/** Прогресс загрузки на примитиве Kobalte: роль, значения и подпись — его. */
+/** Progressing downloads on the Kobalte primitive: Role, Meaning and Signature - His. */
 export function AttachmentProgress(props: AttachmentProgressProps) {
   const [local] = splitProps(props, ["class", "value", "label"]);
   const value = () => Math.min(100, Math.max(0, local.value ?? 0));
@@ -153,7 +153,7 @@ export function AttachmentProgress(props: AttachmentProgressProps) {
       getValueLabel={(params) => `${Math.round(params.value)} %`}
       class={cn("flex w-full items-center gap-2", local.class)}
     >
-      <Progress.Label class="sr-only">{local.label ?? "Загрузка файла"}</Progress.Label>
+      <Progress.Label class="sr-only">{local.label ?? "File upload"}</Progress.Label>
       <Progress.Track class="h-1 min-w-0 flex-1 overflow-hidden rounded-xs bg-muted">
         <Progress.Fill
           class={cn(
@@ -172,42 +172,42 @@ export function AttachmentProgress(props: AttachmentProgressProps) {
 }
 
 const STATE_LABELS: Record<AttachmentState, string> = {
-  uploading: "Файл загружается",
-  done: "Файл загружен",
-  error: "Не удалось загрузить файл",
+  uploading: "File upload",
+  done: "File upload",
+  error: "Could not download file",
 };
 
 export type AttachmentProps = ComponentProps<"div"> & {
-  /** Имя файла: попадает в подпись и в доступное имя кнопки удаления. */
+  /** Filename: is entered in the signature and the available name of the removal button. */
   name: string;
-  /** Размер в байтах. */
+  /** The size of the bytes. */
   size?: number;
-  /** MIME-тип: задаёт иконку и подпись. */
+  /** MIME type: sets the icon and signature. */
   type?: string;
-  /** Состояние загрузки. */
+  /** Loading status. */
   state?: AttachmentState;
-  /** Прогресс 0–100: без значения полоса неопределённая. */
+  /** Progress 0–100: Undefined band without value. */
   progress?: number;
-  /** Источник превью для картинок. */
+  /** The source is the best for pictures. */
   src?: string;
   /**
-   * Описание превью. По умолчанию — имя файла; пустая строка делает
-   * миниатюру декоративной, когда имя и так стоит рядом подписью.
+   * Description of the preve. By default, file name; empty line
+   * The miniatur is decorative when the name is already standing next to the signature.
    */
   alt?: string;
-  /** Обработчик удаления. Кнопка появляется только вместе с ним. */
+  /** The removal processor. The button only appears with him. */
   onRemove?: () => void;
-  /** Доступное имя кнопки удаления. */
+  /** Available name of the removal button. */
   removeLabel?: string;
   class?: string;
 };
 
 /**
- * Вложение сообщения: файл, изображение или аудио.
+ * Message attachment: file, image or audio.
  *
- * Состояние читается не цветом: при загрузке видна полоса прогресса, при
- * ошибке — иконка и слово «Ошибка», у остальных состояний есть скрытая
- * подпись для скринридера.
+ * The condition is not read in colour: the load shows a step lane,
+ * The other states have hidden
+ * Sign for the screenr.
  *
  * @example
  * ```tsx
@@ -252,7 +252,7 @@ export function Attachment(props: AttachmentProps) {
             class="flex shrink-0 items-center gap-1 text-sm text-danger"
           >
             <CircleAlert class="size-4" aria-hidden="true" />
-            Ошибка
+            Error
           </span>
         </Show>
 
@@ -262,7 +262,7 @@ export function Attachment(props: AttachmentProps) {
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label={local.removeLabel ?? `Удалить ${local.name}`}
+            aria-label={local.removeLabel ?? `Remove ${local.name}`}
             onClick={() => local.onRemove?.()}
           >
             <X aria-hidden="true" />
@@ -271,7 +271,7 @@ export function Attachment(props: AttachmentProps) {
       </div>
 
       <Show when={state() === "uploading"}>
-        <AttachmentProgress value={local.progress} label={`Загрузка файла ${local.name}`} />
+        <AttachmentProgress value={local.progress} label={`Upload file ${local.name}`} />
       </Show>
 
       <span class="sr-only">{STATE_LABELS[state()]}</span>

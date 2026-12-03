@@ -11,7 +11,7 @@ function OtpExample(props: {
   return (
     <InputOTP
       maxLength={4}
-      aria-label="Код из SMS"
+      aria-label="SMS code"
       onValueChange={props.onValueChange}
       onComplete={props.onComplete}
       disabled={props.disabled}
@@ -30,10 +30,10 @@ function OtpExample(props: {
 }
 
 describe("InputOTP", () => {
-  it("рендерит ячейки и поле с доступным именем", () => {
+  it("renders cells and field with accessible name", () => {
     render(() => <OtpExample />);
 
-    const input = screen.getByRole("textbox", { name: "Код из SMS" });
+    const input = screen.getByRole("textbox", { name: "SMS code" });
     expect(input).toHaveAttribute("data-slot", "input-otp-control");
     expect(input).toHaveAttribute("inputmode", "numeric");
     expect(input).toHaveAttribute("autocomplete", "one-time-code");
@@ -41,11 +41,11 @@ describe("InputOTP", () => {
     expect(screen.getByRole("separator")).toHaveAttribute("data-slot", "input-otp-separator");
   });
 
-  it("заполняет ячейки по мере ввода", () => {
+  it("Fills cells as they enter", () => {
     const onValueChange = vi.fn();
     render(() => <OtpExample onValueChange={onValueChange} />);
 
-    const input = screen.getByRole("textbox", { name: "Код из SMS" });
+    const input = screen.getByRole("textbox", { name: "SMS code" });
     fireEvent.input(input, { target: { value: "12" } });
 
     expect(onValueChange).toHaveBeenLastCalledWith("12");
@@ -56,25 +56,25 @@ describe("InputOTP", () => {
     expect(slots[3]).not.toHaveAttribute("data-filled");
   });
 
-  it("принимает вставку из буфера и сообщает о готовности кода", () => {
+  it("Accepts the box from the buffer and reports the code ready", () => {
     const onComplete = vi.fn();
     render(() => <OtpExample onComplete={onComplete} />);
 
-    const input = screen.getByRole("textbox", { name: "Код из SMS" });
+    const input = screen.getByRole("textbox", { name: "SMS code" });
     fireEvent.input(input, { target: { value: "1234" } });
 
     expect(onComplete).toHaveBeenCalledWith("1234");
     expect(document.querySelectorAll("[data-filled]")).toHaveLength(4);
   });
 
-  it("недоступен в состоянии disabled", () => {
+  it("not available in disabled state", () => {
     render(() => <OtpExample disabled />);
-    expect(screen.getByRole("textbox", { name: "Код из SMS" })).toBeDisabled();
+    expect(screen.getByRole("textbox", { name: "SMS code" })).toBeDisabled();
   });
 
-  it("позволяет переопределить классы и пробрасывает атрибуты", () => {
+  it("allows you to re-identify classes and throws attributes", () => {
     render(() => (
-      <InputOTP maxLength={4} aria-label="Код" class="custom-class" data-testid="otp">
+      <InputOTP maxLength={4} aria-label="Code" class="custom-class" data-testid="otp">
         <InputOTPSlot index={0} class="slot-class" />
       </InputOTP>
     ));
@@ -85,25 +85,25 @@ describe("InputOTP", () => {
     expect(document.querySelector("[data-slot=input-otp-slot]")?.className).toContain("slot-class");
   });
 
-  it("внутри Field получает id, описание и признак ошибки", () => {
+  it("In Field receives id, description and error", () => {
     render(() => (
       <Field invalid>
-        <FieldLabel>Код из SMS</FieldLabel>
+        <FieldLabel>SMS code</FieldLabel>
         <InputOTP maxLength={4}>
           <InputOTPSlot index={0} />
         </InputOTP>
-        <FieldDescription>Придёт в течение минуты</FieldDescription>
+        <FieldDescription>Will be here within a minute</FieldDescription>
       </Field>
     ));
 
-    const input = screen.getByRole("textbox", { name: "Код из SMS" });
+    const input = screen.getByRole("textbox", { name: "SMS code" });
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(input.getAttribute("aria-describedby")).toBe(
-      screen.getByText("Придёт в течение минуты").id,
+      screen.getByText("Will be here within a minute").id,
     );
   });
 
-  it("поддерживает прямой проп invalid вне Field", () => {
+  it("Supports direct prop invalid outside Field", () => {
     render(() => (
       <InputOTP maxLength={4} invalid data-testid="otp">
         <InputOTPSlot index={0} />
@@ -111,7 +111,7 @@ describe("InputOTP", () => {
     ));
 
     const otp = screen.getByTestId("otp");
-    const input = screen.getByRole("textbox", { name: "Код подтверждения" });
+    const input = screen.getByRole("textbox", { name: "Confirmation code" });
     expect(otp).toHaveAttribute("data-invalid");
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(document.querySelector("[data-slot=input-otp-slot]")?.className).toContain(

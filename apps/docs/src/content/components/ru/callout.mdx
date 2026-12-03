@@ -1,0 +1,78 @@
+---
+title: Callout
+group: feedback
+description: Выделите примечание, совет или ограничение прямо в тексте. Подложка и линия слева отделяют его от соседних абзацев.
+keywords: [callout, врезка, ремарка, примечание, note, solidjs callout, tailwind callout, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Выделите важный совет рядом с абзацем, к которому он относится. Фон и линия слева помогают
+заметить примечание по ходу чтения. Иконку можно добавить при необходимости.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import { Callout, CalloutDescription, CalloutIcon, CalloutTitle } from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="callout" />
+
+```tsx
+import { Callout, CalloutDescription, CalloutTitle } from "@stele-ui/ui";
+
+<Callout>
+  <CalloutTitle>Как считается лимит</CalloutTitle>
+  <CalloutDescription>
+    Учитываются только активные задачи за последние 30 дней.
+  </CalloutDescription>
+</Callout>;
+```
+
+Заголовок и пояснение идут вплотную друг к другу: их держит сетка компонента, а
+не отступы абзаца из типографики страницы.
+
+## Варианты
+
+| Вариант | Акцент левой границы | Когда уместен |
+| --- | --- | --- |
+| `default` | `border` | нейтральная ремарка по ходу текста |
+| `success` | `success` | уточнение про успешный результат |
+| `warning` | `warning` | ограничение, о котором стоит знать заранее |
+| `destructive` | `destructive` | последствие, которое нельзя отменить |
+
+Части: `CalloutTitle`, `CalloutDescription` и необязательный `CalloutIcon`.
+Без иконки колонка под неё не занимает места, поэтому текст прижимается к
+границе.
+
+## API
+
+| Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `variant` | `"default" \| "success" \| "warning" \| "destructive"` | `"default"` | акцент заголовка, иконки и левой границы |
+| `class` | `string` | — | дополнительные классы, применяются последними |
+
+Корень рендерится как `<aside role="note">`.
+
+Экспорты модуля: компоненты `Callout`, `CalloutIcon`, `CalloutTitle`,
+`CalloutDescription`, генератор вариантов `calloutVariants` и типы
+`CalloutProps`, `CalloutIconProps`, `CalloutTitleProps`,
+`CalloutDescriptionProps`.
+
+Разметка помечается слотами `data-slot="callout"`, `callout-icon`,
+`callout-title`, `callout-description` и атрибутом
+`data-variant="default" | "success" | "warning" | "destructive"` на корневом
+элементе.
+
+## Доступность
+
+* Роль `note` сообщает скринридеру, что это побочный раздел, а не срочное
+  сообщение: чтение основного текста врезка не перебивает.
+* Иконка необязательна и декоративна (`aria-hidden="true"`), поэтому врезка
+  одинаково понятна и с ней, и без неё.
+* Врезка не ловит фокус и не притворяется интерактивной. Ссылка или кнопка
+  внутри остаются обычными фокусируемыми элементами.

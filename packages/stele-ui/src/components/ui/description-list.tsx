@@ -4,13 +4,13 @@ import { cn } from "../../lib/cn";
 export type DescriptionListProps = ComponentProps<"dl"> & { class?: string };
 
 /**
- * Список описаний: пары «термин → значение» на `<dl>`.
+ * Description list: termin . . value pairs per `<dl>`.
  *
- * На десктопе термин и значение стоят в две колонки, на мобильных
- * разворачиваются в одну; строки разделены hairline-границей.
+ * On the desktop, the term and meaning are in two columns, on a mobile
+ * The lines are split into one line, and the lines are separated by a hailine border.
  *
- * `<div>` внутри `<dl>` — валидная разметка (HTML 5.2+), поэтому каждая пара
- * живёт в своей строке-обёртке и её не приходится ловить селекторами
+ * `<div>` Inside `<dl>` - Vale markings (HTML 5.2+) so each pair
+ * lives in his line-click and doesn’t have to be picked up by a pick-up
  * `[&>dt]`.
  */
 export function DescriptionList(props: DescriptionListProps) {
@@ -26,14 +26,14 @@ export function DescriptionList(props: DescriptionListProps) {
 }
 
 export type DescriptionItemProps = Omit<ComponentProps<"div">, "children"> & {
-  /** Термин: слева на десктопе, сверху на мобильных. */
+  /** The term is on the left on the desktope, on the top of the cell phone. */
   term: JSX.Element;
-  /** Значение пары. */
+  /** The value of the pair. */
   children?: JSX.Element;
   class?: string;
 };
 
-/** Строка списка: термин и значение, разделённые hairline. */
+/** List line: term and meaning separated by hailine. */
 export function DescriptionItem(props: DescriptionItemProps) {
   const [local, rest] = splitProps(props, ["class", "term", "children"]);
 
@@ -61,7 +61,7 @@ export function DescriptionItem(props: DescriptionItemProps) {
 
 export type DescriptionTermProps = ComponentProps<"dt"> & { class?: string };
 
-/** Термин для ручной сборки строки, когда `DescriptionItem` тесен. */
+/** The term for manual line assembly when `DescriptionItem` I’m not sure. */
 export function DescriptionTerm(props: DescriptionTermProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -76,7 +76,7 @@ export function DescriptionTerm(props: DescriptionTermProps) {
 
 export type DescriptionDetailsProps = ComponentProps<"dd"> & { class?: string };
 
-/** Значение для ручной сборки строки. */
+/** Meaning for manual line assembly. */
 export function DescriptionDetails(props: DescriptionDetailsProps) {
   const [local, rest] = splitProps(props, ["class"]);
 

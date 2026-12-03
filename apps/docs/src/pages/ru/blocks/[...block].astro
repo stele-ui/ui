@@ -1,0 +1,15 @@
+---
+import BlocksPage from "../../../components/pages/BlocksPage.astro";
+import { blockPaths, type BlockId } from "../../../lib/content/blocks";
+
+export const getStaticPaths = blockPaths;
+
+interface Props {
+  id: BlockId;
+  layout: string;
+}
+
+const { id, layout } = Astro.props;
+---
+
+<BlocksPage id={id} layout={layout} locale="ru" />

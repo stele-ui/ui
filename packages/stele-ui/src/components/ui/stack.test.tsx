@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 import { Stack } from "./stack";
 
 describe("Stack", () => {
-  it("по умолчанию собирает вертикальный поток", () => {
+  it("default collection of vertical flow", () => {
     render(() => (
       <Stack data-testid="stack">
-        <span>Первый</span>
-        <span>Второй</span>
+        <span>First</span>
+        <span>Second</span>
       </Stack>
     ));
 
@@ -15,10 +15,10 @@ describe("Stack", () => {
     expect(stack).toHaveAttribute("data-slot", "stack");
     expect(stack.className).toContain("flex-col");
     expect(stack.className).toContain("gap-3");
-    expect(screen.getByText("Второй")).toBeInTheDocument();
+    expect(screen.getByText("Second")).toBeInTheDocument();
   });
 
-  it("разворачивает поток и меняет шаг через пропсы", () => {
+  it("Turns the flow and changes the step through the props", () => {
     render(() => (
       <Stack
         direction="horizontal"
@@ -38,13 +38,13 @@ describe("Stack", () => {
     expect(stack.className).toContain("flex-wrap");
   });
 
-  it("позволяет переопределить класс снаружи", () => {
+  it("allows the class to be re-defined from the outside", () => {
     render(() => <Stack class="custom" data-testid="stack" />);
     expect(screen.getByTestId("stack").className).toContain("custom");
   });
 
-  it("пробрасывает произвольные атрибуты", () => {
-    render(() => <Stack aria-label="Список действий" data-testid="stack" />);
-    expect(screen.getByTestId("stack")).toHaveAttribute("aria-label", "Список действий");
+  it("Throws away arbitrary attributes", () => {
+    render(() => <Stack aria-label="List of actions" data-testid="stack" />);
+    expect(screen.getByTestId("stack")).toHaveAttribute("aria-label", "List of actions");
   });
 });

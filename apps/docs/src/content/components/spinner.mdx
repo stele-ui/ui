@@ -1,0 +1,70 @@
+---
+title: Spinner
+group: feedback
+description: Waiting indicator with three sizes, role=status and a text label for screen readers. The arc stops spinning under prefers-reduced-motion but stays visible.
+keywords: [spinner, loader, loading indicator, busy, solidjs spinner, tailwind spinner, stele ui]
+status: stable
+since: 0.1.0
+---
+
+An arc that spins while work is in flight. Reach for it when a percentage
+cannot be shown: a server request, a check, a sync.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Spinner } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="spinner" />
+
+```tsx
+import { Spinner } from "@stele-ui/ui";
+
+<Spinner size="sm" label="Saving your changes" />;
+```
+
+## Sizes
+
+| Size | Box | Where it fits |
+| --- | --- | --- |
+| `sm` | 16px | inside a button or a line of text |
+| `md` | 20px | the default |
+| `lg` | 24px | a standalone waiting block |
+
+The `circle` variant spins a `LoaderCircle` icon. The `dots` variant pulses three dots.
+By default the root element has `text-muted-foreground`, which you can override
+via `class="text-..."` — for example, `class="text-primary-foreground"` inside
+an inverted button or `class="text-foreground"` for a stronger accent.
+
+## API
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | indicator size |
+| `variant` | `"circle" \| "dots"` | `"circle"` | Indicator shape |
+| `label` | `string` | `"Loading"` (“Loading”) | text for screen readers; pass `label` to localize |
+| `class` | `string` | — | extra classes, applied last |
+
+To localize the interface, override the default screen-reader label
+(`"Loading"`) with `label="Loading"` or a more specific task description.
+
+Module exports: `Spinner`, the `spinnerVariants` generator, and the
+`SpinnerProps` type.
+
+Markup attributes: `data-slot="spinner"` on the root `<span role="status">` and
+`data-slot="spinner-icon"` on the SVG icon or `data-slot="spinner-dots"` on the dots.
+
+## Accessibility
+
+* The indicator carries `role="status"` and an accessible name: the spinner
+  appearing is announced instead of staying a silent animation.
+* The `aria-label` is mirrored by `sr-only` text for the case where the role is
+  overridden from the outside.
+* Under `prefers-reduced-motion`, the arc and dots remain visible without animation.
+* Inside a button the spinner must not be the only sign of work: keep the text
+  (“Saving”) next to it and disable the button while the request is running.

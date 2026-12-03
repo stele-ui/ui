@@ -4,11 +4,11 @@ import { Info } from "lucide-solid";
 import { Callout, CalloutDescription, CalloutIcon, CalloutTitle } from "./callout";
 
 describe("Callout", () => {
-  it("рендерится как ремарка с заголовком и пояснением", () => {
+  it("is branded as a title and explanation", () => {
     render(() => (
       <Callout>
-        <CalloutTitle>Как считается лимит</CalloutTitle>
-        <CalloutDescription>Учитываются только активные задачи за 30 дней.</CalloutDescription>
+        <CalloutTitle>As considered limit</CalloutTitle>
+        <CalloutDescription>Only active tasks in 30 days are considered.</CalloutDescription>
       </Callout>
     ));
 
@@ -16,26 +16,26 @@ describe("Callout", () => {
     expect(callout).toHaveAttribute("data-slot", "callout");
     expect(callout.className).toContain("border-l-2");
     expect(callout.className).toContain("bg-surface");
-    expect(screen.getByText("Как считается лимит")).toHaveAttribute("data-slot", "callout-title");
+    expect(screen.getByText("As considered limit")).toHaveAttribute("data-slot", "callout-title");
   });
 
-  it("без иконки не рисует слот иконки", () => {
+  it("No iconic racks", () => {
     const { container } = render(() => (
       <Callout>
-        <CalloutDescription>Просто ремарка.</CalloutDescription>
+        <CalloutDescription>It’s just a recoup.</CalloutDescription>
       </Callout>
     ));
 
     expect(container.querySelector("[data-slot=callout-icon]")).toBeNull();
   });
 
-  it("применяет вариант и иконку-акцент", () => {
+  it("Applys the icon-advantage option", () => {
     const { container } = render(() => (
       <Callout variant="warning">
         <CalloutIcon>
           <Info />
         </CalloutIcon>
-        <CalloutTitle>Осторожно</CalloutTitle>
+        <CalloutTitle>Careful</CalloutTitle>
       </Callout>
     ));
 
@@ -45,31 +45,31 @@ describe("Callout", () => {
     expect(container.querySelector("[data-slot=callout-icon]")).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("держит части без отступов абзаца — типографика страницы их не сдвигает", () => {
+  it("Keeps parts without indenting the paragraph, the page printing does not change them", () => {
     render(() => (
       <Callout>
-        <CalloutTitle>Как считается лимит</CalloutTitle>
-        <CalloutDescription>Учитываются только активные задачи за 30 дней.</CalloutDescription>
+        <CalloutTitle>As considered limit</CalloutTitle>
+        <CalloutDescription>Only active tasks in 30 days are considered.</CalloutDescription>
       </Callout>
     ));
 
-    // Части — это `<p>`: без `m-0` они ловят `margin-block` из prose-стилей
-    // страницы-хозяина и разъезжаются на 24px.
-    expect(screen.getByText("Как считается лимит").className).toContain("m-0");
-    expect(screen.getByText("Учитываются только активные задачи за 30 дней.").className).toContain(
+    // Parts are `<p>`:: without `m-0` They catch `margin-block` from prose-steel
+    // The owner pages and travels 24px.
+    expect(screen.getByText("As considered limit").className).toContain("m-0");
+    expect(screen.getByText("Only active tasks in 30 days are considered.").className).toContain(
       "m-0",
     );
   });
 
-  it("переопределяется классом снаружи и пробрасывает атрибуты", () => {
+  it("Redefined by the class outside and dropped attributes", () => {
     render(() => (
-      <Callout class="custom-callout" data-testid="callout" aria-label="Ремарка">
-        <CalloutDescription>Текст</CalloutDescription>
+      <Callout class="custom-callout" data-testid="callout" aria-label="Make">
+        <CalloutDescription>Text</CalloutDescription>
       </Callout>
     ));
 
     const callout = screen.getByTestId("callout");
     expect(callout.className).toContain("custom-callout");
-    expect(callout).toHaveAttribute("aria-label", "Ремарка");
+    expect(callout).toHaveAttribute("aria-label", "Make");
   });
 });

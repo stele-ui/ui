@@ -1,0 +1,100 @@
+---
+title: Attachment
+group: ai
+description: Покажите файл до отправки или в сообщении. Вложение может отображать превью, имя, размер, ход загрузки и кнопку удаления.
+keywords: [вложение, attachment, файл, загрузка, progress, solidjs attachment, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Покажите файлы рядом с полем ввода или внутри сообщения. Вид превью зависит от MIME-типа
+файла. Во время загрузки виден прогресс, а при сбое появляется подпись «Ошибка».
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import {
+  Attachment,
+  AttachmentInfo,
+  AttachmentMedia,
+  AttachmentProgress,
+  formatBytes,
+} from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="attachment" />
+
+```tsx
+import { Attachment } from "@stele-ui/ui";
+
+<Attachment
+  name="report.pdf"
+  type="application/pdf"
+  size={1468006}
+  onRemove={() => drop("report.pdf")}
+/>;
+```
+
+Карточка занимает всю ширину контейнера, а длинное имя обрезается многоточием:
+полный текст остаётся в подсказке при наведении. В узкой колонке это важнее,
+чем кажется — иначе одно вложение растягивает всю ленту.
+
+## Варианты
+
+Состояние задаётся пропом `state` и меняет и вид, и разметку:
+
+| `state` | Что видно | Разметка |
+| --- | --- | --- |
+| `done` (по умолчанию) | Превью, имя, размер, тип | `data-state="done"`, скрытая подпись «Файл загружен» |
+| `uploading` | Полоса прогресса (и проценты, когда задан `progress`) | `data-state="uploading"`, `aria-busy="true"` на карточке, скрытая подпись «Файл загружается» |
+| `error` | Иконка `CircleAlert` и слово «Ошибка» | `data-state="error"`, рамка `border-danger`, скрытая подпись «Не удалось загрузить файл» |
+
+Без пропа `progress` полоса переходит в неопределённый режим (`indeterminate`),
+а текстовая подпись процентов не рендерится, чтобы рядом с пульсирующей полосой
+не выводилось «0 %».
+
+Для картинок передайте `src` вместе с `type="image/*"` — вместо иконки
+нарисуется миниатюра, обрезанная квадратом 40×40. Описание превью по умолчанию
+берётся из имени файла; пустой `alt` делает миниатюру декоративной — так
+делайте, когда имя и так стоит рядом подписью и дублировать его в озвучке
+незачем.
+
+## API
+
+| Компонент | Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- | --- |
+| `Attachment` | `name` | `string` | — | Имя файла: подпись и доступное имя кнопки удаления |
+| `Attachment` | `size` | `number` | — | Размер в байтах, выводится человекочитаемо |
+| `Attachment` | `type` | `string` | — | MIME-тип: задаёт превью и короткий тип |
+| `Attachment` | `state` | `AttachmentState` (`"uploading" \| "done" \| "error"`) | `"done"` | Состояние загрузки (`data-state`) |
+| `Attachment` | `progress` | `number` | — | Прогресс 0–100; без значения полоса неопределённая без текста процентов |
+| `Attachment` | `src` | `string` | — | Источник превью для картинок |
+| `Attachment` | `alt` | `string` | имя файла | Описание превью; пустая строка — декоративное |
+| `Attachment` | `onRemove` | `() => void` | — | Кнопка удаления появляется только вместе с ним |
+| `Attachment` | `removeLabel` | `string` | `Удалить <имя>` | Доступное имя кнопки удаления |
+| `AttachmentMedia` | `type` / `src` / `alt` | `string` | — | Превью отдельной частью: иконка или миниатюра |
+| `AttachmentInfo` | `name` / `size` / `type` | `string` / `number` / `string` | — | Имя и метаданные отдельной частью |
+| `AttachmentProgress` | `value` / `label` | `number` / `string` | — / `"Загрузка файла"` | Полоса прогресса на примитиве Kobalte |
+| любой | `class` | `string` | — | Классы, применяются последними |
+
+`formatBytes(1468006)` → `1,4 МБ`. Функция и типы `AttachmentProps`,
+`AttachmentMediaProps`, `AttachmentInfoProps`, `AttachmentProgressProps`,
+`AttachmentState` экспортируются. Слоты разметки: `attachment`,
+`attachment-media`, `attachment-info`, `attachment-name`, `attachment-meta`,
+`attachment-error`, `attachment-remove`, `attachment-progress`.
+
+## Доступность
+
+- Удаление — кнопка с именем «Удалить report.pdf», а не безымянный крестик:
+  в списке элементов управления скринридера видно, что именно удаляется.
+- Прогресс — примитив Kobalte с `role="progressbar"`, `aria-valuenow` и
+  подписью «Загрузка файла report.pdf»; проценты продублированы текстом, так
+  что видны и без скринридера.
+- Состояние читается словами: «Файл загружается», «Файл загружен», «Не удалось
+  загрузить файл». Цвет рамки ничего не решает.
+- Ширина полосы прогресса меняется через `transition-[width]`, поэтому при
+  `prefers-reduced-motion: reduce` анимация отключается, а не мигает.

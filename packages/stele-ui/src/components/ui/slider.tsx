@@ -4,33 +4,33 @@ import { cn } from "../../lib/cn";
 import { mergeDescribedBy, useField } from "./field";
 
 export type SliderProps = Omit<ComponentProps<"div">, "onChange" | "defaultValue"> & {
-  /** Значения бегунков (controlled). */
+  /** The values of runners (controlled). */
   value?: number[];
-  /** Значения по умолчанию (uncontrolled). */
+  /** default values (uncontrolled). */
   defaultValue?: number[];
   onChange?: (value: number[]) => void;
-  /** Вызывается, когда пользователь отпустил бегунок — удобно для запросов. */
+  /** It’s called when the user let the runner go, which is convenient for requests. */
   onChangeEnd?: (value: number[]) => void;
   minValue?: number;
   maxValue?: number;
   step?: number;
   orientation?: "horizontal" | "vertical";
   disabled?: boolean;
-  /** Признак ошибки поля: выставляет `validationState="invalid"` и `data-invalid`. */
+  /** Field error: `validationState="invalid"` and `data-invalid`. */
   invalid?: boolean;
   validationState?: "valid" | "invalid";
-  /** Имя для отправки формы; значение уходит скрытым `input[type=range]`. */
+  /** Name for sending form; value goes hidden `input[type=range]`. */
   name?: string;
   getValueLabel?: (params: { values: number[] }) => string;
   class?: string;
 };
 
 /**
- * Ползунок: диапазон, цена, громкость.
+ * Slide: range, price, volume.
  *
- * Kobalte отвечает за клавиатуру (стрелки, PageUp/PageDown, Home/End) и
- * ARIA-роли, здесь — только монохромная шкала: серый трек, чёрная заливка,
- * белый бегунок с рамкой.
+ * Kobalte is responsible for keyboard (guns, PageUp/PageDown, Home/End) and
+ * ARIA-Rolls, here is just a monochrome scale: grey track, black fill,
+ * White runner with a frame.
  */
 export function Slider(props: SliderProps) {
   const field = useField();
@@ -72,9 +72,9 @@ export function Slider(props: SliderProps) {
       aria-describedby={mergeDescribedBy(local["aria-describedby"], field)}
       class={cn(
         "flex w-full flex-col gap-2",
-        // Kobalte помечает выключенный ползунок `data-disabled` на корне, а не
-        // атрибутом `disabled` (ползунок — не формальный контрол), поэтому
-        // `disabled:*` на бегунке не срабатывает: приглушать нужно корень.
+        // Kobalte marks the crawl-off `data-disabled` On the root, not on the root
+        // attribute `disabled` (slide is not a formal control), so
+        // `disabled:*` The runner doesn’t work. The root needs to be muffled.
         "data-disabled:opacity-50",
         local.orientation === "vertical" && "h-40 w-fit items-center",
         local.class,
@@ -86,7 +86,7 @@ export function Slider(props: SliderProps) {
 
 export type SliderLabelProps = ComponentProps<typeof KobalteSlider.Label> & { class?: string };
 
-/** Подпись ползунка. Связана с бегунком через `aria-labelledby`. */
+/** Signature of the slider, connected to the runner via `aria-labelledby`. */
 export function SliderLabel(props: SliderLabelProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -102,7 +102,7 @@ export type SliderValueLabelProps = ComponentProps<typeof KobalteSlider.ValueLab
   class?: string;
 };
 
-/** Текущее значение рядом с бегунком. */
+/** Current value near the runner. */
 export function SliderValueLabel(props: SliderValueLabelProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -117,10 +117,10 @@ export function SliderValueLabel(props: SliderValueLabelProps) {
 export type SliderTrackProps = ComponentProps<typeof KobalteSlider.Track> & { class?: string };
 
 /**
- * Жёлоб: серая линия, по которой ходит бегунок.
+ * Jelly: The grey line on which the runner walks.
  *
- * Без `overflow-hidden`: Kobalte позиционирует бегунок абсолютно от жёлоба,
- * поэтому бегунок живёт внутри него и обрезка срезала бы его до толщины линии.
+ * Without `overflow-hidden`: Kobalte positioning the runner completely from the yellow,
+ * So the runner lives inside of him and the trimming would cut him to the thickness of the line.
  */
 export function SliderTrack(props: SliderTrackProps) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -140,10 +140,10 @@ export function SliderTrack(props: SliderTrackProps) {
 export type SliderFillProps = ComponentProps<typeof KobalteSlider.Fill> & { class?: string };
 
 /**
- * Заполненная часть жёлоба — от минимума до бегунка (у диапазона — между
- * бегунками). Kobalte задаёт только края (`left`/`right` или `top`/`bottom`)
- * инлайновым стилем, толщину обязан задать класс: без `h-full` заливка
- * схлопывается в линию нулевой высоты и её не видно.
+ * Filled piece of grooves — from minimum to runner (in range between
+ * Kobalte only asks for edges (i.e., runners(`left`/`right` or `top`/`bottom`)
+ * Inline style, thickness is required to ask the class: `h-full` Fill
+ * It slams into a zero-height line and it’s not visible.
  */
 export function SliderFill(props: SliderFillProps) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -163,11 +163,11 @@ export function SliderFill(props: SliderFillProps) {
 export type SliderThumbProps = ComponentProps<typeof KobalteSlider.Thumb> & { class?: string };
 
 /**
- * Бегунок. Для диапазона рендерится несколько штук с разными `index`.
+ * Runner, there are a few different range lines `index`.
  *
- * Координату вдоль шкалы и сдвиг на половину своей ширины Kobalte ставит
- * инлайновым стилем, поэтому класс выравнивает бегунок только по толщине
- * жёлоба — по той оси, которую Kobalte не трогает.
+ * The coordinate along the scale and the shift of half its width is Kobalte
+ * In line with the online style, the class is only leveling the runner by the thickness
+ * The yellow is on the axis that Kobalte does not touch.
  */
 export function SliderThumb(props: SliderThumbProps) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -192,7 +192,7 @@ export type SliderDescriptionProps = ComponentProps<typeof KobalteSlider.Descrip
   class?: string;
 };
 
-/** Подсказка под ползунком. */
+/** A clue under the creep. */
 export function SliderDescription(props: SliderDescriptionProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -208,7 +208,7 @@ export type SliderErrorMessageProps = ComponentProps<typeof KobalteSlider.ErrorM
   class?: string;
 };
 
-/** Текст ошибки. */
+/** The text of the error. */
 export function SliderErrorMessage(props: SliderErrorMessageProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -223,8 +223,8 @@ export function SliderErrorMessage(props: SliderErrorMessageProps) {
 export type SliderInputProps = ComponentProps<typeof KobalteSlider.Input> & { class?: string };
 
 /**
- * Скрытый нативный `input[type=range]`: без него ползунок не попадает в
- * `FormData` и не работает сброс формы.
+ * Hidden Native `input[type=range]`: without it, the slider does not enter
+ * `FormData` And the form drop is not working.
  */
 export function SliderInput(props: SliderInputProps) {
   const [local, rest] = splitProps(props, ["class"]);

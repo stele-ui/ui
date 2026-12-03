@@ -1,0 +1,100 @@
+---
+title: ToggleGroup
+group: forms
+description: Соберите связанные кнопки, например для выравнивания текста или фильтров. Группа поддерживает один выбор или несколько.
+keywords: [toggle group, группа переключателей, toolbar, solidjs toggle group, tailwind, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Объедините кнопки для связанных настроек, например выравнивания текста или фильтров. У
+группы может быть один активный пункт или несколько.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import { ToggleGroup, ToggleGroupItem } from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="toggle-group" />
+
+```tsx
+import { AlignLeft, AlignCenter, AlignRight } from "lucide-solid";
+import { ToggleGroup, ToggleGroupItem } from "@stele-ui/ui";
+
+<ToggleGroup aria-label="Выравнивание" defaultValue="left">
+  <ToggleGroupItem value="left" aria-label="По левому краю">
+    <AlignLeft />
+  </ToggleGroupItem>
+  <ToggleGroupItem value="center" aria-label="По центру">
+    <AlignCenter />
+  </ToggleGroupItem>
+  <ToggleGroupItem value="right" aria-label="По правому краю">
+    <AlignRight />
+  </ToggleGroupItem>
+</ToggleGroup>;
+```
+
+## Режимы выбора
+
+| Режим | Проп | Что приходит в `onChange` |
+| --- | --- | --- |
+| одиночный (по умолчанию) | — | `string \| null` |
+| множественный | `multiple` | `string[]` |
+
+## Части и слоты
+
+| Часть | `data-slot` | Назначение |
+| --- | --- | --- |
+| `ToggleGroup` | `toggle-group` | корень: `role="group"`, `data-orientation`, контекст и склейка пунктов |
+| `ToggleGroupItem` | `toggle-group-item` | пункт: обязательный `value`, `aria-pressed`, `data-state="on" \| "off"` |
+| `ToggleGroupSeparator` | `toggle-group-separator` | тонкая линия между группами кнопок (`role="separator"`), направление совпадает с направлением группы |
+
+Вариант и размер задаются на группе и наследуются пунктами; пункт может
+переопределить их пропами `variant` и `size`.
+
+Раскладка влияет на склейку: в строке пункты наезжают друг на друга по
+горизонтали (`-ml-px`), в колонке — по вертикали (`-mt-px`). Шов в обоих
+случаях 1px, радиусы остаются только у внешних краёв группы, а разделитель
+поворачивается вместе с осью.
+
+## API
+
+### `ToggleGroupProps`
+
+| Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `value` | `string \| string[] \| null` | — | выбранные значения (controlled; `data-state` синхронен с `value`) |
+| `defaultValue` | `string \| string[] \| null` | — | значения по умолчанию |
+| `onChange` | `(value: string \| string[] \| null) => void` | — | тип значения зависит от `multiple` |
+| `multiple` | `boolean` | `false` | разрешить несколько активных пунктов |
+| `variant` | `"default" \| "outline"` | `"default"` | визуальный вариант для всех пунктов группы |
+| `size` | `"sm" \| "md" \| "lg" \| "icon"` | `"md"` | размер для всех пунктов группы |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | раскладка и ось стрелок (`data-orientation`) |
+| `disabled` | `boolean` | `false` | блокирует всю группу |
+| `class` | `string` | — | дополнительные классы контейнера |
+
+### `ToggleGroupItemProps` и `ToggleGroupSeparatorProps`
+
+| Компонент | Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- | --- |
+| `ToggleGroupItem` | `value` | `string` | — | обязательный идентификатор пункта |
+| `ToggleGroupItem` | `variant` | `"default" \| "outline"` | из `ToggleGroup` | переопределение варианта |
+| `ToggleGroupItem` | `size` | `"sm" \| "md" \| "lg" \| "icon"` | из `ToggleGroup` | переопределение размера |
+| `ToggleGroupItem` | `disabled` | `boolean` | из `ToggleGroup` | блокировка отдельного пункта |
+| `ToggleGroupItem` | `class` | `string` | — | дополнительные классы пункта |
+| `ToggleGroupSeparator` | `class` | `string` | — | дополнительные классы разделителя |
+
+## Доступность
+
+* Корень — `role="group"` с доступным именем (`aria-label` или
+  `aria-labelledby`).
+* Внутри группы одна tab-остановка: `Tab` входит в группу и выходит из неё,
+  стрелки перемещают фокус между пунктами, `Space` и `Enter` переключают.
+* Каждый пункт — `<button>` с `aria-pressed`, поэтому состояние читается и без
+  цвета: активный пункт отличается заливкой, рамкой и атрибутом.
+* Иконки внутри пунктов помечены `aria-hidden`, имена задаются `aria-label`.

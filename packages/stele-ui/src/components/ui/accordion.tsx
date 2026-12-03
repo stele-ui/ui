@@ -5,24 +5,24 @@ import { ChevronDown } from "lucide-solid";
 import { cn } from "../../lib/cn";
 
 /**
- * Аккордеон: список раскрывающихся секций, разделённых hairline-границами.
- * Поведение и ARIA — Kobalte: `aria-expanded` / `aria-controls` на триггере,
- * `role="region"` на содержимом, стрелки и Home/End по триггерам.
+ * Accordeon: list of open sections separated by hairline borders.
+ * Conduct and ARIA - Kobalte: `aria-expanded` / `aria-controls` on a trigger,
+ * `role="region"` on contents, arrows and Home/End triggers.
  *
  * @example
  * ```tsx
  * <Accordion multiple={false} defaultValue={["a11y"]}>
  *   <AccordionItem value="a11y">
  *     <AccordionHeader>
- *       <AccordionTrigger>Доступность</AccordionTrigger>
+ *       <AccordionTrigger>Accessibility</AccordionTrigger>
  *     </AccordionHeader>
- *     <AccordionContent>Клавиатура и ARIA описаны ниже.</AccordionContent>
+ *     <AccordionContent>The keyboard and ARIA are described below.</AccordionContent>
  *   </AccordionItem>
  * </Accordion>
  * ```
  */
 export type AccordionProps = ComponentProps<typeof KobalteAccordion> & {
-  /** Алиас к `onChange` для совместимости с API shadcn. */
+  /** Alias to `onChange` for compatibility with API Shadcn. */
   onValueChange?: (value: string[]) => void;
 };
 export type AccordionItemProps = ComponentProps<typeof KobalteAccordion.Item>;
@@ -45,8 +45,8 @@ export function Accordion(props: AccordionProps) {
   );
 }
 
-/** Секция аккордеона. Последняя секция — без нижней границы: список не
- * заканчивается висящей в воздухе линией. */
+/** The accordion section, the last section, no lower boundary: list not
+ * ends with a line hanging in the air. */
 export function AccordionItem(props: AccordionItemProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -59,7 +59,7 @@ export function AccordionItem(props: AccordionItemProps) {
   );
 }
 
-/** Обёртка заголовка: по умолчанию `h3`, уровень меняется пропом `as`. */
+/** Heading wrapper: default `h3`, level changes in the missing `as`. */
 export function AccordionHeader(props: AccordionHeaderProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -71,7 +71,7 @@ export function AccordionHeader(props: AccordionHeaderProps) {
   );
 }
 
-/** Кнопка секции: занимает всю ширину, шеврон следует за `aria-expanded`. */
+/** Section button: takes full width, chevron follows `aria-expanded`. */
 export function AccordionTrigger(props: AccordionTriggerProps) {
   const [local, rest] = splitProps(props, ["class", "children"]);
 
@@ -96,7 +96,7 @@ export function AccordionTrigger(props: AccordionTriggerProps) {
   );
 }
 
-/** Содержимое секции остаётся в разметке на время сворачивания. */
+/** The contents of the section remain marked during the closing period. */
 export function AccordionContent(props: AccordionContentProps) {
   const [local, rest] = splitProps(props, ["class", "children"]);
   const { isOpen } = useCollapsibleContext();
@@ -108,10 +108,10 @@ export function AccordionContent(props: AccordionContentProps) {
       class={cn("group/accordion-content text-sm text-muted-foreground", local.class)}
       {...rest}
     >
-      {/* Переход на внутренней сетке: Kobalte временно отключает его на самой области при измерении. */}
+      {/* Internet transition: Kobalte temporarily shuts it off on the area itself when measured. */}
       <div class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-base ease-out group-data-expanded/accordion-content:grid-rows-[1fr] starting:grid-rows-[0fr]">
         <div class="min-h-0 overflow-hidden">
-          {/* При уменьшении движения высота меняется сразу, а текст проявляется без сдвига. */}
+          {/* When traffic is reduced, height changes immediately, and text shows no change. */}
           <div class="pb-4 transition-opacity duration-fast motion-reduce:opacity-0 motion-reduce:group-data-expanded/accordion-content:opacity-100">
             {local.children}
           </div>

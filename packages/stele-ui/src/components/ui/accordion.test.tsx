@@ -13,45 +13,45 @@ function Demo() {
     <Accordion defaultValue={["a11y"]} collapsible>
       <AccordionItem value="a11y">
         <AccordionHeader>
-          <AccordionTrigger>Доступность</AccordionTrigger>
+          <AccordionTrigger>Accessibility</AccordionTrigger>
         </AccordionHeader>
-        <AccordionContent>Клавиатура и ARIA описаны ниже</AccordionContent>
+        <AccordionContent>Keyboard and ARIA are described below</AccordionContent>
       </AccordionItem>
       <AccordionItem value="api">
         <AccordionHeader>
           <AccordionTrigger>API</AccordionTrigger>
         </AccordionHeader>
-        <AccordionContent>Таблица пропсов</AccordionContent>
+        <AccordionContent>Table of props</AccordionContent>
       </AccordionItem>
     </Accordion>
   );
 }
 
 describe("Accordion", () => {
-  it("рендерит секции с заголовками и триггерами", () => {
+  it("renders sections with headings and triggers", () => {
     render(() => <Demo />);
 
-    expect(screen.getByRole("heading", { level: 3, name: "Доступность" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: "Accessibility" })).toBeInTheDocument();
     expect(screen.getAllByRole("button")).toHaveLength(2);
-    expect(screen.getByText("Клавиатура и ARIA описаны ниже")).toBeInTheDocument();
+    expect(screen.getByText("Keyboard and ARIA are described below")).toBeInTheDocument();
   });
 
-  it("помечает раскрытую секцию и связанные с ней области", () => {
+  it("Notes the Section and its related areas", () => {
     render(() => <Demo />);
 
-    const trigger = screen.getByRole("button", { name: "Доступность" });
+    const trigger = screen.getByRole("button", { name: "Accessibility" });
     expect(trigger).toHaveAttribute("aria-expanded", "true");
     expect(trigger).toHaveAttribute("aria-controls");
 
     const panel = screen.getByRole("region");
     expect(panel).toHaveAttribute("aria-labelledby", trigger.id);
-    expect(panel).toHaveTextContent("Клавиатура и ARIA описаны ниже");
+    expect(panel).toHaveTextContent("Keyboard and ARIA are described below");
 
-    const inner = screen.getByText("Клавиатура и ARIA описаны ниже");
+    const inner = screen.getByText("Keyboard and ARIA are described below");
     expect(inner.className).toContain("pb-4");
   });
 
-  it("вызывает и onChange, и onValueChange при переключении секции", () => {
+  it("calls both onChange and onValueChange when the section is switched", () => {
     const onChange = vi.fn();
     const onValueChange = vi.fn();
 
@@ -59,15 +59,15 @@ describe("Accordion", () => {
       <Accordion defaultValue={["a11y"]} onChange={onChange} onValueChange={onValueChange}>
         <AccordionItem value="a11y">
           <AccordionHeader>
-            <AccordionTrigger>Доступность</AccordionTrigger>
+            <AccordionTrigger>Accessibility</AccordionTrigger>
           </AccordionHeader>
-          <AccordionContent>Описание</AccordionContent>
+          <AccordionContent>Description</AccordionContent>
         </AccordionItem>
         <AccordionItem value="api">
           <AccordionHeader>
             <AccordionTrigger>API</AccordionTrigger>
           </AccordionHeader>
-          <AccordionContent>Пропсы</AccordionContent>
+          <AccordionContent>Props</AccordionContent>
         </AccordionItem>
       </Accordion>
     ));
@@ -78,54 +78,54 @@ describe("Accordion", () => {
     expect(onValueChange).toHaveBeenCalledWith(["api"]);
   });
 
-  it("переключает секции по клику и закрывает предыдущую", () => {
+  it("changes sections by click and closes the previous", () => {
     render(() => <Demo />);
 
     screen.getByRole("button", { name: "API" }).click();
 
     expect(screen.getByRole("button", { name: "API" })).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("button", { name: "Доступность" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "Accessibility" })).toHaveAttribute(
       "aria-expanded",
       "false",
     );
     const closed = screen
-      .getByText("Клавиатура и ARIA описаны ниже")
+      .getByText("Keyboard and ARIA are described below")
       .closest('[data-slot="accordion-content"]');
     expect(closed).toHaveAttribute("inert");
-    expect(screen.getByRole("region")).toHaveTextContent("Таблица пропсов");
+    expect(screen.getByRole("region")).toHaveTextContent("Table of props");
   });
 
-  it("не раскрывает отключённую секцию", () => {
+  it("does not reveal the disabled section", () => {
     render(() => (
       <Accordion>
         <AccordionItem value="locked" disabled>
           <AccordionHeader>
-            <AccordionTrigger>Недоступная секция</AccordionTrigger>
+            <AccordionTrigger>Inaccessible Section</AccordionTrigger>
           </AccordionHeader>
-          <AccordionContent>Скрыто</AccordionContent>
+          <AccordionContent>Hidden</AccordionContent>
         </AccordionItem>
       </Accordion>
     ));
 
-    const trigger = screen.getByRole("button", { name: "Недоступная секция" });
+    const trigger = screen.getByRole("button", { name: "Inaccessible Section" });
     expect(trigger).toBeDisabled();
     expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("позволяет переопределить класс снаружи и пробрасывает атрибуты", () => {
+  it("allows the class to be re-defined from the outside and throws out attributes", () => {
     render(() => (
-      <Accordion class="custom" data-testid="accordion" aria-label="Частые вопросы">
+      <Accordion class="custom" data-testid="accordion" aria-label="Frequent issues">
         <AccordionItem value="one" class="custom-item">
           <AccordionHeader>
-            <AccordionTrigger class="custom-trigger">Вопрос</AccordionTrigger>
+            <AccordionTrigger class="custom-trigger">Question</AccordionTrigger>
           </AccordionHeader>
-          <AccordionContent>Ответ</AccordionContent>
+          <AccordionContent>Response</AccordionContent>
         </AccordionItem>
       </Accordion>
     ));
 
     expect(screen.getByTestId("accordion").className).toContain("custom");
-    expect(screen.getByTestId("accordion")).toHaveAttribute("aria-label", "Частые вопросы");
-    expect(screen.getByRole("button", { name: "Вопрос" }).className).toContain("custom-trigger");
+    expect(screen.getByTestId("accordion")).toHaveAttribute("aria-label", "Frequent issues");
+    expect(screen.getByRole("button", { name: "Question" }).className).toContain("custom-trigger");
   });
 });

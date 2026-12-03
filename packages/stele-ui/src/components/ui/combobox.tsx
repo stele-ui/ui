@@ -22,16 +22,16 @@ import { mergeDescribedBy, useField } from "./field";
 import { controlSurface, listItemSurface, popoverSurface } from "../../lib/surfaces";
 
 /**
- * Combobox Stele UI — поле ввода с фильтруемым списком подсказок.
+ * Combobox Stele UI is a filterable clue list.
  *
- * Отличие от `Select` принципиальное: это текстовое поле, поэтому фокус,
- * `aria-describedby` и `aria-invalid` живут на самом `<input>`, а рамка — на
- * обёртке `ComboboxControl`. Фильтрация, навигация и объявления скринридеру —
- * на `@kobalte/core/combobox`.
+ * Different `Select` And it’s a text field, so the focus is,
+ * `aria-describedby` and `aria-invalid` They live on the inside `<input>`, and the frame on
+ * wrap `ComboboxControl`I. Filtering, navigation and screening announcements —
+ * as at `@kobalte/core/combobox`.
  *
- * `multiple` — нативный проп Kobalte: выбранные значения показывает
- * потребитель через рендер-проп `ComboboxControl` (в 0.13.14 частей
- * `Tag`/`TagList` нет, поэтому своих «таблеток» кит не выдумывает).
+ * `multiple` - Natival prop Kobalte: selected values show
+ * Consumer through the Rander Prop `ComboboxControl` (in 0.13.14 parts)
+ * `Tag`/`TagList` No, so his pills aren’t made up by a library.
  *
  * @example
  * ```tsx
@@ -39,7 +39,7 @@ import { controlSurface, listItemSurface, popoverSurface } from "../../lib/surfa
  *   options={CITIES}
  *   optionValue="name"
  *   optionTextValue="name"
- *   placeholder="Начните вводить город"
+ *   placeholder="Start entering the city"
  *   itemComponent={(props) => (
  *     <ComboboxItem item={props.item}>
  *       <ComboboxItemLabel>{props.item.rawValue.name}</ComboboxItemLabel>
@@ -48,11 +48,11 @@ import { controlSurface, listItemSurface, popoverSurface } from "../../lib/surfa
  *   )}
  * >
  *   <ComboboxControl>
- *     <ComboboxInput aria-label="Город" />
+ *     <ComboboxInput aria-label="City" />
  *     <ComboboxTrigger />
  *   </ComboboxControl>
  *   <ComboboxContent>
- *     <ComboboxEmpty>Ничего не найдено</ComboboxEmpty>
+ *     <ComboboxEmpty>Nothing found</ComboboxEmpty>
  *     <ComboboxListbox />
  *   </ComboboxContent>
  * </Combobox>
@@ -63,20 +63,20 @@ export type ComboboxProps<Option, OptGroup = never> = PolymorphicProps<
   "div",
   KobalteComboboxRootProps<Option, OptGroup, "div">
 > & {
-  /** Ошибка поля: поле и рамка получают признак ошибки. */
+  /** Field error: Field and frame are given a sign of error. */
   invalid?: boolean;
   class?: string;
 };
 
 /**
- * Корень поля. Внутри `<Field>` сам получает `disabled` и признак ошибки.
- * `id` остаётся за `ComboboxInput`: фокусируемый контрол — это input, на него
- * смотрит `label[for]` поля.
+ * The root of the field, inside `<Field>` He’s getting it himself `disabled` And a sign of error.
+ * `id` stays behind `ComboboxInput`: Focused control is input, on it
+ * He’s watching `label[for]` Fields.
  *
- * `optionLabel` по умолчанию равен `optionTextValue`: Kobalte держит три
- * разных пропса (значение для формы, текст поиска и текст в поле), и без
- * подстановки в поле попадало бы `String(option)` — «[object Object]» для
- * объекта-опции.
+ * `optionLabel` default is equal to `optionTextValue`: Kobalte holds three
+ * different props (form value, search text and field text) and without
+ * The field would be set up `String(option)` — «[object Object]“ For
+ * - I’m not sure.
  */
 export function Combobox<Option, OptGroup = never>(props: ComboboxProps<Option, OptGroup>) {
   const field = useField();
@@ -94,9 +94,9 @@ export function Combobox<Option, OptGroup = never>(props: ComboboxProps<Option, 
       optionLabel={local.optionLabel ?? local.optionTextValue}
       optionTextValue={local.optionTextValue}
       disabled={local.disabled ?? field?.disabled()}
-      // Kobalte красит поле по `validationState`: булев `invalid` кита
-      // переводим в его словарь. "valid" по умолчанию — чтобы data-атрибут
-      // состояния всегда был на месте, а не появлялся только при ошибке.
+      // Kobalte paints the field `validationState`: Bull `invalid` library
+      // We’re going to translate it into his dictionary. "valid" default - to data-attribute
+      // The condition was always there, not just in error.
       validationState={local.invalid ?? field?.invalid() ? "invalid" : "valid"}
       class={cn("w-full", local.class)}
       {...rest}
@@ -113,9 +113,9 @@ export type ComboboxControlProps<Option = unknown> = PolymorphicProps<
   };
 
 /**
- * Размеры рамки — та же шкала, что у `Input`: 28 / 36 / 44px. Высота задана
- * минимумом, поэтому поле с плашками (`multiple`) растёт вниз, а не рвёт
- * раскладку по горизонтали.
+ * The size of the scale is the same as that of the `Input`: 28 / 36 / 44px. Height set
+ * The field is a minimum, so the field is with the caps(`multiple`) grows down, not up
+ * Horizontal setting.
  */
 export const comboboxControlVariants = cva("", {
   variants: {
@@ -129,17 +129,17 @@ export const comboboxControlVariants = cva("", {
 });
 
 /**
- * Рамка поля: `controlSurface` плюс раскладка «input → триггер».
+ * Field frame: `controlSurface` plus the “input ~ trigger“ position.
  *
- * Кольцо фокуса показывает именно обёртка (`focus-within`) — сам `<input>`
- * внутри рамки своё кольцо гасит, иначе внутри контрола рисовались бы две
- * границы. Ошибку и блокировку берём из data-атрибутов Kobalte: обёртка —
- * не элемент формы, ARIA-признаки живут на `<input>`.
+ * The trick ring shows the wrapper(`focus-within`) - Self `<input>`
+ * Inside the frame, the ring is going out, otherwise inside the counterwall, there would be two
+ * We’re taking the error and blocking from the Kobalte attributes:
+ * Not a form element, ARIA confessions live on `<input>`.
  *
- * Высота — минимальная, а не фиксированная, и строка переносится: при
- * `multiple` в рамке живут ещё и выбранные значения. С `h-control-md` и
- * `flex-nowrap` они выдавливали триггер за границу поля (проверено замером:
- * `scrollWidth` 424 при `clientWidth` 382).
+ * Height is minimal, not fixed, and line is moved: at
+ * `multiple` The selected values also live in the frame `h-control-md` and
+ * `flex-nowrap` They have moved the trigger abroad (checked by:
+ * `scrollWidth` 424 with `clientWidth` 382).
  */
 export function ComboboxControl<Option = unknown>(props: ComboboxControlProps<Option>) {
   const [local, rest] = splitProps(props, ["class", "size"]);
@@ -169,8 +169,8 @@ export type ComboboxInputProps = PolymorphicProps<
 };
 
 /**
- * Текстовое поле внутри рамки: без собственной границы и фона, 14px.
- * Внутри `<Field>` само получает `id`, `aria-describedby` и `aria-invalid`.
+ * Text field within: no border and no background, 14px.
+ * Inside `<Field>` She’s getting it `id`, `aria-describedby` and `aria-invalid`.
  */
 export function ComboboxInput(props: ComboboxInputProps) {
   const field = useField();
@@ -193,8 +193,8 @@ export function ComboboxInput(props: ComboboxInputProps) {
         "h-full min-w-0 flex-1 border-0 bg-transparent p-0 font-sans text-sm text-foreground",
         "placeholder:text-muted-foreground",
         "hover:border-0 focus-visible:border-0",
-        // Кольцо кита рисует обёртка (`focus-within:border-ring`), у инпута
-        // внутри рамки оно выглядело бы второй границей того же контрола.
+        // The library ring draws a wrapper (`focus-within:border-ring`), i.e., input)
+        // It would look like the second boundary of the same counter-altitude inside the frame.
         "outline-hidden",
         local.class,
       )}
@@ -211,8 +211,8 @@ export type ComboboxTriggerProps = PolymorphicProps<
 };
 
 /**
- * Кнопка-раскрывашка справа. Из таб-порядка исключена (`tabIndex={-1}` у
- * Kobalte): фокус поля — это `<input>`, стрелка вниз открывает список.
+ * Open button on the right(`tabIndex={-1}` y
+ * Kobalte: Field focus is `<input>`, the arrow down opens the list.
  */
 export function ComboboxTrigger(props: ComboboxTriggerProps) {
   const [local, rest] = splitProps(props, ["class", "children"]);
@@ -242,7 +242,7 @@ export type ComboboxIconProps = PolymorphicProps<
   class?: string;
 };
 
-/** Шеврон. Kobalte по умолчанию рисует текстовый «▼» — заменяем иконкой. */
+/** Chevron. Kobalte defaults on the text “x“ — replacing the icon. */
 export function ComboboxIcon(props: ComboboxIconProps) {
   const [local, rest] = splitProps(props, ["class", "children"]);
 
@@ -265,9 +265,9 @@ export type ComboboxContentProps = ComponentProps<"div"> &
   };
 
 /**
- * Выпадающий список вместе с порталом: `Combobox.Portal` внутри, поэтому
- * потребитель о портале не думает. Ширину Kobalte подгоняет под поле
- * (`sameWidth` по умолчанию).
+ * The list that falls along with the portal: `Combobox.Portal` Inside, so
+ * The user doesn’t think about the portal
+ * (`sameWidth` The default is the default.
  */
 export function ComboboxContent(props: ComboboxContentProps) {
   const [local, rest] = splitProps(props, ["class", "children"]);
@@ -286,17 +286,17 @@ export function ComboboxContent(props: ComboboxContentProps) {
 }
 
 export type ComboboxListboxProps = Omit<ComponentProps<"ul">, "children"> & {
-  /** Ссылка на прокручиваемый элемент — если список скроллится не сам. */
+  /** The reference to a spinable element is if the list doesn’t hide itself. */
   scrollRef?: Accessor<HTMLElement | undefined>;
-  /** Прокрутка к пункту при виртуализации. */
+  /** Roll to the point with virtualization. */
   scrollToItem?: (key: string) => void;
   class?: string;
 };
 
 /**
- * Список пунктов: `<ul role="listbox">`. Пункты приходят из `itemComponent`
- * корня, фокус остаётся в поле (`shouldUseVirtualFocus`), а текущий пункт
- * подсвечивается через `data-highlighted`.
+ * List of items: `<ul role="listbox">`Paragraphs come from `itemComponent`
+ * root, focus stays in field(`shouldUseVirtualFocus`), c) and current item
+ * Lighted through `data-highlighted`.
  */
 export function ComboboxListbox(props: ComboboxListboxProps) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -309,12 +309,12 @@ export function ComboboxListbox(props: ComboboxListboxProps) {
 export type ComboboxEmptyProps = ComponentProps<"div"> & { class?: string };
 
 /**
- * Пустое состояние фильтра: показывается, только когда отфильтрованный список
- * пуст. Пустоту читаем из `listState` Kobalte (размер коллекции после
- * фильтрации) — потребителю не нужно передавать её самому.
+ * Empty filter condition: only shown when filtered list
+ * The void is read from `listState` Kobalte (size of collection after
+ * The consumer does not need to pass it on to himself.
  *
- * Чтобы блок вообще был достижим, корню нужен `allowsEmptyCollection`:
- * без него Kobalte закрывает список, как только фильтр не дал совпадений.
+ * For the block to be achievable, the root is needed `allowsEmptyCollection`:
+ * Without him, Kobalte closes the list as soon as the filter has given us a match.
  */
 export function ComboboxEmpty(props: ComboboxEmptyProps) {
   const context = useComboboxContext();
@@ -343,8 +343,8 @@ export type ComboboxSectionProps = PolymorphicProps<
 };
 
 /**
- * Группа пунктов. Kobalte рендерит её отдельным `<li role="presentation">`,
- * а пункты группы идут следом плоским списком — вложенности в DOM нет.
+ * Group of points. Kobalte rendezvouss it separately `<li role="presentation">`,
+ * The group points follow the flat list, which is not included in the DOM.
  */
 export function ComboboxSection(props: ComboboxSectionProps) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -360,7 +360,7 @@ export function ComboboxSection(props: ComboboxSectionProps) {
 
 export type ComboboxGroupProps = ComboboxSectionProps & { class?: string };
 
-/** Группа пунктов вместе с заголовком — короткая форма `ComboboxSection`. */
+/** Group of items with title - short form `ComboboxSection`. */
 export function ComboboxGroup(props: ComboboxGroupProps) {
   const [local, rest] = splitProps(props, ["class", "children"]);
 
@@ -373,7 +373,7 @@ export function ComboboxGroup(props: ComboboxGroupProps) {
 
 export type ComboboxGroupLabelProps = ComponentProps<"div"> & { class?: string };
 
-/** Заголовок группы: приглушённый текст, не пункт списка. */
+/** Group title: muffled text, not a list item. */
 export function ComboboxGroupLabel(props: ComboboxGroupLabelProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -391,8 +391,8 @@ export type ComboboxItemProps = PolymorphicProps<"li", KobalteComboboxItemProps<
 };
 
 /**
- * Пункт списка. `item` — узел коллекции Kobalte: его отдаёт `itemComponent`
- * корня, руками такой объект не собирается.
+ * List item. `item` - Kobalte collection node: it’s given `itemComponent`
+ * The root, the hands of such an object are not going to be.
  */
 export function ComboboxItem(props: ComboboxItemProps) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -410,9 +410,9 @@ export type ComboboxItemLabelProps = PolymorphicProps<
 };
 
 /**
- * Метка пункта: Kobalte связывает её с опцией через `aria-labelledby`, поэтому
- * доступное имя пункта берётся отсюда. В фильтруемом списке это ещё и текст,
- * по которому идёт поиск (`optionTextValue`).
+ * Point tag: Kobalte links it to the option via `aria-labelledby`, so
+ * The name of the paragraph that is available comes from here,
+ * The search (in progress(`optionTextValue`).
  */
 export function ComboboxItemLabel(props: ComboboxItemLabelProps) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -433,7 +433,7 @@ export type ComboboxItemDescriptionProps = PolymorphicProps<
   class?: string;
 };
 
-/** Уточнение под меткой пункта: попадает в `aria-describedby` опции. */
+/** Clarification under the paragraph: `aria-describedby` Options. */
 export function ComboboxItemDescription(props: ComboboxItemDescriptionProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -453,7 +453,7 @@ export type ComboboxItemIndicatorProps = PolymorphicProps<
   class?: string;
 };
 
-/** Галочка выбранного пункта: выбор виден не только цветом. */
+/** Checkpoint of the selected point: The choice is not only seen in color. */
 export function ComboboxItemIndicator(props: ComboboxItemIndicatorProps) {
   const [local, rest] = splitProps(props, ["class", "children"]);
 

@@ -1,0 +1,21 @@
+---
+import AccessibilityGuide from "../../components/pages/AccessibilityGuide.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { ACCESSIBILITY } from "../../lib/content/accessibility";
+import { fillTemplate } from "../../lib/i18n";
+import { COUNTS } from "../../lib/nav";
+
+/* ────────────────────────────────────────────────────────────────────────────
+   /docs/acceptability — Russian
+
+   The previous route; the page selects the language and gives the metadata to the model
+   texts — to `components/pages/AccessibilityGuide.astro`.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+const t = ACCESSIBILITY.canonical;
+const description = fillTemplate(t.metaDescription, { total: COUNTS.total });
+---
+
+<BaseLayout title={t.metaTitle} description={description} locale="canonical">
+  <AccessibilityGuide locale="canonical" />
+</BaseLayout>

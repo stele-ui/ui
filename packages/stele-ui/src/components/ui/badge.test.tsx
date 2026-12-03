@@ -3,32 +3,32 @@ import { describe, expect, it } from "vitest";
 import { Badge } from "./badge";
 
 describe("Badge", () => {
-  it("рендерит текст плашки и помечает часть через data-slot", () => {
-    render(() => <Badge>Опубликовано</Badge>);
+  it("Refends the text of the cap and marks the part through the data-slot", () => {
+    render(() => <Badge>Published</Badge>);
 
-    const badge = screen.getByText("Опубликовано");
+    const badge = screen.getByText("Published");
     expect(badge).toHaveAttribute("data-slot", "badge");
     expect(badge.className).toContain("rounded-xs");
   });
 
-  it("переключает вариант", () => {
-    const { unmount } = render(() => <Badge>Черновик</Badge>);
-    expect(screen.getByText("Черновик").className).toContain("bg-primary");
+  it("Changes option", () => {
+    const { unmount } = render(() => <Badge>Blackberries</Badge>);
+    expect(screen.getByText("Blackberries").className).toContain("bg-primary");
     unmount();
 
-    render(() => <Badge variant="success">Готово</Badge>);
-    expect(screen.getByText("Готово").className).toContain("text-success");
+    render(() => <Badge variant="success">Done</Badge>);
+    expect(screen.getByText("Done").className).toContain("text-success");
   });
 
-  it("принимает класс снаружи и произвольные атрибуты", () => {
+  it("takes class from the outside and arbitrary attributes", () => {
     render(() => (
-      <Badge class="custom" aria-label="Статус сборки" data-testid="build-badge">
-        Сборка
+      <Badge class="custom" aria-label="Assembly status" data-testid="build-badge">
+        Building
       </Badge>
     ));
 
     const badge = screen.getByTestId("build-badge");
     expect(badge.className).toContain("custom");
-    expect(badge).toHaveAttribute("aria-label", "Статус сборки");
+    expect(badge).toHaveAttribute("aria-label", "Assembly status");
   });
 });

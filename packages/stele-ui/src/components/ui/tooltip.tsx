@@ -5,25 +5,25 @@ import { cn } from "../../lib/cn";
 import { buttonVariants } from "./button";
 
 /**
- * Tooltip Stele UI — короткая подпись к элементу. Появляется с задержкой по
- * наведению и по фокусу, фокус не перехватывает и не удерживает: подсказка не
- * должна мешать клавиатурной работе.
+ * Tooltip Stele UI is a short signature to an element. It is delayed by
+ * and focus, the focus does not intercept or hold: the clue is not
+ * should interfere with keyboard work.
  *
- * Задержки заданы на корне и переопределяются пропсами `openDelay` /
+ * Delays are set to root and redefined by props `openDelay` /
  * `closeDelay`.
  *
  * @example
  * ```tsx
  * <Tooltip>
- *   <TooltipTrigger aria-label="Сохранить">…</TooltipTrigger>
- *   <TooltipContent>Сохранить (⌘S)</TooltipContent>
+ *   <TooltipTrigger aria-label="Save">…</TooltipTrigger>
+ *   <TooltipContent>Save)</TooltipContent>
  * </Tooltip>
  * ```
  */
 
 export type TooltipProps = ComponentProps<typeof KobalteTooltip>;
 
-/** Корень подсказки. Задержки по умолчанию: появление 200 мс, скрытие 100 мс. */
+/** The root of the clue. The default delay: 200 ms, 100 ms. */
 export function Tooltip(props: TooltipProps) {
   const [local, rest] = splitProps(props, ["openDelay", "closeDelay"]);
 
@@ -36,15 +36,15 @@ export function Tooltip(props: TooltipProps) {
   );
 }
 
-/** Портал в `document.body`. */
+/** Portal at `document.body`. */
 export const TooltipPortal = KobalteTooltip.Portal;
 
 export type TooltipTriggerProps = ComponentProps<typeof KobalteTooltip.Trigger> &
   VariantProps<typeof buttonVariants> & { class?: string };
 
 /**
- * Элемент, к которому привязана подсказка. Иконке без текста нужен
- * `aria-label`: подсказка не заменяет доступное имя.
+ * The element to which the clue is attached
+ * `aria-label`: the clue does not replace the available name.
  */
 export function TooltipTrigger(props: TooltipTriggerProps) {
   const [local, rest] = splitProps(props, ["class", "variant", "size"]);
@@ -64,11 +64,11 @@ export function TooltipTrigger(props: TooltipTriggerProps) {
 export type TooltipContentProps = ComponentProps<typeof KobalteTooltip.Content>;
 
 /**
- * Содержимое подсказки: роль `tooltip` и связь `aria-describedby` — от Kobalte.
+ * The contents of the clue: the role `tooltip` and communications `aria-describedby` - from Kobalte.
  *
- * Стрелки-хвостика нет намеренно: поверхность кита — квадратная панель с
- * hairline-границей, как у `select` и `combobox`. Стрелка потребовала бы второй
- * наклонной рамки и выбивалась бы из остальных слоёв.
+ * No Hidden Arrow intentionally: the surface of a library is a square panel with
+ * HARLINE-LINE LIKE THE HAIRLINE `select` and `combobox`The arrow would require a second
+ * And it would be a sloppy frame and it would be out of the rest of the layers.
  */
 export function TooltipContent(props: TooltipContentProps) {
   const [local, rest] = splitProps(props, ["class", "children"]);

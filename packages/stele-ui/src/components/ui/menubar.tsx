@@ -10,21 +10,21 @@ import {
 } from "../../lib/surfaces";
 
 /**
- * Menubar Stele UI — строка меню одного приложения: «Файл», «Правка», «Вид».
- * Внутри каждого меню работают те же правила, что в выпадающем: стрелки,
- * Home/End, typeahead, подменю с задержкой; между меню переключают стрелки
- * влево-вправо.
+ * Menubar Stele UI is a menu line for one application: “Fil“, “Virka“, “Vide“.
+ * Inside each menu, the same rules are in operation as in the drop-out: arrows,
+ * Home/ End, timeahed, time-delayed; arrows switch between menus
+ * to the left-right.
  *
- * `MenubarTrigger` не использует `buttonVariants`: пункт строки меню — это
- * плоская подпись, которая подсвечивается фоном `bg-accent`, а не кнопка.
+ * `MenubarTrigger` does not use `buttonVariants`: menu line item — this
+ * flat signature that lights up background `bg-accent`, not the button.
  *
  * @example
  * ```tsx
  * <Menubar>
  *   <MenubarMenu>
- *     <MenubarTrigger>Файл</MenubarTrigger>
+ *     <MenubarTrigger>File</MenubarTrigger>
  *     <MenubarContent>
- *       <MenubarItem>Новый файл</MenubarItem>
+ *       <MenubarItem>New File</MenubarItem>
  *     </MenubarContent>
  *   </MenubarMenu>
  * </Menubar>
@@ -48,7 +48,7 @@ const menubarVariants = cva(
 export type MenubarProps = ComponentProps<typeof KobalteMenubar> &
   VariantProps<typeof menubarVariants>;
 
-/** Корень строки меню: контейнер для нескольких `MenubarMenu`. */
+/** The root of the menu line: multi-line container `MenubarMenu`. */
 export function Menubar(props: MenubarProps) {
   const [local, rest] = splitProps(props, ["class", "size"]);
 
@@ -62,18 +62,18 @@ export function Menubar(props: MenubarProps) {
   );
 }
 
-/** Одно меню строки: связывает триггер и содержимое. */
+/** One menu line: connects trigger and contents. */
 export const MenubarMenu = KobalteMenubar.Menu;
 export type MenubarMenuProps = ComponentProps<typeof MenubarMenu>;
 
-/** Портал в `document.body`. */
+/** Portal at `document.body`. */
 export const MenubarPortal = KobalteMenubar.Portal;
 
 const checkableItemClass = `${itemClass} pl-8`;
 
 export type MenubarTriggerProps = ComponentProps<typeof KobalteMenubar.Trigger>;
 
-/** Пункт строки меню: подпись, раскрывающая своё меню. */
+/** The menu item: a signature that opens its menu. */
 export function MenubarTrigger(props: MenubarTriggerProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -97,7 +97,7 @@ export function MenubarTrigger(props: MenubarTriggerProps) {
 
 export type MenubarContentProps = ComponentProps<typeof KobalteMenubar.Content>;
 
-/** Содержимое меню вместе с порталом. */
+/** The contents of the menu are with the portal. */
 export function MenubarContent(props: MenubarContentProps) {
   const [local, rest] = splitProps(props, ["class", "children"]);
 
@@ -117,7 +117,7 @@ export function MenubarContent(props: MenubarContentProps) {
 export type MenubarItemProps = ComponentProps<typeof KobalteMenubar.Item> &
   VariantProps<typeof menuItemVariants> & { class?: string };
 
-/** Пункт меню. */
+/** The menu item. */
 export function MenubarItem(props: MenubarItemProps) {
   const [local, rest] = splitProps(props, ["class", "variant", "inset"]);
 
@@ -134,7 +134,7 @@ export function MenubarItem(props: MenubarItemProps) {
 
 export type MenubarCheckboxItemProps = ComponentProps<typeof KobalteMenubar.CheckboxItem>;
 
-/** Пункт-флажок. */
+/** Flat-point. */
 export function MenubarCheckboxItem(props: MenubarCheckboxItemProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -149,7 +149,7 @@ export function MenubarCheckboxItem(props: MenubarCheckboxItemProps) {
 
 export type MenubarRadioGroupProps = ComponentProps<typeof KobalteMenubar.RadioGroup>;
 
-/** Группа радиопунктов. */
+/** Radio Unit. */
 export function MenubarRadioGroup(props: MenubarRadioGroupProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -164,7 +164,7 @@ export function MenubarRadioGroup(props: MenubarRadioGroupProps) {
 
 export type MenubarRadioItemProps = ComponentProps<typeof KobalteMenubar.RadioItem>;
 
-/** Радиопункт. */
+/** Radio station. */
 export function MenubarRadioItem(props: MenubarRadioItemProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -179,7 +179,7 @@ export function MenubarRadioItem(props: MenubarRadioItemProps) {
 
 export type MenubarItemIndicatorProps = ComponentProps<typeof KobalteMenubar.ItemIndicator>;
 
-/** Индикатор отметки: рендерится только у выбранного пункта. */
+/** Mark indicator: only the selected point is refractory. */
 export function MenubarItemIndicator(props: MenubarItemIndicatorProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -194,7 +194,7 @@ export function MenubarItemIndicator(props: MenubarItemIndicatorProps) {
 
 export type MenubarGroupProps = ComponentProps<typeof KobalteMenubar.Group>;
 
-/** Группа пунктов; метка обязана жить внутри неё. */
+/** A group of points; the mark must live inside it. */
 export function MenubarGroup(props: MenubarGroupProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -208,11 +208,11 @@ export function MenubarGroup(props: MenubarGroupProps) {
 }
 
 export type MenubarLabelProps = ComponentProps<typeof KobalteMenubar.GroupLabel> & {
-  /** Отступ слева под колонку иконок и индикаторов (`pl-8`). */
+  /** Left step under the column of icons and indicators (indicators(`pl-8`). */
   inset?: boolean;
 };
 
-/** Заголовок группы. */
+/** Group title. */
 export function MenubarLabel(props: MenubarLabelProps) {
   const [local, rest] = splitProps(props, ["class", "inset"]);
 
@@ -232,7 +232,7 @@ export function MenubarLabel(props: MenubarLabelProps) {
 
 export type MenubarSeparatorProps = ComponentProps<typeof KobalteMenubar.Separator>;
 
-/** Разделитель групп: роль `separator`. */
+/** Group divider: role `separator`. */
 export function MenubarSeparator(props: MenubarSeparatorProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -247,7 +247,7 @@ export function MenubarSeparator(props: MenubarSeparatorProps) {
 
 export type MenubarShortcutProps = ComponentProps<"span">;
 
-/** Подсказка горячей клавиши справа от пункта. */
+/** A tip of the hot key to the right of the point. */
 export function MenubarShortcut(props: MenubarShortcutProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -262,17 +262,17 @@ export function MenubarShortcut(props: MenubarShortcutProps) {
 
 export type MenubarSubProps = ComponentProps<typeof KobalteMenubar.Sub>;
 
-/** Подменю. */
+/** I’ll take over. */
 export function MenubarSub(props: MenubarSubProps) {
   return <KobalteMenubar.Sub overlap {...props} />;
 }
 
 export type MenubarSubTriggerProps = ComponentProps<typeof KobalteMenubar.SubTrigger> & {
-  /** Отступ слева под колонку иконок и индикаторов (`pl-8`). */
+  /** Left step under the column of icons and indicators (indicators(`pl-8`). */
   inset?: boolean;
 };
 
-/** Пункт, раскрывающий подменю. */
+/** The subpoena. */
 export function MenubarSubTrigger(props: MenubarSubTriggerProps) {
   const [local, rest] = splitProps(props, ["class", "children", "inset"]);
 
@@ -289,7 +289,7 @@ export function MenubarSubTrigger(props: MenubarSubTriggerProps) {
       {...rest}
     >
       {local.children}
-      {/* Стрелка — единственная подсказка, что за пунктом есть вложенный уровень. */}
+      {/* The arrow is the only clue behind the point is there’s a level attached. */}
       <ChevronRight class="ml-auto size-4 shrink-0" aria-hidden="true" />
     </KobalteMenubar.SubTrigger>
   );
@@ -297,7 +297,7 @@ export function MenubarSubTrigger(props: MenubarSubTriggerProps) {
 
 export type MenubarSubContentProps = ComponentProps<typeof KobalteMenubar.SubContent>;
 
-/** Подменю в портале, чтобы прокрутка родительского меню его не обрезала. */
+/** I’ll switch the portal so that the parent menu doesn’t cut it. */
 export function MenubarSubContent(props: MenubarSubContentProps) {
   const [local, rest] = splitProps(props, ["class"]);
 

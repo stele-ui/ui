@@ -1,0 +1,266 @@
+---
+title: Select
+group: forms
+description: "A Stele UI dropdown built on Kobalte: the listbox role, option groups, multi-select, and Field wiring without hand-written aria attributes."
+keywords: [select, dropdown, combobox, solidjs select, tailwind select, forms, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A list for picking from ready-made options: a country, a plan, an assignee. You
+cannot type into it — it is not a text field — so the control surface lives on
+the trigger rather than on an `<input>`.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  Select,
+  SelectContent,
+  SelectIcon,
+  SelectItem,
+  SelectItemIndicator,
+  SelectItemLabel,
+  SelectListbox,
+  SelectTrigger,
+  SelectValue,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="select" />
+
+```tsx
+import { createSignal } from "solid-js";
+import {
+  Field,
+  FieldDescription,
+  FieldLabel,
+  Select,
+  SelectContent,
+  SelectIcon,
+  SelectItem,
+  SelectItemIndicator,
+  SelectItemLabel,
+  SelectListbox,
+  SelectTrigger,
+  SelectValue,
+} from "@stele-ui/ui";
+
+type Country = { code: string; name: string; capital: string };
+
+const COUNTRIES: Country[] = [
+  { code: "ru", name: "Russia", capital: "Moscow" },
+  { code: "de", name: "Germany", capital: "Berlin" },
+];
+
+const [country, setCountry] = createSignal<Country | null>(null);
+
+<Field>
+  <FieldLabel>Country</FieldLabel>
+  <Select
+    options={COUNTRIES}
+    optionValue="code"
+    optionTextValue="name"
+    placeholder="Pick a country"
+    value={country()}
+    onChange={setCountry}
+    itemComponent={(props) => (
+      <SelectItem item={props.item}>
+        <SelectItemLabel>{props.item.rawValue.name}</SelectItemLabel>
+        <SelectItemIndicator />
+      </SelectItem>
+    )}
+  >
+    <SelectTrigger>
+      <SelectValue<Country>>{(state) => state.selectedOption().name}</SelectValue>
+      <SelectIcon />
+    </SelectTrigger>
+    <SelectContent>
+      <SelectListbox />
+    </SelectContent>
+  </Select>
+  <FieldDescription>As printed in your passport</FieldDescription>
+</Field>;
+```
+
+Three things worth knowing before the first run:
+
+* **Options come from the `options` prop.** Kobalte does not read the JSX children
+  of `SelectContent`: it asks for item markup through `itemComponent` and for a
+  group heading through `sectionComponent`. So `SelectItem` and friends live
+  inside those render props, and `<SelectListbox />` stays empty.
+* **You render the selected text.** `SelectValue` cannot turn an option object
+  into a string: with no children it shows the placeholder only. Pass a render
+  prop — `{(state) => state.selectedOption().name}`.
+* **`placeholder` belongs to the root**, not to `SelectValue`. Until a value is
+  picked, Kobalte puts it into the value and marks the node with
+  `data-placeholder`, which is painted in `text-muted-foreground`.
+
+## Sizes, functional specification and parts
+
+* **Base behaviour**: portaled dropdown list in `document.body` with a
+  three-size trigger (`sm` — 28px, `md` — 36px, `lg` — 44px), placeholder, option
+  groups (`SelectGroup` / `SelectSection`), dividers (`SelectSeparator`),
+  selected checkmark (`SelectItemIndicator`), and error highlighting
+  (`aria-invalid:border-destructive`, `data-[invalid]:border-destructive`).
+* **Stele UI additions**:
+  * binds directly to typed `Option` objects without string coercion (`options`,
+    `optionValue`, `optionTextValue`, `optionDisabled`, `optionGroupChildren`);
+  * multi-select out of the box via the `multiple` prop;
+  * per-option secondary description (`SelectItemDescription`) automatically
+    linked to the option's `aria-describedby`;
+  * seamless `<Field>` integration via `mergeLabelledBy` (preserving the field
+    label name alongside the selected value on the trigger) and
+    `mergeDescribedBy`.
+
+| Trigger `size` | Height | Class |
+| --- | --- | --- |
+| `sm` | 28px | `h-control-sm px-2.5` |
+| `md` | 36px | `h-control-md px-3` |
+| `lg` | 44px | `h-control-lg px-3.5` |
+
+| Part | Element | `data-slot` | Purpose |
+| --- | --- | --- | --- |
+| `Select` | `<div role="group">` | `select` | Root: `options`, `value`, `onChange`, `placeholder`, `multiple` |
+| `SelectTrigger` | `<button>` | `select-trigger` | Trigger button: `controlSurface`, `size` variant |
+| `SelectValue` | `<span>` | `select-value` | Selected value or placeholder (`data-placeholder`) |
+| `SelectIcon` | `<span>` | `select-icon` | `ChevronDown` icon; pass your own icon as a child |
+| `SelectContent` | `<div>` (in portal) | `select-content` | Portal plus the list surface (`shadow-popover`, `max-h-72`) |
+| `SelectListbox` | `<ul role="listbox">` | `select-listbox` | Focusable options list |
+| `SelectItem` | `<li role="option">` | `select-item` | Option row (`data-highlighted`, `data-selected`, `data-disabled`) |
+| `SelectItemLabel` | `<div>` | `select-item-label` | Option label (`aria-labelledby`) |
+| `SelectItemDescription` | `<div>` | `select-item-description` | Option note (`aria-describedby`) |
+| `SelectItemIndicator` | `<div>` | `select-item-indicator` | `Check` icon for selected options |
+| `SelectSection` | `<li role="presentation">` | `select-section` | Option group section |
+| `SelectGroup` | `<li role="presentation">` | `select-group` | Shorthand wrapping `SelectSection` + `SelectGroupLabel` |
+| `SelectGroupLabel` | `<div>` | `select-group-label` | Option group heading |
+| `SelectSeparator` | `<hr>` | `select-separator` | Horizontal divider between groups or items |
+| `SelectLabel` | `<span>` | `select-label` | Standalone list label outside `<Field>` |
+| `SelectDescription` | `<div>` | `select-description` | Standalone list hint outside `<Field>` |
+| `SelectErrorMessage` | `<div role="alert">` | `select-error-message` | Standalone error text outside `<Field>` |
+
+### Option groups
+
+Groups live in the data: `optionGroupChildren` points at the group options,
+`sectionComponent` draws the heading, `itemComponent` draws the options.
+
+```tsx
+<Select
+  options={REGIONS}
+  optionValue="code"
+  optionTextValue="name"
+  optionGroupChildren="countries"
+  itemComponent={(props) => (
+    <SelectItem item={props.item}>
+      <SelectItemLabel>{props.item.rawValue.name}</SelectItemLabel>
+      <SelectItemIndicator />
+    </SelectItem>
+  )}
+  sectionComponent={(props) => <SelectGroup>{props.section.rawValue.title}</SelectGroup>}
+>
+  <SelectTrigger>
+    <SelectValue<Country>>{(state) => state.selectedOption().name}</SelectValue>
+    <SelectIcon />
+  </SelectTrigger>
+  <SelectContent>
+    <SelectListbox />
+  </SelectContent>
+</Select>
+```
+
+### Multi-select
+
+Multi-select is Kobalte's own `multiple` prop: `onChange` receives an array of
+options and `SelectValue` renders their list. The kit ships no separate chip
+component.
+
+```tsx
+<Select<Country>
+  multiple
+  options={COUNTRIES}
+  optionValue="code"
+  optionTextValue="name"
+  value={visited()}
+  onChange={setVisited}
+  itemComponent={(props) => (
+    <SelectItem item={props.item}>
+      <SelectItemLabel>{props.item.rawValue.name}</SelectItemLabel>
+      <SelectItemIndicator />
+    </SelectItem>
+  )}
+>
+  <SelectTrigger>
+    <SelectValue<Country>>
+      {(state) => state.selectedOptions().map((item) => item.name).join(", ")}
+    </SelectValue>
+    <SelectIcon />
+  </SelectTrigger>
+  <SelectContent>
+    <SelectListbox />
+  </SelectContent>
+</Select>
+```
+
+Spell the option type out with `multiple` (`<Select<Country> multiple>`): in the
+Kobalte 0.13 types `value` serves both single and multi selection, so without the
+hint TypeScript reads an array of values as a single option.
+
+## API
+
+### Exports
+
+* **Components**: `Select`, `SelectTrigger`, `SelectValue`, `SelectIcon`, `SelectContent`, `SelectListbox`, `SelectSection`, `SelectGroup`, `SelectGroupLabel`, `SelectItem`, `SelectItemLabel`, `SelectItemDescription`, `SelectItemIndicator`, `SelectLabel`, `SelectDescription`, `SelectErrorMessage`, `SelectSeparator`.
+* **`cva` variants**: `selectTriggerVariants`.
+* **Types**: `SelectProps`, `SelectTriggerProps`, `SelectValueProps`, `SelectIconProps`, `SelectContentProps`, `SelectListboxProps`, `SelectSectionProps`, `SelectGroupProps`, `SelectGroupLabelProps`, `SelectItemProps`, `SelectItemLabelProps`, `SelectItemDescriptionProps`, `SelectItemIndicatorProps`, `SelectLabelProps`, `SelectDescriptionProps`, `SelectErrorMessageProps`, `SelectSeparatorProps`.
+
+### `Select` (`SelectProps`) and `SelectTrigger` (`SelectTriggerProps`) Props
+
+| Component | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `Select` | `options` | `Option[] \| OptGroup[]` | — | The option or group list, required |
+| `Select` | `optionValue` | `keyof Option \| (option: Option) => string` | — | Option value for identity and forms |
+| `Select` | `optionTextValue` | `keyof Option \| (option: Option) => string` | — | Text used for keyboard type-ahead search |
+| `Select` | `optionDisabled` | `keyof Option \| (option: Option) => boolean` | — | Predicate or key marking an option disabled |
+| `Select` | `itemComponent` | `(props: { item }) => JSX.Element` | — | Item markup (`<SelectItem>`); without it the list is empty |
+| `Select` | `sectionComponent` | `(props: { section }) => JSX.Element` | — | Group heading markup (`<SelectGroup>`) |
+| `Select` | `optionGroupChildren` | `keyof OptGroup` | — | Property holding a group's options |
+| `Select` | `value` / `defaultValue` | `Option \| null` (or `Option[]` with `multiple`) | — | Controlled and initial value |
+| `Select` | `onChange` | `(value) => void` | — | Value change handler |
+| `Select` | `placeholder` | `JSX.Element` | — | Text shown while empty |
+| `Select` | `multiple` | `boolean` | `false` | Select several options |
+| `Select` | `disabled` | `boolean` | `field?.disabled() ?? false` | Blocks interaction |
+| `Select` | `invalid` | `boolean` | `field?.invalid() ?? false` | Error: the trigger gets `data-invalid` and a `border-destructive` frame |
+| `SelectTrigger` | `size` | `"sm" \| "md" \| "lg"` | `"md"` | Trigger height (28 / 36 / 44px) |
+| All parts | `class` | `string` | — | Extra classes for the part, applied last |
+
+Parts take their own props (`class`, `ref`, `aria-*`, `data-*`) and forward them
+to the element: `SelectTrigger` to the `<button>` (plus `size`), `SelectContent`
+to the list surface, `SelectItem` to the `<li role="option">`.
+
+`SelectContent` wraps its children in `Select.Portal` itself, so the list reaches
+`document.body` without a manual portal.
+
+## Accessibility
+
+* The trigger is a real `<button>` with `aria-haspopup="listbox"`, `aria-expanded`
+  and `aria-controls`. The list is a `<ul role="listbox">`, options are
+  `<li role="option">` with `aria-selected`.
+* Keyboard: `Enter`, `Space`, `ArrowDown` and `ArrowUp` open the list (`ArrowUp`
+  starts from the last option), arrows walk the options, `Home` and `End` jump to
+  the edges, `Enter` selects, `Escape` closes and returns focus to the trigger.
+  Typing letters searches by `optionTextValue`.
+* Kobalte moves focus onto the list itself. The list has no focus ring: the
+  keyboard indicator is the highlighted option (`data-highlighted`), exactly as
+  in the kit's menus. Otherwise a second 2px frame would be drawn around the
+  popover.
+* The trigger name is assembled from the current value and the placeholder, just
+  like a native `<select>`. Inside `<Field>` the trigger takes the field id (what
+  `<FieldLabel>` points at), `aria-invalid` and the `aria-describedby` of the
+  hint and the error.
+* An option label binds to the option through `aria-labelledby` and its note
+  through `aria-describedby`; the selected option is marked with a check, not
+  colour alone.

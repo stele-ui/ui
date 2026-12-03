@@ -1,0 +1,73 @@
+---
+title: DescriptionList
+group: data
+description: A description list on dl, dt and dd: two columns on desktop, one on mobile and a hairline between rows.
+keywords: [description list, dl, dt, dd, specs, solidjs, stele ui]
+status: stable
+since: 0.1.0
+---
+
+"Term → value" pairs on semantic `<dl>` / `<dt>` / `<dd>`: on desktop the term
+and the value sit in two columns, on mobile they stack into one, and rows are
+separated by a `border-border` hairline.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  DescriptionList,
+  DescriptionItem,
+  DescriptionTerm,
+  DescriptionDetails,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="description-list" />
+
+## Variants
+
+| Part | What it does |
+| --- | --- |
+| `DescriptionList` | The `<dl>` root (`data-slot="description-list"`) with a top hairline border |
+| `DescriptionItem` | A row (`data-slot="description-item"`): `term` and the value; on desktop the columns are `12rem / 1fr` |
+| `DescriptionTerm` / `DescriptionDetails` | Manual row assembly (`data-slot="description-term"` / `"description-details"`) when `DescriptionItem` is too tight |
+
+```tsx
+<DescriptionList>
+  <DescriptionItem term="Stack">SolidJS 1.9</DescriptionItem>
+  <DescriptionItem term="Styles">Tailwind CSS v4</DescriptionItem>
+</DescriptionList>
+```
+
+The value can be any JSX: a list of tags, a link, a badge. With no value, an em
+dash is rendered — the row does not "collapse".
+
+## API
+
+Exports `DescriptionList`, `DescriptionItem`, `DescriptionTerm`,
+`DescriptionDetails` and types `DescriptionListProps`, `DescriptionItemProps`,
+`DescriptionTermProps`, `DescriptionDetailsProps`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `term` | `JSX.Element` | — | The row's term (`DescriptionItemProps`) |
+| `children` | `JSX.Element` | `—` | The row's value |
+| `class` | `string` | — | Classes on top of the component styles |
+
+All four components also accept standard HTML attributes of their underlying
+tag (`id`, `data-testid`, `aria-*`).
+
+## Accessibility
+
+* The `dl` / `dt` / `dd` semantics are preserved: a screen reader associates the
+  term with the value instead of reading them as two independent paragraphs.
+* A `<div>` inside `<dl>` is valid markup (HTML 5.2+), so every pair lives in its
+  own row and does not rely on fragile `[&>dt]` selectors.
+* The two columns kick in at `md`; on mobile the term sits above the value and the
+  row stays readable without horizontal scrolling.
+* The em dash for an empty value is text, not an empty cell: it is clear that
+  there is no data, not that the layout broke.

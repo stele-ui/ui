@@ -1,0 +1,97 @@
+---
+title: Textarea
+group: forms
+description: Multi-line field for Stele UI: the same surface as input, an 80px minimum height and vertical resizing. Build a character counter with Field.
+keywords: [textarea, multi-line field, solidjs textarea, tailwind textarea, forms, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A multi-line field for a comment, a task description, an error report. The
+surface matches `Input`: one border, one hover, one focus, one error state. Only
+the vertical behaviour differs.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Textarea } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="textarea" />
+
+```tsx
+import { Field, FieldDescription, FieldLabel, Textarea } from "@stele-ui/ui";
+
+<Field>
+  <FieldLabel>Task comment</FieldLabel>
+  <Textarea rows={4} maxLength={280} placeholder="What needs doing, and why" />
+  <FieldDescription>Up to 280 characters.</FieldDescription>
+</Field>;
+```
+
+## Height and functional specification
+
+| Mechanism | Effect |
+| --- | --- |
+| `rows` | native height in lines |
+| `min-h-20` | floor of 80px — two or three lines at a 14px font size |
+| `resize-y` | the corner grip moves vertically only |
+
+Horizontal resizing is blocked on purpose: a field stretched sideways breaks the
+form grid. Content-driven height (`field-sizing-content`) is off
+too — the form would breathe with every paragraph typed. For a height that
+follows the text, compute it in a signal and pass `rows`.
+
+* **Base behaviour**: native `<textarea>` sharing `controlSurface`,
+  supporting `rows`, `maxLength`, `placeholder`, `disabled`, and error styling
+  via `aria-invalid:border-destructive`.
+* **Stele UI additions**:
+  * predictable 80px minimum height (`min-h-20`) with vertical-only resizing
+    (`resize-y`);
+  * automatic `<Field>` wiring through `useField()` and `mergeDescribedBy()`
+    (`id`, `disabled`, `aria-invalid`, `aria-describedby`).
+* **Slots and state attributes**:
+  * `data-slot="textarea"` on the `<textarea>`;
+  * `aria-invalid="true"` — switches the border to `border-destructive`;
+  * `disabled` — applies `disabled:cursor-not-allowed disabled:opacity-50`.
+
+## API
+
+### Exports
+
+| Export | Kind | Element / `data-slot` | Description |
+| --- | --- | --- | --- |
+| `Textarea` | component | `<textarea data-slot="textarea">` | Multi-line text input |
+| `TextareaProps` | type | — | `ComponentProps<"textarea"> & { class?: string }` |
+
+### `Textarea` Props (`TextareaProps`)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | `field?.controlId` | Element `id`; supplied automatically inside `<Field>` |
+| `rows` | `number` | — | Number of visible lines |
+| `disabled` | `boolean` | `field?.disabled() ?? false` | Blocks input: `not-allowed` cursor, 50% opacity |
+| `aria-invalid` | `boolean \| "true" \| "false"` | `field?.invalid() \|\| undefined` | Validation error flag and `border-destructive` frame |
+| `aria-describedby` | `string` | from `<Field>` | Extra description ids; merged with field context |
+| `maxLength` | `number` | — | Length limit (native attribute) |
+| `placeholder` | `string` | — | Hint text in `text-muted-foreground` |
+| `class` | `string` | — | Extra classes, applied last |
+
+Every other prop (`name`, `value`, `onInput`, `ref`, `aria-*`, `data-*`) goes to
+the native `<textarea>`.
+
+## Accessibility
+
+* A real `<textarea>`: dictation, autofill and paste all work.
+* Inside `<Field>` it gets `id`, `aria-describedby` (hint and error) and
+  `aria-invalid` automatically.
+* Keep a character counter in `FieldDescription`: it joins `aria-describedby`, so
+  screen readers announce the remaining count together with the hint.
+* The kit does not intercept `Ctrl/Cmd + Enter`. If you want it to submit, add
+  the handler yourself and mention the shortcut in the hint.
+* The height is not scripted, so browser text zoom grows the field along with the
+  font.

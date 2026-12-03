@@ -21,10 +21,10 @@ export type InputProps = Omit<ComponentProps<"input">, "size"> &
   };
 
 /**
- * Поле ввода Stele UI: 36px высоты, радиус 4px, фон карточки, hairline-рамка.
+ * Stele UI: 36px height field, 4px radius, card background, hailine frame.
  *
- * Внутри `<Field>` само получает `id`, `aria-describedby` и `aria-invalid` —
- * связывать вручную ничего не нужно.
+ * Inside `<Field>` She’s getting it `id`, `aria-describedby` and `aria-invalid` —
+ * You don’t need to tie anything by hand.
  *
  * @example
  * ```tsx
@@ -51,9 +51,9 @@ export function Input(props: InputProps) {
       aria-describedby={mergeDescribedBy(local["aria-describedby"], field)}
       class={cn(
         inputVariants({ size: local.size }),
-        // Файловый инпут — единственный, у кого есть внутренняя кнопка: гасим
-        // её собственную рамку и задаём высоту 28px (как у shadcn), иначе
-        // кнопка браузера распирает поле и оно выглядит как два контрола.
+        // File input is the only one with an internal button:
+        // Her own frame and set the height of 28px (as in Shadcn), otherwise
+        // The browser button opens the field and it looks like two counterwalls.
         "file:inline-flex file:h-7 file:items-center file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground",
         local.class,
       )}

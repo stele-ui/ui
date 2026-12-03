@@ -1,0 +1,72 @@
+---
+title: ThemeProvider
+group: navigation
+description: Подключите светлую и тёмную темы, сохраните выбор и учтите настройки системы. Стартовый скрипт убирает мигание при загрузке.
+keywords: [тёмная тема, theme provider, dark mode, solidjs theme, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Компонент управляет светлой и тёмной темами и сохраняет выбор. Тёмную тему включает класс
+`dark` на `<html>`. Стартовый скрипт ставит класс до первой отрисовки, чтобы страница
+сразу открылась в нужной теме.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import { ThemeProvider, ThemeToggle, useTheme } from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="theme-provider" />
+
+## Варианты
+
+| Проп | Значения | Смысл |
+| --- | --- | --- |
+| `defaultTheme` | `light`, `dark`, `system` | Тема, если в хранилище пусто (по умолчанию `system`) |
+| `storageKey` | `string` | Ключ localStorage, по умолчанию `stele-theme` |
+| `useTheme().theme` | `light \| dark \| system` | Выбор пользователя |
+| `useTheme().resolvedTheme` | `light \| dark` | Что применено на самом деле |
+| `useTheme().setTheme` | `(theme: Theme) => void` | Установить тему и сохранить выбор |
+| `useTheme().toggle` | `() => void` | Переключить светлую и тёмную |
+
+Смена темы меняет только класс на `<html>`: разметка не пересобирается, поэтому
+состояние — набранный текст, открытые слои, позиция прокрутки — остаётся на
+месте.
+
+## API
+
+| Экспорт | Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- | --- |
+| `ThemeProvider` | `defaultTheme` | `Theme` (`"light" \| "dark" \| "system"`) | `"system"` | Тема по умолчанию, если в `localStorage` пусто |
+| `ThemeProvider` | `storageKey` | `string` | `"stele-theme"` (`THEME_STORAGE_KEY`) | Ключ записи в `localStorage` |
+| `ThemeProvider` | `class` | `string` | `"contents"` | Классы обёртки `<div data-slot="theme-provider">` |
+| `ThemeToggle` | `aria-label` | `string` | `"Включить светлую тему"` / `"Включить тёмную тему"` | Доступное имя кнопки `<button data-slot="theme-toggle">`; если `title` не задан, подставляется и в `title` |
+| `ThemeToggle` | `title` | `string` | `aria-label` либо `"Светлая тема"` / `"Тёмная тема"` | Всплывающая подсказка кнопки |
+| `ThemeToggle` | `class` | `string` | — | Классы кнопки-переключателя |
+| `useTheme` | — | `() => ThemeContextValue` | — | Хук контекста темы; выбрасывает ошибку вне `ThemeProvider` |
+| `THEME_STORAGE_KEY` | — | `"stele-theme"` | — | Константа ключа `localStorage` по умолчанию |
+| `Theme` | — | `"light" \| "dark" \| "system"` | — | Тип пользовательского режима темы |
+| `ResolvedTheme` | — | `"light" \| "dark"` | — | Тип фактически применённой темы |
+| `ThemeProviderProps` | — | тип | — | Пропсы `ThemeProvider` (`ComponentProps<"div">` + `defaultTheme`, `storageKey`, `class`) |
+| `ThemeToggleProps` | — | тип | — | Пропсы `ThemeToggle` (`ComponentProps<"button">` + `class`) |
+
+## Доступность
+
+- Инлайн-скрипт выполняется до первой отрисовки: класс `.dark` появляется
+  раньше стилей страницы, поэтому тёмная тема не вспыхивает светлым.
+- Пока выбран режим `system`, тема следует за `prefers-color-scheme` и меняется
+  вместе с настройкой системы.
+- В приватном режиме запись в `localStorage` молча пропускается: выбор не
+  сохранится, но текущая сессия работает.
+- `<meta name="theme-color">` обновляется чтением вычисленного `--background`,
+  а не hex в коде, поэтому адресная строка совпадает с фактическим фоном. Если
+  стили ещё не загружены и токен пуст, значение не перезаписывается.
+- `ThemeToggle` — настоящая кнопка с состоянием `aria-pressed` и иконкой солнца
+  или луны: тему видно и без цвета. Доступное имя и `title` по умолчанию русские
+  («Включить тёмную тему» / «Тёмная тема»); для другого языка передайте свой `aria-label` —
+  он одновременно заменит и `aria-label`, и всплывающую подсказку `title` (если `title` не задан отдельно).

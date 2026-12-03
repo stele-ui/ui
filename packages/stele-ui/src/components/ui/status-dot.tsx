@@ -5,21 +5,21 @@ import { cn } from "../../lib/cn";
 export type StatusDotStatus = "online" | "offline" | "busy" | "away";
 
 /**
- * Текстовые формулировки статусов. Точка — графика, а не смысл: без
- * подписи цвет остался бы единственным носителем информации.
+ * Status text language: a point is a graph, not a meaning: without
+ * signature colour would remain the only medium of information.
  */
 const STATUS_LABELS: Record<StatusDotStatus, string> = {
-  online: "В сети",
-  offline: "Не в сети",
-  busy: "Занят",
-  away: "Отошёл",
+  online: "Online",
+  offline: "Offline",
+  busy: "Busy",
+  away: "Away",
 };
 
 export const statusDotVariants = cva("relative inline-block shrink-0 rounded-full", {
   variants: {
     status: {
       online: "bg-success",
-      /** Приглушённый серый: отсутствие статуса не должно привлекать внимание. */
+      /** Slowed grey: A lack of status should not attract attention. */
       offline: "bg-muted-foreground",
       busy: "bg-destructive",
       away: "bg-warning",
@@ -39,24 +39,24 @@ export const statusDotVariants = cva("relative inline-block shrink-0 rounded-ful
 export type StatusDotProps = ComponentProps<"span"> &
   VariantProps<typeof statusDotVariants> & {
     class?: string;
-    /** Текстовая формулировка статуса. Она же — доступное имя точки. */
+    /** Textual status language, but it’s a dot’s available name. */
     label?: string;
-    /** Пульсирующий ореол: «идёт процесс». При `prefers-reduced-motion` не показывается. */
+    /** Pulse-a-blowing ore: “It’s going through.“ `prefers-reduced-motion` It doesn’t show. */
     pulse?: boolean;
-    /** Показать текст рядом с точкой. */
+    /** Show text next to the dot. */
     showLabel?: boolean;
   };
 
 /**
- * Точка статуса: присутствие, доступность, ход процесса.
+ * Status point: presence, accessibility, progress.
  *
- * Всегда имеет текстовый статус — видимый (`showLabel`) или хотя бы
- * доступный скринридеру через `aria-label`.
+ * Always text-based, visible (`showLabel`) or at least
+ * available to screenr via `aria-label`.
  *
  * @example
  * ```tsx
  * <StatusDot status="online" showLabel />
- * <StatusDot status="busy" pulse label="Идёт запись" />
+ * <StatusDot status="busy" pulse label="Recording" />
  * ```
  */
 export function StatusDot(props: StatusDotProps) {

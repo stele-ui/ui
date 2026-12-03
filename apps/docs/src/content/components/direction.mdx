@@ -1,0 +1,60 @@
+---
+title: DirectionProvider
+group: navigation
+description: Writing direction for Arabic and Hebrew — dir on the root, logical ms/me properties and the useDirection context.
+keywords: [rtl, ltr, direction, writing direction, solidjs rtl, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Switches the writing direction for Arabic and Hebrew. Kit components are built
+on logical properties, so `dir` on an ancestor is enough — nothing mirrors the
+layout by hand.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { DirectionProvider, useDirection } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="direction" />
+
+## Variants
+
+| Prop | Values | Meaning |
+| --- | --- | --- |
+| `dir` | `ltr`, `rtl` | Writing direction, `ltr` by default |
+| `class` | `string` | Wrapper classes; the wrapper is transparent (`contents`) by default |
+
+Logical properties used across the kit: `ms-*` and `me-*` instead of
+`ml-*`/`mr-*`, `text-start` instead of `text-left`, `border-s`/`border-e`,
+`start-*`/`end-*`. They read `dir` and flip on their own.
+
+The wrapper is transparent for layout (`display: contents`), so a border,
+background or padding on it is never painted — the box belongs to a child. When
+the wrapper itself needs to be a box, add `class="block"` and `cn()` drops
+`contents`.
+
+## API
+
+| Export / Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `DirectionProvider` | component | — | Sets `dir` on `<div data-slot="direction">` and shares the value through context |
+| `dir` | `Direction` (`"ltr" \| "rtl"`) | `"ltr"` | Writing and layout direction for the child subtree |
+| `class` | `string` | `"contents"` | Classes on the `<div data-slot="direction">` wrapper |
+| `useDirection()` | `() => Accessor<Direction>` | `() => "ltr"` | Current direction; safely returns `"ltr"` outside the provider |
+| `Direction` | type | — | `"ltr" \| "rtl"` |
+| `DirectionProviderProps` | type | — | Props for `DirectionProvider` (`ComponentProps<"div"> & { dir?: Direction; class?: string }`) |
+
+## Accessibility
+
+- `dir` is an HTML attribute, not styling: browsers and screen readers take the
+  reading order and cursor shape from it, so speech flips too.
+- `useDirection()` returns `ltr` outside the provider, so a component can be
+  rendered in isolation without a provider just for a test.
+- With `dir` already on `<html>` you do not need the provider. Use it for a local
+  region — an RTL interface preview inside an LTR page, for instance.

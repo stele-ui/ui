@@ -1,0 +1,14 @@
+---
+import AccessibilityGuide from "../../../components/pages/AccessibilityGuide.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { ACCESSIBILITY } from "../../../lib/content/accessibility";
+import { fillTemplate } from "../../../lib/i18n";
+import { COUNTS } from "../../../lib/nav";
+
+const t = ACCESSIBILITY.ru;
+const description = fillTemplate(t.metaDescription, { total: COUNTS.total });
+---
+
+<BaseLayout title={t.metaTitle} description={description} locale="ru">
+  <AccessibilityGuide locale="ru" />
+</BaseLayout>

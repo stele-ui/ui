@@ -1,0 +1,73 @@
+---
+title: TypingIndicator
+group: ai
+description: Stele UI typing indicator: three pulsing dots, role="status" and a static caption under prefers-reduced-motion.
+keywords: [typing indicator, is typing, status, solidjs typing, stele ui]
+status: stable
+since: 0.1.0
+---
+
+The indicator says the model is still composing an answer. It is not a loading
+spinner: the point is "text will appear here", so the pill carries a caption and
+not only motion.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { TypingIndicator } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="typing-indicator" />
+
+```tsx
+import { TypingIndicator } from "@stele-ui/ui";
+
+<TypingIndicator />;
+// Under reduced motion, "Model Prints" is shown instead of the dots.
+```
+
+## Variants
+
+The look depends on the system motion setting, not on props:
+
+| Condition | What is drawn |
+| --- | --- |
+| Normal mode | Three dots with `animate-bounce` and different delays |
+| `prefers-reduced-motion: reduce` | Dots hidden, a visible caption instead |
+
+The caption does not disappear when animation is off: an empty pill says nothing,
+and a `role="status"` without text says even less. When the system forbids
+motion, the caption becomes visible (`motion-reduce:inline`) and stays the only
+carrier of meaning.
+
+The indicator takes its width from its content, so in a narrow column it remains
+one pill and never wraps.
+
+## API
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | "Model Prints" | Caption and accessible name; localised by the consumer |
+| `class` | `string` | — | Classes, applied last |
+
+Other `div` attributes pass through, but `role` does not: it is fixed as `status`,
+otherwise the indicator stops being a live region. The `TypingIndicatorProps`
+type is exported. Markup slots: `typing-indicator`, `typing-indicator-dots`,
+`typing-indicator-label`.
+
+## Accessibility
+
+- `role="status"` is a polite live region: a screen reader reports typing without
+  interrupting the answer being read.
+- The accessible name comes from the same `label` as the visible caption, so the
+  screen and the speech never diverge.
+- The dots are marked `aria-hidden="true"` — they are decorative, the caption
+  carries the meaning.
+- Animation is switched off at system level: both through `motion-reduce:` in the
+  classes and through the global animation ban in `theme.css`.
+- The indicator is not focusable and does not get in the way of Tab: it does
+  nothing.

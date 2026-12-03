@@ -6,11 +6,11 @@ import { cva } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 /**
- * Стиль пункта верхнего уровня. Экспортируется отдельно: ссылку роутера
- * (`<A href>`) оформляют тем же классом, что и триггер меню.
+ * Top level style: Exported separately: Roater link
+ * (`<A href>`) are processed in the same class as the trigger menu.
  *
- * Высота одна на все пункты полосы (36px): пункт с панелью и ссылка рядом
- * стоят на одной линии, а не «дышат» вокруг базовой линии текста.
+ * Height one per all points of the lane (36px): panel point and row reference
+ * They are on the same line, not “silence“ around the basic line of the text.
  */
 export const navigationMenuTriggerVariants = cva(
   [
@@ -29,31 +29,31 @@ export type NavigationMenuMenuProps = ComponentProps<typeof KobalteNavigationMen
 export type NavigationMenuTriggerProps = ComponentProps<typeof KobalteNavigationMenu.Trigger>;
 export type NavigationMenuContentProps = ComponentProps<typeof KobalteNavigationMenu.Content>;
 export type NavigationMenuItemProps = ComponentProps<typeof KobalteNavigationMenu.Item> & {
-  /** Пункт ведёт на текущую страницу: `aria-current="page"` и подсветка `bg-tag`. */
+  /** The paragraph leads to the current page: `aria-current="page"` and lighting `bg-tag`. */
   current?: boolean;
 };
 export type NavigationMenuLinkProps = ComponentProps<typeof KobalteNavigationMenu.Trigger> & {
-  /** Ссылка ведёт на текущую страницу: `aria-current="page"` и подсветка `bg-tag`. */
+  /** The link is on the current page: `aria-current="page"` and lighting `bg-tag`. */
   current?: boolean;
 };
 
 /**
- * Меню верхнего уровня: полоса пунктов с выпадающими панелями.
+ * Top level menu: a strip of points with falling panels.
  *
- * Поведение и ARIA — Kobalte: пункты открываются по наведению и с клавиатуры
- * (стрелки, Home/End), закрываются по Escape, активный пункт помечается
- * `aria-current="page"` и подсвечивается `bg-tag`.
+ * Conduct and ARIA - Kobalte: The points open by the setting and keyboard
+ * (guns, Home/End) closed on Escape, active point marked
+ * `aria-current="page"` and the light is lit `bg-tag`.
  *
  * @example
  * ```tsx
  * <NavigationMenu>
  *   <NavigationMenuMenu>
- *     <NavigationMenuTrigger>Продукт</NavigationMenuTrigger>
+ *     <NavigationMenuTrigger>Product</NavigationMenuTrigger>
  *     <NavigationMenuContent>
- *       <NavigationMenuItem href="/docs">Документация</NavigationMenuItem>
+ *       <NavigationMenuItem href="/docs">Documentation</NavigationMenuItem>
  *     </NavigationMenuContent>
  *   </NavigationMenuMenu>
- *   <NavigationMenuLink href="/pricing">Цены</NavigationMenuLink>
+ *   <NavigationMenuLink href="/pricing">Prices</NavigationMenuLink>
  * </NavigationMenu>
  * ```
  */
@@ -72,8 +72,8 @@ export function NavigationMenu(props: NavigationMenuProps) {
   const anchorRect = createMemo<NavigationMenuProps["getAnchorRect"]>(() => {
     if (local.getAnchorRect) return local.getAnchorRect;
     const value = local.value === undefined ? activeValue() : local.value;
-    // У Kobalte позиционер общий для всех пунктов. Смена активного пункта
-    // должна обновлять его якорь, даже если размеры обеих панелей одинаковы.
+    // Kobalte has a positioner common to all points
+    // shall update its anchor even if the dimensions of both panels are the same.
     return (anchor) => {
       const triggers = anchor?.querySelectorAll<HTMLElement>('[data-slot="navigation-menu-trigger"]');
       return [...(triggers ?? [])]
@@ -94,10 +94,10 @@ export function NavigationMenu(props: NavigationMenuProps) {
         setActiveValue(value);
         local.onValueChange?.(value);
       }}
-      // Kobalte отдаёт класс и data-атрибуты внутреннему `<ul role="menubar">`,
-      // а `<nav>` остаётся обёрткой без стилей. Маркеры и отступы списка
-      // гасим здесь: в текстовом контейнере (`.prose`) `<ul>` получает
-      // `list-style: disc` и точку слева от первого пункта.
+      // Kobalte gives class and data-attributes inside `<ul role="menubar">`,
+      // a `<nav>` The label and the retreats of the list
+      // here: in the text container(`.prose`) `<ul>` Got it
+      // `list-style: disc` And the point on the left of the first point.
       class={cn(
         "m-0 flex list-none flex-wrap items-center gap-1 p-0",
         "[&>li]:m-0 [&>li]:list-none [&>li]:relative",
@@ -106,7 +106,7 @@ export function NavigationMenu(props: NavigationMenuProps) {
       {...rest}
     >
       {local.children}
-      {/* Портал выводит общий слой за пределы прокручиваемых обёрток. */}
+      {/* The portal takes the common layer beyond the spinable wrappings. */}
       <Portal>
         <KobalteNavigationMenu.Viewport
           as="div"
@@ -118,12 +118,12 @@ export function NavigationMenu(props: NavigationMenuProps) {
   );
 }
 
-/** Группа «триггер + панель». */
+/** Trigger Group + Panel. */
 export function NavigationMenuMenu(props: NavigationMenuMenuProps) {
   return <KobalteNavigationMenu.Menu data-slot="navigation-menu-menu" {...props} />;
 }
 
-/** Кнопка, раскрывающая панель. */
+/** The button that opens the panel. */
 export function NavigationMenuTrigger(props: NavigationMenuTriggerProps) {
   const [local, rest] = splitProps(props, ["class", "children"]);
 
@@ -142,7 +142,7 @@ export function NavigationMenuTrigger(props: NavigationMenuTriggerProps) {
   );
 }
 
-/** Выпадающая панель. Живёт в портале и рендерится в общий viewport меню. */
+/** The bottom panel is in the portal and is running on the general viewport menu. */
 export function NavigationMenuContent(props: NavigationMenuContentProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -162,9 +162,9 @@ export function NavigationMenuContent(props: NavigationMenuContentProps) {
 }
 
 /**
- * Пункт внутри панели — настоящая ссылка (`<a>`) с ролью `menuitem`:
- * скринридер объявляет её пунктом меню, клавиатура ходит стрелками.
- * Длинный заголовок переносится, а не вылезает за панель.
+ * The point inside the panel is a real reference (`<a>`) with a role `menuitem`:
+ * The screenr announces it as a menu item, the keyboard is being used by the shooters.
+ * The long title is moved, not coming out of the panel.
  */
 export function NavigationMenuItem(props: NavigationMenuItemProps) {
   const [local, rest] = splitProps(props, ["class", "current"]);
@@ -187,8 +187,8 @@ export function NavigationMenuItem(props: NavigationMenuItemProps) {
 }
 
 /**
- * Ссылка верхнего уровня: пункт, у которого нет панели, а есть `href`.
- * Разметку и roving tabindex даёт Kobalte, поэтому стрелки работают и здесь.
+ * Top-level reference: a point that has no panel but has `href`.
+ * The markings and roving tabindex give Kobalte, so the arrows work here.
  */
 export function NavigationMenuLink(props: NavigationMenuLinkProps) {
   const [local, rest] = splitProps(props, ["class", "current"]);

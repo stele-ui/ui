@@ -3,8 +3,8 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 /**
- * Варианты кнопки. Экспортируются отдельно, чтобы их можно было навесить на
- * `<a>` или на компонент роутера: `class={buttonVariants({ variant: "primary" })}`.
+ * Options for buttons: Exported separately to be pinned on
+ * `<a>` or for the router component: `class={buttonVariants({ variant: "primary" })}`.
  */
 export const buttonVariants = cva(
   [
@@ -13,15 +13,15 @@ export const buttonVariants = cva(
     "transition-colors duration-base ease-out outline-none select-none",
     "disabled:pointer-events-none disabled:opacity-50",
     "aria-disabled:pointer-events-none aria-disabled:opacity-50",
-    // Иконки внутри кнопки: 16px по умолчанию, размер можно переопределить классом.
+    // Icons inside the button: 16px default, size can be reset by class.
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   ].join(" "),
   {
     variants: {
       variant: {
-        /** Инвертированная монохромная кнопка — главное действие на экране. */
+        /** Inverted monochrome button is the main action on the screen. */
         primary: "border-primary bg-primary text-primary-foreground hover:opacity-85 active:opacity-75",
-        /** Кнопка по умолчанию: карточка с hairline-границей. */
+        /** default button: a card with a hailine border. */
         outline:
           "border-border bg-card text-foreground hover:border-border-hover hover:bg-tag active:bg-accent",
         secondary: "border-transparent bg-secondary text-secondary-foreground hover:bg-accent",
@@ -29,7 +29,7 @@ export const buttonVariants = cva(
           "border-transparent bg-transparent text-muted-foreground hover:bg-tag hover:text-foreground",
         destructive:
           "border-destructive bg-destructive text-destructive-foreground hover:opacity-85 active:opacity-75",
-        /** Текстовая кнопка-ссылка. */
+        /** Text button reference. */
         link: "h-auto border-transparent bg-transparent p-0 text-foreground underline decoration-muted-foreground underline-offset-[3px] hover:decoration-foreground",
       },
       size: {
@@ -37,9 +37,9 @@ export const buttonVariants = cva(
         md: "h-control-md px-4",
         lg: "h-control-lg px-5",
         /**
-         * Квадратная кнопка только под иконку. Высота совпадает с `md`, а не с
-         * `size-icon-btn` (32px): иконочная кнопка стоит в одном ряду с
-         * обычными, и ряд обязан быть одной высоты.
+         * The square button is just under the icon `md`, not with
+         * `size-icon-btn` (32px): The icon button is in the same row as the s
+         * It’s normal, and the row has to be the same height.
          */
         icon: "size-control-md p-0",
         "icon-sm": "size-control-sm p-0",
@@ -55,17 +55,17 @@ export const buttonVariants = cva(
 
 export type ButtonProps = ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
-    /** Дополнительные классы кнопки (передаются последним аргументом в `cn`). */
+    /** Additional button classes (transmitted by the last argument in `cn`). */
     class?: string;
   };
 
 /**
- * Кнопка Stele UI: 36px высоты по умолчанию, радиус 4px, Inter 14px/700.
+ * The Stele UI button: 36px default height, 4px radius, Inter 14px/70.
  *
  * @example
  * ```tsx
  * <Button variant="primary" size="md" onClick={save}>
- *   <Save /> Сохранить
+ *   <Save /> Save
  * </Button>
  * ```
  */

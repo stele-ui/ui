@@ -1,0 +1,115 @@
+---
+title: Command
+group: overlays
+description: Соберите поиск по командам или страницам в одном списке. Нечёткий поиск найдёт «Диалог», даже если набрать «длг».
+keywords: [палитра команд, command palette, поиск, solidjs command, tailwind command, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Объедините команды, переходы или документы в одном поиске. Каждое слово запроса ищется по
+порядку букв в названии или ключевых словах. Например, «длг» найдёт «Диалог».
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import {
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+  CommandShortcut,
+} from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="command" />
+
+```tsx
+<CommandDialog open={open()} onOpenChange={setOpen}>
+  <CommandInput placeholder="Найти компонент…" />
+  <CommandList>
+    <CommandEmpty>Ничего не нашлось</CommandEmpty>
+    <CommandGroup heading="Оверлеи">
+      <CommandItem keywords={["dialog", "модалка"]} onSelect={openDialog}>
+        Диалог
+        <CommandShortcut>⌘D</CommandShortcut>
+      </CommandItem>
+    </CommandGroup>
+  </CommandList>
+</CommandDialog>
+```
+
+В примере палитра открывается кнопкой «Открыть палитру». Сочетание
+`⌘K` / `Ctrl+K` на этом сайте открывает поиск по документации. Приложение
+может назначить своё сочетание клавиш через `open` и `onOpenChange`.
+
+## Варианты
+
+| Вариант | Как включить | Когда использовать |
+| --- | --- | --- |
+| В модальном окне | `CommandDialog` | Основной сценарий: палитра поверх страницы |
+| На месте | `Command` без диалога | Встроенный поиск в сайдбаре или на странице |
+| С группами | `CommandGroup heading="…"` | Разделы списка: «Оверлеи», «Меню», «Действия» |
+| С ключевыми словами | `keywords={["dialog", "модалка"]}` | Синонимы и английские названия для поиска |
+| Недоступный пункт | `disabled` | Действие показывают, но оно пока не работает |
+
+Группа без совпадений скрывается целиком — висячих заголовков в списке не
+остаётся. Пустое состояние показывает `CommandEmpty`.
+
+## API
+
+| Часть | `data-slot` | Назначение |
+| --- | --- | --- |
+| `Command` | `command` | Корень: запрос (`value`, `onValueChange`), реестр пунктов, клавиатура |
+| `CommandDialog` | `dialog-content` | Палитра в модальном окне: `Command` + `Dialog` (`title`, `description`, `showCloseButton`) |
+| `CommandInput` | `command-input-wrapper` / `command-input` | Обёртка с иконкой (`wrapperClass`) и поле поиска (`role="combobox"`) |
+| `CommandList` | `command-list` | Список `role="listbox"`, прокрутка внутри панели |
+| `CommandGroup` | `command-group` / `command-group-heading` | Группа пунктов с заголовком (`heading`, `forceMount`) |
+| `CommandItem` | `command-item` | Пункт `role="option"`: `value`, `keywords`, `disabled`, `onSelect` |
+| `CommandEmpty` | `command-empty` | Пустое состояние с `aria-live="polite"` |
+| `CommandSeparator` | `command-separator` | Разделитель групп |
+| `CommandShortcut` | `command-shortcut` | Подсказка горячей клавиши справа; в поиск не попадает |
+
+| Часть / проп | Тип | По умолчанию |
+| --- | --- | --- |
+| `Command.value` | `string` | — |
+| `Command.onValueChange` | `(value: string) => void` | — |
+| `CommandDialog.title` | `string` | `"Командная палитра"` |
+| `CommandDialog.description` | `string` | — |
+| `CommandDialog.showCloseButton` | `boolean` | `false` |
+| `CommandInput.placeholder` | `string` | `"Поиск…"` |
+| `CommandInput.wrapperClass` | `string` | — |
+| `CommandList["aria-label"]` | `string` | `"Список команд"` |
+| `CommandEmpty.children` | `JSX.Element` | `"Ничего не найдено"` |
+| `CommandGroup.heading` | `string` | — |
+| `CommandGroup.forceMount` | `boolean` | `false` |
+| `CommandItem.value` | `string` | текст пункта без шортката |
+| `CommandItem.keywords` | `string[]` | `[]` |
+| `CommandItem.disabled` | `boolean` | `false` |
+| `CommandItem.onSelect` | `(value: string) => void` | — |
+
+Высота списка ограничена `max-h-72` — длинный список прокручивается внутри
+панели. Активный пункт подкручивается в видимую область сам.
+
+## Доступность
+
+* Контракт списка: `role="listbox"` у `CommandList`, `role="option"` и
+  `aria-selected` у пунктов, активный пункт объявляется через
+  `aria-activedescendant` на поле ввода.
+* Пункт — `div` с ролью `option`, а не кнопка: внутри `listbox` кнопки ломают
+  семантику списка, а выбор идёт с поля ввода. Клик и наведение дополняют
+  клавиатуру.
+* Клавиатура: `↓` / `↑` — по пунктам, `Home` / `End` — к краям, `Enter` —
+  выбрать, `Escape` (в `CommandDialog`) — закрыть. Недоступные пункты при
+  навигации пропускаются.
+* Заголовок группы связан с ней через `aria-labelledby`; группа без совпадений
+  уходит из дерева доступности атрибутом `hidden`, а не только визуально.
+* Служебные подписи вроде `⌘D` не участвуют в поиске — иначе пункт находился бы
+  по буквам горячей клавиши.

@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 /**
- * Варианты тега используют общую границу, чтобы размеры совпадали.
+ * The tags use a common boundary to match the dimensions.
  */
 export const tagVariants = cva(
   [
@@ -37,7 +37,7 @@ export type TagProps = ComponentProps<"span"> &
   };
 
 /**
- * Тег Stele UI — «таблетка» для меток и фильтров.
+ * The Teg Stele UI is a tablet for tags and filters.
  *
  * @example
  * ```tsx

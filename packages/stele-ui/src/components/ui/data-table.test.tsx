@@ -12,84 +12,84 @@ const DATA: Model[] = [
 ];
 
 const COLUMNS: DataTableColumn<Model>[] = [
-  { accessorKey: "name", header: "Модель" },
-  { accessorKey: "score", header: "Голоса" },
+  { accessorKey: "name", header: "Model" },
+  { accessorKey: "score", header: "Voices" },
 ];
 
 const getRowId = (row: Model) => row.id;
 
 describe("DataTable", () => {
-  it("рендерит строки и шапку таблицы", () => {
+  it("renders the rows and the cap of the table", () => {
     render(() => <DataTable data={DATA} columns={COLUMNS} getRowId={getRowId} />);
 
     expect(screen.getByRole("table")).toBeInTheDocument();
-    expect(screen.getByRole("columnheader", { name: /Модель/ })).toBeInTheDocument();
-    // Подпись колонки скрыта только классами, поэтому имя ячейки ищем по вхождению.
+    expect(screen.getByRole("columnheader", { name: /Model/ })).toBeInTheDocument();
+    // The column’s signature is hidden only by the classes, so we’re looking for the cell’s name from the entrance.
     expect(screen.getByRole("cell", { name: /Rosherh/ })).toBeInTheDocument();
     expect(screen.getAllByRole("row")).toHaveLength(DATA.length + 1);
   });
 
-  it("сортирует по клику и сообщает направление через aria-sort", () => {
+  it("sorts by click and gives direction via aria-sort", () => {
     const { container } = render(() => (
       <DataTable data={DATA} columns={COLUMNS} getRowId={getRowId} />
     ));
 
-    const head = screen.getByRole("columnheader", { name: /Модель/ });
+    const head = screen.getByRole("columnheader", { name: /Model/ });
     expect(head).toHaveAttribute("aria-sort", "none");
 
-    fireEvent.click(screen.getByRole("button", { name: /Модель/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Model/ }));
 
     expect(head).toHaveAttribute("aria-sort", "ascending");
     const firstRow = container.querySelector("[data-slot=data-table-row]");
     expect(firstRow?.textContent).toContain("Kobalte");
   });
 
-  it("выделяет строки чекбоксами", () => {
+  it("Selects rows with cupboxes", () => {
     const { container } = render(() => (
       <DataTable data={DATA} columns={COLUMNS} selectable getRowId={getRowId} />
     ));
 
-    const checkbox = screen.getByRole("checkbox", { name: "Выбрать Строку 2" });
+    const checkbox = screen.getByRole("checkbox", { name: "Select Line 2" });
     fireEvent.click(checkbox);
 
     const rows = container.querySelectorAll("[data-slot=data-table-row]");
     expect(rows[1]).toHaveAttribute("data-state", "selected");
     expect(container.querySelector("[data-slot=data-table-pagination]")).toHaveTextContent(
-      "Выбрано 1 из 3",
+      "Selected 1 of 3",
     );
   });
 
-  it("листает страницы и отключает края", () => {
+  it("leaves pages and shuts down the edges", () => {
     const { container } = render(() => (
       <DataTable data={DATA} columns={COLUMNS} pageSize={2} getRowId={getRowId} />
     ));
 
     expect(container.querySelector("[data-slot=data-table-pagination]")).toHaveTextContent(
-      "Страница 1 из 2",
+      "Page 1 of 2",
     );
-    expect(screen.getByRole("button", { name: "Предыдущая страница" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Previous page" })).toBeDisabled();
 
-    fireEvent.click(screen.getByRole("button", { name: "Следующая страница" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next Page" }));
 
     expect(screen.getByRole("cell", { name: /Kobalte/ })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Следующая страница" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Next Page" })).toBeDisabled();
   });
 
-  it("показывает пустое состояние и скелетон загрузки", () => {
+  it("Shows empty state and download skeleton", () => {
     const { unmount } = render(() => (
-      <DataTable data={[]} columns={COLUMNS} emptyMessage="Моделей нет" />
+      <DataTable data={[]} columns={COLUMNS} emptyMessage="No mode" />
     ));
-    expect(screen.getByText("Моделей нет")).toBeInTheDocument();
+    expect(screen.getByText("No mode")).toBeInTheDocument();
     unmount();
 
     const { container } = render(() => (
       <DataTable data={[]} columns={COLUMNS} loading loadingRows={2} />
     ));
     expect(container.querySelectorAll(".animate-pulse").length).toBeGreaterThan(0);
-    expect(screen.queryByText("Ничего не найдено")).toBeNull();
+    expect(screen.queryByText("Nothing found")).toBeNull();
   });
 
-  it("разворачивает строки в карточки на мобильных и оставляет шапку для скринридера", () => {
+  it("Turns the lines into mobile cards and leaves the screenr hat", () => {
     const { container } = render(() => (
       <DataTable data={DATA} columns={COLUMNS} getRowId={getRowId} class="custom" />
     ));
@@ -97,26 +97,26 @@ describe("DataTable", () => {
     expect(container.querySelector("[data-slot=data-table]")?.className).toContain("custom");
     expect(container.querySelector("thead")?.className).toContain("max-md:sr-only");
     expect(container.querySelector("[data-slot=table]")?.className).toContain("max-md:block");
-    expect(container.querySelector("[data-slot=data-table-cell-label]")).toHaveTextContent("Модель");
+    expect(container.querySelector("[data-slot=data-table-cell-label]")).toHaveTextContent("Model");
     expect(container.querySelector("[data-slot=data-table-row]")?.className).toContain("max-md:");
   });
 
-  it("пробрасывает произвольные атрибуты и рендерит caption с data-slot", () => {
+  it("Throws arbitrary attributes and rendezvouss the shot with data-slot", () => {
     render(() => (
       <DataTable
         data={DATA}
         columns={COLUMNS}
-        caption="Рейтинг за март"
+        caption="March Rating"
         data-testid="models"
-        aria-label="Модели"
+        aria-label="Models"
       />
     ));
 
-    expect(screen.getByTestId("models")).toHaveAttribute("aria-label", "Модели");
-    expect(screen.getByText("Рейтинг за март")).toHaveAttribute("data-slot", "table-caption");
+    expect(screen.getByTestId("models")).toHaveAttribute("aria-label", "Models");
+    expect(screen.getByText("March Rating")).toHaveAttribute("data-slot", "table-caption");
   });
 
-  it("синхронизирует pageSize при динамическом изменении пропа", () => {
+  it("Synchronizes pageSize for dynamic change of the missing", () => {
     const [size, setSize] = createSignal(2);
     const { container } = render(() => (
       <DataTable data={DATA} columns={COLUMNS} pageSize={size()} getRowId={getRowId} />

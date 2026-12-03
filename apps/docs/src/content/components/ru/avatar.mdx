@@ -1,0 +1,79 @@
+---
+title: Avatar
+group: data
+description: Покажите фото пользователя или логотип проекта. Если изображение не загрузится, останутся инициалы. Аватары можно собрать в группу.
+keywords: [аватар, avatar, инициалы, статус, группа аватаров, solidjs avatar, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Покажите фото человека или логотип проекта. Пока изображение загружается или если оно
+недоступно, компонент показывает инициалы. Можно добавить статус или разместить несколько
+аватаров с перекрытием. Доступны размеры 28, 36 и 44 px.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import { Avatar, AvatarGroup, AvatarGroupCount } from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="avatar" />
+
+Портреты NASA: [Салли Райд](https://commons.wikimedia.org/wiki/File:SallyRide.jpeg) и [Мэй Джемисон](https://commons.wikimedia.org/wiki/File:Mae_Carol_Jemison_(cropped_2).jpg).
+
+## Варианты
+
+| Часть | Что делает |
+| --- | --- |
+| `Avatar` | Корень (`data-slot="avatar"`, `data-size="sm \| md \| lg"`): размер, радиус, индикатор статуса |
+| `AvatarGroup` | Наложение `-space-x-2`, группа `group/avatar-group` и кольцо цвета карточки у каждого аватара (`data-slot="avatar-group"`) |
+| `AvatarGroupCount` | Счётчик скрытых участников (`data-slot="avatar-group-count"`): автоматически подстраивает размер под `data-size` аватаров в группе |
+
+Размеры: `sm` (28px), `md` (36px), `lg` (44px). Статусы: `online`, `offline`,
+`busy`, `away` — цвет точки плюс текст для скринридера. Счётчик
+`AvatarGroupCount` адаптируется к размеру соседей в `AvatarGroup` через
+селекторы `group-has-data-[size=sm]/avatar-group:size-control-sm` и
+`group-has-data-[size=lg]/avatar-group:size-control-lg`.
+
+```tsx
+<Avatar src="/ada.png" alt="Ада Лавлейс" size="lg" shape="circle" status="online" />
+<Avatar alt="Анна Петрова" />           {/* инициалы «АП» */}
+<Avatar fallback="ST" alt="Stele UI" /> {/* инициалы вручную */}
+```
+
+## API
+
+Экспортируются компоненты `Avatar`, `AvatarGroup`, `AvatarGroupCount`, варианты
+`avatarSizeVariants` и типы `AvatarProps`, `AvatarGroupProps`,
+`AvatarGroupCountProps`, `AvatarStatus`. Внутренние слоты `Avatar`:
+`data-slot="avatar"`, `avatar-frame`, `avatar-image`, `avatar-fallback`,
+`avatar-status` (`data-status`).
+
+| Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `src` | `string` | — | Адрес изображения; при динамической смене `src` состояние ошибки загрузки автоматически сбрасывается |
+| `alt` | `string` | — | Имя: идёт в `alt` изображения и в `aria-label` фолбэка |
+| `fallback` | `string` | из `alt` | Инициалы для фолбэка |
+| `status` | `online \| offline \| busy \| away` | — | Индикатор в правом нижнем углу |
+| `size` | `sm \| md \| lg` | `md` | 28 / 36 / 44px (записывается также в `data-size`) |
+| `shape` | `square \| circle` | `square` | Квадрат со скруглёнными углами или круг. Форма записывается в `data-shape` |
+| `class` | `string` | — | Классы поверх стилей компонента |
+
+## Доступность
+
+* Если изображение задано и загружено (`data-slot="avatar-image"`), оно получает
+  `alt` с именем человека. Когда изображения нет или загрузка завершилась
+  ошибкой, рендерится фолбэк с инициалами (`data-slot="avatar-fallback"`),
+  который имеет `role="img"` и `aria-label={alt ?? инициалы}` — скринридер
+  читает полное имя человека, а не двухбуквенную аббревиатуру.
+* При динамической смене пропа `src` состояние ошибки сбрасывается реактивным
+  эффектом, и аватар пробует загрузить новое изображение.
+* Индикатор статуса (`data-slot="avatar-status"`) всегда сопровождается текстом
+  в `sr-only` («в сети», «не в сети», «занят», «отошёл»), поэтому цвет не
+  единственный носитель смысла.
+* Инициалы собираются из первых букв первых двух слов имени и приводятся к
+  верхнему регистру: «Анна Петрова» → «АП», «Ada Lovelace» → «AL».

@@ -5,100 +5,100 @@ import { DatePicker } from "./date-picker";
 import { Field, FieldDescription, FieldLabel } from "./field";
 
 describe("DatePicker", () => {
-  it("рендерит триггер с плейсхолдером и доступным именем", () => {
+  it("renders the placeholder trigger and the available name", () => {
     render(() => (
       <>
-        <label for="date">Дата отгрузки</label>
+        <label for="date">Date of shipment</label>
         <DatePicker id="date" />
       </>
     ));
 
-    const trigger = screen.getByRole("button", { name: /Дата отгрузки/ });
+    const trigger = screen.getByRole("button", { name: /Date of shipment/ });
     expect(trigger).toHaveAttribute("data-slot", "date-picker-trigger");
     expect(trigger).toHaveAttribute("data-placeholder");
-    expect(trigger).toHaveTextContent("Выберите дату");
+    expect(trigger).toHaveTextContent("Select a date");
   });
 
-  it("открывает календарь и выбирает дату", async () => {
+  it("Opens the calendar and picks the date", async () => {
     const onValueChange = vi.fn();
     render(() => (
       <DatePicker
-        aria-label="Дата"
+        aria-label="Date"
         defaultValue={new CalendarDate(2026, 5, 15)}
         onValueChange={onValueChange}
       />
     ));
 
-    fireEvent.click(screen.getByRole("button", { name: /Дата/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Date/ }));
     expect(await screen.findByRole("grid")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "20 мая 2026 г." }));
+    fireEvent.click(screen.getByRole("button", { name: "May 20, 2026" }));
 
     expect(onValueChange).toHaveBeenCalledTimes(1);
     expect(onValueChange.mock.calls[0]?.[0].toString()).toBe("2026-05-20");
-    expect(screen.getByRole("button", { name: /Дата/ })).toHaveTextContent("20 мая 2026 г.");
+    expect(screen.getByRole("button", { name: /Date/ })).toHaveTextContent("May 20, 2026");
     expect(screen.queryByRole("grid")).not.toBeInTheDocument();
   });
 
-  it("сбрасывает значение кнопкой «Очистить»", async () => {
+  it("drops the value with the Clear button", async () => {
     const onValueChange = vi.fn();
     render(() => (
       <DatePicker
-        aria-label="Дата"
+        aria-label="Date"
         defaultValue={new CalendarDate(2026, 5, 15)}
         onValueChange={onValueChange}
       />
     ));
 
-    fireEvent.click(screen.getByRole("button", { name: /Дата/ }));
-    fireEvent.click(await screen.findByRole("button", { name: "Очистить" }));
+    fireEvent.click(screen.getByRole("button", { name: /Date/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Clear" }));
 
     expect(onValueChange).toHaveBeenCalledWith(null);
-    expect(screen.getByRole("button", { name: /Дата/ })).toHaveTextContent("Выберите дату");
+    expect(screen.getByRole("button", { name: /Date/ })).toHaveTextContent("Select a date");
   });
 
-  it("блокирует дни вне диапазона", async () => {
+  it("block days outside range", async () => {
     render(() => (
       <DatePicker
-        aria-label="Дата"
+        aria-label="Date"
         defaultValue={new CalendarDate(2026, 5, 15)}
         minValue={new CalendarDate(2026, 5, 10)}
       />
     ));
 
-    fireEvent.click(screen.getByRole("button", { name: /Дата/ }));
-    expect(await screen.findByRole("button", { name: "9 мая 2026 г." })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: /Date/ }));
+    expect(await screen.findByRole("button", { name: "May 9, 2026" })).toBeDisabled();
   });
 
-  it("не открывается в состоянии disabled", () => {
-    render(() => <DatePicker aria-label="Дата" disabled />);
+  it("does not open in disabled state", () => {
+    render(() => <DatePicker aria-label="Date" disabled />);
 
-    const trigger = screen.getByRole("button", { name: /Дата/ });
+    const trigger = screen.getByRole("button", { name: /Date/ });
     expect(trigger).toBeDisabled();
     fireEvent.click(trigger);
     expect(screen.queryByRole("grid")).not.toBeInTheDocument();
   });
 
-  it("внутри Field получает id, описание и признак ошибки", () => {
+  it("In Field receives id, description and error", () => {
     render(() => (
       <Field invalid>
-        <FieldLabel>Дата отгрузки</FieldLabel>
+        <FieldLabel>Date of shipment</FieldLabel>
         <DatePicker />
-        <FieldDescription>Не раньше следующей недели</FieldDescription>
+        <FieldDescription>Not until next week</FieldDescription>
       </Field>
     ));
 
-    const trigger = screen.getByRole("button", { name: "Дата отгрузки" });
+    const trigger = screen.getByRole("button", { name: "Date of shipment" });
     expect(trigger).toHaveAttribute("aria-invalid", "true");
     expect(trigger.getAttribute("aria-describedby")).toBe(
-      screen.getByText("Не раньше следующей недели").id,
+      screen.getByText("Not until next week").id,
     );
   });
 
-  it("позволяет переопределить классы и подписи подвала", async () => {
+  it("allows for the re-definition of classes and cellar signatures", async () => {
     render(() => (
       <DatePicker
-        aria-label="Дата"
+        aria-label="Date"
         class="custom-class"
         data-testid="date-picker"
         defaultValue={new CalendarDate(2026, 5, 15)}
@@ -114,22 +114,22 @@ describe("DatePicker", () => {
     expect(await screen.findByRole("button", { name: "Clear" })).toBeInTheDocument();
   });
 
-  it("обрезает длинную дату, а не выпускает её за кнопку", () => {
+  it("Cuts the long date, not releases it by button", () => {
     render(() => (
-      <DatePicker aria-label="Дата" defaultValue={new CalendarDate(2026, 12, 31)} />
+      <DatePicker aria-label="Date" defaultValue={new CalendarDate(2026, 12, 31)} />
     ));
 
-    // `truncate` работает только у flex-элемента, который может сжиматься:
-    // без `min-w-0` подпись вылезала за триггер.
+    // `truncate` only works for a flex element that can compress:
+    // without `min-w-0` The signature came out of the trigger.
     const value = document.querySelector("[data-slot=date-picker-value]");
     expect(value?.className).toContain("min-w-0");
     expect(value?.className).toContain("truncate");
   });
 
-  it("поддерживает размеры size, прямой проп invalid и передачу labels в календарь", async () => {
+  it("Supports the dimensions of size, straight prop invalid and the transfer of labels to the calendar", async () => {
     render(() => (
       <DatePicker
-        aria-label="Дата"
+        aria-label="Date"
         size="lg"
         invalid
         data-testid="date-picker"
@@ -147,20 +147,20 @@ describe("DatePicker", () => {
     expect(screen.getByLabelText("Year")).toBeInTheDocument();
   });
 
-  it("блокирует кнопку «Сегодня», если сегодняшний день вне диапазона или недоступен", async () => {
+  it("locks the “Today“ button if today is off-band or unavailable", async () => {
     const onValueChange = vi.fn();
     const tomorrow = today(getLocalTimeZone()).add({ days: 1 });
 
     render(() => (
       <DatePicker
-        aria-label="Дата"
+        aria-label="Date"
         minValue={tomorrow}
         onValueChange={onValueChange}
       />
     ));
 
-    fireEvent.click(screen.getByRole("button", { name: /Дата/ }));
-    const todayButton = await screen.findByRole("button", { name: "Сегодня" });
+    fireEvent.click(screen.getByRole("button", { name: /Date/ }));
+    const todayButton = await screen.findByRole("button", { name: "Today" });
     expect(todayButton).toBeDisabled();
     expect(todayButton.className).toContain("disabled:pointer-events-none");
     expect(todayButton.className).toContain("disabled:opacity-40");

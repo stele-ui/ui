@@ -1,0 +1,105 @@
+---
+title: NativeSelect
+group: forms
+description: Добавьте выпадающий список с оформлением Stele UI и стандартным поведением браузера. На телефоне откроется системный выбор.
+keywords: [native select, select, выпадающий список, solidjs select, tailwind select, форма, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Компонент оформляет обычный `<select>` в стиле `Input` и добавляет свою иконку. На
+телефоне список открывается привычным системным способом.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="native-select" />
+
+```tsx
+import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@stele-ui/ui";
+
+<NativeSelect aria-label="Город доставки" value={city()} onChange={onChange}>
+  <NativeSelectOption value="">Выберите город</NativeSelectOption>
+  <NativeSelectOptGroup label="Центр и Северо-Запад">
+    <NativeSelectOption value="msk">Москва</NativeSelectOption>
+    <NativeSelectOption value="spb">Санкт-Петербург</NativeSelectOption>
+  </NativeSelectOptGroup>
+</NativeSelect>;
+```
+
+Пустое значение (`value=""`) помечается `data-placeholder` и красится в
+`text-muted-foreground` — и в контролируемом режиме, и в неконтролируемом.
+
+## Части и слоты
+
+| Часть | DOM-элемент | `data-slot` | Назначение |
+| --- | --- | --- | --- |
+| `NativeSelect` | `<div>` + `<select>` | `native-select` (обёртка), `native-select-control` (`<select>`) | поле выбора с рамкой `controlSurface` и иконкой шеврона |
+| `NativeSelectOption` | `<option>` | `native-select-option` | пункт нативного списка |
+| `NativeSelectOptGroup` | `<optgroup>` | `native-select-optgroup` | группа пунктов с заголовком `label` |
+
+## Размеры
+
+| `size` | Высота | Класс | Где уместен |
+| --- | --- | --- | --- |
+| `sm` | 28px | `h-control-sm` | фильтры, плотные панели |
+| `md` | 36px | `h-control-md` | обычные формы, значение по умолчанию |
+| `lg` | 44px | `h-control-lg` | посадочные страницы |
+
+Правый паддинг всегда шире левого на ширину шеврона, поэтому длинный пункт не
+заезжает под иконку.
+
+## Что выбрать
+
+| Задача | Компонент |
+| --- | --- |
+| мобильные, простые формы, серверный рендер без гидратации | `NativeSelect` |
+| иконки в пунктах, поиск, множественный выбор, свой слой | `Select` |
+| ввод с фильтрацией списка | `Combobox` |
+
+## API
+
+### `NativeSelectProps`
+
+| Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | высота поля (`nativeSelectVariants`) |
+| `value` | `string \| number \| string[]` | — | выбранное значение (controlled) |
+| `onChange` | `JSX.EventHandlerUnion<HTMLSelectElement, Event>` | — | смена значения |
+| `wrapperClass` | `string` | — | классы обёртки `data-slot="native-select"`: ширина, внешние отступы |
+| `class` | `string` | — | классы самого `<select>` (`data-slot="native-select-control"`) |
+| `disabled` | `boolean` | `false` | блокировка (или наследуется из `<Field disabled>`) |
+| `id` | `string` | `field?.controlId` | идентификатор `<select>` |
+
+### `NativeSelectOptionProps` и `NativeSelectOptGroupProps`
+
+| Компонент | Проп | Тип | Описание |
+| --- | --- | --- | --- |
+| `NativeSelectOption` | `value` | `string \| number \| string[]` | значение пункта |
+| `NativeSelectOption` | `disabled` | `boolean` | блокировка пункта |
+| `NativeSelectOption` | `selected` | `boolean` | начальный выбор в неконтролируемом режиме |
+| `NativeSelectOption` | `class` | `string` | дополнительные классы `<option>` |
+| `NativeSelectOptGroup` | `label` | `string` | заголовок группы пунктов |
+| `NativeSelectOptGroup` | `disabled` | `boolean` | блокировка всей группы |
+| `NativeSelectOptGroup` | `class` | `string` | дополнительные классы `<optgroup>` |
+
+Остальные пропсы (`name`, `required`, `multiple`, `form`, `aria-*`) уходят на
+нативный `<select>`. Начальное значение в неконтролируемом режиме задаётся
+атрибутом `selected` у `<option>` — как в обычном HTML.
+
+## Доступность
+
+* Это нативный `<select>`: работают клавиатура, поиск по первой букве,
+  голосовой ввод и родное колесо выбора на мобильных.
+* Имя берётся из `<label for>` (внутри `<Field>` подставляется автоматически)
+  либо из `aria-label`.
+* Внутри `<Field>` контрол получает `id`, `aria-describedby` и `aria-invalid`.
+* Иконка декоративная: `aria-hidden="true"` и `pointer-events-none`, поэтому
+  клик по ней попадает в поле, а не в шеврон.

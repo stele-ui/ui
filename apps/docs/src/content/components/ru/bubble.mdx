@@ -1,0 +1,93 @@
+---
+title: Bubble
+group: ai
+description: Оформите реплику в чате. Выберите фон и рамку, добавьте вложения или реакции. Длинные слова и код переносятся внутри блока.
+keywords: [пузырь, bubble, реплика, чат, solidjs bubble, tailwind bubble, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Компонент `Bubble` оформляет текст внутри `Message`. Сочетайте фон и рамку с выравниванием
+сообщений, чтобы в чате было проще различать запросы и ответы.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import {
+  Bubble,
+  BubbleAttachments,
+  BubbleContent,
+  BubbleReaction,
+  BubbleReactions,
+} from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="bubble" />
+
+```tsx
+import { Bubble, BubbleContent, BubbleReaction, BubbleReactions } from "@stele-ui/ui";
+
+<Bubble variant="outline">
+  <BubbleContent>Отчёт готов: выручка выросла на 12 %.</BubbleContent>
+  <BubbleReactions>
+    <BubbleReaction icon={<ThumbsUp />} count={2} aria-label="Полезный ответ" pressed />
+  </BubbleReactions>
+</Bubble>;
+```
+
+Внутри `Message` вариант можно не указывать: `user` получает `filled`,
+`assistant` — `outline`, `system` — `ghost`.
+
+## Варианты
+
+| Вариант | Поверхность | Когда использовать |
+| --- | --- | --- |
+| `outline` | `bg-card` + `border-border` | Ответ модели, значение по умолчанию |
+| `filled` | `bg-tag` | Реплика пользователя |
+| `ghost` | Без фона, приглушённый текст | Служебная вставка в потоке |
+
+Части пузыря: `BubbleContent` (текст), `BubbleAttachments` (полка вложений с
+`role="group"` и `aria-label="Вложения"` по умолчанию), `BubbleReactions`
+(группа реакций с `role="group"` и `aria-label="Реакции"` по умолчанию) и
+`BubbleReaction` (кнопка реакции).
+
+Ответ модели редко бывает одной строкой. `BubbleContent` держит абзацы (`p`) и
+переводы строк, стилизует маркированные и нумерованные списки (`ul`, `ol`, `li`),
+оформляет ссылки (`a`) с подчёркиванием, обрезает длинные слова, а блоку кода
+(`pre`, `code`) даёт моноширинный шрифт, подложку и горизонтальную прокрутку —
+иначе длинная строка кода растянула бы всю ленту.
+
+## API
+
+| Компонент | Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- | --- |
+| `Bubble` | `variant` | `BubbleVariant` (`"outline" \| "filled" \| "ghost"`) | по роли сообщения (`"outline"` вне `Message`) | Поверхность реплики (`data-variant`) |
+| `BubbleContent` | `children` | `JSX.Element` | — | Текстовая разметка реплики (абзацы, списки `ul`/`ol`/`li`, ссылки `a`, код `pre`/`code`) |
+| `BubbleAttachments` | `aria-label` | `string` | «Вложения» | Доступное имя группы вложений (`role="group"`) |
+| `BubbleAttachments` | `children` | `JSX.Element` | — | Вложения, обычно `Attachment` |
+| `BubbleReactions` | `aria-label` | `string` | «Реакции» | Имя группы реакций (`role="group"`) |
+| `BubbleReaction` | `icon` | `JSX.Element` | — | Эмодзи или иконка |
+| `BubbleReaction` | `count` | `number` | — | Счётчик; без него число не рисуется |
+| `BubbleReaction` | `aria-label` | `string` | — | Обязательное имя: эмодзи не читается |
+| `BubbleReaction` | `pressed` | `boolean` | `false` | Реакция выбрана текущим пользователем |
+| любой | `class` | `string` | — | Классы, применяются последними |
+
+Экспортируются варианты `bubbleVariants` и типы `BubbleVariant`, `BubbleProps`,
+`BubbleContentProps`, `BubbleAttachmentsProps`, `BubbleReactionsProps`,
+`BubbleReactionProps`. Слоты разметки: `bubble`, `bubble-content`,
+`bubble-attachments`, `bubble-reactions`, `bubble-reaction`.
+
+## Доступность
+
+- Реакции — настоящие кнопки с `aria-pressed`: состояние слышно, а не только
+  видно по фону плашки.
+- У каждой реакции есть текстовое имя: эмодзи и иконки помечены
+  `aria-hidden="true"` и в озвучку не попадают.
+- Группы реакций и вложений подписаны (`aria-label`), поэтому в списке групп
+  скринридера видно, что это реакции реплики, а не что-то ещё.
+- Длинные слова и код не растягивают ленту: пузырь режет неразрывные строки, а
+  блоки кода прокручиваются по горизонтали.

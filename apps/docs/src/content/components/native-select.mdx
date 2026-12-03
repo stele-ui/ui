@@ -1,0 +1,105 @@
+---
+title: NativeSelect
+group: forms
+description: "A styled native select for Stele UI: 28/36/44px heights, a hairline border and a custom icon. The platform picker on mobile, optgroup support, works without JS."
+keywords: [native select, select, dropdown, solidjs select, tailwind select, forms, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A wrapper around the native `<select>`: the same surface as `Input` plus a custom
+chevron. Browser behaviour stays intact — including the picker wheel on phones.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="native-select" />
+
+```tsx
+import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@stele-ui/ui";
+
+<NativeSelect aria-label="Delivery city" value={city()} onChange={onChange}>
+  <NativeSelectOption value="">Pick a city</NativeSelectOption>
+  <NativeSelectOptGroup label="Central & North-West">
+    <NativeSelectOption value="msk">Moscow</NativeSelectOption>
+    <NativeSelectOption value="spb">Saint Petersburg</NativeSelectOption>
+  </NativeSelectOptGroup>
+</NativeSelect>;
+```
+
+An empty value (`value=""`) is marked with `data-placeholder` and painted in
+`text-muted-foreground` — in controlled and uncontrolled mode alike.
+
+## Parts and slots
+
+| Part | DOM element | `data-slot` | Purpose |
+| --- | --- | --- | --- |
+| `NativeSelect` | `<div>` + `<select>` | `native-select` (wrapper), `native-select-control` (`<select>`) | select field with `controlSurface` border and chevron icon |
+| `NativeSelectOption` | `<option>` | `native-select-option` | single native option |
+| `NativeSelectOptGroup` | `<optgroup>` | `native-select-optgroup` | option group with a `label` heading |
+
+## Sizes
+
+| `size` | Height | Class | Where it fits |
+| --- | --- | --- | --- |
+| `sm` | 28px | `h-control-sm` | filters, dense panels |
+| `md` | 36px | `h-control-md` | regular forms, the default |
+| `lg` | 44px | `h-control-lg` | landing pages |
+
+Right padding always exceeds left padding by the width of the chevron, so long
+options never slide under the icon.
+
+## Which one to pick
+
+| Task | Component |
+| --- | --- |
+| mobile, simple forms, server rendering without hydration | `NativeSelect` |
+| icons in options, search, multi-select, a custom layer | `Select` |
+| typing to filter the list | `Combobox` |
+
+## API
+
+### `NativeSelectProps`
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | field height (`nativeSelectVariants`) |
+| `value` | `string \| number \| string[]` | — | selected value (controlled) |
+| `onChange` | `JSX.EventHandlerUnion<HTMLSelectElement, Event>` | — | value change |
+| `wrapperClass` | `string` | — | wrapper classes (`data-slot="native-select"`): width, outer spacing |
+| `class` | `string` | — | classes for the `<select>` itself (`data-slot="native-select-control"`) |
+| `disabled` | `boolean` | `false` | blocks interaction (or inherited from `<Field disabled>`) |
+| `id` | `string` | `field?.controlId` | `<select>` id |
+
+### `NativeSelectOptionProps` and `NativeSelectOptGroupProps`
+
+| Component | Prop | Type | Description |
+| --- | --- | --- | --- |
+| `NativeSelectOption` | `value` | `string \| number \| string[]` | option value |
+| `NativeSelectOption` | `disabled` | `boolean` | disables the option |
+| `NativeSelectOption` | `selected` | `boolean` | initial selection in uncontrolled mode |
+| `NativeSelectOption` | `class` | `string` | extra classes for `<option>` |
+| `NativeSelectOptGroup` | `label` | `string` | group heading |
+| `NativeSelectOptGroup` | `disabled` | `boolean` | disables the whole group |
+| `NativeSelectOptGroup` | `class` | `string` | extra classes for `<optgroup>` |
+
+Every other prop (`name`, `required`, `multiple`, `form`, `aria-*`) goes to the
+native `<select>`. In uncontrolled mode the initial value comes from the
+`selected` attribute on `<option>`, exactly as in plain HTML.
+
+## Accessibility
+
+* A real `<select>`: the keyboard, first-letter search, voice input and the
+  platform picker on mobile all work.
+* The name comes from `<label for>` (filled in automatically inside `<Field>`) or
+  from `aria-label`.
+* Inside `<Field>` the control gets `id`, `aria-describedby` and `aria-invalid`.
+* The icon is decorative: `aria-hidden="true"` and `pointer-events-none`, so a
+  click lands on the field rather than the chevron.

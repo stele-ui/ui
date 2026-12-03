@@ -1,0 +1,56 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import type { Recipe } from "../../lib/content/recipes";
+import { languageForLocale, type Locale } from "../../lib/i18n";
+import { localeHref, localizedHref } from "../../lib/nav";
+import Prose from "../Prose.astro";
+
+interface Props {
+  guide: Recipe;
+  locale: Locale;
+}
+
+const { guide, locale } = Astro.props;
+const otherLocale = locale === "ru" ? "canonical" : "ru";
+const otherLanguage = languageForLocale(otherLocale);
+const showLanguageLink = guide.sections.some(({ id }) => id === "install-skill");
+const related = locale === "ru" ? "Ссылки по теме" : "Related documentation";
+const headings = [
+  ...guide.sections.map(({ id, title }) => ({ depth: 2, slug: id, text: title })),
+  { depth: 2, slug: "related", text: related },
+];
+---
+
+<BaseLayout
+  title={guide.title}
+  description={guide.description}
+  type="article"
+  locale={locale}
+>
+  <DocsLayout headings={headings} locale={locale}>
+    <Prose locale={locale}>
+      <h1>{guide.title}</h1>
+      {showLanguageLink && (
+        <a href={localeHref(Astro.url.pathname, otherLocale)} lang={otherLanguage} hreflang={otherLanguage} data-doc-language={otherLanguage}>
+          {otherLanguage === "ru" ? "Читать на русском" : "Read in English"}
+        </a>
+      )}
+      <p class="text-base text-muted-foreground">{guide.intro}</p>
+      {
+        guide.sections.map((section) => (
+          <Fragment>
+            <h2 id={section.id}>{section.title}</h2>
+            {section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+            {section.code && <pre><code class="mono">{section.code}</code></pre>}
+            {section.steps && <ol>{section.steps.map((step) => <li>{step}</li>)}</ol>}
+          </Fragment>
+        ))
+      }
+      <h2 id="related">{related}</h2>
+      <ul>
+        {guide.related.map(({ path, label }) => <li><a href={path.startsWith("/") ? localizedHref(path, locale) : path}>{label}</a></li>)}
+      </ul>
+    </Prose>
+  </DocsLayout>
+</BaseLayout>

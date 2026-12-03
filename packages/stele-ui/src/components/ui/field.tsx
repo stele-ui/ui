@@ -17,37 +17,37 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 /**
- * Поле — опорный компонент группы «Формы и ввод».
+ * Field is the support component of the Form and Entry group.
  *
- * Задача: избавить потребителя от ручной склейки `id`, `for`,
- * `aria-describedby` и `aria-invalid`. Контролы Stele (`Input`, `Textarea`,
- * `NativeSelect`, `Select`, `Combobox`, `Slider`…) сами читают этот контекст
- * и подставляют нужные атрибуты, поэтому разметка остаётся плоской:
+ * Objective: To rid the consumer of the hand tape `id`, `for`,
+ * `aria-describedby` and `aria-invalid`I. Steel controllers(`Input`, `Textarea`,
+ * `NativeSelect`, `Select`, `Combobox`, `Slider`...) read the context themselves
+ * and then they set the right attributes, so the mark remains flat:
  *
  * ```tsx
  * <Field invalid={!!error()}>
- *   <FieldLabel>Почта</FieldLabel>
+ *   <FieldLabel>Email</FieldLabel>
  *   <Input type="email" />
- *   <FieldDescription>Рабочий адрес</FieldDescription>
+ *   <FieldDescription>Work address</FieldDescription>
  *   <FieldError>{error()}</FieldError>
  * </Field>
  * ```
  *
- * Контекст отдаётся и наружу (`useField`), чтобы свои контролы в приложении
- * получали ту же связку бесплатно.
+ * The context is also visible(`useField`), The following are the main features of the test (i.e., the test of the test of the test of the test of the test of the test of the test of the test of the test of the test of the test of the test of the test of the test of the test of the test of the test of the test of the test of the test of the test of the test of the test of the test of the test of the test of the test of the test of the test of the test of the test of the test of the test of the test of the test procedure of the test procedure of the test procedure of the test procedure of the test procedure of the test procedure of the test procedure of the test procedure of the test procedure of the test procedure of the test procedure of the test procedure of the test procedure of the test procedure of the test procedure of the competent authorities
+ * I got the same ligament free of charge.
  */
 export type FieldContextValue = {
-  /** id контрола внутри поля — на него смотрит `label[for]`. */
+  /** id counterlock inside the field — looking at it `label[for]`. */
   controlId: string;
-  /** id метки поля — нужен контролам, которым `label[for]` не помогает (см. `SelectTrigger`). */
+  /** id field tags — need counterlocks that `label[for]` does not (see para. `SelectTrigger`). */
   labelId: string;
-  /** id подсказки; попадает в `aria-describedby`, только если подсказка отрисована. */
+  /** id clues; hits `aria-describedby`, only if the clue is not shown. */
   descriptionId: string;
-  /** id текста ошибки; попадает в `aria-describedby`, только если ошибка отрисована. */
+  /** id text of error; hits `aria-describedby`, only if the error is painted. */
   errorId: string;
-  /** Поле помечено ошибочным — контрол получает `aria-invalid`. */
+  /** The field is marked wrong — the controller gets `aria-invalid`. */
   invalid: Accessor<boolean>;
-  /** Поле выключено — контрол получает `disabled`. */
+  /** Field off - Control gets `disabled`. */
   disabled: Accessor<boolean>;
   hasDescription: Accessor<boolean>;
   hasError: Accessor<boolean>;
@@ -57,17 +57,17 @@ export type FieldContextValue = {
 
 const FieldContext = createContext<FieldContextValue>();
 
-/** Возвращает ближайшее поле или `undefined`, если контрол стоит вне `<Field>`. */
+/** Returns the nearest field or `undefined`, if the controls are outside `<Field>`. */
 export function useField(): FieldContextValue | undefined {
   return useContext(FieldContext);
 }
 
 /**
- * Собирает `aria-describedby` из подсказки и ошибки.
+ * He’s collecting `aria-describedby` from the clue and the error.
  *
- * Ссылаемся только на реально отрисованные элементы: «висячий» id в
- * `aria-describedby` заставляет скринридер молчать о подсказке, которая
- * появится позже, и мешает отладке.
+ * We refer only to the actually-painted elements: “bore“ id in
+ * `aria-describedby` Makes the screenr keep silent about the clue that
+ * It’s gonna be late, and it’s gonna be a problem to debugging.
  */
 export function fieldDescribedBy(field: FieldContextValue | undefined): string | undefined {
   if (!field) return undefined;
@@ -78,7 +78,7 @@ export function fieldDescribedBy(field: FieldContextValue | undefined): string |
   return ids.length > 0 ? ids.join(" ") : undefined;
 }
 
-/** Склеивает внешний `aria-describedby` с автоматическим. */
+/** Sticks the outside `aria-describedby` with automatic. */
 export function mergeDescribedBy(
   external: string | undefined,
   field: FieldContextValue | undefined,
@@ -88,13 +88,13 @@ export function mergeDescribedBy(
 }
 
 /**
- * Склеивает внешний `aria-labelledby` с id метки поля.
+ * Sticks the outside `aria-labelledby` c with id field tags.
  *
- * Нужно там, где `label[for]` не работает: примитив сам ставит контролу
- * `aria-labelledby` на своё значение, а этот атрибут по правилам вычисления
- * доступного имени перебивает нативную связь с `<label>`. Так ведёт себя
- * `Select` в Kobalte — без склейки поле остаётся без имени, и скринридер
- * читает только текущее значение.
+ * You need to go where you want to go `label[for]` Not working: the primitive itself is putting the counterol
+ * `aria-labelledby` And this attribute is based on the rules of calculation
+ * The name that is available interrupts the native connection to `<label>`That’s how she acts
+ * `Select` in Kobalte, no sticker, field without name, and screenr
+ * reads only the current value.
  */
 export function mergeLabelledBy(
   external: string | undefined,
@@ -109,7 +109,7 @@ export const fieldVariants = cva("group/field flex w-full min-w-0", {
     orientation: {
       vertical: "flex-col gap-2",
       horizontal: "flex-row items-center gap-3",
-      /** На узком экране — колонка, от `sm` — строка. */
+      /** On a narrow screen, a column, from `sm` - A line. */
       responsive: "flex-col gap-2 sm:flex-row sm:items-center sm:gap-3",
     },
   },
@@ -118,16 +118,16 @@ export const fieldVariants = cva("group/field flex w-full min-w-0", {
 
 export type FieldProps = Omit<ComponentProps<"div">, "id"> &
   VariantProps<typeof fieldVariants> & {
-    /** Явный id контрола; по умолчанию генерируется. */
+    /** A clear id counterol; default generated. */
     id?: string;
-    /** Ошибка поля: контрол внутри получит `aria-invalid`. */
+    /** Field error: Control inside gets `aria-invalid`. */
     invalid?: boolean;
-    /** Блокировка поля: контрол внутри получит `disabled`. */
+    /** Field lock: Control inside `disabled`. */
     disabled?: boolean;
     class?: string;
   };
 
-/** Корень поля: держит контекст и раскладку «метка → контрол → подсказка». */
+/** Field root: it holds the context and position of the “mark ~ control ~ clue“. */
 export function Field(props: FieldProps) {
   const [local, rest] = splitProps(props, [
     "class",
@@ -175,9 +175,9 @@ export function Field(props: FieldProps) {
 export type FieldLabelProps = ComponentProps<"label"> & { class?: string };
 
 /**
- * Метка поля. `for` подставляется автоматически — как и `for` у контрола `id`.
- * `id` метки тоже проставляется: на него ссылается `aria-labelledby` тех
- * контролов, где нативная связь не срабатывает.
+ * Field mark. `for` is automatically set, as is `for` by counter-oil `id`.
+ * `id` Marks are also placed: reference is made to the label `aria-labelledby` of which
+ * A counterlock where a native connection doesn’t work.
  */
 export function FieldLabel(props: FieldLabelProps) {
   const field = useField();
@@ -200,7 +200,7 @@ export function FieldLabel(props: FieldLabelProps) {
 
 export type FieldDescriptionProps = ComponentProps<"p"> & { class?: string };
 
-/** Подсказка под контролом: попадает в `aria-describedby` автоматически. */
+/** The clue under the sleeve: it goes to `aria-describedby` automatically. */
 export function FieldDescription(props: FieldDescriptionProps) {
   const field = useField();
   const [local, rest] = splitProps(props, ["class"]);
@@ -215,9 +215,9 @@ export function FieldDescription(props: FieldDescriptionProps) {
       data-slot="field-description"
       id={field?.descriptionId}
       class={cn(
-        // `m-0` — не перестраховка: поле — flex-колонка с шагом 8px, а
-        // окружение (проза доки, любой чужой CSS) умеет вешать на `<p>` свои
-        // отступы. Они складываются с `gap` и разрывают ритм формы.
+        // `m-0` - Not reinsurance: field is a flex column with a step of 8px, but
+        // Environment (prose doc, any CSS) can hang on `<p>` theirs
+        // They’re all coming together `gap` And break the rhythm of shape.
         "m-0 text-sm text-muted-foreground",
         "group-data-disabled/field:opacity-50",
         local.class,
@@ -228,22 +228,22 @@ export function FieldDescription(props: FieldDescriptionProps) {
 }
 
 export type FieldErrorProps = ComponentProps<"p"> & {
-  /** Массив ошибок валидатора (Standard Schema / TanStack Form / React Hook Form-совместимый формат). */
+  /** The weight of valdiator errors (SANDard Schema / TanStack Form / React Hoc Form) is the same as the one used for the first time. */
   errors?: Array<{ message?: string } | string | undefined>;
   class?: string;
 };
 
 /**
- * Текст ошибки. Рендерится только при непустом содержимом: пустой абзац
- * ломает отступы и добавляет в `aria-describedby` мёртвую ссылку.
+ * Error text: Refusing only when the contents are not empty: empty paragraph
+ * breaks the retreats and adds to `aria-describedby` a dead link.
  *
- * Поддерживает как прямой `children`, так и массив `errors`: пустые и
- * дублирующиеся сообщения отфильтровываются, одно сообщение выводится текстом,
- * несколько — списком `<ul class="list-disc pl-4">`.
+ * Supports as Direct `children`, as well as the array `errors`:: empty and
+ * Repeated messages are filtered, one message is printed,
+ * Several — List `<ul class="list-disc pl-4">`.
  *
- * Наличие текста отслеживается эффектом, а не `onMount`: ошибка обычно
- * появляется уже после первой отрисовки, и `aria-describedby` обязан
- * появиться вместе с ней.
+ * The text is monitored by the effect, not by the effect `onMount`: error usually
+ * appears after the first drawing, and `aria-describedby` I have to
+ * to show up with her.
  */
 export function FieldError(props: FieldErrorProps) {
   const field = useField();
@@ -297,7 +297,7 @@ export function FieldError(props: FieldErrorProps) {
 
 export type FieldContentProps = ComponentProps<"div"> & { class?: string };
 
-/** Обёртка контрола, когда рядом с ним нужен блок справа (кнопка, счётчик). */
+/** The control wrapper when you need a block on the right next to it (button, counter). */
 export function FieldContent(props: FieldContentProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -307,7 +307,7 @@ export function FieldContent(props: FieldContentProps) {
 
 export type FieldTitleProps = ComponentProps<"div"> & { class?: string };
 
-/** Заголовок внутри поля — когда метка не `<label>`, а подпись группы. */
+/** The Heading inside the field — When the Mark Is Not `<label>`, and the group’s signature. */
 export function FieldTitle(props: FieldTitleProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -321,7 +321,7 @@ export function FieldTitle(props: FieldTitleProps) {
 
 export type FieldGroupProps = ComponentProps<"div"> & { class?: string };
 
-/** Набор полей формы: задаёт вертикальный ритм между ними. */
+/** Forming field set: sets a vertical rhythm between them. */
 export function FieldGroup(props: FieldGroupProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -331,7 +331,7 @@ export function FieldGroup(props: FieldGroupProps) {
 
 export type FieldSetProps = ComponentProps<"fieldset"> & { class?: string };
 
-/** Группа полей с общим заголовком — семантический `<fieldset>`. */
+/** Field group with a generic title - semantic `<fieldset>`. */
 export function FieldSet(props: FieldSetProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -345,7 +345,7 @@ export function FieldSet(props: FieldSetProps) {
 
 export type FieldLegendProps = ComponentProps<"legend"> & { class?: string };
 
-/** Заголовок `<fieldset>`: mono-капс с разрядкой, как техническая подпись. */
+/** Heading `<fieldset>`: mono-campus de-discharge as a technical signature. */
 export function FieldLegend(props: FieldLegendProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -356,8 +356,8 @@ export function FieldLegend(props: FieldLegendProps) {
 export type FieldSeparatorProps = ComponentProps<"div"> & { class?: string };
 
 /**
- * Разделитель между смысловыми блоками формы.
- * Если передан `children`, рисует центрированную подпись поверх `hairline`.
+ * A divider between the shape units.
+ * If transmitted `children`, drawing a centralized signature on the top `hairline`.
  */
 export function FieldSeparator(props: FieldSeparatorProps) {
   const [local, rest] = splitProps(props, ["class", "children"]);

@@ -11,7 +11,7 @@ import {
   DialogTrigger,
 } from "./dialog";
 
-/** Kobalte вешает слушатель pointerdown на документ через setTimeout(0) — даём ему сработать. */
+/** Kobalte hangs the listener pointerdown on the document via SetTimeout(0), allowing it to work. */
 const nextTick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe("Dialog", () => {
@@ -19,83 +19,83 @@ describe("Dialog", () => {
     ["default", "max-w-lg"],
     ["medium", "max-w-2xl"],
     ["wide", "max-w-5xl"],
-  ] as const)("применяет размер %s к панели", async (size, width) => {
+  ] as const)("Applys the dimension %s to the panel", async (size, width) => {
     render(() => (
       <Dialog defaultOpen>
         <DialogContent size={size}>
-          <DialogTitle>Размер панели</DialogTitle>
+          <DialogTitle>Panel Size</DialogTitle>
         </DialogContent>
       </Dialog>
     ));
 
-    const panel = await screen.findByRole("dialog", { name: "Размер панели" });
+    const panel = await screen.findByRole("dialog", { name: "Panel Size" });
     expect(panel).toHaveAttribute("data-size", size);
     expect(panel.className).toContain(width);
   });
 
-  it("рендерит модалку с доступным именем из заголовка", async () => {
+  it("Rendezvouss the accessible name module from the title", async () => {
     render(() => (
       <Dialog defaultOpen>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Удалить файл</DialogTitle>
-            <DialogDescription>Файл исчезнет безвозвратно.</DialogDescription>
+            <DialogTitle>Remove File</DialogTitle>
+            <DialogDescription>The file will disappear irrecoverably.</DialogDescription>
           </DialogHeader>
         </DialogContent>
       </Dialog>
     ));
 
-    const dialog = await screen.findByRole("dialog", { name: "Удалить файл" });
+    const dialog = await screen.findByRole("dialog", { name: "Remove File" });
 
     expect(dialog).toHaveAttribute("data-slot", "dialog-content");
     expect(dialog).toHaveAttribute("aria-modal", "true");
-    expect(dialog).toHaveAccessibleDescription("Файл исчезнет безвозвратно.");
+    expect(dialog).toHaveAccessibleDescription("The file will disappear irrecoverably.");
   });
 
-  it("открывается кликом по триггеру и закрывается крестиком", async () => {
+  it("Opens a trigger and closes with a cross", async () => {
     render(() => (
       <Dialog>
-        <DialogTrigger>Открыть</DialogTrigger>
+        <DialogTrigger>Open</DialogTrigger>
         <DialogContent>
-          <DialogTitle>Форма</DialogTitle>
+          <DialogTitle>Form</DialogTitle>
         </DialogContent>
       </Dialog>
     ));
 
-    const trigger = screen.getByRole("button", { name: "Открыть" });
+    const trigger = screen.getByRole("button", { name: "Open" });
     expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     fireEvent.click(trigger);
-    await screen.findByRole("dialog", { name: "Форма" });
+    await screen.findByRole("dialog", { name: "Form" });
     expect(trigger).toHaveAttribute("aria-expanded", "true");
 
-    fireEvent.click(screen.getByRole("button", { name: "Закрыть" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
-  it("возвращает фокус на триггер после закрытия", async () => {
+  it("Returns the focus to the trigger after closing", async () => {
     render(() => (
       <Dialog>
-        <DialogTrigger>Открыть</DialogTrigger>
+        <DialogTrigger>Open</DialogTrigger>
         <DialogContent>
-          <DialogTitle>Фокус</DialogTitle>
+          <DialogTitle>Focus</DialogTitle>
           <DialogFooter>
-            <DialogClose>Понятно</DialogClose>
+            <DialogClose>I see</DialogClose>
           </DialogFooter>
         </DialogContent>
       </Dialog>
     ));
 
-    const trigger = screen.getByRole("button", { name: "Открыть" });
+    const trigger = screen.getByRole("button", { name: "Open" });
     fireEvent.click(trigger);
-    await screen.findByRole("dialog", { name: "Фокус" });
+    await screen.findByRole("dialog", { name: "Focus" });
 
-    fireEvent.click(screen.getByRole("button", { name: "Понятно" }));
+    fireEvent.click(screen.getByRole("button", { name: "I see" }));
     await waitFor(() => expect(document.activeElement).toBe(trigger));
   });
 
-  it("закрывается по Escape", async () => {
+  it("Closes on Escape", async () => {
     render(() => (
       <Dialog defaultOpen>
         <DialogContent>
@@ -110,16 +110,16 @@ describe("Dialog", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
-  it("закрывается по клику на подложку", async () => {
+  it("closes the click to subtly", async () => {
     render(() => (
       <Dialog defaultOpen>
         <DialogContent>
-          <DialogTitle>Подложка</DialogTitle>
+          <DialogTitle>Substrate</DialogTitle>
         </DialogContent>
       </Dialog>
     ));
 
-    await screen.findByRole("dialog", { name: "Подложка" });
+    await screen.findByRole("dialog", { name: "Substrate" });
     const overlay = document.querySelector('[data-slot="dialog-overlay"]');
     expect(overlay).not.toBeNull();
 
@@ -128,29 +128,29 @@ describe("Dialog", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
-  it("сообщает о смене состояния через onOpenChange", async () => {
+  it("Report a change of status via onopenChange", async () => {
     const onOpenChange = vi.fn();
     render(() => (
       <Dialog onOpenChange={onOpenChange}>
-        <DialogTrigger>Открыть</DialogTrigger>
+        <DialogTrigger>Open</DialogTrigger>
         <DialogContent>
-          <DialogTitle>Состояние</DialogTitle>
+          <DialogTitle>Status</DialogTitle>
         </DialogContent>
       </Dialog>
     ));
 
-    fireEvent.click(screen.getByRole("button", { name: "Открыть" }));
-    await screen.findByRole("dialog", { name: "Состояние" });
+    fireEvent.click(screen.getByRole("button", { name: "Open" }));
+    await screen.findByRole("dialog", { name: "Status" });
 
     expect(onOpenChange).toHaveBeenCalledWith(true);
   });
 
-  it("позволяет переопределить класс и пробрасывает атрибуты", async () => {
+  it("allows the class to be re-defined and drops attributes", async () => {
     render(() => (
       <Dialog defaultOpen>
         <DialogContent class="custom-panel" data-testid="panel">
           <DialogHeader class="custom-header">
-            <DialogTitle>Классы</DialogTitle>
+            <DialogTitle>Classes</DialogTitle>
           </DialogHeader>
         </DialogContent>
       </Dialog>
@@ -164,21 +164,21 @@ describe("Dialog", () => {
     );
   });
 
-  it("рендерит кнопку закрытия в подвале при showCloseButton={true}", async () => {
+  it("Refends the closing button in the basement at the showCloseButton={true}", async () => {
     render(() => (
       <Dialog defaultOpen>
         <DialogContent showCloseButton={false}>
-          <DialogTitle>Подвал с закрытием</DialogTitle>
+          <DialogTitle>Closing cellar</DialogTitle>
           <DialogFooter showCloseButton>
-            <button type="button">Сохранить</button>
+            <button type="button">Save</button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
     ));
 
-    await screen.findByRole("dialog", { name: "Подвал с закрытием" });
+    await screen.findByRole("dialog", { name: "Closing cellar" });
     const footer = document.querySelector('[data-slot="dialog-footer"]');
-    const closeBtn = screen.getByRole("button", { name: "Закрыть" });
+    const closeBtn = screen.getByRole("button", { name: "Close" });
     expect(footer).toContainElement(closeBtn);
     expect(closeBtn).toHaveAttribute("data-slot", "dialog-close");
 

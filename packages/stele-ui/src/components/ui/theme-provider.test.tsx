@@ -2,7 +2,7 @@ import { render, screen } from "@solidjs/testing-library";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ThemeProvider, ThemeToggle, useTheme } from "./theme-provider";
 
-/** Потребитель контекста: показывает тему и даёт кнопки для переключения. */
+/** The context user shows the theme and gives the buttons to switch. */
 function ThemeProbe() {
   const theme = useTheme();
   return (
@@ -10,10 +10,10 @@ function ThemeProbe() {
       <span data-testid="theme">{theme.theme()}</span>
       <span data-testid="resolved">{theme.resolvedTheme()}</span>
       <button type="button" onClick={() => theme.setTheme("dark")}>
-        Тёмная
+        Dark
       </button>
       <button type="button" onClick={() => theme.toggle()}>
-        Переключить
+        Switch
       </button>
     </div>
   );
@@ -30,7 +30,7 @@ afterEach(() => {
 });
 
 describe("ThemeProvider", () => {
-  it("по умолчанию следует системной теме", () => {
+  it("default follows the system theme", () => {
     render(() => (
       <ThemeProvider>
         <ThemeProbe />
@@ -41,36 +41,36 @@ describe("ThemeProvider", () => {
     expect(screen.getByTestId("resolved")).toHaveTextContent("light");
   });
 
-  it("ставит класс dark на html и сохраняет выбор", () => {
+  it("Puts the dark class on html and saves the choice", () => {
     render(() => (
       <ThemeProvider>
         <ThemeProbe />
       </ThemeProvider>
     ));
 
-    screen.getByRole("button", { name: "Тёмная" }).click();
+    screen.getByRole("button", { name: "Dark" }).click();
 
     expect(document.documentElement.classList.contains("dark")).toBe(true);
     expect(localStorage.getItem("stele-theme")).toBe("dark");
     expect(screen.getByTestId("resolved")).toHaveTextContent("dark");
   });
 
-  it("переключает тему туда и обратно", () => {
+  it("Switches the subject back and forth", () => {
     render(() => (
       <ThemeProvider>
         <ThemeProbe />
       </ThemeProvider>
     ));
 
-    screen.getByRole("button", { name: "Переключить" }).click();
+    screen.getByRole("button", { name: "Switch" }).click();
     expect(document.documentElement.classList.contains("dark")).toBe(true);
 
-    screen.getByRole("button", { name: "Переключить" }).click();
+    screen.getByRole("button", { name: "Switch" }).click();
     expect(document.documentElement.classList.contains("dark")).toBe(false);
     expect(localStorage.getItem("stele-theme")).toBe("light");
   });
 
-  it("отдаёт значение из localStorage при загрузке", () => {
+  it("gives the value from the localStorage when downloading", () => {
     localStorage.setItem("stele-theme", "dark");
 
     render(() => (
@@ -83,10 +83,10 @@ describe("ThemeProvider", () => {
     expect(document.documentElement.classList.contains("dark")).toBe(true);
   });
 
-  it("рендерит инлайн-скрипт до отрисовки", () => {
+  it("renders online script to drawing", () => {
     render(() => (
       <ThemeProvider storageKey="custom-theme">
-        <span>Контент</span>
+        <span>Contact</span>
       </ThemeProvider>
     ));
 
@@ -96,7 +96,7 @@ describe("ThemeProvider", () => {
     expect(script.textContent).toContain("--background");
   });
 
-  it("экранирует угловые скобки в ключе и читает сохранённую тему по исходному ключу", () => {
+  it("shieldes the corner brackets in key and reads the saved subject on the original key", () => {
     const storageKey = 'theme<"workspace">';
     localStorage.setItem(storageKey, "dark");
     render(() => <ThemeProvider storageKey={storageKey} />);
@@ -110,7 +110,7 @@ describe("ThemeProvider", () => {
     expect(document.documentElement.classList.contains("dark")).toBe(true);
   });
 
-  it("не перезаписывает theme-color пустым значением", () => {
+  it("does not rewrite the-color by an empty value", () => {
     const meta = document.createElement("meta");
     meta.setAttribute("name", "theme-color");
     meta.setAttribute("content", "#f5f5f7");
@@ -121,69 +121,69 @@ describe("ThemeProvider", () => {
         <ThemeProbe />
       </ThemeProvider>
     ));
-    screen.getByRole("button", { name: "Тёмная" }).click();
+    screen.getByRole("button", { name: "Dark" }).click();
 
-    // jsdom не применяет theme.css, поэтому вычисленный токен пуст —
-    // и провайдер обязан оставить прежнее значение, а не записать "".
+    // jsdom does not use theme.css, so the calculated current is empty --
+    // and the provider is obliged to leave the value behind, not write it down "".
     expect(meta.getAttribute("content")).toBe("#f5f5f7");
     meta.remove();
   });
 
-  it("ThemeToggle переключает тему и объявляет состояние", () => {
+  it("ThemeToggle changes the theme and announces the state", () => {
     render(() => (
       <ThemeProvider>
         <ThemeToggle />
       </ThemeProvider>
     ));
 
-    const toggle = screen.getByRole("button", { name: "Включить тёмную тему" });
+    const toggle = screen.getByRole("button", { name: "Switch to dark theme" });
     expect(toggle).toHaveAttribute("aria-pressed", "false");
 
     toggle.click();
 
     expect(document.documentElement.classList.contains("dark")).toBe(true);
-    expect(screen.getByRole("button", { name: "Включить светлую тему" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "Switch to light theme" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
   });
 
-  it("ставит класс dark до отрисовки, когда выбор уже сохранён", () => {
+  it("Sets the dark class to the drawing when the choice is saved", () => {
     localStorage.setItem("stele-theme", "dark");
     document.documentElement.classList.remove("dark");
 
     render(() => (
       <ThemeProvider>
-        <span>Контент</span>
+        <span>Contact</span>
       </ThemeProvider>
     ));
 
-    // Браузер выполняет инлайн-скрипт до первой отрисовки — повторяем это здесь
-    // и проверяем, что вспышки светлым не будет.
+    // Brouser does an online script until the first drawing -- repeat it here
+    // And make sure the flash isn’t bright.
     new Function(document.querySelector("script")!.textContent!)();
 
     expect(document.documentElement.classList.contains("dark")).toBe(true);
   });
 
-  it("не теряет состояние дерева при смене темы", () => {
+  it("does not lose wood condition when changing subject", () => {
     render(() => (
       <ThemeProvider>
-        <input aria-label="Черновик" />
+        <input aria-label="Blackberries" />
         <ThemeProbe />
       </ThemeProvider>
     ));
 
-    const input = screen.getByLabelText("Черновик") as HTMLInputElement;
-    input.value = "черновик";
+    const input = screen.getByLabelText("Blackberries") as HTMLInputElement;
+    input.value = "Draft";
 
-    screen.getByRole("button", { name: "Переключить" }).click();
+    screen.getByRole("button", { name: "Switch" }).click();
 
-    // Тот же узел, а не перерисованный: тема меняет класс на html, а не дерево.
-    expect(screen.getByLabelText("Черновик")).toBe(input);
-    expect(input.value).toBe("черновик");
+    // The same node, not a repainted one: the theme changes the class to html, not the tree.
+    expect(screen.getByLabelText("Blackberries")).toBe(input);
+    expect(input.value).toBe("Draft");
   });
 
-  it("ThemeToggle использует пользовательский aria-label в качестве title по умолчанию", () => {
+  it("ThemeToggle uses the user aria-label as a default number", () => {
     render(() => (
       <ThemeProvider>
         <ThemeToggle aria-label="Switch theme" />

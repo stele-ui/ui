@@ -1,0 +1,81 @@
+---
+title: NavigationMenu
+group: navigation
+description: Соберите меню сайта с выпадающими панелями. Их можно открыть наведением или с клавиатуры, а текущий пункт выделить.
+keywords: [меню, navigation menu, solidjs menu, tailwind menu, stele ui, kobalte]
+status: stable
+since: 0.1.0
+---
+
+Соберите верхнее меню сайта с выпадающими панелями. Kobalte отвечает за открытие при
+наведении, переходы с клавиатуры и закрытие по `Escape`.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import {
+  NavigationMenu,
+  NavigationMenuMenu,
+  NavigationMenuTrigger,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  navigationMenuTriggerVariants,
+} from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="navigation-menu" />
+
+## Варианты
+
+| Часть | Назначение |
+| --- | --- |
+| `NavigationMenu` | Корневая полоса `<ul role="menubar">` (`data-slot="navigation-menu"`) со встроенным общим слоем `data-slot="navigation-menu-viewport"` |
+| `NavigationMenuMenu` | Пара «триггер + панель» (`data-slot="navigation-menu-menu"`) |
+| `NavigationMenuTrigger` | Кнопка, раскрывающая панель (`data-slot="navigation-menu-trigger"`) |
+| `NavigationMenuContent` | Выпадающая панель в общем viewport меню (`data-slot="navigation-menu-content"`) |
+| `NavigationMenuItem` | Ссылка внутри панели, роль `menuitem` (`data-slot="navigation-menu-item"`) |
+| `NavigationMenuLink` | Пункт верхнего уровня без панели, только `href` (`data-slot="navigation-menu-link"`) |
+
+Класс пункта верхнего уровня экспортируется как `navigationMenuTriggerVariants` —
+его можно навесить на ссылку роутера, чтобы она выглядела как пункт меню.
+
+Панель по умолчанию открывается под началом активного пункта, а в вертикальном
+меню — сбоку. Когда у края экрана мало места, панель смещается внутрь
+видимой области. Общий слой `data-slot="navigation-menu-viewport"` выводится
+через портал, поэтому прокручиваемая обёртка его не обрезает.
+
+## API
+
+| Компонент | Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- | --- |
+| `NavigationMenu` | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Ориентация полосы меню |
+| `NavigationMenu` | `delayDuration` | `number` | `200` | Задержка открытия по наведению, мс |
+| `NavigationMenu` | `skipDelayDuration` | `number` | `300` | Окно, в котором следующее меню открывается без задержки, мс |
+| `NavigationMenuMenu` | `open` / `defaultOpen` | `boolean` | `false` | Контролируемое и начальное состояние открытия подменю |
+| `NavigationMenuMenu` | `onOpenChange` | `(open: boolean) => void` | — | Колбэк при открытии или закрытии подменю |
+| `NavigationMenuTrigger` | `disabled` | `boolean` | `false` | Отключает триггер подменю |
+| `NavigationMenuContent` | `forceMount` | `boolean` | `false` | Держать панель в DOM скрытой |
+| `NavigationMenuContent` | `class` | `string` | — | Ширина и раскладка панели |
+| `NavigationMenuItem` | `href` | `string` | — | Адрес ссылки внутри панели |
+| `NavigationMenuItem` | `current` | `boolean` | `false` | Помечает пункт как текущую страницу (`aria-current="page"`) |
+| `NavigationMenuLink` | `href` | `string` | — | Адрес ссылки верхнего уровня |
+| `NavigationMenuLink` | `current` | `boolean` | `false` | Помечает ссылку верхнего уровня как текущую страницу (`aria-current="page"`) |
+
+## Доступность
+
+- Полоса пунктов — `role="menubar"`, пункты — `role="menuitem"` с roving
+  tabindex: в Tab-порядке только один пункт, остальные доступны стрелками.
+- Наведение открывает панель с задержкой, а повторное наведение в течение
+  `skipDelayDuration` — мгновенно. С клавиатуры панель открывается Enter, Space
+  и стрелкой вниз.
+- Escape закрывает панель и возвращает фокус на триггер; клик вне меню закрывает
+  его, не уводя фокус со страницы.
+- Активный пункт помечен `aria-current="page"` и подсвечен `bg-tag` — смысл
+  несёт не только цвет: рядом всегда есть текст.
+- Триггер связан с панелью через `aria-expanded` и `aria-controls`, поэтому
+  скринридер объявляет состояние до открытия.

@@ -11,38 +11,38 @@ import {
 import { buttonVariants } from "./button";
 
 /**
- * Dropdown Menu Stele UI — меню по клику. Стрелки, Home/End, typeahead по
- * первой букве, задержка подменю и роли `menu` / `menuitem` приходят из
- * Kobalte; кит отвечает за оформление: панель `bg-popover` с тенью
- * `shadow-popover`, подсветка пунктов `bg-accent text-accent-foreground`.
+ * Dropdown Menu Stele UI is a click menu
+ * First letter, delay in replacement and role `menu` / `menuitem` come from
+ * Kobalte; library is responsible for design: panel `bg-popover` With shadow
+ * `shadow-popover`, the illumination of the paragraphs `bg-accent text-accent-foreground`.
  *
  * @example
  * ```tsx
  * <DropdownMenu>
- *   <DropdownMenuTrigger>Действия</DropdownMenuTrigger>
+ *   <DropdownMenuTrigger>Actions</DropdownMenuTrigger>
  *   <DropdownMenuContent>
- *     <DropdownMenuItem onSelect={copy}>Копировать</DropdownMenuItem>
+ *     <DropdownMenuItem onSelect={copy}>Copy</DropdownMenuItem>
  *     <DropdownMenuSeparator />
- *     <DropdownMenuItem disabled>Архивировать</DropdownMenuItem>
+ *     <DropdownMenuItem disabled>Archive</DropdownMenuItem>
  *   </DropdownMenuContent>
  * </DropdownMenu>
  * ```
  */
 
-/** Корень меню: `open`, `defaultOpen`, `onOpenChange`, `placement`, `gutter`. */
+/** The root of the menu: `open`, `defaultOpen`, `onOpenChange`, `placement`, `gutter`. */
 export const DropdownMenu = KobalteDropdownMenu;
 export type DropdownMenuProps = ComponentProps<typeof DropdownMenu>;
 
-/** Портал в `document.body`. */
+/** Portal at `document.body`. */
 export const DropdownMenuPortal = KobalteDropdownMenu.Portal;
 
-/** Пункт с галочкой или точкой: место под индикатор слева. */
+/** Checkpoint or point point: place below the indicator on the left. */
 const checkableItemClass = `${itemClass} pl-8`;
 
 export type DropdownMenuTriggerProps = ComponentProps<typeof KobalteDropdownMenu.Trigger> &
   VariantProps<typeof buttonVariants> & { class?: string };
 
-/** Кнопка, открывающая меню. */
+/** The menu button. */
 export function DropdownMenuTrigger(props: DropdownMenuTriggerProps) {
   const [local, rest] = splitProps(props, ["class", "variant", "size"]);
 
@@ -61,7 +61,7 @@ export function DropdownMenuTrigger(props: DropdownMenuTriggerProps) {
 
 export type DropdownMenuContentProps = ComponentProps<typeof KobalteDropdownMenu.Content>;
 
-/** Содержимое меню вместе с порталом. */
+/** The contents of the menu are with the portal. */
 export function DropdownMenuContent(props: DropdownMenuContentProps) {
   const [local, rest] = splitProps(props, ["class", "children"]);
 
@@ -81,7 +81,7 @@ export function DropdownMenuContent(props: DropdownMenuContentProps) {
 export type DropdownMenuItemProps = ComponentProps<typeof KobalteDropdownMenu.Item> &
   VariantProps<typeof menuItemVariants> & { class?: string };
 
-/** Пункт меню. `onSelect` вызывается и мышью, и с клавиатуры. */
+/** The menu item. `onSelect` It’s called the mouse and the keyboard. */
 export function DropdownMenuItem(props: DropdownMenuItemProps) {
   const [local, rest] = splitProps(props, ["class", "variant", "inset"]);
 
@@ -100,7 +100,7 @@ export type DropdownMenuCheckboxItemProps = ComponentProps<
   typeof KobalteDropdownMenu.CheckboxItem
 >;
 
-/** Пункт-флажок: состояние приходит в `data-checked` и `aria-checked`. */
+/** Flag point: state comes into `data-checked` and `aria-checked`. */
 export function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -115,7 +115,7 @@ export function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps) {
 
 export type DropdownMenuRadioGroupProps = ComponentProps<typeof KobalteDropdownMenu.RadioGroup>;
 
-/** Группа радиопунктов: один выбор из списка. */
+/** Radio Unit: One choice from the list. */
 export function DropdownMenuRadioGroup(props: DropdownMenuRadioGroupProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -130,7 +130,7 @@ export function DropdownMenuRadioGroup(props: DropdownMenuRadioGroupProps) {
 
 export type DropdownMenuRadioItemProps = ComponentProps<typeof KobalteDropdownMenu.RadioItem>;
 
-/** Радиопункт: выбранный помечается `data-checked` и `aria-checked`. */
+/** Radio point: selected marked `data-checked` and `aria-checked`. */
 export function DropdownMenuRadioItem(props: DropdownMenuRadioItemProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -147,7 +147,7 @@ export type DropdownMenuItemIndicatorProps = ComponentProps<
   typeof KobalteDropdownMenu.ItemIndicator
 >;
 
-/** Индикатор отметки: рендерится только у выбранного пункта. */
+/** Mark indicator: only the selected point is refractory. */
 export function DropdownMenuItemIndicator(props: DropdownMenuItemIndicatorProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -162,7 +162,7 @@ export function DropdownMenuItemIndicator(props: DropdownMenuItemIndicatorProps)
 
 export type DropdownMenuGroupProps = ComponentProps<typeof KobalteDropdownMenu.Group>;
 
-/** Группа пунктов. */
+/** Group of items. */
 export function DropdownMenuGroup(props: DropdownMenuGroupProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -176,11 +176,11 @@ export function DropdownMenuGroup(props: DropdownMenuGroupProps) {
 }
 
 export type DropdownMenuLabelProps = ComponentProps<typeof KobalteDropdownMenu.GroupLabel> & {
-  /** Отступ слева под колонку иконок и индикаторов (`pl-8`). */
+  /** Left step under the column of icons and indicators (indicators(`pl-8`). */
   inset?: boolean;
 };
 
-/** Заголовок группы. */
+/** Group title. */
 export function DropdownMenuLabel(props: DropdownMenuLabelProps) {
   const [local, rest] = splitProps(props, ["class", "inset"]);
 
@@ -200,7 +200,7 @@ export function DropdownMenuLabel(props: DropdownMenuLabelProps) {
 
 export type DropdownMenuSeparatorProps = ComponentProps<typeof KobalteDropdownMenu.Separator>;
 
-/** Разделитель групп: роль `separator`, hairline 1px. */
+/** Group divider: role `separator`, hairline 1px. */
 export function DropdownMenuSeparator(props: DropdownMenuSeparatorProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -215,7 +215,7 @@ export function DropdownMenuSeparator(props: DropdownMenuSeparatorProps) {
 
 export type DropdownMenuShortcutProps = ComponentProps<"span">;
 
-/** Подсказка горячей клавиши справа от пункта. */
+/** A tip of the hot key to the right of the point. */
 export function DropdownMenuShortcut(props: DropdownMenuShortcutProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -230,17 +230,17 @@ export function DropdownMenuShortcut(props: DropdownMenuShortcutProps) {
 
 export type DropdownMenuSubProps = ComponentProps<typeof KobalteDropdownMenu.Sub>;
 
-/** Подменю: открывается с задержкой 100 мс, чтобы не мешать курсору. */
+/** I’ll switch: open with 100 ms delayed to avoid interfering with the router. */
 export function DropdownMenuSub(props: DropdownMenuSubProps) {
   return <KobalteDropdownMenu.Sub overlap {...props} />;
 }
 
 export type DropdownMenuSubTriggerProps = ComponentProps<typeof KobalteDropdownMenu.SubTrigger> & {
-  /** Отступ слева под колонку иконок и индикаторов (`pl-8`). */
+  /** Left step under the column of icons and indicators (indicators(`pl-8`). */
   inset?: boolean;
 };
 
-/** Пункт, раскрывающий подменю. */
+/** The subpoena. */
 export function DropdownMenuSubTrigger(props: DropdownMenuSubTriggerProps) {
   const [local, rest] = splitProps(props, ["class", "children", "inset"]);
 
@@ -257,7 +257,7 @@ export function DropdownMenuSubTrigger(props: DropdownMenuSubTriggerProps) {
       {...rest}
     >
       {local.children}
-      {/* Стрелка — единственная подсказка, что за пунктом есть вложенный уровень. */}
+      {/* The arrow is the only clue behind the point is there’s a level attached. */}
       <ChevronRight class="ml-auto size-4 shrink-0" aria-hidden="true" />
     </KobalteDropdownMenu.SubTrigger>
   );
@@ -265,7 +265,7 @@ export function DropdownMenuSubTrigger(props: DropdownMenuSubTriggerProps) {
 
 export type DropdownMenuSubContentProps = ComponentProps<typeof KobalteDropdownMenu.SubContent>;
 
-/** Подменю в портале, чтобы прокрутка родительского меню его не обрезала. */
+/** I’ll switch the portal so that the parent menu doesn’t cut it. */
 export function DropdownMenuSubContent(props: DropdownMenuSubContentProps) {
   const [local, rest] = splitProps(props, ["class"]);
 

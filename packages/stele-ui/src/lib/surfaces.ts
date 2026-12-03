@@ -1,25 +1,25 @@
 /**
- * ОБЩИЕ ПОВЕРХНОСТИ КОНТРОЛОВ
+ * GENERAL SETTLEMENTS OF CONTROLS
  * ────────────────────────────────────────────────────────────────────────────
- * Строки классов, которые обязаны совпадать у нескольких компонентов.
- * Живут в `lib/`, а не в одном из компонентов, по двум причинам:
+ * The lines of classes that must coincide with several components.
+ * Live in `lib/`, not in one of the components, for two reasons:
  *
- *   1. Дублировать их по файлам нельзя — разъедутся при первой же правке.
- *   2. Импорт из соседнего компонента делал бы один компонент «владельцем»
- *      стиля другого, а баррель `src/index.ts` реэкспортировал бы служебные
- *      строки в публичный API кита.
+ *   1. It is not possible to duplicate them by file, but to separate them at the same time as the first revision.
+ *   2. Imports from a neighbouring component would make one component “owner“
+ *      It’s different style, and the barrel `src/index.ts` would re-export service
+ *      The lines in the public API library.
  *
- * Здесь только классы — ни логики, ни состояния.
+ * Only classes here are not logical, not well-being.
  */
 
 import { cva } from "class-variance-authority";
 
 /**
- * «Поверхность контрола» — общий вид всех полей ввода.
+ * “Stop surface“ is a common view of all input fields.
  *
- * `input`, `textarea`, `native-select`, триггер `select` и поле `combobox`
- * обязаны выглядеть ровно одинаково: одна рамка 1px, один hover, один фокус,
- * одно состояние ошибки.
+ * `input`, `textarea`, `native-select`, trigger `select` and field `combobox`
+ * They must look exactly the same: one frame 1px, one hover, one trick,
+ * One state of error.
  */
 export const controlSurface = [
   "w-full min-w-0 rounded-md border border-input bg-card font-sans text-sm text-foreground",
@@ -32,17 +32,17 @@ export const controlSurface = [
 ].join(" ");
 
 /**
- * Поверхность всплывающего списка: `select` и `combobox` обязаны выглядеть
- * одинаково.
+ * The surface of the pop-up list: `select` and `combobox` You have to look like
+ * Same.
  */
 export const popoverSurface = [
   "z-(--z-popover) max-h-72 min-w-32 overflow-y-auto rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-popover",
-  // Появление и уход — только прозрачностью: под reduced-motion тема гасит
-  // сдвиги, но смену прозрачности оставляет.
+  // The only thing that comes out of the world is transparency: the theme goes away
+  // There are changes, but change in transparency leaves.
   "transition-opacity duration-base ease-out data-[expanded]:opacity-100 data-[closed]:opacity-0",
 ].join(" ");
 
-/** Строка списка: подсветка идёт от `data-highlighted`, а не от фокуса. */
+/** List Line: Lighting from `data-highlighted`, Not from a trick. */
 export const listItemSurface = [
   "relative flex w-full cursor-default items-center gap-2 rounded-xs px-2 py-1.5 text-sm outline-hidden select-none",
   "data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground",
@@ -50,18 +50,18 @@ export const listItemSurface = [
 ].join(" ");
 
 /**
- * Панель меню: `dropdown-menu`, `context-menu` и `menubar` обязаны выглядеть
- * одинаково — это одно и то же меню, открытое разными способами.
+ * menu panel: `dropdown-menu`, `context-menu` and `menubar` You have to look like
+ * The same is the same menu, opened in different ways.
  *
- * Открытие анимируется только прозрачностью: закрытие Kobalte размонтирует
- * узел сразу, поэтому exit-анимации здесь нет by design (см. `starting:` —
- * это `@starting-style`, вход без участия JS).
+ * Opening is only captured by transparency: close Kobalte unmounts
+ * The node is immediately, so exit-images are not here by design (see para. `starting:` —
+ * This is `@starting-style`, entry without JS participation).
  *
- * Высоту ограничивает свободное место вокруг якоря (`--kb-popper-content-
- * available-height` считает Kobalte Popper), поэтому длинный список
- * прокручивается внутри панели, а не уезжает за край экрана. Запасное
- * значение — 24rem: если переменной ещё нет (первый кадр до позиционирования),
- * панель всё равно остаётся в разумных пределах.
+ * The height limits the free space around the anchor (`--kb-popper-content-
+ * available-height` The number of people who are looking at Kobalte Popper is only one thing
+ * It’s going to be running inside the panel, not going to the edge of the screen
+ * value is 24rem: if the variable is not available (first frame before positioning),
+ * The panel still stays within reasonable limits.
  */
 export const menuContentSurface = [
   "z-(--z-popover) min-w-44 overflow-x-hidden overflow-y-auto rounded-lg border border-border bg-popover p-1",
@@ -70,7 +70,7 @@ export const menuContentSurface = [
   "transition-opacity duration-fast starting:opacity-0",
 ].join(" ");
 
-/** Пункт меню: основа для обычных, чекбокс-, радио-пунктов и подменю. */
+/** The menu item is the basis for regular, checkbox, radio stations and replacement. */
 export const menuItemSurface = [
   "relative flex cursor-default select-none items-center gap-2 rounded-md px-2 py-1.5 text-sm",
   "outline-none transition-colors duration-fast",
@@ -80,16 +80,16 @@ export const menuItemSurface = [
 ].join(" ");
 
 /**
- * Варианты пункта меню. Живут здесь, а не в одном из компонентов: `dropdown-menu`,
- * `context-menu` и `menubar` обязаны реагировать на `variant` и `inset`
- * одинаково, иначе одно и то же меню выглядит по-разному в зависимости от того,
- * чем его открыли.
+ * Options for a menu item. Live here, not in one of the components: `dropdown-menu`,
+ * `context-menu` and `menubar` the duty to respond to the `variant` and `inset`
+ * The same thing, otherwise the same menu looks different depending on the fact that,
+ * I’m not sure what they’re doing.
  *
- * `destructive` — не «красный фон», а токен `--destructive`: подсветка при
- * наведении берётся от него же с прозрачностью, чтобы пункт читался и в светлой,
- * и в тёмной теме. `inset` сдвигает текст на место, где у соседних пунктов
- * стоит галочка или точка (`pl-8`), — так строки в меню выравниваются по одной
- * вертикали.
+ * `destructive` - not red background, but token `--destructive`: lighting at
+ * And the guidance is taken from him with transparency, that the paragraph may be read in a bright light,
+ * and in the dark. `inset` Moves the text to the location where the neighbouring paragraphs
+ * tick or point (`pl-8`), is the same line in the menu
+ * vertical.
  */
 export const menuItemVariants = cva(menuItemSurface, {
   variants: {

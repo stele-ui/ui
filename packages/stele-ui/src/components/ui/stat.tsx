@@ -2,12 +2,12 @@ import { Show, splitProps, type ComponentProps, type JSX } from "solid-js";
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-solid";
 import { cn } from "../../lib/cn";
 
-const numberFormat = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });
+const numberFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 
-/** Направление дельты. Цвет — не единственный носитель: рядом стрелка, число и слово. */
+/** The direction of the delta is not the only host: the arrow, the number, and the word are close. */
 export type StatTrend = "up" | "down" | "flat";
 
-/** Оценка дельты: `auto` — по знаку, остальное — явное переопределение. */
+/** Delta evaluation: `auto` - by the sign, the rest is a clear redefinition. */
 export type StatTone = "auto" | "success" | "danger" | "muted";
 
 const TONE_CLASS: Record<Exclude<StatTone, "auto">, string> = {
@@ -17,37 +17,37 @@ const TONE_CLASS: Record<Exclude<StatTone, "auto">, string> = {
 };
 
 const TREND_WORD: Record<StatTrend, string> = {
-  up: "рост",
-  down: "падение",
-  flat: "без изменений",
+  up: "increase",
+  down: "decrease",
+  flat: "unchanged",
 };
 
 export type StatProps = ComponentProps<"div"> & {
-  /** Подпись показателя: `label-mono`, капсом. */
+  /** Signature of indicator: `label-mono`, - A capp. */
   label: string;
-  /** Значение. Число форматируется по правилам ru-RU. */
+  /** Value: The number is formatd according to en-US rules. */
   value: string | number;
-  /** Дельта. Знак задаёт стрелку и, по умолчанию, цвет. */
+  /** Delta, the sign sets the arrow and, by default, the color. */
   delta?: number;
-  /** Единица дельты: `%` по умолчанию. */
+  /** Delta Unit: `%` default. */
   deltaSuffix?: string;
-  /** Пояснение к дельте: «за неделю», «к прошлому месяцу». */
+  /** Description to the delta: “in a week,“ “in the last month“. */
   deltaLabel?: string;
-  /** Подсказка под значением. */
+  /** The clue is below the meaning. */
   hint?: string;
-  /** Когда рост — это плохо (ошибки, задержки), тон задаётся явно. */
+  /** When growth is bad (mistakes, delays), the tone is clearly set. */
   tone?: StatTone;
   class?: string;
-  /** Дополнительный контент под значением: спарклайн, прогресс. */
+  /** Additional content under the meaning of: Sparkline, progress. */
   children?: JSX.Element;
 };
 
 /**
- * KPI-блок: подпись, крупное значение и дельта.
+ * KPI block: Signature, large value and delta.
  *
  * @example
  * ```tsx
- * <Stat label="Визиты" value={12480} delta={4.2} deltaLabel="за неделю" />
+ * <Stat label="Visits" value={12480} delta={4.2} deltaLabel="during the week" />
  * ```
  */
 export function Stat(props: StatProps) {

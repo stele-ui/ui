@@ -1,0 +1,121 @@
+---
+title: Dialog
+group: overlays
+description: Modal window for Stele UI: bg-overlay scrim, focus trapped inside the panel, Escape and outside click to close, focus returned to the trigger.
+keywords: [dialog, modal, solidjs dialog, tailwind dialog, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A window above the page for a short task: rename a project, confirm a deletion, fill
+in a two-field form. While the dialog is open the rest of the page stays out of
+reach — for the pointer and for screen readers alike.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="dialog" />
+
+```tsx
+<Dialog>
+  <DialogTrigger>Rename project</DialogTrigger>
+  <DialogContent>
+    <DialogHeader>
+      <DialogTitle>Rename project</DialogTitle>
+      <DialogDescription>The name shows up in links and in the commit history.</DialogDescription>
+    </DialogHeader>
+    <DialogFooter>
+      <DialogClose>Cancel</DialogClose>
+      <DialogClose variant="primary">Save</DialogClose>
+    </DialogFooter>
+  </DialogContent>
+</Dialog>
+```
+
+`DialogContent` renders the portal and the overlay itself, so you never add them by
+hand. `DialogPortal` and `DialogOverlay` stay public for custom setups, such as a
+scrim drawn somewhere else.
+
+## Variants
+
+| Variant | How to enable | When to use |
+| --- | --- | --- |
+| Standard | `size="default"` | A short task, up to 512 px wide |
+| Medium | `size="medium"` | A form with several fields, up to 672 px wide |
+| Wide | `size="wide"` | Comparisons or multi-column content, up to 1024 px wide |
+| With close button | default | Forms: the user always has a way out |
+| Without close button | `showCloseButton={false}` | Short confirmations where the footer holds the only action |
+| Controlled | `open` + `onOpenChange` | The dialog opens from code: a shortcut, a menu, a finished request |
+| Non-modal | `modal={false}` | A panel the user works with alongside the page |
+
+The trigger and the close buttons take their look from `buttonVariants`, the same
+set as `Button`:
+
+```tsx
+<DialogTrigger variant="primary" size="sm">
+  Open
+</DialogTrigger>
+```
+
+## API
+
+| Part | `data-slot` | Purpose |
+| --- | --- | --- |
+| `Dialog` | — | Root: `open`, `defaultOpen`, `onOpenChange`, `modal`, `preventScroll` |
+| `DialogTrigger` | `dialog-trigger` | Opens the dialog; `variant` and `size` as on `Button` |
+| `DialogPortal` | — | Portal into `document.body` |
+| `DialogOverlay` | `dialog-overlay` | `bg-overlay` scrim |
+| `DialogContent` | `dialog-content` | The panel together with the portal and the scrim |
+| `DialogHeader` | `dialog-header` | Header: title and description |
+| `DialogFooter` | `dialog-footer` | Footer: actions aligned to the end and an optional close button |
+| `DialogTitle` | `dialog-title` | Title; provides the accessible name |
+| `DialogDescription` | `dialog-description` | Description; wired up through `aria-describedby` |
+| `DialogClose` | `dialog-close` | Closes the dialog; `variant` and `size` as on `Button` |
+
+| Part / prop | Type | Default |
+| --- | --- | --- |
+| `DialogContent.size` | `"default" \| "medium" \| "wide"` | `"default"` |
+| `DialogContent.showCloseButton` | `boolean` | `true` |
+| `DialogFooter.showCloseButton` | `boolean` | `false` |
+| `DialogTrigger.variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"outline"` |
+| `DialogTrigger.size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"md"` |
+| `DialogClose.variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"outline"` |
+| `DialogClose.size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"md"` |
+| `class` | `string` | — |
+
+The panel leaves at least 16 px on each side. Content scrolls inside the dialog
+when it exceeds the available height.
+
+If there is nothing to describe, drop the relation explicitly:
+`aria-describedby={undefined}`.
+
+## Accessibility
+
+* Role `dialog` with `aria-modal="true"`. Kobalte hides outside content with
+  `aria-hidden`; the kit adds `aria-modal` itself, because the primitive does not.
+* Focus moves into the panel on open and stays there; on close it returns to the
+  trigger. That is Kobalte's `createFocusScope`, not CSS.
+* `Escape` and a click on the scrim both close the dialog. Cancel either one with
+  `onEscapeKeyDown` and `onInteractOutside`.
+* Without `DialogTitle` the dialog has no accessible name, so the title is
+  required. The built-in close icon gets `aria-label="Close"` by default (override
+  it on a custom `DialogClose` via `aria-label`), while a button with text keeps its
+  own name — `aria-label` does not override it.
+* The entrance animates opacity only (`transition-opacity duration-base`), so
+  `prefers-reduced-motion` changes nothing.

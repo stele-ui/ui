@@ -11,48 +11,48 @@ import {
 } from "./breadcrumb";
 
 describe("Breadcrumb", () => {
-  it("рендерит навигацию с доступным именем и списком", () => {
+  it("renders navigation with an accessible name and list", () => {
     render(() => (
       <Breadcrumb>
         <BreadcrumbList>
           <BreadcrumbItem>
-            <BreadcrumbLink href="/">Главная</BreadcrumbLink>
+            <BreadcrumbLink href="/">Home</BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbPage>Компоненты</BreadcrumbPage>
+            <BreadcrumbPage>Components</BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
     ));
 
-    const nav = screen.getByRole("navigation", { name: "Хлебные крошки" });
+    const nav = screen.getByRole("navigation", { name: "Breadcrumbs" });
     expect(nav).toHaveAttribute("data-slot", "breadcrumb");
     expect(screen.getByRole("list")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Главная" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
   });
 
-  it("помечает последний пункт как текущую страницу", () => {
+  it("Marks the last paragraph as the current page", () => {
     render(() => (
       <Breadcrumb>
         <BreadcrumbList>
           <BreadcrumbItem>
-            <BreadcrumbLink href="/components">Компоненты</BreadcrumbLink>
+            <BreadcrumbLink href="/components">Components</BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbPage>Кнопка</BreadcrumbPage>
+            <BreadcrumbPage>Button</BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
     ));
 
-    const current = screen.getByText("Кнопка");
+    const current = screen.getByText("Button");
     expect(current).toHaveAttribute("aria-current", "page");
     expect(current).toHaveAttribute("data-slot", "breadcrumb-page");
   });
 
-  it("поддерживает ссылку с aria-current и усечение цепочки", () => {
+  it("Supports the reference to aria-surrent and chain closure", () => {
     render(() => (
       <Breadcrumb>
         <BreadcrumbList>
@@ -62,18 +62,18 @@ describe("Breadcrumb", () => {
           <BreadcrumbSeparator />
           <BreadcrumbItem>
             <BreadcrumbLink href="/components/button" current>
-              Кнопка
+              Button
             </BreadcrumbLink>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
     ));
 
-    expect(screen.getByText("Пропущенные пункты")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Кнопка" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByText("Missed items")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Button" })).toHaveAttribute("aria-current", "page");
   });
 
-  it("скрывает разделитель от скринридеров", () => {
+  it("hides the dime from the screen readers", () => {
     render(() => (
       <Breadcrumb>
         <BreadcrumbList>
@@ -85,7 +85,7 @@ describe("Breadcrumb", () => {
     expect(screen.getByTestId("separator")).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("переносит длинную цепочку, а не выезжает за контейнер", () => {
+  it("He’s carrying a long chain, not going behind a container", () => {
     render(() => (
       <Breadcrumb>
         <BreadcrumbList data-testid="list">
@@ -98,15 +98,15 @@ describe("Breadcrumb", () => {
       </Breadcrumb>
     ));
 
-    // Перенос — это три класса: список переносится, пункт сжимается,
-    // текст рвётся по буквам. Без любого из них одно длинное слово
-    // выталкивает всю цепочку за контейнер.
+    // The transfer is three classes: the list is moved, the paragraph is compressed,
+    // The text breaks in letters. Without any of them, one long word
+    // He’s pushing the whole chain behind the container.
     expect(screen.getByTestId("list").className).toContain("flex-wrap");
     expect(screen.getByTestId("item").className).toContain("min-w-0");
     expect(screen.getByRole("link").className).toContain("wrap-anywhere");
   });
 
-  it("даёт многоточию свою подпись для другой локали", () => {
+  it("gives you a lot of strings for another locoly", () => {
     render(() => (
       <Breadcrumb>
         <BreadcrumbList>
@@ -118,15 +118,15 @@ describe("Breadcrumb", () => {
     ));
 
     expect(screen.getByText("More pages")).toBeInTheDocument();
-    expect(screen.queryByText("Пропущенные пункты")).not.toBeInTheDocument();
+    expect(screen.queryByText("Missed items")).not.toBeInTheDocument();
   });
 
-  it("делает длинный список доступным для прокрутки с клавиатуры", () => {
+  it("Makes a long list available for keyboard rolling", () => {
     render(() => (
       <Breadcrumb>
         <BreadcrumbList variant="scroll">
           <BreadcrumbItem>
-            <BreadcrumbPage>Длинное название страницы документации</BreadcrumbPage>
+            <BreadcrumbPage>Long page title of documentation</BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
@@ -137,13 +137,13 @@ describe("Breadcrumb", () => {
     expect(list.className).toContain("overflow-x-auto");
   });
 
-  it("позволяет переопределить класс снаружи и пробрасывает атрибуты", () => {
+  it("allows the class to be re-defined from the outside and throws out attributes", () => {
     render(() => (
       <Breadcrumb class="custom" data-testid="breadcrumb">
         <BreadcrumbList>
           <BreadcrumbItem>
             <BreadcrumbLink href="/" class="custom-link" data-testid="link">
-              Главная
+              Home
             </BreadcrumbLink>
           </BreadcrumbItem>
         </BreadcrumbList>

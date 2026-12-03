@@ -1,0 +1,94 @@
+---
+title: Popover
+group: overlays
+description: Popover for Stele UI on Kobalte: a non-modal panel anchored to a trigger, positioned with placement and gutter, closed by Escape or an outside click.
+keywords: [popover, floating panel, solidjs popover, tailwind popover, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A panel anchored to a button or a link. The page underneath stays live: focus is
+not trapped, and `Escape` or a click outside closes the layer.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  Popover,
+  PopoverClose,
+  PopoverContent,
+  PopoverDescription,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="popover" />
+
+```tsx
+<Popover placement="bottom-start">
+  <PopoverTrigger>Table view</PopoverTrigger>
+  <PopoverContent>
+    <PopoverTitle>Table view</PopoverTitle>
+    <PopoverDescription>Row density and visible columns.</PopoverDescription>
+    <PopoverClose variant="primary">Apply</PopoverClose>
+  </PopoverContent>
+</Popover>
+```
+
+## Variants
+
+| Variant | How to enable | When to use |
+| --- | --- | --- |
+| Bottom centre | default | A short panel under a button |
+| Bottom start | `placement="bottom-start"` | A panel wider than its trigger: settings, forms |
+| Top | `placement="top"` | A trigger near the bottom edge of the screen |
+| Anchor width | `sameWidth` | The panel continues the trigger: select, combobox |
+
+`gutter` sets the distance from the anchor, `shift` slides the panel along it, and
+`flip` turns it around when space runs out.
+
+## API
+
+| Part | `data-slot` | Purpose |
+| --- | --- | --- |
+| `Popover` | — | Root: `open`, `defaultOpen`, `onOpenChange`, `placement`, `gutter`, `flip`, `sameWidth` |
+| `PopoverTrigger` | `popover-trigger` | Opens the panel |
+| `PopoverAnchor` | — | An extra anchor when the panel is not tied to the trigger |
+| `PopoverPortal` | — | Portal into `document.body` |
+| `PopoverContent` | `popover-content` | The panel, with its portal |
+| `PopoverHeader` | `popover-header` | Header: title and description in one block |
+| `PopoverTitle` | `popover-title` | Panel title |
+| `PopoverDescription` | `popover-description` | Description under the title |
+| `PopoverClose` | `popover-close` | Closes the panel |
+
+| Part / prop | Type | Default |
+| --- | --- | --- |
+| `Popover.placement` | `Placement` | `"bottom"` |
+| `Popover.gutter` | `number` | `8` |
+| `Popover.flip` | `boolean` | `true` |
+| `Popover.sameWidth` | `boolean` | `false` |
+| `PopoverTrigger.variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"outline"` |
+| `PopoverTrigger.size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"md"` |
+| `PopoverClose.variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"outline"` |
+| `PopoverClose.size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"sm"` |
+
+Positioning lives on the root — these are Kobalte Popper props, not content props:
+`placement`, `gutter`, `shift`, `flip`, `slide`, `sameWidth`, `overlap`. The panel
+is 288px wide by default (`w-72`) and can be resized with a class.
+
+## Accessibility
+
+* The content gets role `dialog` and is tied to its title and description through
+  `aria-labelledby` / `aria-describedby`; the trigger gets `aria-expanded` and
+  `aria-controls`.
+* `Escape` and an outside click close the panel. Focus is not trapped: tabbing
+  away to the page is normal behaviour for a non-modal popover.
+* `PopoverClose` gives forms inside the panel an explicit way out; without it the
+  layer only closes from the keyboard or from a click outside.
+* The panel does not move on entry — only opacity changes — so
+  `prefers-reduced-motion` has nothing to break.

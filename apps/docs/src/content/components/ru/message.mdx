@@ -1,0 +1,104 @@
+---
+title: Message
+group: ai
+description: Соберите строку чата с аватаром, именем, временем и действиями. У сообщений пользователя, ассистента и системы разное оформление.
+keywords: [сообщение, message, диалог, чат, solidjs message, tailwind message, stele ui]
+status: stable
+since: 0.1.0
+---
+
+У строки сообщения есть место для аватара, имени, времени и действий. Запрос пользователя
+выделяется фоном `bg-tag`, ответ ассистента оформлен карточкой, системное сообщение
+показано приглушённым текстом.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import {
+  Message,
+  MessageAction,
+  MessageActions,
+  MessageAuthor,
+  MessageAvatar,
+  MessageContent,
+  MessageHeader,
+  MessageTime,
+  useMessage,
+} from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="message" />
+
+```tsx
+import { Bubble, Message, MessageAuthor, MessageAvatar, MessageContent, MessageHeader } from "@stele-ui/ui";
+
+<Message role="user">
+  <MessageAvatar>ВЫ</MessageAvatar>
+  <MessageContent>
+    <MessageHeader>
+      <MessageAuthor>Вы</MessageAuthor>
+      <MessageTime datetime="2026-11-29T12:04:00Z">12:04</MessageTime>
+    </MessageHeader>
+    <Bubble>Почему Solid обновляет DOM быстрее?</Bubble>
+  </MessageContent>
+</Message>;
+```
+
+Класс `max-w-[75ch]` ограничивает ширину `MessageContent`, чтобы длинные
+ответы было удобнее читать. Оформление `Bubble` зависит от роли сообщения.
+В примере для запроса пользователя автоматически применяется `filled`.
+
+## Варианты
+
+| Роль | Оформление сообщения | Положение | Назначение |
+| --- | --- | --- | --- |
+| `user` | `bg-tag` | Справа | Реплика пользователя |
+| `assistant` | `bg-card` + `border-border` | Слева | Ответ модели |
+| `system` | Без фона, приглушённый текст | Слева | Служебная вставка |
+
+Чтобы изменить сторону сообщения, задайте `align` (`start` или `end`).
+Оформление можно изменить через `variant` у `Bubble`.
+
+Панель действий `MessageActions` имеет постоянную высоту (`h-7`). На широком
+экране (`md+`) она прозрачна (`md:opacity-0`) и появляется при наведении или
+фокусе внутри (`md:group-hover/message:opacity-100`, `md:focus-within:opacity-100`).
+Высота сообщения при этом сохраняется.
+
+## API
+
+| Компонент / хук | Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- | --- |
+| `Message` | `role` | `MessageRole` (`"user" \| "assistant" \| "system"`) | `"assistant"` | Автор сообщения (`data-role`) |
+| `Message` | `align` | `MessageAlign` (`"start" \| "end"`) | по роли | Куда прижать сообщение |
+| `Message` | `aria-label` | `string` | «Сообщение пользователя» и т. п. | Доступное имя |
+| `MessageAvatar` | `aria-hidden` | `boolean` | `true` | Аватар декоративен: автора называет шапка |
+| `MessageTime` | `datetime` | `string` | — | Машинное время для `<time>` |
+| `MessageActions` | `aria-label` | `string` | «Действия с сообщением» | Имя группы действий (`role="group"`) |
+| `MessageAction` | `aria-label` | `string` | — | Обязательное имя кнопки-иконки |
+| `MessageAction` | `pressed` | `boolean` | — | Состояние оценки через `aria-pressed` |
+| `useMessage()` | — | `() => { role: Accessor<MessageRole>; align: Accessor<MessageAlign> }` | `assistant` / `start` вне `Message` | Хук чтения контекста текущего сообщения |
+| любой | `class` | `string` | — | Классы, применяются последними |
+
+Экспортируются типы `MessageRole`, `MessageAlign`, `MessageProps`,
+`MessageAvatarProps`, `MessageContentProps`, `MessageHeaderProps`,
+`MessageAuthorProps`, `MessageTimeProps`, `MessageActionsProps`,
+`MessageActionProps`. Слоты разметки: `message`, `message-avatar`,
+`message-content`, `message-header`, `message-author`, `message-time`,
+`message-actions`, `message-action`.
+
+## Доступность
+
+- Корень — `article` с доступным именем по роли: скринридер объявляет «Сообщение
+  пользователя» до чтения текста, и автор не остаётся загадкой.
+- Имя автора и время лежат в шапке, время — в `time`, поэтому машинная дата не
+  теряется при смене формата на экране.
+- Действия собраны в группу с именем; на широком экране она проявляется на
+  hover, а `focus-within` возвращает её клавиатурному пользователю.
+- Кнопки действий иконочные, поэтому `aria-label` обязателен по типам: кнопка
+  без имени просто не соберётся.
+- Оценка передаётся через `aria-pressed`, а не цветом: включённое состояние
+  слышно и видно в тёмной теме.

@@ -1,0 +1,90 @@
+---
+title: InputOTP
+group: forms
+description: Дайте ввести код подтверждения по цифре или вставить его целиком. Компонент распределит цифры по ячейкам.
+keywords: [input otp, код подтверждения, одноразовый код, sms код, solidjs otp, tailwind, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Используйте компонент для кода из SMS, письма или приложения-аутентификатора. В разметке
+это одно поле ввода, поэтому вставленный код сразу распределяется по видимым ячейкам.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="input-otp" />
+
+```tsx
+import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@stele-ui/ui";
+
+<InputOTP maxLength={6} aria-label="Код из SMS" onComplete={(code) => verify(code)}>
+  <InputOTPGroup>
+    <InputOTPSlot index={0} />
+    <InputOTPSlot index={1} />
+    <InputOTPSlot index={2} />
+  </InputOTPGroup>
+  <InputOTPSeparator />
+  <InputOTPGroup>
+    <InputOTPSlot index={3} />
+    <InputOTPSlot index={4} />
+    <InputOTPSlot index={5} />
+  </InputOTPGroup>
+</InputOTP>;
+```
+
+## Части и слоты
+
+| Часть | `data-slot` | Назначение |
+| --- | --- | --- |
+| `InputOTP` | `input-otp` (корень), `input-otp-control` (внутренний `<input>`) | корень: контекст, скрытое поле ввода, `maxLength`, `data-invalid` |
+| `InputOTPGroup` | `input-otp-group` | группа ячеек с общей рамкой |
+| `InputOTPSlot` | `input-otp-slot` | ячейка: обязательный `index`, `data-filled`, `data-active` |
+| `InputOTPSeparator` | `input-otp-separator` | тонкая линия между группами ячеек (`role="separator"`) |
+
+Ячейка — 36×36, ровно высота остальных контролов кита: код в одной форме с
+полями ввода попадает с ними в одну линию. Соседние ячейки склеены общим швом
+1px, радиусы остаются у внешних краёв группы; между группами стоит разделитель.
+
+## API
+
+| Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `maxLength` | `number` | `6` | число ячеек |
+| `value` | `string` | — | значение (controlled) |
+| `onValueChange` | `(value: string) => void` | — | любой ввод |
+| `onComplete` | `(value: string) => void` | — | все ячейки заполнены |
+| `disabled` | `boolean` | `false` | блокировка (или наследуется из `<Field disabled>`) |
+| `invalid` | `boolean` | `false` | признак ошибки: ставит `data-invalid` на корень, `aria-invalid` на `<input>` и красит рамки слотов в `border-destructive` |
+| `id` | `string` | `field?.controlId` | идентификатор внутреннего `<input>` |
+| `aria-label` | `string` | `"Код подтверждения"` (вне `Field`) | доступное имя внутреннего `<input>` |
+| `index` (`InputOTPSlot`) | `number` | — | обязательный индекс ячейки с нуля (`0`, `1`, …) |
+| `class` | `string` | — | дополнительные классы части |
+
+Вне `<Field>` внутренний `<input>` по умолчанию получает
+`aria-label="Код подтверждения"`, чтобы поле никогда не оставалось безымянным;
+вы можете переопределить его своим `aria-label` или обернуть компонент в
+`<Field>` с `<FieldLabel>`.
+
+## Доступность
+
+* Поле ввода — обычный `<input>` с `inputmode="numeric"`,
+  `autocomplete="one-time-code"` и `pattern="^\d*$"`: на мобильных поднимается
+  цифровая клавиатура, браузер предлагает код из SMS.
+* Вставка из буфера и автопереход между ячейками работают без дополнительного
+  кода.
+* Активная ячейка помечена `data-active` и рамкой `border-ring`, заполненная —
+  `data-filled`: состояние не держится на одном цвете.
+* Ошибка поля красит рамки всех ячеек (`data-invalid` на корне): видно не только
+  текст под полем, но и сам контрол.
+* Внутри `<Field>` поле получает `id`, `aria-describedby` и `aria-invalid`, а
+  подпись поля становится его доступным именем.
+* Каретка в пустой активной ячейке статичная: мигание раздражает и мешает при
+  `prefers-reduced-motion`.

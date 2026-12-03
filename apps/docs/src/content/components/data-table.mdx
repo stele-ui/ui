@@ -1,0 +1,104 @@
+---
+title: DataTable
+group: data
+description: A data table on @tanstack/solid-table: sorting with aria-sort, row selection, pagination, an empty state and mobile cards.
+keywords: [data table, tanstack table, solidjs table, sorting, pagination, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A ready-made data table: a wrapper over `@tanstack/solid-table` with sorting on
+click, row selection, pagination, an empty state and a loading skeleton. Below
+768px the rows turn into cards while `thead` stays in the accessibility tree as
+`sr-only` — screen readers still associate cells with column names.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  DataTable,
+  createDataTableColumns,
+  dataTableFeatures,
+  type DataTableColumn,
+  type DataTableFeatures,
+  type DataTableProps,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="data-table" />
+
+## Features
+
+| Feature | How to turn it on |
+| --- | --- |
+| Sorting | Any column with `accessorKey` sorts on header click (`data-slot="data-table-sort"`); the state lands in `aria-sort` |
+| Row selection | `selectable` — a checkbox column with a “select all” header and an indeterminate state |
+| Pagination | `pageSize` (10 by default, reactively synced when the prop changes); `pageSize={0}` drops the footer (`data-slot="data-table-pagination"`), a single page keeps just the row counter |
+| Empty state | `emptyMessage` — text instead of rows when there is no data |
+| Loading | `loading` and `loadingRows` — a skeleton instead of rows |
+| Mobile layout | Automatic: `max-md:` cards plus `max-md:sr-only` on `thead`; the cell label comes from string `header` or `columnDef.meta.label` |
+
+```tsx
+const columns: DataTableColumn<Model>[] = [
+  { accessorKey: "name", header: "Model" },
+  {
+    accessorKey: "votes",
+    header: () => <span>Votes</span>,
+    meta: { label: "Votes" },
+    cell: (info) => <span class="mono">{info.getValue() as number}</span>,
+  },
+];
+```
+
+To infer types from the data model there is the `createDataTableColumns<Model>()`
+helper — the same `createColumnHelper` from TanStack, already bound to the kit's
+feature set (`dataTableFeatures`). When a column's `header` is a render function
+rather than a string, pass `meta: { label: "..." }` so mobile cards still
+receive a label in `data-slot="data-table-cell-label"` and `data-label` on
+`<td data-slot="table-cell">`.
+
+## API
+
+Exports `DataTable`, `createDataTableColumns`, `dataTableFeatures` and types
+`DataTableProps`, `DataTableColumn`, `DataTableFeatures`. Markup slots:
+`data-slot="data-table"`, `table-caption` (when `caption` is set),
+`data-table-sort`, `data-table-row`, `data-table-cell-label`,
+`data-table-pagination` (plus the underlying `Table` slots).
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `data` | `TData[]` | — | Rows; changing the reference recomputes the model |
+| `columns` | `DataTableColumn<TData>[]` | — | TanStack column definitions |
+| `pageSize` | `number` | `10` | Rows per page, `0` disables pagination; dynamic changes reactively update the page size |
+| `selectable` | `boolean` | `false` | A checkbox column for row selection |
+| `loading` | `boolean` | `false` | A skeleton instead of rows |
+| `loadingRows` | `number` | `3` | How many placeholder rows to draw |
+| `emptyMessage` | `string` | `"Nothing found"` | Empty-state text; pass a string to localise it |
+| `caption` | `string` | — | Table caption (`<TableCaption data-slot="table-caption">`) |
+| `getRowId` | `(row: TData) => string` | index | Row identity: selection survives sorting |
+| `getRowLabel` | `(row: TData) => string` | `Line N` | Accessible name of the row checkbox; override it for English UI |
+| `onSelectionChange` | `(rows: TData[]) => void` | — | The current row selection |
+| `class` | `string` | — | Classes on top of the component styles |
+
+The root `div` (`DataTableProps`) also accepts standard HTML attributes (`id`,
+`data-testid`, `aria-*`).
+
+## Accessibility
+
+* A sortable column header is a real `<button data-slot="data-table-sort">`:
+  Enter and Space work, and the direction is read from `aria-sort`
+  (`ascending` / `descending` / `none`).
+* The checkboxes are the `@kobalte/core/checkbox` primitive: an
+  `input type="checkbox"` with an `aria-label`, and an indeterminate state in the
+  header.
+* A selected row is marked with `data-state="selected"`, not just with colour.
+* Changing the page or the sort does not reset the selection: rows are addressed
+  by `getRowId`.
+* Mobile cards show the column label (from string `header` or
+  `columnDef.meta.label`) in `data-slot="data-table-cell-label"` and set
+  `data-label` on the cell, while `thead` stays in the accessibility tree — no
+  data is lost visually or for screen readers.

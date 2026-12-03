@@ -13,9 +13,9 @@ import { controlSurface } from "../../lib/surfaces";
 import { mergeDescribedBy, useField } from "./field";
 
 /**
- * Высота, паддинги и место под иконку — та же шкала, что у `Input`
- * (28 / 36 / 44px). Правый паддинг всегда больше левого на ширину шеврона,
- * иначе длинный пункт заезжает под иконку.
+ * Height, padding and place under the icon are the same scale as y `Input`
+ * ( 28 / 36 / 44px) Right-wing padding is always larger than left-wing chevron,
+ * If you don’t, the long point is coming under the icon.
  */
 export const nativeSelectVariants = cva("cursor-pointer appearance-none", {
   variants: {
@@ -28,7 +28,7 @@ export const nativeSelectVariants = cva("cursor-pointer appearance-none", {
   defaultVariants: { size: "md" },
 });
 
-/** Отступ иконки от края: держим равным левому паддингу текста. */
+/** Icon retreat: keep the left padding text. */
 const nativeSelectIconInset = {
   sm: "right-2",
   md: "right-3",
@@ -37,20 +37,20 @@ const nativeSelectIconInset = {
 
 export type NativeSelectProps = Omit<ComponentProps<"select">, "size"> &
   VariantProps<typeof nativeSelectVariants> & {
-    /** Классы обёртки: рамка живёт на `<select>`, а иконка — на обёртке. */
+    /** Class wrapping: frame lives on `<select>`, And the icon is on the wrapper. */
     wrapperClass?: string;
     class?: string;
   };
 
 /**
- * Стилизованный нативный `<select>`.
+ * Stylish, hard-core `<select>`.
  *
- * Нужен там, где важнее родное поведение платформы, чем полный контроль:
- * мобильные (колесо выбора в iOS/Android), простые формы, работа без JS.
- * Для списков с иконками, группами и поиском берите `Select` или `Combobox`.
+ * You need where the platform’s bloodline behavior is more important than total control:
+ * Mobile (iOS/Android selection), simple forms, work without JS.
+ * For icon lists, groups and search `Select` or `Combobox`.
  *
- * Начальное значение в неконтролируемом режиме задаётся атрибутом `selected`
- * у `<option>` — как в обычном HTML.
+ * The initial value in uncontrollable mode is given by the attribute `selected`
+ * y `<option>` - like a regular HTML.
  */
 export function NativeSelect(props: NativeSelectProps) {
   const field = useField();
@@ -71,8 +71,8 @@ export function NativeSelect(props: NativeSelectProps) {
   let element: HTMLSelectElement | undefined;
   const [current, setCurrent] = createSignal<string | undefined>(undefined);
 
-  // Плейсхолдер — это «выбрано пустое значение». В контролируемом режиме
-  // источник правды — проп, в неконтролируемом — сам DOM.
+  // The Playsholdr is an “empty value selected.“ In controlled mode
+  // The source of truth is the pro, and in the uncontrolled, DOM itself.
   createEffect(() => {
     if (local.value !== undefined) setCurrent(local.value === null ? "" : String(local.value));
   });
@@ -124,7 +124,7 @@ export type NativeSelectOptionProps = ComponentProps<"option"> & {
   class?: string;
 };
 
-/** Пункт нативного списка: тонкая обёртка ради единого `data-slot`. */
+/** Plate item: thin wrapping for one `data-slot`. */
 export function NativeSelectOption(props: NativeSelectOptionProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -140,7 +140,7 @@ export type NativeSelectOptGroupProps = ComponentProps<"optgroup"> & {
   class?: string;
 };
 
-/** Группа пунктов с заголовком. */
+/** Group of items with a title. */
 export function NativeSelectOptGroup(props: NativeSelectOptGroupProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (

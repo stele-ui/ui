@@ -1,0 +1,55 @@
+---
+title: Container
+group: navigation
+description: A horizontal page container — 1440px, 10px gutters and three widths: narrow 768px, working width and full window.
+keywords: [container, layout, solidjs layout, tailwind container, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Centres content and keeps 10px gutters at any window width. Use it for a page
+header, sections and a footer.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Container } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="container" />
+
+## Variants
+
+| `size` | Width | Where it fits |
+| --- | --- | --- |
+| `narrow` | 768px | Articles, forms, component descriptions |
+| `default` | 1440px | Standard page width |
+| `wide` | 100% | Dashboards, tables, full-screen layouts |
+
+The 10px gutters belong to the container, so do not add them with a class: `p-4`
+on the container removes them (a user class comes last in `cn()`) and the content
+sticks to the border.
+
+## API
+
+| Prop / Export | Type | Default | Description |
+| --- | --- | --- | --- |
+| `size` | `"narrow" \| "default" \| "wide"` | `"default"` | Maximum width of `<div data-slot="container">` (`768px`, `1440px`, `100%`) |
+| `class` | `string` | — | Container classes: background, border, vertical padding |
+| `containerVariants` | `cva` | — | Variant class generator for `Container` |
+| `ContainerProps` | type | — | Props type for `Container` (`ComponentProps<"div">` + `size`) |
+
+## Accessibility
+
+- The container has no role — it carries no meaning. Landmarks for navigation
+  are `main`, `nav` and the headings inside.
+- Gutters survive any window width, so text never sticks to the edge or slides
+  under the scrollbar.
+- One container per page: nesting them doubles the gutters and knocks a section
+  out of line with the rest.
+- No horizontal scrolling: the width is capped by `max-width`, not by a fixed
+  value.

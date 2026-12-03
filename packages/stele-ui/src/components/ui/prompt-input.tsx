@@ -12,32 +12,32 @@ import { CircleStop, Send } from "lucide-solid";
 import { cn } from "../../lib/cn";
 import { Button } from "./button";
 
-/** Лимит символов по умолчанию: счётчик включается на подходе к нему. */
+/** The default symbol limit: the counter is activated when approaching it. */
 const DEFAULT_MAX_LENGTH = 4000;
 
 export type PromptInputProps = Omit<ComponentProps<"form">, "onSubmit"> & {
-  /** Управляемое значение. Без него компонент держит текст сам. */
+  /** The control value, without it, the component holds the text itself. */
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
-  /** Отправка промпта. Вызывается по Enter и по кнопке. */
+  /** Sending prompt, calling on Enter and on the button. */
   onSubmit?: (value: string) => void;
-  /** Остановка генерации: кнопка показывается вместо отправки, пока `busy`. */
+  /** Generator stop: the button is shown instead of sending, until `busy`. */
   onStop?: () => void;
-  /** Идёт генерация: поле блокируется, кнопка отправки сменяется остановкой. */
+  /** Generate: field is blocked, the dispatch button is replaced by stop. */
   busy?: boolean;
-  /** Поле выключено совсем. */
+  /** Field’s off at all. */
   disabled?: boolean;
-  /** До скольких строк растёт поле, дальше появляется прокрутка. */
+  /** How many lines grow, the field is then rolled. */
   maxRows?: number;
-  /** Лимит символов. Счётчик проявляется при подходе к нему. */
+  /** The symbol’s lime. The meter is displayed when you approach it. */
   maxLength?: number;
   placeholder?: string;
-  /** Доступное имя текстового поля (по умолчанию — `placeholder`). */
+  /** Text field name available ( default-- `placeholder`). */
   inputLabel?: string;
-  /** Слот вложений: чипы `Attachment` над полем ввода. */
+  /** ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪♪♪♪ ♪♪ ♪♪♪♪♪♪♪♪♪ ♪♪♪♪♪♪ `Attachment` above the input field. */
   attachments?: JSX.Element;
-  /** Подсказка о горячих клавишах. `false` — скрыть. */
+  /** A tip about hot keys. `false` - to hide. */
   hint?: string | false;
   submitLabel?: string;
   stopLabel?: string;
@@ -45,11 +45,11 @@ export type PromptInputProps = Omit<ComponentProps<"form">, "onSubmit"> & {
 };
 
 /**
- * Поле ввода промпта: автовысота до `maxRows`, отправка по Enter,
- * перенос строки по Shift+Enter, вложения и кнопка остановки генерации.
+ * Prompt input field: auto altitude `maxRows`, sending it to Enter,
+ * Transport the line on the Shift+Enter, the attachments and the stop button.
  *
- * Собственный `textarea` вместо компонента из группы форм: у поля своя
- * логика высоты, лимита и клавиш, а токены те же.
+ * Own `textarea` Instead of the group of forms: field
+ * The logic of height, the limit and the keys, and the currents are the same.
  *
  * @example
  * ```tsx
@@ -104,13 +104,13 @@ export function PromptInput(props: PromptInputProps) {
     local.onValueChange?.(next);
   };
 
-  /** Автовысота: поле растёт по содержимому, но не выше `maxRows` строк. */
+  /** Auto altitude: Field grows by content but not higher `maxRows` Line. */
   const resize = () => {
     const element = field;
     if (!element) return;
     element.style.height = "auto";
     const styles = getComputedStyle(element);
-    // jsdom не считает layout — берём разумные запасные значения.
+    // jsdom doesn’t count layout; we take reasonable backup values.
     const lineHeight = Number.parseFloat(styles.lineHeight);
     const padding = Number.parseFloat(styles.paddingTop) + Number.parseFloat(styles.paddingBottom);
     const rowHeight = Number.isFinite(lineHeight) && lineHeight > 0 ? lineHeight : 20;
@@ -132,15 +132,15 @@ export function PromptInput(props: PromptInputProps) {
   };
 
   const handleKeyDown: JSX.EventHandler<HTMLTextAreaElement, KeyboardEvent> = (event) => {
-    // Shift+Enter — перенос строки; во время набора иероглифов Enter принадлежит IME.
+    // The Shift+Enter is a line transfer, and the Enter is owned by IME during the set of characters.
     if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
     event.preventDefault();
     submit();
   };
 
-  // Значение меняется извне — высоту надо пересчитать. Считаем в микрозадаче:
-  // браузер подставляет новое значение в DOM после эффекта, а `scrollHeight`
-  // до этого ещё старый, и поле остаётся высотой в одну строку.
+  // The significance changes from outside, the height must be counted. We believe in the micro-task:
+  // The browser sets a new value to DOM after the effect, and `scrollHeight`
+  // The field is still the same as the one in the line.
   createEffect(() => {
     value();
     rows();
@@ -158,7 +158,7 @@ export function PromptInput(props: PromptInputProps) {
       class={cn(
         "flex w-full flex-col gap-2 rounded-md border border-input bg-card p-2",
         "transition-colors duration-base ease-out",
-        // Кольцо фокуса рисуем вокруг всего поля: у textarea внутри своя рамка.
+        // The trick ring is drawn around the whole field: the textarea has its own frame inside.
         "has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-offset-2 has-[textarea:focus-visible]:outline-ring",
         local.disabled && "opacity-60",
         local.class,
@@ -181,8 +181,8 @@ export function PromptInput(props: PromptInputProps) {
           "disabled:cursor-not-allowed",
         )}
         value={value()}
-        placeholder={local.placeholder ?? "Спросите что-нибудь"}
-        aria-label={local.inputLabel ?? local.placeholder ?? "Спросите что-нибудь"}
+        placeholder={local.placeholder ?? "Ask me something"}
+        aria-label={local.inputLabel ?? local.placeholder ?? "Ask me something"}
         maxLength={limit()}
         disabled={locked()}
         aria-describedby={showCounter() ? counterId : undefined}
@@ -203,12 +203,12 @@ export function PromptInput(props: PromptInputProps) {
             id={counterId}
             data-slot="prompt-input-counter"
             data-at-limit={atLimit() ? "" : undefined}
-            // Счётчик появляется на подходе к лимиту и обязан сообщить об этом
-            // сам: поле связано с ним через `aria-describedby` только для чтения.
+            // The meter appears at the limit and is required to report it
+            // The field is connected to it through `aria-describedby` Just for reading.
             role="status"
             class={cn(
               "mono shrink-0 text-sm",
-              // Три ступени вместо двух: «скоро предел», «почти всё», «дальше некуда».
+              // Three steps instead of two: “the limit is soon“, “almost everything“, “near nowhere“.
               remaining() > limit() * 0.1
                 ? "text-muted-foreground"
                 : atLimit()
@@ -230,11 +230,11 @@ export function PromptInput(props: PromptInputProps) {
               fallback={
                 <>
                   <kbd class="mono rounded-xs border border-border bg-surface px-1">Enter</kbd>
-                  <span>отправить</span>
+                  <span>Send</span>
                   <kbd class="mono rounded-xs border border-border bg-surface px-1">
                     Shift + Enter
                   </kbd>
-                  <span>перенос</span>
+                  <span>transport</span>
                 </>
               }
             >
@@ -251,7 +251,7 @@ export function PromptInput(props: PromptInputProps) {
               type="button"
               size="icon-sm"
               variant="outline"
-              aria-label={local.stopLabel ?? "Остановить генерацию"}
+              aria-label={local.stopLabel ?? "Stop Generator"}
               onClick={() => local.onStop?.()}
             >
               <CircleStop aria-hidden="true" />
@@ -264,7 +264,7 @@ export function PromptInput(props: PromptInputProps) {
             size="icon-sm"
             variant="primary"
             disabled={!canSubmit()}
-            aria-label={local.submitLabel ?? "Отправить"}
+            aria-label={local.submitLabel ?? "Send"}
           >
             <Send aria-hidden="true" />
           </Button>

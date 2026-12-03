@@ -14,14 +14,14 @@ import {
 import { Field, FieldDescription, FieldError, FieldLabel } from "./field";
 
 const DENSITIES = [
-  { value: "compact", label: "Плотно", hint: "32px по вертикали" },
-  { value: "cozy", label: "Свободно", hint: "44px по вертикали" },
+  { value: "compact", label: "Tight", hint: "32px vertically" },
+  { value: "cozy", label: "Free", hint: "44px vertically" },
 ];
 
-/** Группа из двух пунктов: без неё тесты превращаются в копипасту разметки. */
+/** The two-point group: without it, the tests turn into a pixie of markings. */
 function Density() {
   return (
-    <RadioGroup aria-label="Плотность">
+    <RadioGroup aria-label="Density">
       {DENSITIES.map((item) => (
         <RadioGroupItem value={item.value}>
           <RadioGroupItemControl>
@@ -36,21 +36,21 @@ function Density() {
 }
 
 describe("RadioGroup", () => {
-  it("рендерит группу с пунктами и доступными именами", () => {
+  it("renders the group with the items and names available", () => {
     render(() => <Density />);
 
-    expect(screen.getByRole("radiogroup", { name: "Плотность" })).toBeInTheDocument();
-    expect(screen.getByRole("radio", { name: "Плотно" })).toBeInTheDocument();
-    expect(screen.getByRole("radio", { name: "Свободно" })).toBeInTheDocument();
+    expect(screen.getByRole("radiogroup", { name: "Density" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Tight" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Free" })).toBeInTheDocument();
     expect(document.querySelector("[data-slot='radio-group-item-control']")).not.toBeNull();
     expect(document.querySelector("[data-slot='radio-group-item-description']")).not.toBeNull();
   });
 
-  it("выбирает пункт по клику и раздаёт data-state", () => {
+  it("Selects a click and gives a data-state", () => {
     render(() => <Density />);
 
-    const compact = screen.getByRole("radio", { name: "Плотно" });
-    const cozy = screen.getByRole("radio", { name: "Свободно" });
+    const compact = screen.getByRole("radio", { name: "Tight" });
+    const cozy = screen.getByRole("radio", { name: "Free" });
     const items = document.querySelectorAll("[data-slot='radio-group-item']");
 
     expect(items[0]).toHaveAttribute("data-state", "unchecked");
@@ -68,9 +68,9 @@ describe("RadioGroup", () => {
     );
   });
 
-  it("ставит выбранное значение по defaultValue", () => {
+  it("Sets the selected value for defaultValue", () => {
     render(() => (
-      <RadioGroup defaultValue="cozy" aria-label="Плотность">
+      <RadioGroup defaultValue="cozy" aria-label="Density">
         {DENSITIES.map((item) => (
           <RadioGroupItem value={item.value}>
             <RadioGroupItemControl>
@@ -82,12 +82,12 @@ describe("RadioGroup", () => {
       </RadioGroup>
     ));
 
-    expect(screen.getByRole("radio", { name: "Свободно" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Free" })).toBeChecked();
   });
 
-  it("не меняет выбор, пока контролируемый проп не обновлён", () => {
+  it("Doesn’t change the choice until the controlled is up to date", () => {
     render(() => (
-      <RadioGroup value="compact" onChange={() => {}} aria-label="Плотность">
+      <RadioGroup value="compact" onChange={() => {}} aria-label="Density">
         {DENSITIES.map((item) => (
           <RadioGroupItem value={item.value}>
             <RadioGroupItemControl>
@@ -99,8 +99,8 @@ describe("RadioGroup", () => {
       </RadioGroup>
     ));
 
-    const compact = screen.getByRole("radio", { name: "Плотно" });
-    const cozy = screen.getByRole("radio", { name: "Свободно" });
+    const compact = screen.getByRole("radio", { name: "Tight" });
+    const cozy = screen.getByRole("radio", { name: "Free" });
 
     fireEvent.click(cozy);
 
@@ -112,42 +112,42 @@ describe("RadioGroup", () => {
     );
   });
 
-  it("выбирает пункт по Space и держит фокус на input", () => {
+  it("Selects Space item and focuses on input", () => {
     render(() => <Density />);
 
-    const compact = screen.getByRole("radio", { name: "Плотно" });
+    const compact = screen.getByRole("radio", { name: "Tight" });
     const control = document.querySelector("[data-slot='radio-group-item-control']") as HTMLElement;
 
     compact.focus();
     expect(compact).toHaveFocus();
 
-    // В браузере Space обрабатывает сам `<input>`; Kobalte дублирует обработчик
-    // на кружке, поэтому в jsdom зовём его напрямую.
+    // Space handles it in the browser `<input>`; Kobalte duplicates the processor
+    // In a mug, so we call him directly in jsdom.
     fireEvent.keyDown(control, { key: " " });
     expect(compact).toBeChecked();
   });
 
-  it("разворачивает горизонтальную группу в строку", () => {
+  it("Turns the horizontal group into a line", () => {
     render(() => (
-      <RadioGroup orientation="horizontal" aria-label="Плотность">
+      <RadioGroup orientation="horizontal" aria-label="Density">
         <RadioGroupItem value="compact">
           <RadioGroupItemControl>
             <RadioGroupItemIndicator />
           </RadioGroupItemControl>
-          <RadioGroupItemLabel>Плотно</RadioGroupItemLabel>
+          <RadioGroupItemLabel>Tight</RadioGroupItemLabel>
         </RadioGroupItem>
       </RadioGroup>
     ));
 
-    const group = screen.getByRole("radiogroup", { name: "Плотность" });
+    const group = screen.getByRole("radiogroup", { name: "Density" });
     expect(group).toHaveAttribute("aria-orientation", "horizontal");
     expect(group.className).toContain("flex-row");
   });
 
-  it("отдаёт выбранное значение в onChange", () => {
+  it("gives the selected value onChange", () => {
     const onChange = vi.fn();
     render(() => (
-      <RadioGroup onChange={onChange} aria-label="Плотность">
+      <RadioGroup onChange={onChange} aria-label="Density">
         {DENSITIES.map((item) => (
           <RadioGroupItem value={item.value}>
             <RadioGroupItemControl>
@@ -159,15 +159,15 @@ describe("RadioGroup", () => {
       </RadioGroup>
     ));
 
-    fireEvent.click(screen.getByRole("radio", { name: "Плотно" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Tight" }));
 
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledWith("compact");
   });
 
-  it("недоступна для выбора в состоянии disabled", () => {
+  it("not available for selection in disabled state", () => {
     render(() => (
-      <RadioGroup disabled aria-label="Плотность">
+      <RadioGroup disabled aria-label="Density">
         {DENSITIES.map((item) => (
           <RadioGroupItem value={item.value}>
             <RadioGroupItemControl>
@@ -179,27 +179,27 @@ describe("RadioGroup", () => {
       </RadioGroup>
     ));
 
-    const compact = screen.getByRole("radio", { name: "Плотно" });
+    const compact = screen.getByRole("radio", { name: "Tight" });
     expect(compact).toBeDisabled();
 
     fireEvent.click(compact);
     expect(compact).not.toBeChecked();
   });
 
-  it("помечает ошибку через aria-invalid и показывает текст ошибки", () => {
+  it("Marks error through aria-invalid and shows text of error", () => {
     render(() => (
-      <RadioGroup invalid aria-label="Плотность">
+      <RadioGroup invalid aria-label="Density">
         <RadioGroupItem value="compact">
           <RadioGroupItemControl>
             <RadioGroupItemIndicator />
           </RadioGroupItemControl>
-          <RadioGroupItemLabel>Плотно</RadioGroupItemLabel>
+          <RadioGroupItemLabel>Tight</RadioGroupItemLabel>
         </RadioGroupItem>
-        <RadioGroupErrorMessage>Выберите плотность</RadioGroupErrorMessage>
+        <RadioGroupErrorMessage>Select density</RadioGroupErrorMessage>
       </RadioGroup>
     ));
 
-    const group = screen.getByRole("radiogroup", { name: "Плотность" });
+    const group = screen.getByRole("radiogroup", { name: "Density" });
     const control = document.querySelector("[data-slot='radio-group-item-control']");
     const error = screen.getByRole("alert");
 
@@ -210,77 +210,77 @@ describe("RadioGroup", () => {
     expect(error.className).toContain("text-destructive");
   });
 
-  it("связывает заголовок и описание группы с пунктами", () => {
+  it("Connects the heading and description of the group to the paragraphs", () => {
     render(() => (
       <RadioGroup>
-        <RadioGroupLabel>Плотность списка</RadioGroupLabel>
-        <RadioGroupDescription>Влияет на высоту строк</RadioGroupDescription>
+        <RadioGroupLabel>Density of list</RadioGroupLabel>
+        <RadioGroupDescription>Impact on the height of the lines</RadioGroupDescription>
         <RadioGroupItem value="compact">
           <RadioGroupItemControl>
             <RadioGroupItemIndicator />
           </RadioGroupItemControl>
-          <RadioGroupItemLabel>Плотно</RadioGroupItemLabel>
+          <RadioGroupItemLabel>Tight</RadioGroupItemLabel>
         </RadioGroupItem>
       </RadioGroup>
     ));
 
-    const group = screen.getByRole("radiogroup", { name: "Плотность списка" });
-    const radio = screen.getByRole("radio", { name: "Плотно" });
+    const group = screen.getByRole("radiogroup", { name: "Density of list" });
+    const radio = screen.getByRole("radio", { name: "Tight" });
 
     expect(group).toHaveAttribute(
       "aria-describedby",
-      screen.getByText("Влияет на высоту строк").id,
+      screen.getByText("Impact on the height of the lines").id,
     );
     expect(radio.getAttribute("aria-describedby")?.split(" ")).toContain(
-      screen.getByText("Влияет на высоту строк").id,
+      screen.getByText("Impact on the height of the lines").id,
     );
   });
 
-  it("позволяет переопределить класс и пробрасывает произвольные атрибуты", () => {
+  it("allows the class to be re-defined and throws arbitrary attributes", () => {
     render(() => (
-      <RadioGroup class="custom-class" data-testid="density" aria-label="Плотность" />
+      <RadioGroup class="custom-class" data-testid="density" aria-label="Density" />
     ));
 
     const group = screen.getByTestId("density");
     expect(group.className).toContain("custom-class");
-    expect(screen.getByRole("radiogroup", { name: "Плотность" })).toBeInTheDocument();
+    expect(screen.getByRole("radiogroup", { name: "Density" })).toBeInTheDocument();
   });
 
-  it("внутри Field получает id, описание и признак ошибки", () => {
+  it("In Field receives id, description and error", () => {
     render(() => (
       <Field invalid>
-        <FieldLabel>Плотность</FieldLabel>
+        <FieldLabel>Density</FieldLabel>
         <RadioGroup>
           <RadioGroupItem value="compact">
             <RadioGroupItemControl>
               <RadioGroupItemIndicator />
             </RadioGroupItemControl>
-            <RadioGroupItemLabel>Плотно</RadioGroupItemLabel>
+            <RadioGroupItemLabel>Tight</RadioGroupItemLabel>
           </RadioGroupItem>
         </RadioGroup>
-        <FieldDescription>Влияет на высоту строк</FieldDescription>
-        <FieldError>Выберите плотность</FieldError>
+        <FieldDescription>Impact on the height of the lines</FieldDescription>
+        <FieldError>Select density</FieldError>
       </Field>
     ));
 
     const group = screen.getByRole("radiogroup");
-    const radio = screen.getByRole("radio", { name: "Плотно" });
+    const radio = screen.getByRole("radio", { name: "Tight" });
     const describedBy = radio.getAttribute("aria-describedby") ?? "";
 
     expect(group).toHaveAttribute("aria-invalid", "true");
-    expect(describedBy.split(" ")).toContain(screen.getByText("Влияет на высоту строк").id);
+    expect(describedBy.split(" ")).toContain(screen.getByText("Impact on the height of the lines").id);
     expect(describedBy.split(" ")).toContain(screen.getByRole("alert").id);
-    expect(group).toHaveAttribute("id", screen.getByText("Плотность").getAttribute("for") ?? "");
+    expect(group).toHaveAttribute("id", screen.getByText("Density").getAttribute("for") ?? "");
   });
 
-  it("рисует точку выбранного пункта 8px", () => {
+  it("Draws the point of the selected paragraph 8px", () => {
     render(() => (
-      <RadioGroup defaultValue="md" aria-label="Плотность">
+      <RadioGroup defaultValue="md" aria-label="Density">
         <RadioGroupItem value="md">
           <RadioGroupItemControl>
             <RadioGroupItemIndicator />
           </RadioGroupItemControl>
-          <RadioGroupItemLabel>Свободно</RadioGroupItemLabel>
+          <RadioGroupItemLabel>Free</RadioGroupItemLabel>
         </RadioGroupItem>
       </RadioGroup>
     ));

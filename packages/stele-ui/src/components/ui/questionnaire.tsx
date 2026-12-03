@@ -14,7 +14,7 @@ import { Check, CircleCheck } from "lucide-solid";
 import { cn } from "../../lib/cn";
 import { Button } from "./button";
 
-/** Ответы анкеты: ключ — `name` вопроса, значение — выбранные `value`. */
+/** Questionnaire responses: Key — `name` value selected `value`. */
 export type QuestionnaireAnswers = Record<string, string[]>;
 
 type QuestionnaireContextValue = { answered: Accessor<boolean> };
@@ -28,34 +28,34 @@ const QuestionnaireContext = createContext<QuestionnaireContextValue>();
 const QuestionContext = createContext<QuestionContextValue>();
 
 export type QuestionnaireProps = Omit<ComponentProps<"form">, "onSubmit"> & {
-  /** Заголовок анкеты. */
+  /** The title of the questionnaire. */
   title?: string;
-  /** Пояснение к анкете. */
+  /** Description of the questionnaire. */
   description?: string;
-  /** Подпись кнопки отправки. */
+  /** Signature of the dispatch button. */
   submitLabel?: string;
-  /** Анкета уже отвечена: варианты доступны только для чтения. */
+  /** The questionnaire has already been answered: options are available only for reading. */
   answered?: boolean;
-  /** Текст подтверждения после ответа. */
+  /** The confirmation after the reply. */
   answeredLabel?: string;
-  /** Вызывается с ответами: `{ вопрос: ["значение"] }`. */
+  /** The answers are: `{ Question: ["value"] }`. */
   onSubmit?: (answers: QuestionnaireAnswers) => void;
   class?: string;
 };
 
 /**
- * Уточняющие вопросы к пользователю: список вопросов с одиночным или
- * множественным выбором и кнопкой «Отправить».
+ * Clarifying questions to the user: list of single or single questions
+ * multiple choices and the “Send“ button.
  *
- * Корень — настоящая `<form>`: «Отправить» работает и по Enter. В состоянии
- * «отвечено» варианты становятся `disabled`, а кнопка сменяется подтверждением.
+ * The Real Origin `<form>`: “Send“ works on Enter
+ * “Reliance“ options become `disabled`, and the button is replaced by confirmation.
  *
  * @example
  * ```tsx
- * <Questionnaire title="Уточню детали" onSubmit={(answers) => send(answers)}>
- *   <QuestionnaireQuestion question="Какой формат?" name="format">
- *     <QuestionnaireOption value="short">Коротко</QuestionnaireOption>
- *     <QuestionnaireOption value="full">Подробно</QuestionnaireOption>
+ * <Questionnaire title="I’ll get the details straight" onSubmit={(answers) => send(answers)}>
+ *   <QuestionnaireQuestion question="What format?" name="format">
+ *     <QuestionnaireOption value="short">Short</QuestionnaireOption>
+ *     <QuestionnaireOption value="full">Detailed</QuestionnaireOption>
  *   </QuestionnaireQuestion>
  * </Questionnaire>
  * ```
@@ -116,7 +116,7 @@ export function Questionnaire(props: QuestionnaireProps) {
       </Show>
 
       <QuestionnaireContext.Provider value={{ answered }}>
-        {/* До гидратации браузер не должен включать ответы в нативную отправку формы. */}
+        {/* Before hydrating, the browser shall not include the answers in a native form dispatch. */}
         <fieldset
           data-slot="questionnaire-questions"
           disabled={!ready()}
@@ -135,12 +135,12 @@ export function Questionnaire(props: QuestionnaireProps) {
               class="flex items-center gap-2 text-sm text-muted-foreground"
             >
               <CircleCheck class="size-4 text-success" aria-hidden="true" />
-              {local.answeredLabel ?? "Ответы отправлены"}
+              {local.answeredLabel ?? "Replies sent"}
             </p>
           }
         >
           <Button data-slot="questionnaire-submit" type="submit" variant="primary" disabled={!ready()}>
-            {local.submitLabel ?? "Отправить"}
+            {local.submitLabel ?? "Send"}
           </Button>
         </Show>
       </div>
@@ -149,18 +149,18 @@ export function Questionnaire(props: QuestionnaireProps) {
 }
 
 export type QuestionnaireQuestionProps = Omit<ComponentProps<"fieldset">, "name"> & {
-  /** Текст вопроса. Он же — заголовок группы для скринридера. */
+  /** Text of the question: It’s the title of the screenrider group. */
   question: string;
-  /** Имя поля: под ним ответы приходят в `onSubmit`. */
+  /** Field Name: Under it answers come to `onSubmit`. */
   name: string;
-  /** Пояснение под вопросом. */
+  /** The explanation is under question. */
   description?: string;
-  /** Множественный выбор: чекбоксы вместо радиокнопок. */
+  /** Multiple choices: checkboxes instead of radio buttons. */
   multiple?: boolean;
   class?: string;
 };
 
-/** Вопрос анкеты: `fieldset` с `legend`, `role="radiogroup"` или `role="group"`. */
+/** Questionnaire question: `fieldset` c `legend`, `role="radiogroup"` or `role="group"`. */
 export function QuestionnaireQuestion(props: QuestionnaireQuestionProps) {
   const [local, rest] = splitProps(props, [
     "class",
@@ -182,7 +182,7 @@ export function QuestionnaireQuestion(props: QuestionnaireQuestionProps) {
       data-multiple={multiple() ? "" : undefined}
       role={multiple() ? "group" : "radiogroup"}
       aria-labelledby={legendId}
-      // У fieldset по умолчанию min-width: min-content — из-за этого ломается обрезка текста.
+      // Fieldset defaults with mini-width: mini-content, which breaks the text clipping.
       class={cn("flex min-w-0 flex-col gap-2 border-0 p-0", local.class)}
       {...rest}
     >
@@ -212,22 +212,22 @@ export function QuestionnaireQuestion(props: QuestionnaireQuestionProps) {
 }
 
 export type QuestionnaireOptionProps = Omit<ComponentProps<"label">, "children" | "onChange"> & {
-  /** Значение варианта: попадает в ответы. */
+  /** The meaning of the option: is in the answers. */
   value: string;
-  /** Подпись варианта. */
+  /** Signature of option. */
   children?: JSX.Element;
-  /** Заблокировать отдельный вариант. */
+  /** Lock down a separate option. */
   disabled?: boolean;
   checked?: boolean;
-  /** Предвыбранный вариант в неуправляемом режиме. */
+  /** The option chosen is unmanageable. */
   defaultChecked?: boolean;
   onChange?: JSX.EventHandler<HTMLInputElement, Event>;
 };
 
 /**
- * Вариант ответа: скрытый нативный `radio`/`checkbox` и монохромный
- * индикатор. Нативный контрол оставляет браузеру клавиатуру, формы и
- * скринридер, а стрелки внутри группы работают без единой строки скрипта.
+ * Response option: Hidden native `radio`/`checkbox` and monochrome
+ * The monitor leaves the browser keyboard, shape and shape
+ * The screenr, and the arrows inside the group, they work without a single script line.
  */
 export function QuestionnaireOption(props: QuestionnaireOptionProps) {
   const [local, rest] = splitProps(props, [
@@ -268,9 +268,9 @@ export function QuestionnaireOption(props: QuestionnaireOptionProps) {
       >
         <input
           data-slot="questionnaire-control"
-          // Нативный контрол растянут на индикатор и прозрачен: браузер оставляет
-          // себе клавиатуру, формы и скринридер, а фокус ловит `has-[:focus-visible]`
-          // на видимой рамке. `sr-only` так не умеет — он уводит контрол из кадра.
+          // The negative control is stretched on the indicator and visible: the browser leaves
+          // You can have a keyboard, shapes and screenr, and the focus is catching `has-[:focus-visible]`
+          // on the visible frame. `sr-only` He’s not good at this. He’s taking control out of the frame.
           class={cn(
             "peer absolute inset-0 size-full appearance-none opacity-0",
             disabled() ? "cursor-default" : "cursor-pointer",

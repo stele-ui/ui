@@ -1,0 +1,79 @@
+---
+title: ButtonGroup
+group: forms
+description: Объедините связанные кнопки, например «Назад» и «Вперёд». Группа выстраивает их в ряд или колонку и убирает двойные рамки.
+keywords: [button group, группа кнопок, тулбар, solidjs button group, tailwind, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Соберите связанные действия в ряд или колонку. У кнопок сохраняются их варианты и размеры,
+а группа убирает двойные рамки на стыках и оставляет скругления по внешнему краю.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="button-group" />
+
+```tsx
+import { Button, ButtonGroup } from "@stele-ui/ui";
+
+<ButtonGroup aria-label="Действия с документом">
+  <Button variant="outline">Отмена</Button>
+  <Button variant="outline">Черновик</Button>
+  <Button variant="primary">Сохранить</Button>
+</ButtonGroup>;
+```
+
+## Раскладка
+
+| Проп `orientation` | Что делает |
+| --- | --- |
+| `horizontal` | кнопки в строку, шов вертикальный, радиусы слева и справа |
+| `vertical` | кнопки в колонку, шов горизонтальный, радиусы сверху и снизу |
+
+Склейку делает отрицательный отступ: каждый следующий элемент наезжает на
+предыдущий ровно на 1px, поэтому рамка на стыке остаётся одной линией, а не
+двумя. Радиусы снимаются у всех, кроме внешних краёв группы. Правило висит на
+всех детях, а не только на кнопках: текстовая плашка внутри ряда участвует в
+общем шве наравне с ними.
+
+## Части и слоты
+
+| Часть | `data-slot` | Назначение |
+| --- | --- | --- |
+| `ButtonGroup` | `button-group` | корень: `role="group"`, `data-orientation`, склейка детей и радиусы (`buttonGroupVariants`) |
+| `ButtonGroupSeparator` | `button-group-separator` | тонкая линия между группами кнопок (`role="separator"`), направление совпадает с направлением группы |
+| `ButtonGroupText` | `button-group-text` | некликабельная плашка в ряду: «100 %», «2 из 12» |
+
+`ButtonGroupText` красится ступенью `muted`, чтобы её не принимали за ещё одну
+кнопку. Ширина и высота наследуются от ряда: отдельно их задавать не нужно.
+
+## API
+
+| Компонент | Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- | --- |
+| `ButtonGroup` | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Направление склейки (`buttonGroupVariants`, `data-orientation`) |
+| `ButtonGroup` | `class` | `string` | — | Дополнительные классы контейнера, применяются последними |
+| `ButtonGroupSeparator` | `class` | `string` | — | Дополнительные классы разделителя (`ButtonGroupSeparatorProps`) |
+| `ButtonGroupText` | `class` | `string` | — | Дополнительные классы текстовой плашки (`ButtonGroupTextProps`) |
+
+`role="group"` и `aria-label` обязательны: без имени скринридер читает группу
+как набор отдельных кнопок.
+
+## Доступность
+
+* Каждая кнопка остаётся отдельной tab-остановкой — группа не перехватывает
+  клавиатуру.
+* `Tab` идёт по кнопкам по порядку, `Enter` и `Space` нажимают.
+* Наведение и фокус поднимают элемент по `z-index`: иначе соседняя рамка
+  перекрывает кольцо фокуса.
+* `ButtonGroupSeparator` — `role="separator"` с `aria-orientation` по оси
+  группы: это смысловая граница, а не декор.

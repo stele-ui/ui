@@ -1,0 +1,113 @@
+---
+title: Switch
+group: forms
+description: "Stele UI switch: a 36×20 track with a 14px thumb, on and off states, a hidden input carrying the switch role, and Field wiring."
+keywords: [switch, toggle, solidjs switch, stele ui, forms]
+status: stable
+since: 0.1.0
+---
+
+A switch for a setting that applies at once: turn analytics on, reveal beta
+features. The track is 36×20, the thumb 14px, the states are `on` and `off`.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Switch, SwitchControl, SwitchLabel, SwitchThumb } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="switch" />
+
+```tsx
+import { Switch, SwitchControl, SwitchLabel, SwitchThumb } from "@stele-ui/ui";
+
+<Switch defaultChecked>
+  <SwitchControl>
+    <SwitchThumb />
+  </SwitchControl>
+  <SwitchLabel>Anonymous analytics</SwitchLabel>
+</Switch>;
+```
+
+`SwitchThumb` is optional: without it `SwitchControl` renders a thumb of its own.
+Pass one only to change its classes — for a larger track, say.
+
+## States and functional specification
+
+| State | How to reach it | What you see |
+| --- | --- | --- |
+| Off (`data-state="off"`) | the default | a `--muted` track with a `--foreground` thumb on the left |
+| On (`data-state="on"`) | `checked` / `defaultChecked` | a `--primary` track with a `--primary-foreground` thumb on the right |
+| Invalid (`data-invalid`, `aria-invalid`) | `invalid` or `<Field invalid>` | `aria-invalid`, `border-destructive` frame on `SwitchControl`, plus `SwitchErrorMessage` text |
+| Disabled (`data-disabled`) | `disabled` or `<Field disabled>` | 50% opacity, clicks ignored |
+
+The thumb is painted with a token pair that flips with the theme: dark on a light
+track and white on black in the light theme, the other way round in the dark one.
+Both states stay legible in both themes, so the thumb position is not the only
+thing carrying the value.
+
+* **Base behaviour**: immediate-action switch (`role="switch"`) with
+  controlled and uncontrolled modes, native `<form>` support, and error border
+  highlighting (`data-[invalid]:border-destructive`).
+* **Stele UI additions**:
+  * `SwitchControl` renders `<SwitchThumb />` automatically when no `children`
+    are provided;
+  * high-contrast token pair on the thumb (`bg-foreground` /
+    `data-[checked]:bg-primary-foreground`) so it never blends into the off track
+    in dark mode;
+  * built-in `SwitchLabel`, `SwitchDescription`, `SwitchErrorMessage` and
+    automatic `<Field>` wiring;
+  * normalized `data-state="on" | "off"` on `Switch` and `SwitchControl`.
+
+## Anatomy and parts
+
+| Part | Element | `data-slot` | Purpose |
+| --- | --- | --- | --- |
+| `Switch` | `<div>` | `switch` | Switch root (`data-state="on" \| "off"`) |
+| `SwitchControl` | `<div>` + `<input type="checkbox" role="switch">` | `switch-control` | The 36×20px track; a thumb and a hidden `switch`-role `input` live inside |
+| `SwitchThumb` | `<div>` | `switch-thumb` | The 14×14px thumb, travelling 16px to the right when on |
+| `SwitchLabel` | `<label>` | `switch-label` | The caption; clicking it toggles the switch |
+| `SwitchDescription` | `<div>` | `switch-description` | A hint that joins `aria-describedby` |
+| `SwitchErrorMessage` | `<div role="alert">` | `switch-error` | Error text, visible only when `invalid` |
+
+## API
+
+### Exports
+
+* **Components**: `Switch`, `SwitchControl`, `SwitchThumb`, `SwitchLabel`, `SwitchDescription`, `SwitchErrorMessage`.
+* **Types**: `SwitchProps`, `SwitchControlProps`, `SwitchThumbProps`, `SwitchLabelProps`, `SwitchDescriptionProps`, `SwitchErrorMessageProps`.
+
+### `Switch` Props (`SwitchProps`)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `checked` | `boolean` | — | Controlled state |
+| `defaultChecked` | `boolean` | `false` | Initial state in uncontrolled mode |
+| `onChange` | `(checked: boolean) => void` | — | Fires on toggle |
+| `invalid` | `boolean` | `field?.invalid() ?? false` | `aria-invalid` on the `<input>`, `data-invalid` and `border-destructive` frame |
+| `disabled` | `boolean` | `field?.disabled() ?? false` | Blocks interaction |
+| `required` | `boolean` | `false` | The switch must be on to submit |
+| `name` | `string` | — | Form field name |
+| `value` | `string` | `"on"` | Form field value |
+| `id` | `string` | `field?.controlId` | Hidden `<input>` id — what `label[for]` points at |
+| `class` | `string` | — | Extra root classes, applied last |
+
+All child parts accept `class?: string` and standard element attributes.
+`aria-label`, `aria-labelledby` and `aria-describedby` on `Switch` address the hidden `<input>`: that is the element carrying the `switch` role, the accessible name and the form value.
+
+## Accessibility
+
+* The `switch` role and focus live on a hidden `<input type="checkbox">` inside
+  `SwitchControl`: screen readers call it a switch, not a checkbox.
+* Keyboard: `Space` toggles, `Tab` moves on. The theme's focus ring highlights
+  the track through `has-[:focus-visible]`.
+* `data-state` is `on` or `off` — the kit-wide state vocabulary; Kobalte's native
+  `data-checked` and `data-disabled` stay for styling.
+* When a switch turns on something important, confirm it with text or a status
+  nearby: thumb position should not be the only carrier of meaning.
+* `SwitchDescription` and `SwitchErrorMessage` register their ids in
+  `aria-describedby` themselves; the error also carries `role="alert"`.

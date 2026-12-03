@@ -6,21 +6,21 @@ import { cn } from "../../lib/cn";
 export type ResizableProps = ComponentProps<typeof CorvuResizable>;
 export type ResizablePanelProps = ComponentProps<typeof CorvuResizable.Panel>;
 export type ResizableHandleProps = ComponentProps<typeof CorvuResizable.Handle> & {
-  /** Отображать центрированную плашку-ручку на разделителе. */
+  /** Show a centrifuged pen on the splinter. */
   withHandle?: boolean;
 };
 
 /**
- * Панели с изменяемым размером. Поведение — `@corvu/resizable`: разделитель
- * получает `role="separator"`, `aria-orientation`, `aria-valuenow/min/max`,
- * управляется стрелками (и Alt+стрелками для точного шага).
+ * The panels are of variable size `@corvu/resizable`:: Division
+ * Got it `role="separator"`, `aria-orientation`, `aria-valuenow/min/max`,
+ * It is controlled by arrows (and Alt+fires for exact step).
  *
  * @example
  * ```tsx
  * <Resizable class="h-64 rounded-md border border-border">
- *   <ResizablePanel initialSize={0.3}>Список</ResizablePanel>
+ *   <ResizablePanel initialSize={0.3}>List</ResizablePanel>
  *   <ResizableHandle />
- *   <ResizablePanel>Содержимое</ResizablePanel>
+ *   <ResizablePanel>Content</ResizablePanel>
  * </Resizable>
  * ```
  */
@@ -35,7 +35,7 @@ export function Resizable(props: ResizableProps) {
   );
 }
 
-/** Панель. `minSize` / `maxSize` считаются в долях от 0 до 1. */
+/** The panel. `minSize` / `maxSize` are considered as 0 to 1. */
 export function ResizablePanel(props: ResizablePanelProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -48,9 +48,9 @@ export function ResizablePanel(props: ResizablePanelProps) {
 }
 
 /**
- * Разделитель. Двойной клик возвращает панели к исходным размерам —
- * тем, что были при первом рендере: эталон снимается до первого
- * пользовательского перетаскивания.
+ * The double click returns the panels to the original dimensions--
+ * The first brand: the standard is removed before the first
+ * - A user drag.
  */
 export function ResizableHandle(props: ResizableHandleProps) {
   const context = CorvuResizable.useContext();
@@ -60,8 +60,8 @@ export function ResizableHandle(props: ResizableHandleProps) {
 
   createEffect(() => {
     const sizes = context.sizes();
-    // Первое непустое значение — это раскладка «как отрендерили»:
-    // дальше размеры меняются только действиями пользователя.
+    // The first point is the “how was“ arrangement:
+    // The size changes further only by the actions of the user.
     if (baseline === undefined && sizes.length > 0) baseline = [...sizes];
   });
 
@@ -77,11 +77,11 @@ export function ResizableHandle(props: ResizableHandleProps) {
     <CorvuResizable.Handle
       data-slot="resizable-handle"
       onDblClick={onDblClick}
-      title="Потяните, чтобы изменить размер. Двойной клик — сброс."
+      title="Pull it to change the size. Double click is drop."
       class={cn(
         "relative flex items-center justify-center bg-border transition-colors duration-fast ease-out outline-none",
         "hover:bg-border-hover data-active:bg-foreground data-dragging:bg-foreground",
-        // Видимая линия — 1px, зона попадания шире: по 4px с каждой стороны (9px в сумме).
+        // The visible line is 1px, the area of impact is wider: 4px on each side (9px in total).
         "data-[orientation=horizontal]:h-full data-[orientation=horizontal]:w-px",
         "data-[orientation=horizontal]:after:absolute data-[orientation=horizontal]:after:-inset-x-1 data-[orientation=horizontal]:after:inset-y-0 data-[orientation=horizontal]:after:content-['']",
         "data-[orientation=vertical]:h-px data-[orientation=vertical]:w-full data-[orientation=vertical]:[&>div]:rotate-90",

@@ -5,36 +5,36 @@ import { cn } from "../../lib/cn";
 import { buttonVariants } from "./button";
 
 /**
- * Popover Stele UI — панель, привязанная к якорю. В отличие от диалога она
- * немодальная: страница остаётся доступной, фокус не запирается, но клик мимо
- * и `Escape` панель закрывают.
+ * Popover Stele UI is a panel tied to an anchor
+ * Nemodical: page remains available, focus does not lock, but clicks pass
+ * and `Escape` The panel is closed.
  *
- * Позиционирование живёт на корне (`placement`, `gutter`, `flip`, `sameWidth`) —
- * это пропсы Kobalte Popper, а не содержимого.
+ * Positioning lives on the roots (in the case of the stratum(`placement`, `gutter`, `flip`, `sameWidth`) —
+ * These are Kobalte Popper’s pills, not the contents.
  *
  * @example
  * ```tsx
  * <Popover placement="bottom-start">
- *   <PopoverTrigger>Настройки</PopoverTrigger>
+ *   <PopoverTrigger>Settings</PopoverTrigger>
  *   <PopoverContent>…</PopoverContent>
  * </Popover>
  * ```
  */
 
-/** Корень поповера: `open`, `defaultOpen`, `onOpenChange`, `placement`, `gutter`. */
+/** The root of the truth: `open`, `defaultOpen`, `onOpenChange`, `placement`, `gutter`. */
 export const Popover = KobaltePopover;
 export type PopoverProps = ComponentProps<typeof Popover>;
 
-/** Дополнительный якорь: панель можно привязать не к триггеру, а к другому узлу. */
+/** Additional anchor: The panel can be tied to another node rather than a trigger. */
 export const PopoverAnchor = KobaltePopover.Anchor;
 
-/** Портал в `document.body`. */
+/** Portal at `document.body`. */
 export const PopoverPortal = KobaltePopover.Portal;
 
 export type PopoverTriggerProps = ComponentProps<typeof KobaltePopover.Trigger> &
   VariantProps<typeof buttonVariants> & { class?: string };
 
-/** Кнопка, открывающая поповер. */
+/** A button opening the door. */
 export function PopoverTrigger(props: PopoverTriggerProps) {
   const [local, rest] = splitProps(props, ["class", "variant", "size"]);
 
@@ -53,7 +53,7 @@ export function PopoverTrigger(props: PopoverTriggerProps) {
 
 export type PopoverContentProps = ComponentProps<typeof KobaltePopover.Content>;
 
-/** Содержимое поповера вместе с порталом. */
+/** The contents of the post-mortem with the portal. */
 export function PopoverContent(props: PopoverContentProps) {
   const [local, rest] = splitProps(props, ["class", "children"]);
 
@@ -64,7 +64,7 @@ export function PopoverContent(props: PopoverContentProps) {
         class={cn(
           "z-(--z-popover) w-72 rounded-lg border border-border bg-popover p-4 text-popover-foreground",
           "shadow-popover outline-none",
-          // Немодальный слой: появление — только прозрачностью, сдвигов нет.
+          // The unmodified layer: appearance only transparency, no change.
           "transition-opacity duration-fast starting:opacity-0",
           local.class,
         )}
@@ -79,11 +79,11 @@ export function PopoverContent(props: PopoverContentProps) {
 export type PopoverCloseProps = Omit<ComponentProps<"button">, "onClick"> &
   VariantProps<typeof buttonVariants> & {
     class?: string;
-    /** Вызывается перед закрытием. */
+    /** Call before closing. */
     onClick?: JSX.EventHandler<HTMLButtonElement, MouseEvent>;
   };
 
-/** Кнопка, закрывающая поповер: явный выход для форм внутри панели. */
+/** A button that closes the surface: a clear exit for forms inside the panel. */
 export function PopoverClose(props: PopoverCloseProps) {
   const [local, rest] = splitProps(props, ["class", "variant", "size", "aria-label", "onClick"]);
   const context = usePopoverContext();
@@ -92,7 +92,7 @@ export function PopoverClose(props: PopoverCloseProps) {
     <button
       data-slot="popover-close"
       type="button"
-      aria-label={local["aria-label"] ?? (props.children === undefined ? "Закрыть" : undefined)}
+      aria-label={local["aria-label"] ?? (props.children === undefined ? "Close" : undefined)}
       onClick={(event) => {
         local.onClick?.(event);
         context.close();
@@ -107,9 +107,9 @@ export function PopoverClose(props: PopoverCloseProps) {
 }
 
 /**
- * Шапка поповера: заголовок и описание одним блоком. Нужна там, где под
- * заголовком идёт ещё и содержимое — так отступы между шапкой и телом панели
- * задаются в одном месте, а не подбираются классом на каждом элементе.
+ * The cap is a single block title and description
+ * And the title goes with the contents -- the retreats between the hat and the panel body
+ * are set in one place, not selected by class on each element.
  */
 export function PopoverHeader(props: ComponentProps<"div">) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -119,7 +119,7 @@ export function PopoverHeader(props: ComponentProps<"div">) {
   );
 }
 
-/** Заголовок поповера: смысловая шапка панели. */
+/** The title is a pointless panel hat. */
 export function PopoverTitle(props: ComponentProps<typeof KobaltePopover.Title>) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -132,7 +132,7 @@ export function PopoverTitle(props: ComponentProps<typeof KobaltePopover.Title>)
   );
 }
 
-/** Описание под заголовком. */
+/** Description under the heading. */
 export function PopoverDescription(props: ComponentProps<typeof KobaltePopover.Description>) {
   const [local, rest] = splitProps(props, ["class"]);
 

@@ -1,0 +1,110 @@
+---
+title: AlertDialog
+group: overlays
+description: Alert dialog for Stele UI: interrupts the flow, ignores outside clicks and demands an explicit choice — confirm or cancel.
+keywords: [alert dialog, confirmation, solidjs alert dialog, tailwind alert dialog, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A dialog for a decision that cannot be missed: deleting, revoking access,
+publishing. Clicking outside does not close it — the way out is a button or
+`Escape`.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="alert-dialog" />
+
+```tsx
+<AlertDialog>
+  <AlertDialogTrigger variant="destructive">Delete project</AlertDialogTrigger>
+  <AlertDialogContent>
+    <AlertDialogHeader>
+      <AlertDialogTitle>Delete the project?</AlertDialogTitle>
+      <AlertDialogDescription>There is no way back.</AlertDialogDescription>
+    </AlertDialogHeader>
+    <AlertDialogFooter>
+      <AlertDialogCancel>Cancel</AlertDialogCancel>
+      <AlertDialogAction variant="destructive">Delete forever</AlertDialogAction>
+    </AlertDialogFooter>
+  </AlertDialogContent>
+</AlertDialog>
+```
+
+## Variants
+
+| Variant | How to enable | When to use |
+| --- | --- | --- |
+| Destructive action | `variant="destructive"` on `AlertDialogAction` | Deletion, revoked access, anything irreversible |
+| With a medallion | `AlertDialogMedia` above the title | The dialog needs a visual anchor: a delete or warning icon |
+| Compact size | `size="sm"` on `AlertDialogContent` | Short one- or two-line prompts (`sm:max-w-sm`) |
+| Plain confirmation | `variant="primary"` (default) | Publishing, sending, applying settings |
+| Controlled | `open` + `onOpenChange` | The dialog opens from code rather than from a button |
+| Without close button | — | There is none by default: the choice is the only exit |
+
+The choice buttons are styled by `buttonVariants`, the same set as `Button`:
+`primary`, `outline`, `secondary`, `ghost`, `destructive`, `link` and the
+`sm` / `md` / `lg` sizes.
+
+## API
+
+| Part | `data-slot` | Purpose |
+| --- | --- | --- |
+| `AlertDialog` | — | Root: `open`, `defaultOpen`, `onOpenChange`, `modal` |
+| `AlertDialogTrigger` | `alert-dialog-trigger` | Opens the dialog |
+| `AlertDialogPortal` | — | Portal into `document.body` |
+| `AlertDialogOverlay` | `alert-dialog-overlay` | `bg-overlay` scrim |
+| `AlertDialogContent` | `alert-dialog-content` | Panel with portal and scrim; role `alertdialog` |
+| `AlertDialogHeader` | `alert-dialog-header` | Header: title and description |
+| `AlertDialogMedia` | `alert-dialog-media` | Icon medallion: 40px box, 20px decorative icon |
+| `AlertDialogFooter` | `alert-dialog-footer` | Footer: the choice buttons |
+| `AlertDialogTitle` | `alert-dialog-title` | Title; the accessible name |
+| `AlertDialogDescription` | `alert-dialog-description` | What exactly happens after confirmation |
+| `AlertDialogAction` | `alert-dialog-action` | Confirm; closes the dialog and fires `onClick` |
+| `AlertDialogCancel` | `alert-dialog-cancel` | Decline; closes the dialog |
+| `AlertDialogClose` | `alert-dialog-close` | Neutral close for footers without custom buttons |
+
+| Part / prop | Type | Default |
+| --- | --- | --- |
+| `AlertDialogContent.size` | `"default" \| "sm"` | `"default"` |
+| `AlertDialogTrigger.variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"outline"` |
+| `AlertDialogTrigger.size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"md"` |
+| `AlertDialogAction.variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"primary"` |
+| `AlertDialogAction.size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"md"` |
+| `AlertDialogCancel.variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"outline"` |
+| `AlertDialogCancel.size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"md"` |
+| `AlertDialogClose.variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"outline"` |
+| `AlertDialogClose.size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"md"` |
+
+## Accessibility
+
+* Role `alertdialog` instead of `dialog`: assistive technology announces the
+  content right away instead of waiting for focus to move. The kit adds
+  `aria-modal="true"`; Kobalte only sets `aria-hidden` on outside content.
+* Clicking the scrim or moving focus outside never closes the dialog: the
+  `onPointerDownOutside` and `onInteractOutside` handlers are always cancelled.
+  Your own handler still runs — the dialog simply stays put.
+* `Escape` closes it: backing out of a decision must stay possible. Need it
+  stricter? Cancel the event in `onEscapeKeyDown`.
+* Focus stays inside the panel and returns to the trigger on close.
+* Without `AlertDialogTitle` the dialog has no accessible name.
+* The entrance animates opacity only, so `prefers-reduced-motion` turns it off
+  without hurting readability.

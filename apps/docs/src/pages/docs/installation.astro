@@ -1,0 +1,22 @@
+---
+import InstallationGuide from "../../components/pages/InstallationGuide.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { INSTALLATION } from "../../lib/content/installation";
+import { fillTemplate } from "../../lib/i18n";
+import { COUNTS } from "../../lib/nav";
+
+/* ────────────────────────────────────────────────────────────────────────────
+   /docs/installation is a Russian version
+
+   The route and markings are the same as those: the page only chooses the language
+   text and examples — in `components/pages/InstallationGuide.astro`, metaphors -
+   here because `<head>` Gathers a model.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+const t = INSTALLATION.canonical;
+const description = fillTemplate(t.metaDescription, { total: COUNTS.total });
+---
+
+<BaseLayout title={t.metaTitle} description={description} locale="canonical">
+  <InstallationGuide locale="canonical" />
+</BaseLayout>

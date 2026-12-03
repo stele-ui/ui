@@ -3,19 +3,19 @@ import { describe, expect, it } from "vitest";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "./sheet";
 
 describe("Sheet", () => {
-  it("рендерит панель справа с доступным именем", async () => {
+  it("renders the panel to the right with an accessible name", async () => {
     render(() => (
       <Sheet defaultOpen>
         <SheetContent>
           <SheetHeader>
-            <SheetTitle>Фильтры</SheetTitle>
-            <SheetDescription>Отбор задач по статусу и меткам.</SheetDescription>
+            <SheetTitle>Filters</SheetTitle>
+            <SheetDescription>Selection of status and mark tasks.</SheetDescription>
           </SheetHeader>
         </SheetContent>
       </Sheet>
     ));
 
-    const sheet = await screen.findByRole("dialog", { name: "Фильтры" });
+    const sheet = await screen.findByRole("dialog", { name: "Filters" });
 
     expect(sheet).toHaveAttribute("data-slot", "sheet-content");
     expect(sheet).toHaveAttribute("data-side", "right");
@@ -23,19 +23,19 @@ describe("Sheet", () => {
     expect(sheet.className).toContain("shadow-overlay");
     expect(sheet.className).toContain("transition-transform");
     expect(sheet.className).toContain("starting:translate-x-full");
-    expect(sheet).toHaveAccessibleDescription("Отбор задач по статусу и меткам.");
+    expect(sheet).toHaveAccessibleDescription("Selection of status and mark tasks.");
   });
 
-  it("переключает сторону выезда", async () => {
+  it("Switches the side of exit", async () => {
     render(() => (
       <Sheet defaultOpen>
         <SheetContent side="left">
-          <SheetTitle>Слева</SheetTitle>
+          <SheetTitle>Left</SheetTitle>
         </SheetContent>
       </Sheet>
     ));
 
-    const sheet = await screen.findByRole("dialog", { name: "Слева" });
+    const sheet = await screen.findByRole("dialog", { name: "Left" });
     expect(sheet).toHaveAttribute("data-side", "left");
     expect(sheet.className).toContain("left-0");
     expect(sheet.className).toContain("starting:-translate-x-full");
@@ -44,55 +44,55 @@ describe("Sheet", () => {
   it.each([
     ["right", "half", "md:w-1/2"],
     ["bottom", "wide", "md:h-[80dvh]"],
-  ] as const)("учитывает ось и размер для стороны %s", async (side, size, dimension) => {
+  ] as const)("===Axis and dimension===The axis and side size for the side %s", async (side, size, dimension) => {
     render(() => (
       <Sheet defaultOpen>
         <SheetContent side={side} size={size}>
-          <SheetTitle>Размер панели</SheetTitle>
+          <SheetTitle>Panel Size</SheetTitle>
         </SheetContent>
       </Sheet>
     ));
 
-    const sheet = await screen.findByRole("dialog", { name: "Размер панели" });
+    const sheet = await screen.findByRole("dialog", { name: "Panel Size" });
     expect(sheet).toHaveAttribute("data-size", size);
     expect(sheet.className).toContain(dimension);
   });
 
-  it("открывается триггером и закрывается кнопкой", async () => {
+  it("Opens with a trigger and closes with a button", async () => {
     render(() => (
       <Sheet>
-        <SheetTrigger>Открыть панель</SheetTrigger>
+        <SheetTrigger>Open Panel</SheetTrigger>
         <SheetContent side="bottom">
-          <SheetTitle>Панель</SheetTitle>
+          <SheetTitle>Panel</SheetTitle>
         </SheetContent>
       </Sheet>
     ));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Открыть панель" }));
-    await screen.findByRole("dialog", { name: "Панель" });
+    fireEvent.click(screen.getByRole("button", { name: "Open Panel" }));
+    await screen.findByRole("dialog", { name: "Panel" });
 
-    fireEvent.click(screen.getByRole("button", { name: "Закрыть" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
-  it("закрывается своей кнопкой в подвале", async () => {
+  it("He closes with his button in the basement", async () => {
     render(() => (
       <Sheet defaultOpen>
         <SheetContent>
-          <SheetTitle>Подвал</SheetTitle>
-          <SheetClose>Готово</SheetClose>
+          <SheetTitle>Basement</SheetTitle>
+          <SheetClose>Done</SheetClose>
         </SheetContent>
       </Sheet>
     ));
 
-    await screen.findByRole("dialog", { name: "Подвал" });
-    fireEvent.click(screen.getByRole("button", { name: "Готово" }));
+    await screen.findByRole("dialog", { name: "Basement" });
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
-  it("закрывается по Escape", async () => {
+  it("Closes on Escape", async () => {
     render(() => (
       <Sheet defaultOpen>
         <SheetContent>
@@ -106,24 +106,24 @@ describe("Sheet", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
-  it("можно отключить крестик", async () => {
+  it("Can unplug the cross", async () => {
     render(() => (
       <Sheet defaultOpen>
         <SheetContent showCloseButton={false}>
-          <SheetTitle>Без крестика</SheetTitle>
+          <SheetTitle>Without the cross</SheetTitle>
         </SheetContent>
       </Sheet>
     ));
 
-    await screen.findByRole("dialog", { name: "Без крестика" });
-    expect(screen.queryByRole("button", { name: "Закрыть" })).not.toBeInTheDocument();
+    await screen.findByRole("dialog", { name: "Without the cross" });
+    expect(screen.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
   });
 
-  it("позволяет переопределить класс и пробрасывает атрибуты", async () => {
+  it("allows the class to be re-defined and drops attributes", async () => {
     render(() => (
       <Sheet defaultOpen>
         <SheetContent class="w-96 custom-sheet" data-testid="sheet">
-          <SheetTitle>Классы</SheetTitle>
+          <SheetTitle>Classes</SheetTitle>
         </SheetContent>
       </Sheet>
     ));

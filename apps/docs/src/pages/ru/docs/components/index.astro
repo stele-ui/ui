@@ -1,0 +1,16 @@
+---
+import ComponentsCatalog from "../../../../components/pages/ComponentsCatalog.astro";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import { CATALOG } from "../../../../lib/content/catalog";
+import { fillTemplate } from "../../../../lib/i18n";
+import { COUNTS } from "../../../../lib/nav";
+
+const t = CATALOG.ru;
+const description = fillTemplate(t.metaDescription, {
+  total: COUNTS.total,
+});
+---
+
+<BaseLayout title={t.metaTitle} description={description} locale="ru">
+  <ComponentsCatalog locale="ru" />
+</BaseLayout>

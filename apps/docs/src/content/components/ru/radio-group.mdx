@@ -1,0 +1,161 @@
+---
+title: RadioGroup
+group: forms
+description: Дайте выбрать один вариант, например тариф или доставку. Между пунктами можно переходить стрелками, а Field свяжет группу с подписью.
+keywords: [радиокнопки, радиогруппа, radio group, solidjs radio, stele ui, формы]
+status: stable
+since: 0.1.0
+---
+
+Дайте выбрать один вариант из списка, например способ доставки. Стрелки переключают
+варианты, а Kobalte управляет фокусом и ARIA-атрибутами. Кружок диаметром 16 px содержит
+точку 8 px у выбранного пункта.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import {
+  RadioGroup,
+  RadioGroupItem,
+  RadioGroupItemControl,
+  RadioGroupItemIndicator,
+  RadioGroupItemLabel,
+} from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="radio-group" />
+
+```tsx
+import {
+  RadioGroup,
+  RadioGroupItem,
+  RadioGroupItemControl,
+  RadioGroupItemIndicator,
+  RadioGroupItemLabel,
+} from "@stele-ui/ui";
+
+<RadioGroup defaultValue="cozy" aria-label="Плотность списка">
+  <RadioGroupItem value="compact">
+    <RadioGroupItemControl>
+      <RadioGroupItemIndicator />
+    </RadioGroupItemControl>
+    <RadioGroupItemLabel>Плотно</RadioGroupItemLabel>
+  </RadioGroupItem>
+  <RadioGroupItem value="cozy">
+    <RadioGroupItemControl>
+      <RadioGroupItemIndicator />
+    </RadioGroupItemControl>
+    <RadioGroupItemLabel>Свободно</RadioGroupItemLabel>
+  </RadioGroupItem>
+</RadioGroup>;
+```
+
+Пункт — такая же строка, как флажок: кружок слева, подпись и подсказка справа.
+Описания пунктов складывайте в отдельный блок, тогда они встанут под подписью, а
+не сбоку.
+
+```tsx
+<RadioGroupItem value="team">
+  <RadioGroupItemControl>
+    <RadioGroupItemIndicator />
+  </RadioGroupItemControl>
+  <div class="grid gap-1">
+    <RadioGroupItemLabel>Командный</RadioGroupItemLabel>
+    <RadioGroupItemDescription>До десяти человек и общие настройки.</RadioGroupItemDescription>
+  </div>
+</RadioGroupItem>
+```
+
+## Состояния и функциональная спецификация
+
+| Состояние | Как включается | Что видно |
+| --- | --- | --- |
+| Выбран (`data-state="checked"`) | значение группы совпало со значением пункта | рамка `--primary` и точка 8px внутри |
+| Не выбран (`data-state="unchecked"`) | по умолчанию | тонкая рамка `--input` на фоне карточки |
+| Ошибка (`data-invalid`, `aria-invalid`) | `invalid` или `<Field invalid>` | `aria-invalid` у группы, рамка `border-destructive` на кружке и текст `RadioGroupErrorMessage` |
+| Недоступен (`data-disabled`) | `disabled` у группы или пункта | прозрачность 50 %, клики игнорируются |
+
+Состояние пункта читается из `data-state` со значениями `checked` и
+`unchecked` — единый словарь кита; нативные `data-checked` и `data-disabled`
+Kobalte остаются для стилей.
+
+`orientation="horizontal"` разворачивает группу в строку (`radioGroupVariants`):
+раскладка и `aria-orientation` при этом не расходятся.
+
+* **Базовое поведение**: выбор одного варианта из списка с roving
+  `tabindex`, навигацией стрелками, блокировкой всей группы или отдельных
+  пунктов и подсветкой ошибки `data-[invalid]:border-destructive`.
+* **Особенности Stele UI**:
+  * встроенные подписи и описания как для всей группы (`RadioGroupLabel`,
+    `RadioGroupDescription`, `RadioGroupErrorMessage`), так и для каждого
+    пункта (`RadioGroupItemLabel`, `RadioGroupItemDescription`);
+  * автоматическая связка с `<Field>` (`id`, `disabled`, `invalid`,
+    `aria-describedby`);
+  * синхронизированный `data-state="checked" | "unchecked"` на `RadioGroupItem`
+    и `RadioGroupItemControl`.
+
+## Анатомия и части
+
+| Часть | Элемент | `data-slot` | Назначение |
+| --- | --- | --- | --- |
+| `RadioGroup` | `<div role="radiogroup">` | `radio-group` | Корневой контейнер радиогруппы |
+| `RadioGroupLabel` | `<span>` | `radio-group-label` | Заголовок группы, связывается с `role="radiogroup"` |
+| `RadioGroupDescription` | `<div>` | `radio-group-description` | Пояснение к группе |
+| `RadioGroupErrorMessage` | `<div role="alert">` | `radio-group-error` | Текст ошибки, виден только при `invalid` |
+| `RadioGroupItem` | `<div>` | `radio-group-item` | Строка пункта: кружок и подпись |
+| `RadioGroupItemControl` | `<div>` + `<input type="radio">` | `radio-group-item-control` | Кружок 16×16px; внутри — скрытый `<input>` с ролью `radio` |
+| `RadioGroupItemIndicator` | `<div>` | `radio-group-item-indicator` | Точка 8×8px у выбранного пункта |
+| `RadioGroupItemLabel` | `<label>` | `radio-group-item-label` | Подпись пункта; клик по ней выбирает пункт |
+| `RadioGroupItemDescription` | `<div>` | `radio-group-item-description` | Пояснение к пункту (`aria-describedby`) |
+
+## API
+
+### Экспорты
+
+* **Компоненты**: `RadioGroup`, `RadioGroupLabel`, `RadioGroupDescription`, `RadioGroupErrorMessage`, `RadioGroupItem`, `RadioGroupItemControl`, `RadioGroupItemIndicator`, `RadioGroupItemLabel`, `RadioGroupItemDescription`.
+* **Варианты `cva`**: `radioGroupVariants`.
+* **Типы**: `RadioGroupProps`, `RadioGroupLabelProps`, `RadioGroupDescriptionProps`, `RadioGroupErrorMessageProps`, `RadioGroupItemProps`, `RadioGroupItemControlProps`, `RadioGroupItemIndicatorProps`, `RadioGroupItemLabelProps`, `RadioGroupItemDescriptionProps`.
+
+### RadioGroup (`RadioGroupProps`)
+
+| Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `value` | `string` | — | Контролируемое значение выбранного пункта |
+| `defaultValue` | `string` | — | Пункт, выбранный при первом рендере |
+| `onChange` | `(value: string) => void` | — | Вызывается при выборе пункта |
+| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | Раскладка и `aria-orientation` |
+| `invalid` | `boolean` | `field?.invalid() ?? false` | `validationState="invalid"`, `data-invalid` и рамка `border-destructive` |
+| `disabled` | `boolean` | `field?.disabled() ?? false` | Блокировка всей группы |
+| `required` | `boolean` | `false` | Выбор обязателен для отправки формы |
+| `name` | `string` | — | Имя радиогруппы при отправке формы |
+| `id` | `string` | `field?.controlId` | `id` группы |
+| `class` | `string` | — | Дополнительные классы группы, применяются последними |
+
+### RadioGroupItem (`RadioGroupItemProps`)
+
+| Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `value` | `string` | — | Значение пункта, обязательное |
+| `disabled` | `boolean` | `false` | Блокировка одного пункта |
+| `class` | `string` | — | Дополнительные классы пункта |
+
+Остальные части принимают `class?: string` и стандартные атрибуты своего элемента.
+
+## Доступность
+
+* У группы роль `radiogroup`, у каждого пункта — скрытый `<input type="radio">`
+  с ролью `radio`, именем из `RadioGroupItemLabel` и значением для формы.
+* Клавиатура: `Tab` входит в группу и выходит из неё, стрелки вверх и вниз
+  (вправо и влево при `orientation="horizontal"`) переводят выбор между
+  пунктами, `Space` выбирает пункт с фокусом.
+* Заголовок связывается с `role="radiogroup"` через `aria-labelledby`, поэтому
+  у группы всегда есть имя — `RadioGroupLabel` или `aria-label`.
+* `RadioGroupDescription`, `RadioGroupErrorMessage` и описания пунктов
+  регистрируют свои id в `aria-describedby` сами; ошибка дополнительно помечена
+  `role="alert"`.
+* Повторный клик по выбранному пункту оставляет его выбранным — как в нативном
+  `input type="radio"`.

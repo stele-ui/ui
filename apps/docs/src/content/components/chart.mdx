@@ -1,0 +1,93 @@
+---
+title: Chart
+group: data
+description: A monochrome SVG chart with no dependencies: line, area and bars, a token-based grid, a keyboard tooltip and a data summary in aria-label.
+keywords: [chart, diagram, sparkline, svg chart, solidjs chart, stele ui]
+status: beta
+since: 0.1.0
+---
+
+A chart drawn on its own SVG — no libraries and no colour: line, area and bars.
+Axes and labels are set in monospace with `tabular-nums`, the grid takes the
+`--grid-line` tone, and the series uses `currentColor`, so the tone is set with
+`text-*` classes (`text-success`, `text-danger`, `text-muted-foreground`).
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  Chart,
+  type ChartComparison,
+  type ChartPoint,
+  type ChartProps,
+  type ChartTone,
+  type ChartType,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="chart" />
+
+Pass `comparison` to overlay a second series. It matches values by `label` and uses a dashed line on the same axes. The legend and tooltip identify both series.
+
+## Variants
+
+| Prop | Values | What it gives |
+| --- | --- | --- |
+| `type` | `line` (default), `area`, `bar` | The shape of the series |
+| `showGrid` | `true` (default) | Horizontal grid lines |
+| `showAxis` | `true` (default) | Axes and labels; `showAxis={false}` switches to sparkline mode (symmetric 12px padding with no axis gutters) |
+| `tone` | `default`, `muted`, `success`, `danger` | The tone of the series |
+| `height` | pixels, `180` by default (minimum `80`) | The height of the plot area |
+
+Bars grow from zero, while the line and area grow from the series minimum: a
+short series does not "float in the air". Width comes from the container via
+`ResizeObserver`, so strokes and labels stay pixel-sized and do not scale with
+the layout. The plot height is clamped to at least 80px
+(`Math.max(height ?? 180, 80)`).
+
+```tsx
+const visits: ChartPoint[] = [
+  { label: "Mon", value: 1240 },
+  { label: "Tue", value: 1580 },
+];
+
+<Chart data={visits} type="area" label="Weekly visits" height={200} />;
+```
+
+## API
+
+Exports `Chart` and types `ChartProps`, `ChartPoint`, `ChartType`, `ChartTone`.
+Markup slots: `data-slot="chart"`, `chart-svg`, `chart-empty`, `chart-active`,
+`chart-tooltip`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `data` | `ChartPoint[]` | — | Series points `{ label, value }`, left to right |
+| `comparison` | `ChartComparison` | — | A second series with `label`, `data` and an optional `tone` |
+| `seriesLabel` | `string` | `"Main row"` | Primary series name in the legend and tooltip |
+| `type` | `line \| area \| bar` | `line` | The shape of the series |
+| `height` | `number` | `180` | Height in pixels (minimum `80`) |
+| `tone` | `default \| muted \| success \| danger` | `default` | The tone of the series |
+| `showGrid` | `boolean` | `true` | Horizontal grid |
+| `showAxis` | `boolean` | `true` | Axes and labels (`false` for a clean sparkline) |
+| `label` | `string` | — | Chart title for the accessible name |
+| `valueFormat` | `(value: number) => string` | `Intl.NumberFormat("en-US", { maximumFractionDigits: 1 })` | Label and summary formatter |
+| `class` | `string` | — | Classes on top of the component styles |
+
+## Accessibility
+
+* The chart (`data-slot="chart-svg"`) is `role="img"` with an `aria-label`
+  carrying a summary: the number of points, the minimum, the maximum and the
+  last value. A screen reader gets the data, not "a picture".
+* The SVG is focusable from the keyboard (`tabindex="0"`): on focus (`onFocus`)
+  the last point of the series is activated automatically, `←` and `→` move the
+  active point, `Home` and `End` jump to the edges, and `Esc` (or `onBlur`)
+  closes the tooltip (`data-slot="chart-tooltip"`).
+* The guide line and the active-point marker (`data-slot="chart-active"`)
+  duplicate the tooltip visually, so nothing depends on colour alone.
+* An empty series renders `data-slot="chart-empty"` with the text `"No data"`
+  instead of a silently empty area.

@@ -1,0 +1,15 @@
+---
+import RecipeGuide from "../../components/pages/RecipeGuide.astro";
+import { RECIPES } from "../../lib/content/recipes";
+
+export function getStaticPaths() {
+  return Object.entries(RECIPES).map(([guide, entry]) => ({
+    params: { guide },
+    props: { guide: entry.canonical },
+  }));
+}
+
+const { guide } = Astro.props;
+---
+
+<RecipeGuide guide={guide} locale="canonical" />

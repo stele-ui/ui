@@ -1,0 +1,130 @@
+---
+title: Field
+group: forms
+description: Свяжите подпись, поле ввода, подсказку и ошибку. Компоненты внутри Field получают общие атрибуты доступности автоматически.
+keywords: [field, поле, форма, валидация, aria-describedby, solidjs form, tailwind form, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Соберите подпись, поле ввода, подсказку и ошибку внутри `Field`. Вложенные компоненты
+Stele UI автоматически получают `id`, `aria-describedby` и `aria-invalid` через контекст.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import { Field, FieldDescription, FieldError, FieldLabel } from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="field" />
+
+```tsx
+import { Field, FieldDescription, FieldError, FieldLabel, Input } from "@stele-ui/ui";
+
+<Field invalid={hasError()}>
+  <FieldLabel>Почта</FieldLabel>
+  <Input type="email" />
+  <FieldDescription>Ответ придёт в течение рабочего дня.</FieldDescription>
+  <FieldError>{hasError() ? "Адрес должен содержать «@»" : undefined}</FieldError>
+</Field>;
+```
+
+Что поле делает само:
+
+| Атрибут | Откуда берётся |
+| --- | --- |
+| `id` контрола | генерируется полем |
+| `label[for]` | тот же id |
+| `aria-describedby` | id подсказки и ошибки — только отрисованных |
+| `aria-invalid` | проп `invalid` |
+| `disabled` | проп `disabled` |
+
+## Функциональная спецификация и части
+
+* **Базовое поведение**: составная система форм из десяти компонентов
+  (`Field`, `FieldLabel`, `FieldDescription`, `FieldError`, `FieldContent`,
+  `FieldTitle`, `FieldGroup`, `FieldSet`, `FieldLegend`, `FieldSeparator`) с
+  тремя режимами ориентации (`vertical`, `horizontal`, `responsive` +
+  `data-orientation`), поддержкой массива ошибок `errors` в `FieldError` и
+  опциональной подписью по центру `FieldSeparator`.
+* **Особенности Stele UI**:
+  * реактивный контекст `FieldContext`: вложенные контролы Stele UI (`Input`,
+    `Textarea`, `Select`, `Checkbox`, `RadioGroup`, `Switch`, `NativeSelect`,
+    `Combobox`, `Slider`) сами забирают `controlId`, `labelId`, `invalid()`,
+    `disabled()`, `descriptionId` и `errorId`;
+  * отсутствие «висячих» id в `aria-describedby`: ссылки на подсказку и ошибку
+    попадают в атрибут контрола только тогда, когда соответствующие элементы
+    реально отрисованы в DOM;
+  * открытые утилиты `useField`, `fieldDescribedBy`, `mergeDescribedBy`,
+    `mergeLabelledBy` для подключения собственных контролов приложения.
+
+| Часть | Элемент | `data-slot` | Назначение |
+| --- | --- | --- | --- |
+| `Field` | `<div role="group">` | `field` | Корень: контекст, `data-orientation`, `data-invalid`, `data-disabled` |
+| `FieldLabel` | `<label>` | `field-label` | Подпись, связанная с элементом формы через `for` и `id` |
+| `FieldDescription` | `<p>` | `field-description` | Подсказка под полем, на которую ссылается `aria-describedby` |
+| `FieldError` | `<p role="alert">` | `field-error` | Текст или список ошибок; рендерится только при непустом содержимом |
+| `FieldContent` | `<div>` | `field-content` | Обёртка контрола и подсказки в горизонтальных или составных полях |
+| `FieldTitle` | `<div>` | `field-title` | Заголовок внутри поля, когда метка не `<label>` |
+| `FieldGroup` | `<div>` | `field-group` | Одинаковые вертикальные отступы между полями (`gap-5`) |
+| `FieldSet` | `<fieldset>` | `field-set` | Семантическая группа полей |
+| `FieldLegend` | `<legend>` | `field-legend` | Заголовок `<fieldset>` в стиле `label-mono` |
+| `FieldSeparator` | `<div role="separator">` | `field-separator` | Тонкая линия. Если передать `children`, показывает подпись `field-separator-content` |
+
+Раскладку задаёт `orientation`: `vertical` — метка над контролом,
+`horizontal` — в строку, `responsive` — колонка на узком экране и строка
+от `sm`.
+
+## API
+
+### Экспорты
+
+* **Компоненты**: `Field`, `FieldLabel`, `FieldDescription`, `FieldError`, `FieldContent`, `FieldTitle`, `FieldGroup`, `FieldSet`, `FieldLegend`, `FieldSeparator`.
+* **Варианты и хуки/утилиты**: `fieldVariants`, `useField`, `fieldDescribedBy`, `mergeDescribedBy`, `mergeLabelledBy`.
+* **Типы**: `FieldContextValue`, `FieldProps`, `FieldLabelProps`, `FieldDescriptionProps`, `FieldErrorProps`, `FieldContentProps`, `FieldTitleProps`, `FieldGroupProps`, `FieldSetProps`, `FieldLegendProps`, `FieldSeparatorProps`.
+
+### Пропсы `Field` (`FieldProps`)
+
+| Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `invalid` | `boolean` | `false` | Контрол внутри получает `aria-invalid="true"`, корень — `data-invalid` |
+| `disabled` | `boolean` | `false` | Контрол внутри получает `disabled`, корень — `data-disabled` |
+| `orientation` | `"vertical" \| "horizontal" \| "responsive"` | `"vertical"` | Раскладка и атрибут `data-orientation` |
+| `id` | `string` | генерируется | Явный `id` контрола |
+| `class` | `string` | — | Дополнительные классы, применяются последними |
+
+### Пропсы `FieldError` (`FieldErrorProps`) и `FieldSeparator` (`FieldSeparatorProps`)
+
+| Компонент | Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- | --- |
+| `FieldError` | `children` | `JSX.Element` | — | Прямой текст ошибки (имеет приоритет над `errors`) |
+| `FieldError` | `errors` | `Array<{ message?: string } \| string \| undefined>` | — | Массив ошибок валидатора: одна ошибка выводится строкой, несколько — списком `<ul class="list-disc pl-4">` без дублей |
+| `FieldSeparator` | `children` | `JSX.Element` | — | Необязательная подпись в центре разделителя (`data-slot="field-separator-content"`) |
+
+Чтобы связать свой компонент с `Field`, используйте хук `useField`.
+
+```tsx
+import { mergeDescribedBy, useField } from "@stele-ui/ui";
+
+const field = useField();
+
+<input
+  id={field?.controlId}
+  aria-invalid={field?.invalid() || undefined}
+  aria-describedby={mergeDescribedBy(undefined, field)}
+/>;
+```
+
+## Доступность
+
+* Корень — `role="group"`; `FieldSet` — настоящий `<fieldset>`, `FieldLegend` —
+  `<legend>`, поэтому скринридер читает заголовок группы при входе в неё.
+* `FieldDescription` и `FieldError` получают id и попадают в `aria-describedby`,
+  только когда отрисованы: «висячих» ссылок не бывает.
+* `FieldError` помечен `role="alert"` — появление текста озвучивается сразу.
+* Состояние читается и без цвета: `data-invalid`, `data-disabled` и текст
+  ошибки рядом с контролом.

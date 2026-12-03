@@ -2,7 +2,7 @@ import { Show, splitProps, type ComponentProps, type JSX } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
-/** Точка события. Тон — только акцент на характере записи, смысл несёт текст. */
+/** Point of event: Tone is only an emphasis on the nature of the recording, meaning the text. */
 export const timelineMarkerVariants = cva(
   "relative z-10 mt-1.5 size-2.5 shrink-0 rounded-full border-2 border-card",
   {
@@ -22,7 +22,7 @@ export const timelineMarkerVariants = cva(
 
 export type TimelineProps = ComponentProps<"ol"> & { class?: string };
 
-/** Лента событий: вертикальный список `<ol>` — порядок здесь значим. */
+/** Event log: vertical list `<ol>` - order matters here. */
 export function Timeline(props: TimelineProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -31,23 +31,23 @@ export function Timeline(props: TimelineProps) {
 
 export type TimelineItemProps = ComponentProps<"li"> &
   VariantProps<typeof timelineMarkerVariants> & {
-    /** Дата или время события. */
+    /** Date or time of the event. */
     date: string;
-    /** Машинночитаемая дата для `<time datetime>`. */
+    /** Machine readable date for `<time datetime>`. */
     datetime?: string;
-    /** Заголовок события. */
+    /** The title of the event. */
     title: JSX.Element;
-    /** Описание: подробности, автор, ссылка. */
+    /** Description: Details, author, reference. */
     children?: JSX.Element;
     class?: string;
   };
 
 /**
- * Событие ленты: точка на общей линии, дата, заголовок и описание.
+ * The tape event: Common line point, date, title and description.
  *
- * Линия — это `border-l` нулевой ширины: hairline ровно 1px, без «полутонов»
- * на ретине. `group-first`/`group-last` подрезают её у крайних событий, чтобы
- * лента не начиналась и не обрывалась в пустоту.
+ * Line is `border-l` Zero width: hailine exactly 1px, without “half-tons“
+ * On the retinal. `group-first`/`group-last` Cut it off at extreme events to
+ * The tape didn’t start or burst into the void.
  */
 export function TimelineItem(props: TimelineItemProps) {
   const [local, rest] = splitProps(props, [

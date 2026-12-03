@@ -1,0 +1,114 @@
+---
+title: Menubar
+group: overlays
+description: Menubar for Stele UI on Kobalte: File, Edit and View menus, left/right arrow switching, submenus, checkboxes and radio items.
+keywords: [menubar, app menu, solidjs menubar, tailwind menubar, stele ui]
+status: stable
+since: 0.1.0
+---
+
+An application menu bar: several menus in one row. Each menu follows the dropdown
+rules, and the left/right arrows move between them — the way desktop apps behave.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  Menubar,
+  MenubarContent,
+  MenubarItem,
+  MenubarMenu,
+  MenubarTrigger,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="menubar" />
+
+```tsx
+<Menubar>
+  <MenubarMenu>
+    <MenubarTrigger>File</MenubarTrigger>
+    <MenubarContent>
+      <MenubarItem>
+        New component
+        <MenubarShortcut>⌘N</MenubarShortcut>
+      </MenubarItem>
+    </MenubarContent>
+  </MenubarMenu>
+  <MenubarMenu>
+    <MenubarTrigger>Edit</MenubarTrigger>
+    <MenubarContent>
+      <MenubarItem>Undo</MenubarItem>
+    </MenubarContent>
+  </MenubarMenu>
+</Menubar>
+```
+
+## Variants
+
+| Variant | Part | When to use |
+| --- | --- | --- |
+| Bar size | `Menubar size="sm"`, `"md"`, `"lg"` | 28, 36 or 44 px tall |
+| Plain item | `MenubarItem` | A menu command |
+| Destructive item | `MenubarItem variant="destructive"` | Deletion and other irreversible actions |
+| Inset item | `inset` on `MenubarItem`, `MenubarLabel`, `MenubarSubTrigger` | A row without a check mark: the text lines up with its neighbours (`pl-8`) |
+| Checkbox | `MenubarCheckboxItem` + `MenubarItemIndicator` | Independent modes: grid, ruler |
+| Radio group | `MenubarRadioGroup` + `MenubarRadioItem` | One of many: zoom, theme |
+| Submenu | `MenubarSub` + `MenubarSubTrigger` + `MenubarSubContent` | A nested level: panels, export |
+| Labelled group | `MenubarGroup` + `MenubarLabel` | Sections inside one menu |
+| Separator & shortcut | `MenubarSeparator` / `MenubarShortcut` | A break between groups and keyboard hint |
+
+A `MenubarTrigger` can contain an icon and a label. Set
+`aria-hidden="true"` on decorative icons. Set the width of each menu panel
+with the `class` prop on `MenubarContent`.
+
+## API
+
+| Part | `data-slot` | Purpose |
+| --- | --- | --- |
+| `Menubar` | `menubar` | The bar: `value`, `defaultValue`, `onValueChange`, `autoFocusMenu`, `focusOnAlt`, `loop` |
+| `MenubarMenu` | — | One menu of the bar: `value`, `onOpenChange`, `placement`, `gutter` |
+| `MenubarTrigger` | `menubar-trigger` | Bar item: File, Edit, View (`disabled`) |
+| `MenubarPortal` | — | Portal into `document.body` |
+| `MenubarContent` | `menubar-content` | Menu panel with its portal |
+| `MenubarGroup` | `menubar-group` | A meaningful group of items |
+| `MenubarLabel` | `menubar-label` | Group heading (`inset`) |
+| `MenubarItem` | `menubar-item` | Menu item: `variant`, `inset`, `onSelect`, `disabled`, `closeOnSelect` |
+| `MenubarCheckboxItem` | `menubar-checkbox-item` | Checkbox item: `checked`, `onChange`, `disabled`, `closeOnSelect` |
+| `MenubarItemIndicator` | `menubar-item-indicator` | Check mark of the selected item |
+| `MenubarRadioGroup` | `menubar-radio-group` | Radio group: `value`, `onChange`, `disabled` |
+| `MenubarRadioItem` | `menubar-radio-item` | Radio item: `value`, `disabled`, `closeOnSelect` |
+| `MenubarSeparator` | `menubar-separator` | Separator with role `separator` |
+| `MenubarShortcut` | `menubar-shortcut` | Keyboard hint |
+| `MenubarSub` | — | Submenu container |
+| `MenubarSubTrigger` | `menubar-sub-trigger` | Item that opens a submenu (`inset`, `disabled`) |
+| `MenubarSubContent` | `menubar-sub-content` | Submenu panel in a separate portal |
+
+| Part / prop | Type | Default |
+| --- | --- | --- |
+| `Menubar.size` | `"sm" \| "md" \| "lg"` | `"md"` |
+| `Menubar.autoFocusMenu` | `boolean` | `false` |
+| `Menubar.focusOnAlt` | `boolean` | `false` |
+| `Menubar.loop` | `boolean` | `true` |
+| `MenubarItem.variant` | `"default" \| "destructive"` | `"default"` |
+| `MenubarItem.inset` | `boolean` | `false` |
+| `MenubarLabel.inset` | `boolean` | `false` |
+| `MenubarSubTrigger.inset` | `boolean` | `false` |
+
+## Accessibility
+
+* The root is `role="menubar"`, bar items and menu items are `menuitem`, checkboxes
+  and radios are `menuitemcheckbox` / `menuitemradio` with `aria-checked`, and
+  unavailable items get `aria-disabled`.
+* Keyboard: `↑` / `↓` and `Home` / `End` inside a menu, `→` / `←` switch between
+  the bar menus (an open menu follows to the next item), a letter starts typeahead,
+  `→` on a submenu item unfolds the nested level, `Escape` closes.
+* A menu opens from a click or a hover, and focus returns to the bar item.
+* A group label must live inside `MenubarGroup`: the primitive ties the group to
+  the label through `aria-labelledby`.
+* Panels are `z-(--z-popover)` layers: inside a dialog a menu never falls under the
+  scrim, and long lists scroll inside the panel. The panel appears by fading in.

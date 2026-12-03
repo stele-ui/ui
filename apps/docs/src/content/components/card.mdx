@@ -1,0 +1,102 @@
+---
+title: Card
+group: foundation
+description: The base surface of the kit: bg-card on the page background, a 1px hairline border, 4px radius and no shadow. Three border behaviours and ready-made parts with 16px padding.
+keywords: [card, container, surface, solidjs card, tailwind card, stele ui]
+status: stable
+since: 0.1.0
+---
+
+The card is the base surface of the kit: `bg-card` on the `bg-background` page,
+a 1px hairline border, 4px radius, no shadow. Nesting is shown with a grey step:
+in this system a shadow means "a layer above the page" and is reserved for modals
+and menus.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardAction,
+  CardContent,
+  CardFooter,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="card" />
+
+The parts are optional: `Card` is a plain `<div>` and takes anything. `CardHeader`,
+`CardContent` and `CardFooter` exist for consistent padding (16px) and the title
+typography.
+
+## Variants
+
+| Variant | Border | When to use |
+| --- | --- | --- |
+| `plain` | transparent (`border-transparent`), the default | A block on the page background or inside another panel |
+| `hover` | appears on hover (`hover:border-border-hover`) | Grids of clickable cards |
+| `bordered` | always `border-border` | A panel, a form, a settings block |
+
+## Functional specification
+
+* **Base behaviour**: a compound container of seven parts (`Card`,
+  `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`,
+  `CardFooter`). When `CardAction` is placed inside `CardHeader`, the header
+  automatically switches to a two-column grid via
+  `has-data-[slot=card-action]:grid-cols-[1fr_auto]`, anchoring the action in the
+  top-right corner spanning the title and description rows.
+* **Stele UI additions**:
+  * three border modes in `cardVariants` (`plain`, `hover`, `bordered`);
+  * no decorative shadows: elevation is expressed by grey steps (`bg-card` on
+    `bg-background`), while shadows are reserved for floating layers;
+  * uniform 16px internal spacing (`p-4`, and `p-4 pt-0` on body and footer).
+
+## Anatomy and parts
+
+| Component | Element | `data-slot` | Description |
+| --- | --- | --- | --- |
+| `Card` | `<div>` | `card` | The surface; accepts `variant` |
+| `CardHeader` | `<div>` | `card-header` | Header grid for the title, description and action |
+| `CardTitle` | `<h3>` | `card-title` | Title: 14px/700, 0.02em letter-spacing |
+| `CardDescription` | `<p>` | `card-description` | Muted description: `text-muted-foreground` |
+| `CardAction` | `<div>` | `card-action` | An action in the top right corner of the header |
+| `CardContent` | `<div>` | `card-content` | Card body |
+| `CardFooter` | `<div>` | `card-footer` | Footer: actions, links, metadata |
+
+## API
+
+### Exports
+
+* **Components**: `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter`.
+* **`cva` variants**: `cardVariants`.
+* **Types**: `CardProps`, `CardHeaderProps`, `CardTitleProps`, `CardDescriptionProps`, `CardActionProps`, `CardContentProps`, `CardFooterProps`.
+
+### Props
+
+| Component | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `Card` | `variant` | `"plain" \| "hover" \| "bordered"` | `"plain"` | Hairline border display mode |
+| `Card` | `class` | `string` | — | Extra classes for the root `<div>`, merged through `cn()` |
+| `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter` | `class` | `string` | — | Extra classes for the corresponding part |
+
+All other HTML attributes (`id`, `aria-*`, `data-*`, `ref`) are forwarded to the matching element.
+
+## Accessibility
+
+* A card is not interactive: it never takes focus and has no role. If the whole
+  card is clickable, put a real link or button inside and stretch it — `onClick`
+  on a `<div>` gives the keyboard nothing.
+* `CardTitle` is an `<h3>`. The heading level is chosen by the place in the page
+  structure; the component has no `as` prop. Need an `h2`? Use a plain element
+  with the same classes:
+  `<h2 class="text-sm font-bold tracking-[0.02em] text-card-foreground">`.
+  There is still one first-level heading per page.
+* `CardAction` is positioned by the grid, not by absolute coordinates: with a
+  larger font size it does not land on the title.

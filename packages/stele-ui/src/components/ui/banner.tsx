@@ -4,14 +4,14 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 /**
- * Тёмная плашка-объявление: единственный элемент кита, который красится
- * не в ступень серого фона, а в `banner`. Так он отделяется от контента и
- * читается как «служебная полоса», а не как часть страницы.
+ * Dark Blank - Declaration: The only element of a library that wears paint
+ * Not the gray background, but the gray background `banner`So it separates itself from content and
+ * read as “service lane“ rather than as part of the page.
  *
- * Раскладка — переносящийся флекс, а не жёсткая сетка: в узком контейнере
- * (мобильная колонка, сайдбар) действие уходит на вторую строку, а не
- * выдавливает текст в столбик по одному слову. Поэтому у содержимого задан
- * `min-w-48` — это и есть порог переноса.
+ * Setup - Transportable Flex, not Rigid Grid: in a narrow container
+ * (mobile column, saidbar) action goes on the second line, not on the other line
+ * It turns the text into a column each word. Therefore, the contents are given
+ * `min-w-48` - that’s the threshold for transfer.
  */
 export const bannerVariants = cva(
   [
@@ -22,7 +22,7 @@ export const bannerVariants = cva(
     variants: {
       variant: {
         default: "",
-        /** Держится у верха окна при прокрутке. Слой — из шкалы theme.css. */
+        /** It’s at the top of the window when it’s rolled. */
         sticky: "sticky top-0 z-(--z-header)",
       },
     },
@@ -35,36 +35,36 @@ export const bannerVariants = cva(
 export type BannerProps = ComponentProps<"aside"> &
   VariantProps<typeof bannerVariants> & {
     class?: string;
-    /** Доступное имя области. По умолчанию — «Анонс». */
+    /** The area name is available. By default, “Annotation“. */
     label?: string;
-    /** Иконка слева. */
+    /** Icon on the left. */
     icon?: JSX.Element;
-    /** Действие справа: ссылка или кнопка. */
+    /** Action on the right: a link or a button. */
     action?: JSX.Element;
-    /** Показывать кнопку закрытия. */
+    /** Show the close button. */
     dismissible?: boolean;
-    /** Доступная подпись кнопки закрытия. По умолчанию — «Закрыть объявление». */
+    /** The available signature of the closing button. The default is “Close the ad“. */
     closeLabel?: string;
-    /** Вызывается после закрытия — например, чтобы запомнить выбор пользователя. */
+    /** Called after closing, for example, to remember the user’s choice. */
     onDismiss?: () => void;
   };
 
 /**
- * Плашка-объявление: анонс релиза, статус сервиса, место под рекламу.
+ * The announcement-smooth: release announcement, service status, advertising space.
  *
- * Содержимое передаётся слотами `BannerTitle` / `BannerDescription`, поэтому
- * разметка остаётся текстовой и доступной, а не скриншотом баннера.
+ * The contents are transmitted by slots `BannerTitle` / `BannerDescription`, so
+ * The marking remains a text and accessible, not a screen shot of the banner.
  *
  * @example
  * ```tsx
  * <Banner
- *   label="Рекламное место"
+ *   label="Promotional space"
  *   icon={<Megaphone />}
- *   action={<Button size="sm" variant="secondary">Подробнее</Button>}
+ *   action={<Button size="sm" variant="secondary">More detailed</Button>}
  *   onDismiss={() => localStorage.setItem("banner", "hidden")}
  * >
- *   <BannerTitle>Здесь может быть ваша реклама</BannerTitle>
- *   <BannerDescription>Формат 970 × 90, без отслеживания.</BannerDescription>
+ *   <BannerTitle>This could be your ad</BannerTitle>
+ *   <BannerDescription>970 x 90 format, no tracking.</BannerDescription>
  * </Banner>
  * ```
  */
@@ -94,13 +94,13 @@ export function Banner(props: BannerProps) {
         data-slot="banner"
         data-variant={local.variant ?? "default"}
         role="complementary"
-        aria-label={local.label ?? "Анонс"}
+        aria-label={local.label ?? "Announcement"}
         class={cn(bannerVariants({ variant: local.variant }), local.class)}
         {...rest}
       >
         <Show when={local.icon}>
-          {/* Иконка держится первой строки заголовка: по центру двухстрочной
-              плашки она оказывалась рядом с пояснением, а не с заголовком. */}
+          {/* The icon holds the first line of the title:
+              She was placed next to the explanation, not the title. */}
           <span data-slot="banner-icon" aria-hidden="true" class="mt-0.5 shrink-0 self-start [&_svg]:size-4">
             {local.icon}
           </span>
@@ -120,16 +120,16 @@ export function Banner(props: BannerProps) {
           <button
             type="button"
             data-slot="banner-close"
-            aria-label={local.closeLabel ?? "Закрыть объявление"}
+            aria-label={local.closeLabel ?? "Close the announcement"}
             onClick={dismiss}
             class={cn(
               "inline-flex size-control-sm shrink-0 items-center justify-center rounded-xs",
               "border border-transparent text-banner-foreground opacity-70",
               "transition-opacity duration-fast ease-out",
               "hover:opacity-100 active:opacity-100",
-              // Кольцо фокуса из базового слоя — тёмное и на тёмной плашке не видно,
-              // поэтому здесь перекрашивается только его цвет: толщину и стиль
-              // по-прежнему задаёт базовый слой.
+              // The focus ring of the core layer is dark and can’t be seen on the dark cape,
+              // So all it does here is repaint its color: thickness and style
+              // still gives you the base layer.
               "focus-visible:outline-banner-foreground",
               "[&_svg]:size-4",
             )}
@@ -144,7 +144,7 @@ export function Banner(props: BannerProps) {
 
 export type BannerTitleProps = ComponentProps<"p">;
 
-/** Заголовок объявления — одна жирная строка. `m-0`: часть — это `<p>`, и без сброса её сдвигает типографика страницы-хозяина. */
+/** The title of the ad is one fat line. `m-0`: Part is `<p>`, and without throwing it away, it’s shifting the printing of the host page. */
 export function BannerTitle(props: BannerTitleProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -159,7 +159,7 @@ export function BannerTitle(props: BannerTitleProps) {
 
 export type BannerDescriptionProps = ComponentProps<"p">;
 
-/** Пояснение под заголовком: приглушено токеном `banner-muted`, а не прозрачностью. */
+/** Description under heading: muffled with current `banner-muted`, not transparency. */
 export function BannerDescription(props: BannerDescriptionProps) {
   const [local, rest] = splitProps(props, ["class"]);
 

@@ -1,0 +1,95 @@
+---
+title: Banner
+group: feedback
+description: Dark announcement strip: a slot for an ad or a release note, a sticky variant, an action on the right and dismissal you can remember. Text wraps, not squeezes.
+keywords: [banner, announcement, ad slot, notice, solidjs banner, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A strip for an announcement or a release note: the only element in the kit
+painted with `banner` instead of a grey step. That is what makes it read as a
+service strip rather than part of the page.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Banner, BannerDescription, BannerTitle } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="banner" />
+
+```tsx
+import { Banner, BannerDescription, BannerTitle } from "@stele-ui/ui";
+
+<Banner label="Announcement" onDismiss={() => localStorage.setItem("banner-0.2", "hidden")}>
+  <BannerTitle>Stele UI 0.2</BannerTitle>
+  <BannerDescription>Statuses, meters and toasts are in.</BannerDescription>
+</Banner>;
+```
+
+The strip reserves a band for an ad and pulls in no third-party scripts or
+iframes. When a real ad arrives,
+only the slot content changes — the page markup stays as it is.
+
+## Variants
+
+| Variant | Behaviour |
+| --- | --- |
+| `default` | an ordinary strip in the page flow |
+| `sticky` | stays at the top of the window while scrolling (`sticky top-0 z-(--z-header)`) |
+
+Slots: `icon` on the left, `BannerTitle` and `BannerDescription` in the middle,
+`action` on the right, the close button last. The icon aligns with the first
+line of the title rather than the middle of the strip.
+
+In a narrow container the action moves to a second line: the content keeps a
+minimum width, so the title wraps by words instead of turning into a
+one-word-per-line column. In the sticky variant the outer container owns the
+radius and the clipping — otherwise the corners of the strip would stick out
+past the frame.
+
+Dismissal can be turned off with `dismissible`, and `onDismiss` fires after the
+close — for example, to remember the choice.
+
+## API
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `"default" \| "sticky"` | `"default"` | ordinary or sticky strip |
+| `label` | `string` | `"Announcement"` (“Announcement”) | accessible name of the region; pass `label` to localize |
+| `icon` | `JSX.Element` | — | icon on the left |
+| `action` | `JSX.Element` | — | action on the right |
+| `dismissible` | `boolean` | `true` | render the close button |
+| `closeLabel` | `string` | `"Close the announcement"` (“Close announcement”) | accessible `aria-label` of the close button; pass `closeLabel` to localize |
+| `onDismiss` | `() => void` | — | called after the strip is closed |
+| `class` | `string` | — | extra classes, applied last |
+
+To localize the interface, override the default region label (`"Announcement"`) with
+`label="Announcement"` and the close button label (`"Close the announcement"`) with
+`closeLabel="Close announcement"`.
+
+Module exports: `Banner`, `BannerTitle`, `BannerDescription`, the
+`bannerVariants` generator, and types `BannerProps`, `BannerTitleProps`,
+`BannerDescriptionProps`.
+
+Markup attributes: `data-slot="banner"`, `banner-icon`, `banner-content`,
+`banner-action`, `banner-close`, `banner-title`, `banner-description`, plus
+`data-variant="default" | "sticky"` on the root element.
+
+## Accessibility
+
+* The strip is `<aside role="complementary">` with an accessible name: a screen
+  reader can jump to the announcement as a separate region and skip it.
+* Closing is a real `<button>` named `"Close the announcement"` (“Close
+  announcement”) by default and customizable via `closeLabel`; after the click
+  the strip leaves the markup entirely and takes no height.
+* The focus ring is repainted in the strip’s text colour: the default dark ring
+  is invisible on a dark background.
+* The description is dimmed with the `banner-muted` token rather than text
+  opacity: the “description on strip” contrast is measured by
+  `pnpm check:contrast`.

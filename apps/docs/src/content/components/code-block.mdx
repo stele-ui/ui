@@ -1,0 +1,70 @@
+---
+title: CodeBlock
+group: data
+description: A VS Code-style code window: three dots, a file name, a copy button with a data-copied state and horizontal scrolling.
+keywords: [code, code block, code window, syntax highlighting, copy, solidjs code, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A source-code window with three header
+dots, a file-name tab, line numbers and a copy button. The code surface follows
+the document theme through the `--code-*` token group in `theme.css`
+(`--code-bg`, `--code-chrome`, `--code-line`, `--code-text`, `--code-muted`,
+`--code-strong`, `--code-hover`, `--code-copied`): GitHub Light in `:root` and
+GitHub Dark in `.dark`.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { CodeBlock } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="code-block" />
+
+## Variants
+
+| Prop | What it gives |
+| --- | --- |
+| `filename` | A "tab" in the header with the file name |
+| `language` | Goes into `data-language` — for external highlighting and styles |
+| `showLineNumbers` | A line-number column aligned to the code's baseline |
+| `copyable` | The copy button; `copyable={false}` removes it |
+| `code` | The source: line breaks and indentation are preserved as-is |
+
+Copying goes through the Clipboard API, and when it is unavailable (http, an old
+browser) through a hidden textarea and `document.execCommand("copy")`. On success
+the button gets `data-copied="true"`, switches to the `text-(--code-copied)`
+token (WCAG AA contrast in both themes), changes its icon and returns to its
+initial state after two seconds.
+
+## API
+
+Exports the `CodeBlock` component and the `CodeBlockProps` type. Markup slots:
+`data-slot="code-block"`, `code-block-header`, `code-block-dot`,
+`code-block-filename`, `code-block-copy`, `code-block-body`, `code-block-code`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `code` | `string` | — | The source code |
+| `filename` | `string` | — | The file name in the header |
+| `language` | `string` | — | The language for `data-language` |
+| `showLineNumbers` | `boolean` | `false` | Line numbering |
+| `copyable` | `boolean` | `true` | The copy button |
+| `class` | `string` | — | Classes on top of the component styles |
+
+## Accessibility
+
+* The copy button is a real `<button>` with an accessible name: "Copy
+  code" becomes "Copied" after a click, and `role="status"` announces the
+  result to screen readers.
+* The three dots in the header are decorative and marked `aria-hidden="true"`.
+* The code area is focusable from the keyboard and labelled: `Code` or
+  `File Code <name>` — long lines can be scrolled with the arrow keys instead of
+  the mouse.
+* The code size is the same 14px with 1.7 line height as in the reference: the
+  window does not "save" on readability.

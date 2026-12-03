@@ -1,0 +1,259 @@
+---
+title: Combobox
+group: forms
+description: Добавьте поиск по вариантам, чтобы нужный пункт было проще найти в длинном списке. Есть группы и выбор нескольких значений.
+keywords: [combobox, автокомплит, поле с поиском, фильтруемый список, solidjs combobox, tailwind, форма, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Начните вводить название, и список сразу отфильтруется. Например, по «Мос» можно найти
+Москву. Фокус остаётся в поле, а скринридер объявляет активный пункт через
+`aria-activedescendant`.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxControl,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxItemIndicator,
+  ComboboxItemLabel,
+  ComboboxListbox,
+  ComboboxTrigger,
+} from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="combobox" />
+
+```tsx
+import { createSignal } from "solid-js";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxControl,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxItemIndicator,
+  ComboboxItemLabel,
+  ComboboxListbox,
+  ComboboxTrigger,
+  Field,
+  FieldDescription,
+  FieldLabel,
+} from "@stele-ui/ui";
+
+type City = { name: string; region: string };
+
+const CITIES: City[] = [
+  { name: "Москва", region: "Центральный ФО" },
+  { name: "Мурманск", region: "Северо-Западный ФО" },
+];
+
+const [city, setCity] = createSignal<City | null>(null);
+
+<Field>
+  <FieldLabel>Город</FieldLabel>
+  <Combobox
+    options={CITIES}
+    optionValue="name"
+    optionTextValue="name"
+    placeholder="Начните вводить название"
+    allowsEmptyCollection
+    value={city()}
+    onChange={setCity}
+    itemComponent={(props) => (
+      <ComboboxItem item={props.item}>
+        <ComboboxItemLabel>{props.item.rawValue.name}</ComboboxItemLabel>
+        <ComboboxItemIndicator />
+      </ComboboxItem>
+    )}
+  >
+    <ComboboxControl>
+      <ComboboxInput aria-label="Город" />
+      <ComboboxTrigger />
+    </ComboboxControl>
+    <ComboboxContent>
+      <ComboboxEmpty>Такого города нет в списке</ComboboxEmpty>
+      <ComboboxListbox />
+    </ComboboxContent>
+  </Combobox>
+  <FieldDescription>Фильтр по мере ввода</FieldDescription>
+</Field>;
+```
+
+Чем это отличается от `Select`:
+
+* **Поле и рамка.** Фокус, `aria-describedby` и `aria-invalid` относятся к
+  `<input>`. Рамку задаёт `ComboboxControl`. При вводе список фильтруется по
+  `optionTextValue`.
+* **Значение, поиск и подпись.** `optionValue` задаёт значение для формы,
+  `optionTextValue` — текст для поиска, а `optionLabel` — текст в поле
+  после выбора. По умолчанию `optionLabel` берётся из `optionTextValue`.
+* **Сообщение без результатов.** Включите `allowsEmptyCollection`, чтобы список
+  оставался открытым после поиска без совпадений и показывал `ComboboxEmpty`.
+
+## Размеры и части
+
+| `size` рамки | Высота | Класс |
+| --- | --- | --- |
+| `sm` | 28px | `min-h-control-sm` |
+| `md` | 36px | `min-h-control-md` |
+| `lg` | 44px | `min-h-control-lg` |
+
+В таблице указана минимальная высота. При `multiple` выбранные значения
+появляются внутри рамки. Если они занимают несколько строк, поле растёт вниз.
+
+| Часть | `data-slot` | Назначение |
+| --- | --- | --- |
+| `Combobox` | `combobox` | корень: `options`, `value`, `onChange`, `placeholder`, `multiple`, `defaultFilter` |
+| `ComboboxControl` | `combobox-control` | рамка поля `controlSurface`; принимает `size` и рендер-проп с выбранными значениями |
+| `ComboboxInput` | `combobox-input` | `<input role="combobox">` без своей рамки |
+| `ComboboxTrigger` | `combobox-trigger` | кнопка-раскрывашка; без детей рисует `ComboboxIcon` |
+| `ComboboxIcon` | `combobox-icon` | шеврон, можно заменить своим содержимым |
+| `ComboboxContent` | `combobox-content` | панель выпадающего списка, которая выводится через портал |
+| `ComboboxListbox` | `combobox-listbox` | `<ul role="listbox">`, принимает `scrollRef` и `scrollToItem` |
+| `ComboboxEmpty` | `combobox-empty` | пустое состояние фильтра |
+| `ComboboxSection` | `combobox-section` | секция группы пунктов (`<li role="presentation">`) |
+| `ComboboxGroup` | `combobox-group` | группа пунктов вместе с заголовком `ComboboxGroupLabel` |
+| `ComboboxGroupLabel` | `combobox-group-label` | заголовок группы пунктов |
+| `ComboboxItem` | `combobox-item` | пункт списка (`<li role="option">`) |
+| `ComboboxItemLabel` | `combobox-item-label` | основная метка пункта (`aria-labelledby`) |
+| `ComboboxItemDescription` | `combobox-item-description` | уточнение под меткой пункта (`aria-describedby`) |
+| `ComboboxItemIndicator` | `combobox-item-indicator` | галочка выбранного пункта |
+
+### Фильтрация
+
+По умолчанию ищется вхождение подстроки без учёта регистра
+(`defaultFilter: "contains"`). Доступны `"startsWith"`, `"endsWith"` и своя
+функция `(option, inputValue) => boolean`.
+
+### Пустое состояние
+
+`ComboboxEmpty` показывает блок, только когда после фильтрации в коллекции не
+осталось пунктов: состояние читается из контекста Kobalte, считать его самому не
+нужно.
+
+```tsx
+<ComboboxContent>
+  <ComboboxEmpty>Ничего не найдено</ComboboxEmpty>
+  <ComboboxListbox />
+</ComboboxContent>
+```
+
+### Множественный выбор
+
+Множественный выбор — нативный проп Kobalte `multiple`: список остаётся
+открытым, а выбранные значения рисует потребитель. В `@kobalte/core@0.13.14`
+частей `Tag`/`TagList` нет, поэтому кит их не выдумывает: плашки собираются в
+рендер-пропе `ComboboxControl`, который отдаёт `selectedOptions`, `remove` и
+`clear`. Крестик в плашке — иконка `X` из `lucide-solid` со своим `aria-label`.
+
+```tsx
+<Combobox<City>
+  multiple
+  options={CITIES}
+  optionValue="name"
+  optionTextValue="name"
+  placeholder="Добавьте города"
+  allowsEmptyCollection
+  value={route()}
+  onChange={setRoute}
+  itemComponent={(props) => (
+    <ComboboxItem item={props.item}>
+      <ComboboxItemLabel>{props.item.rawValue.name}</ComboboxItemLabel>
+      <ComboboxItemIndicator />
+    </ComboboxItem>
+  )}
+>
+  <ComboboxControl<City>>
+    {(state) => (
+      <>
+        <For each={state.selectedOptions()}>
+          {(item) => (
+            <span class="flex items-center gap-1 rounded-xs bg-tag px-2 py-0.5 text-sm text-tag-foreground">
+              {item.name}
+              <button
+                type="button"
+                aria-label={`Убрать ${item.name}`}
+                onClick={() => state.remove(item)}
+              >
+                <X class="size-3.5" aria-hidden="true" />
+              </button>
+            </span>
+          )}
+        </For>
+        <ComboboxInput aria-label="Маршрут поездки" class="min-w-24" />
+        <ComboboxTrigger />
+      </>
+    )}
+  </ComboboxControl>
+  <ComboboxContent>
+    <ComboboxEmpty>Такого города нет в списке</ComboboxEmpty>
+    <ComboboxListbox />
+  </ComboboxContent>
+</Combobox>
+```
+
+Как и в `Select`, тип опции при `multiple` указывайте явно
+(`<Combobox<City> multiple>`): в типах Kobalte 0.13 `value` — один пропс для
+одиночного и множественного выбора, и массив значений без подсказки читается как
+одна опция.
+
+## API
+
+| Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `options` | `Array<Option \| OptGroup>` | — | обязательный список опций или групп |
+| `optionValue` | `keyof Option \| (option) => string` | — | значение опции для формы |
+| `optionTextValue` | `keyof Option \| (option) => string` | — | текст для поиска и фильтрации |
+| `optionLabel` | `keyof Option \| (option) => string` | = `optionTextValue` | текст, который подставляется в поле |
+| `optionDisabled` | `keyof Option \| (option) => boolean` | — | признак недоступной опции |
+| `optionGroupChildren` | `keyof OptGroup \| (group) => Option[]` | — | ключ или геттер массива дочерних опций группы |
+| `defaultFilter` | `"contains" \| "startsWith" \| "endsWith" \| (option, input) => boolean` | `"contains"` | правило фильтрации |
+| `allowsEmptyCollection` | `boolean` | `false` | не закрывать список, когда совпадений нет |
+| `itemComponent` | `(props: { item }) => JSX.Element` | — | разметка пункта; без него список пуст |
+| `sectionComponent` | `(props: { section }) => JSX.Element` | — | разметка заголовка группы |
+| `value` / `defaultValue` | `Option \| null` (или `Option[]` при `multiple`) | — | контролируемое и начальное значение |
+| `onChange` | `(value) => void` | — | смена значения |
+| `onInputChange` | `(value: string) => void` | — | изменение текста в поле поиска |
+| `placeholder` | `JSX.Element` | — | подсказка в поле |
+| `multiple` | `boolean` | `false` | выбор нескольких опций |
+| `disabled` | `boolean` | `false` | блокировка: на корне или через `<Field disabled>` |
+| `invalid` | `boolean` | `false` | ошибка: поле и рамка помечаются как ошибочные |
+| `size` (`ComboboxControl`) | `"sm" \| "md" \| "lg"` | `"md"` | размер рамки поля (`comboboxControlVariants`) |
+| `scrollRef` (`ComboboxListbox`) | `Accessor<HTMLElement \| undefined>` | — | ссылка на внешний прокручиваемый контейнер |
+| `scrollToItem` (`ComboboxListbox`) | `(key: string) => void` | — | прокрутка к пункту по ключу при виртуализации |
+| `class` | `string` | — | классы части, применяются последними |
+
+`class` на `ComboboxControl` управляет шириной поля (по умолчанию `w-full`), на
+`ComboboxInput` — шириной самого ввода, на `ComboboxContent` — поверхностью
+списка. Ширину списка Kobalte подгоняет под поле (`sameWidth`).
+
+## Доступность
+
+* Поле — `<input role="combobox">` с `aria-expanded`, `aria-controls`,
+  `aria-autocomplete="list"` и `aria-activedescendant`: фокус остаётся в поле,
+  активный пункт объявляется скринридеру, а не забирает фокус себе.
+* Список — `<ul role="listbox">` с `aria-label`, пункты — `<li role="option">` с
+  `aria-selected`; число найденных опций Kobalte объявляет через live-region.
+* Клавиатура: `ArrowDown` открывает список и ходит вниз, `ArrowUp` — вверх,
+  `Home` и `End` — к краям, `Enter` выбирает активный пункт, `Escape` закрывает
+  список, повторный `Escape` очищает ввод, `Tab` закрывает список с подстановкой
+  выбранного значения. Печать фильтрует список на лету.
+* Внутри `<Field>` поле получает id поля (на него смотрит `<FieldLabel>`),
+  `aria-invalid` и `aria-describedby` подсказки и ошибки; рамка и признак
+  блокировки приходят на `ComboboxControl` его `data-`атрибутами.
+* Кольцо фокуса рисует рамка поля (`focus-within`) — у `<input>` внутри рамки
+  своё кольцо погашено, иначе контрол выглядел бы как две границы.
+* Метка пункта связывается с опцией через `aria-labelledby`, уточнение — через
+  `aria-describedby`; выбранный пункт помечается галочкой.

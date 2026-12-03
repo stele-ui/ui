@@ -12,27 +12,27 @@ import {
 } from "./card";
 
 describe("Card", () => {
-  it("рендерит составную карточку со всеми слотами", () => {
+  it("renders the composite card with all slots", () => {
     render(() => (
       <Card>
         <CardHeader>
-          <CardTitle>Заголовок</CardTitle>
-          <CardDescription>Описание</CardDescription>
-          <CardAction>Действие</CardAction>
+          <CardTitle>Heading</CardTitle>
+          <CardDescription>Description</CardDescription>
+          <CardAction>Action</CardAction>
         </CardHeader>
-        <CardContent>Тело</CardContent>
-        <CardFooter>Подвал</CardFooter>
+        <CardContent>Body</CardContent>
+        <CardFooter>Basement</CardFooter>
       </Card>
     ));
 
-    expect(screen.getByText("Заголовок")).toHaveAttribute("data-slot", "card-title");
-    expect(screen.getByText("Описание")).toHaveAttribute("data-slot", "card-description");
-    expect(screen.getByText("Действие")).toHaveAttribute("data-slot", "card-action");
-    expect(screen.getByText("Тело")).toHaveAttribute("data-slot", "card-content");
-    expect(screen.getByText("Подвал")).toHaveAttribute("data-slot", "card-footer");
+    expect(screen.getByText("Heading")).toHaveAttribute("data-slot", "card-title");
+    expect(screen.getByText("Description")).toHaveAttribute("data-slot", "card-description");
+    expect(screen.getByText("Action")).toHaveAttribute("data-slot", "card-action");
+    expect(screen.getByText("Body")).toHaveAttribute("data-slot", "card-content");
+    expect(screen.getByText("Basement")).toHaveAttribute("data-slot", "card-footer");
   });
 
-  it("по умолчанию использует вариант plain с прозрачной рамкой, а в hover и bordered меняет границу", () => {
+  it("default uses the option of plain with a transparent frame, and in hover and bordered changes the boundary", () => {
     const { container } = render(() => (
       <div>
         <Card data-testid="plain" />
@@ -47,22 +47,22 @@ describe("Card", () => {
 
     expect(plain.className).toContain("border-transparent");
     expect(hover.className).toContain("hover:border-border-hover");
-    // tailwind-merge снимает конфликт border-transparent ↔ border-border:
-    // в разметке остаётся только последний, то есть видимая граница.
+    // ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪ ♪:
+    // The only remaining markings are the last, i.e. the visible boundary.
     expect(bordered?.className).toContain("border-border");
     expect(bordered?.className).not.toContain("border-transparent");
     expect(cardVariants({ variant: "hover" })).toContain("hover:border-border-hover");
   });
 
-  it("позволяет переопределить классы и пробрасывает произвольные атрибуты", () => {
+  it("allows classes to be re-defined and throws arbitrary attributes", () => {
     render(() => (
-      <Card class="custom-card" data-testid="card" aria-label="Карточка модуля">
-        <CardContent>Контент</CardContent>
+      <Card class="custom-card" data-testid="card" aria-label="Module card">
+        <CardContent>Contact</CardContent>
       </Card>
     ));
 
     const card = screen.getByTestId("card");
     expect(card.className).toContain("custom-card");
-    expect(card).toHaveAttribute("aria-label", "Карточка модуля");
+    expect(card).toHaveAttribute("aria-label", "Module card");
   });
 });

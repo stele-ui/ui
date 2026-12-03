@@ -3,47 +3,47 @@ import { describe, expect, it, vi } from "vitest";
 import { Trace, TraceStep, formatDuration } from "./trace";
 
 describe("Trace", () => {
-  it("сворачивает шаги и отдаёт состояние переключателя через aria-expanded", () => {
+  it("turns the steps and gives the switch state via aria-expanded", () => {
     render(() => (
       <Trace duration={12_000}>
-        <TraceStep title="Ищу в документации" status="done" duration={900} />
+        <TraceStep title="Looking in the files" status="done" duration={900} />
       </Trace>
     ));
 
-    const trigger = screen.getByRole("button", { name: /Размышлял 12 секунд/ });
+    const trigger = screen.getByRole("button", { name: /Thought for 12 seconds/ });
     expect(trigger).toHaveAttribute("aria-expanded", "false");
     expect(trigger).toHaveAttribute("aria-controls");
-    expect(screen.queryByText("Ищу в документации")).not.toBeInTheDocument();
+    expect(screen.queryByText("Looking in the files")).not.toBeInTheDocument();
 
     trigger.click();
     expect(trigger).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByText("Ищу в документации")).toBeInTheDocument();
+    expect(screen.getByText("Looking in the files")).toBeInTheDocument();
   });
 
-  it("раскрывает список сразу и помечает контейнер aria-busy во время работы", () => {
+  it("Opens the list immediately and marks the container aria-busy during operation", () => {
     render(() => (
       <Trace defaultOpen busy>
-        <TraceStep title="Читаю файлы" status="running" />
+        <TraceStep title="Reading Files" status="running" />
       </Trace>
     ));
 
-    expect(screen.getByRole("button", { name: "Ход рассуждений" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "Reasoning" })).toHaveAttribute(
       "aria-expanded",
       "true",
     );
-    const step = screen.getByText("Читаю файлы").closest("[data-slot=trace-step]");
+    const step = screen.getByText("Reading Files").closest("[data-slot=trace-step]");
     expect(step).toHaveAttribute("data-status", "running");
     expect(document.querySelector("[data-slot=trace]")).toHaveAttribute("aria-busy", "true");
   });
 
-  it("раскрывает подробности шага отдельной кнопкой и управляет TraceStep снаружи", () => {
+  it("Opens step details with a separate button and controls the TraceStep outside", () => {
     render(() => (
       <Trace defaultOpen>
-        <TraceStep title="Читаю файлы" details={<p>src/index.ts</p>} duration={2400} />
+        <TraceStep title="Reading Files" details={<p>src/index.ts</p>} duration={2400} />
       </Trace>
     ));
 
-    const stepTrigger = screen.getByRole("button", { name: /Читаю файлы/ });
+    const stepTrigger = screen.getByRole("button", { name: /Reading Files/ });
     const step = stepTrigger.closest("[data-slot=trace-step]");
     expect(stepTrigger).toHaveAttribute("aria-expanded", "false");
     expect(step).toHaveAttribute("data-state", "closed");
@@ -55,54 +55,54 @@ describe("Trace", () => {
     expect(screen.getByText("src/index.ts")).toBeInTheDocument();
   });
 
-  it("управляет раскрытием TraceStep снаружи через open и onOpenChange", () => {
+  it("controls the release of the TrackStep from the outside via the open and onopenChange", () => {
     const onOpenChange = vi.fn();
     render(() => (
       <Trace defaultOpen>
         <TraceStep
-          title="Внешний шаг"
-          details={<p>Детали</p>}
+          title="External step"
+          details={<p>Details</p>}
           open={false}
           onOpenChange={onOpenChange}
         />
       </Trace>
     ));
 
-    const stepTrigger = screen.getByRole("button", { name: /Внешний шаг/ });
+    const stepTrigger = screen.getByRole("button", { name: /External step/ });
     stepTrigger.click();
     expect(onOpenChange).toHaveBeenCalledWith(true);
     expect(stepTrigger).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("управляется снаружи через open и onOpenChange", () => {
+  it("controlled from the outside via the open and onopenChange", () => {
     const onOpenChange = vi.fn();
     render(() => (
-      <Trace open={false} summary="Размышления" onOpenChange={onOpenChange}>
-        <TraceStep title="Шаг" />
+      <Trace open={false} summary="Thought" onOpenChange={onOpenChange}>
+        <TraceStep title="Step" />
       </Trace>
     ));
 
-    screen.getByRole("button", { name: "Размышления" }).click();
+    screen.getByRole("button", { name: "Thought" }).click();
     expect(onOpenChange).toHaveBeenCalledWith(true);
-    expect(screen.getByRole("button", { name: "Размышления" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "Thought" })).toHaveAttribute(
       "aria-expanded",
       "false",
     );
   });
 
-  it("переопределяет класс и пробрасывает атрибуты", () => {
-    render(() => <Trace class="custom-class" data-testid="trace" summary="Ход" />);
+  it("Re-identifies class and drops attributes", () => {
+    render(() => <Trace class="custom-class" data-testid="trace" summary="Progress" />);
     const trace = screen.getByTestId("trace");
     expect(trace.className).toContain("custom-class");
     expect(trace).toHaveAttribute("data-slot", "trace");
   });
 
-  it("склоняет длительность по-русски", () => {
-    expect(formatDuration(0)).toBe("0 секунд");
-    expect(formatDuration(450)).toBe("< 1 с");
-    expect(formatDuration(1200)).toBe("1 секунда");
-    expect(formatDuration(3000)).toBe("3 секунды");
-    expect(formatDuration(12_000)).toBe("12 секунд");
-    expect(formatDuration(65_000)).toBe("1 мин 5 с");
+  it("formats durations in English", () => {
+    expect(formatDuration(0)).toBe("0 seconds");
+    expect(formatDuration(450)).toBe("< 1 s");
+    expect(formatDuration(1200)).toBe("1 second");
+    expect(formatDuration(3000)).toBe("3 seconds");
+    expect(formatDuration(12_000)).toBe("12 seconds");
+    expect(formatDuration(65_000)).toBe("1 min 5 s");
   });
 });

@@ -9,39 +9,39 @@ import {
   BreadcrumbSeparator,
 } from "./breadcrumb";
 
-/** Пункт хлебных крошек в шапке страницы. */
+/** The bread crumbs point in the page hat. */
 export type PageHeaderCrumb = {
   label: string;
-  /** Ссылка. У последнего пункта её обычно нет — он и есть текущая страница. */
+  /** The last paragraph doesn’t usually have it -- it’s the current page. */
   href?: string;
 };
 
 export type PageHeaderProps = ComponentProps<"header"> & {
-  /** `h1` страницы. */
+  /** `h1` Pages. */
   title: string;
-  /** Пояснение под заголовком. */
+  /** Description under the heading. */
   description?: string;
-  /** Цепочка крошек; последняя всегда помечается `aria-current="page"`. */
+  /** A chain of babies; the last one always marked `aria-current="page"`. */
   breadcrumbs?: PageHeaderCrumb[];
-  /** Подпись `aria-label` для навигации хлебных крошек (по умолчанию `"Хлебные крошки"`). */
+  /** Signature `aria-label` for the navigation of bread crumbs (by default) `"Breadcrumbs"`). */
   breadcrumbLabel?: string;
-  /** Действия справа: кнопки, переключатели, меню. */
+  /** Actions on the right: buttons, switches, menu. */
   actions?: JSX.Element;
 };
 
 /**
- * Шапка страницы: крошки, `h1`, описание и действия.
+ * Page hat: babies, `h1`, the description and actions.
  *
- * На широком экране действия уходят вправо, на мобильном вся шапка
- * складывается в колонку — иначе кнопки выдавливают заголовок.
+ * On the wide screen, action goes right, on the mobile hat
+ * The same thing is, if you don’t want to do it, you can do it.
  *
  * @example
  * ```tsx
  * <PageHeader
- *   title="Кнопка"
- *   description="Шесть вариантов, четыре размера"
- *   breadcrumbs={[{ label: "Компоненты", href: "/components" }, { label: "Button" }]}
- *   actions={<Button variant="primary">Скопировать</Button>}
+ *   title="Button"
+ *   description="Six options, four sizes"
+ *   breadcrumbs={[{ label: "Components", href: "/components" }, { label: "Button" }]}
+ *   actions={<Button variant="primary">Copy</Button>}
  * />
  * ```
  */

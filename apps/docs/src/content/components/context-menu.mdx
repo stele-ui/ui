@@ -1,0 +1,110 @@
+---
+title: ContextMenu
+group: overlays
+description: Context menu for Stele UI on Kobalte: right click and Shift+F10, arrow keys, typeahead, submenus, checkboxes and disabled items.
+keywords: [context menu, right click, solidjs context menu, tailwind menu, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A menu that opens at the pointer on a right click. Its parts and behaviour match
+`DropdownMenu`: arrow keys, `Home` / `End`, typeahead by the first letter, delayed
+submenus, checkboxes and radio items.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="context-menu" />
+
+```tsx
+<ContextMenu>
+  <ContextMenuTrigger class="flex h-32 items-center justify-center">
+    Right-click this area
+  </ContextMenuTrigger>
+  <ContextMenuContent class="w-56">
+    <ContextMenuItem onSelect={copy}>Copy style</ContextMenuItem>
+    <ContextMenuSeparator />
+    <ContextMenuItem disabled>Reset overrides</ContextMenuItem>
+  </ContextMenuContent>
+</ContextMenu>
+```
+
+## Variants
+
+| Variant | How to enable | When to use |
+| --- | --- | --- |
+| Hinted area | the default style of `ContextMenuTrigger` | Demos and empty surfaces: the dashed outline shows the click works |
+| Custom surface | `class="…"` on the trigger | A table row, a card, a canvas element |
+| Disabled menu | `disabled` on the trigger | A read-only mode |
+| Destructive item | `ContextMenuItem variant="destructive"` | Deletion and other irreversible actions |
+| Item with icon | `icon={<Copy />}` on `ContextMenuItem` or `ContextMenuSubTrigger` | A decorative icon before the label |
+| Inset item | `inset` on `ContextMenuItem`, `ContextMenuLabel`, `ContextMenuSubTrigger` | Aligns text with the indicator column (`pl-8`) |
+| Checkbox | `ContextMenuCheckboxItem` + `ContextMenuItemIndicator` | Independent switches: grid, outlines |
+| Radio group | `ContextMenuRadioGroup` + `ContextMenuRadioItem` | Mutually exclusive choice: zoom, mode |
+| Submenu | `ContextMenuSub` + `ContextMenuSubTrigger` + `ContextMenuSubContent` | Nested level: align, export |
+| Labelled group | `ContextMenuGroup` + `ContextMenuLabel` | Menu sections: "Align", "Order" |
+| Separator & shortcut | `ContextMenuSeparator` / `ContextMenuShortcut` | Break between groups and keyboard hint |
+
+The primitive has neither `defaultOpen` nor a controlled `open`: state lives inside
+and changes only on the `contextmenu` event — a right click, a long press,
+`Shift+F10` or the Menu key. The kit handles the last two itself, which is why the
+click area is focusable (`tabindex="0"`): the handler lives on it. A custom surface
+can override the attribute — with `tabindex={-1}`, for instance, when a nested
+element already holds focus.
+
+## API
+
+| Part | `data-slot` | Purpose |
+| --- | --- | --- |
+| `ContextMenu` | — | Root: `onOpenChange`, `placement`, `gutter`, `modal` |
+| `ContextMenuTrigger` | `context-menu-trigger` | Right-click area (`disabled`, `tabindex`, `onKeyDown`) |
+| `ContextMenuPortal` | — | Portal into `document.body` |
+| `ContextMenuContent` | `context-menu-content` | Menu panel with its portal |
+| `ContextMenuGroup` | `context-menu-group` | A meaningful group of items |
+| `ContextMenuLabel` | `context-menu-label` | Group heading (`inset`) |
+| `ContextMenuItem` | `context-menu-item` | Menu item: `variant`, `inset`, `icon`, `onSelect`, `disabled`, `closeOnSelect` |
+| `ContextMenuCheckboxItem` | `context-menu-checkbox-item` | Checkbox item: `checked`, `onChange`, `disabled`, `closeOnSelect` |
+| `ContextMenuItemIndicator` | `context-menu-item-indicator` | Check mark of the selected item |
+| `ContextMenuRadioGroup` | `context-menu-radio-group` | Radio group: `value`, `onChange`, `disabled` |
+| `ContextMenuRadioItem` | `context-menu-radio-item` | Radio item: `value`, `disabled`, `closeOnSelect` |
+| `ContextMenuSeparator` | `context-menu-separator` | Separator with role `separator` |
+| `ContextMenuShortcut` | `context-menu-shortcut` | Keyboard hint |
+| `ContextMenuSub` | — | Submenu container |
+| `ContextMenuSubTrigger` | `context-menu-sub-trigger` | Item that opens a submenu (`inset`, `icon`, `disabled`) |
+| `ContextMenuSubContent` | `context-menu-sub-content` | Submenu panel in a separate portal |
+
+| Part / prop | Type | Default |
+| --- | --- | --- |
+| `ContextMenu.modal` | `boolean` | `true` |
+| `ContextMenuTrigger.disabled` | `boolean` | `false` |
+| `ContextMenuTrigger.tabindex` | `number` | `0` |
+| `ContextMenuItem.variant` | `"default" \| "destructive"` | `"default"` |
+| `ContextMenuItem.inset` | `boolean` | `false` |
+| `ContextMenuLabel.inset` | `boolean` | `false` |
+| `ContextMenuSubTrigger.inset` | `boolean` | `false` |
+
+## Accessibility
+
+* Roles `menu` / `menuitem`; checkboxes are `menuitemcheckbox`, radios are
+  `menuitemradio` with `aria-checked`, unavailable items carry `aria-disabled`.
+* `Shift+F10` and the Menu key open the menu from the centre of the area. From
+  there `↑` / `↓`, `Home` / `End`, letter typeahead, `→` for a submenu and
+  `Escape` to close all work. WAI-ARIA APG asks for that shortcut, so the kit
+  implements it.
+* A group label must live inside `ContextMenuGroup`: the primitive ties the group
+  to the label through `aria-labelledby`.
+* The panel is a `z-(--z-popover)` layer: inside a dialog it stays above the scrim,
+  and long lists scroll inside the panel.
+* The panel appears by fading in; nothing moves.

@@ -1,0 +1,91 @@
+---
+title: Label
+group: forms
+description: Подпишите поле формы так, чтобы щелчок по подписи переводил фокус на поле. Внутри Field связь по for и id настраивается автоматически.
+keywords: [метка, label, подпись поля, solidjs label, tailwind label, форма, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Подпись говорит, что ввести или выбрать. Щелчок по ней переводит фокус на связанное поле.
+Размер текста — 14 px, как у значения поля.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import { Label } from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="label" />
+
+```tsx
+import { Checkbox, CheckboxControl, CheckboxIndicator, Input, Label } from "@stele-ui/ui";
+
+<Label for="nickname">Ник на площадке</Label>
+<Input id="nickname" placeholder="stele" />;
+
+<div class="flex items-start gap-2">
+  <Checkbox id="terms">
+    <CheckboxControl>
+      <CheckboxIndicator />
+    </CheckboxControl>
+  </Checkbox>
+  <Label for="terms">Согласен с условиями</Label>
+</div>;
+```
+
+`for` и `id` придётся сводить руками только вне `<Field>`. Внутри `<Field>` как
+`Label`, так и `FieldLabel` сами подставляют оба значения из контекста поля. А
+если метка нужна только флажку или тумблеру, у них есть свои части —
+`CheckboxLabel` и `SwitchLabel`: они связываются с контролом сами и умеют
+показывать подсказку отдельным блоком.
+
+## Варианты и функциональная спецификация
+
+| Часть | Когда брать |
+| --- | --- |
+| `Label` | универсальная метка: работает и отдельно с явным `for`, и внутри `<Field>` |
+| `FieldLabel` | профильная метка состава `<Field>` (`data-slot="field-label"`) |
+| `FieldLegend` | заголовок группы полей (`<legend>`), набирается mono-капсом |
+
+* **Базовое поведение**: нативный `<label>` с типографикой Inter 14px/500,
+  приглушением рядом с выключенным `peer`-контролом (`peer-disabled:cursor-not-allowed peer-disabled:opacity-50`)
+  и внутри выключенного поля (`group-data-[disabled]/field:cursor-not-allowed group-data-[disabled]/field:opacity-50`).
+* **Особенности Stele UI**:
+  * `Label` читает контекст `useField()` и автоматически подставляет
+    `for={props.for ?? field?.controlId}` и `id={props.id ?? field?.labelId}`,
+    поэтому работает внутри `<Field>` без ручных идентификаторов.
+* **Слоты**: `data-slot="label"` на `<label>`.
+
+## API
+
+### Экспорты
+
+| Экспорт | Вид | Элемент / `data-slot` | Описание |
+| --- | --- | --- | --- |
+| `Label` | компонент | `<label data-slot="label">` | Подпись к элементу формы |
+| `LabelProps` | тип | — | `ComponentProps<"label"> & { class?: string }` |
+
+### Пропсы `Label` (`LabelProps`)
+
+| Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `for` | `string` | `field?.controlId` | `id` контрола; внутри `<Field>` подставляется из контекста |
+| `id` | `string` | `field?.labelId` | `id` самой метки; внутри `<Field>` подставляется из контекста |
+| `class` | `string` | — | Дополнительные классы, применяются последними |
+
+Остальные пропсы (`title`, `data-*`, `aria-*`, `ref`) уходят на `<label>`.
+
+## Доступность
+
+* Это настоящий `<label>`: щелчок по тексту переводит фокус на связанный элемент.
+* Связь — только через `for`/`id` или вложенность. `aria-label` на контроле
+  оставьте для случаев, когда видимой метки нет вовсе.
+* В `<Field disabled>` метка приглушается вместе с полем
+  (`group-data-[disabled]/field:opacity-50`), но остаётся читаемой.
+* Заголовок раздела меткой не делайте — для этого есть `FieldLegend` и
+  типографика кита.

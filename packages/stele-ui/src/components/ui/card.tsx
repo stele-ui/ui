@@ -3,10 +3,10 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 /**
- * Варианты карточки:
- * - `plain` — поверхность без видимой рамки и без реакции на наведение (по умолчанию);
- * - `hover` — рамка проявляется при наведении (`hover:border-border-hover`);
- * - `bordered` — постоянная hairline-рамка (`border-border`).
+ * Card options:
+ * - `plain` - surface without visible framework and without default response);
+ * - `hover` - the frame is displayed when facing (`hover:border-border-hover`);
+ * - `bordered` - permanent hairline frame(`border-border`).
  */
 export const cardVariants = cva(
   [
@@ -33,12 +33,12 @@ export type CardProps = ComponentProps<"div"> &
   };
 
 /**
- * Карточка — базовая поверхность кита: `--card` на фоне `--background`,
- * радиус 4px, без тени.
+ * Card is the base surface of a library: `--card` background `--background`,
+ * A radius of 4px, no shadow.
  *
- * По умолчанию используется `variant="plain"` с прозрачной рамкой — так сетка
- * карточек не «звенит» лишними линиями. Для проявления границы при наведении
- * используйте `variant="hover"`, для постоянной hairline-рамки —
+ * default used `variant="plain"` With a transparent frame, so grid
+ * The cards do not “call“ with more lines
+ * Use `variant="hover"`, for permanent hairline frame--
  * `variant="bordered"`.
  */
 export function Card(props: CardProps) {
@@ -55,7 +55,7 @@ export function Card(props: CardProps) {
 
 export type CardHeaderProps = ComponentProps<"div"> & { class?: string };
 
-/** Шапка карточки: заголовок, описание и действие справа. */
+/** Card hat: title, description and action on the right. */
 export function CardHeader(props: CardHeaderProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -69,7 +69,7 @@ export function CardHeader(props: CardHeaderProps) {
 
 export type CardTitleProps = ComponentProps<"h3"> & { class?: string };
 
-/** Заголовок карточки: Inter 14px/700, цвет как у h1. */
+/** Card title: Inter 14px/700, color like h1. */
 export function CardTitle(props: CardTitleProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -83,7 +83,7 @@ export function CardTitle(props: CardTitleProps) {
 
 export type CardDescriptionProps = ComponentProps<"p"> & { class?: string };
 
-/** Приглушённое описание под заголовком. */
+/** The muffled description under the title. */
 export function CardDescription(props: CardDescriptionProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -97,7 +97,7 @@ export function CardDescription(props: CardDescriptionProps) {
 
 export type CardActionProps = ComponentProps<"div"> & { class?: string };
 
-/** Действие в правом верхнем углу шапки. */
+/** Action in the upper right corner of the hat. */
 export function CardAction(props: CardActionProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -111,7 +111,7 @@ export function CardAction(props: CardActionProps) {
 
 export type CardContentProps = ComponentProps<"div"> & { class?: string };
 
-/** Тело карточки. */
+/** The card body. */
 export function CardContent(props: CardContentProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return <div data-slot="card-content" class={cn("p-4 pt-0", local.class)} {...rest} />;
@@ -119,7 +119,7 @@ export function CardContent(props: CardContentProps) {
 
 export type CardFooterProps = ComponentProps<"div"> & { class?: string };
 
-/** Подвал карточки: действия, ссылки, метаданные. */
+/** Card basement: actions, links, metadata. */
 export function CardFooter(props: CardFooterProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (

@@ -1,0 +1,110 @@
+---
+title: DropdownMenu
+group: overlays
+description: Dropdown menu for Stele UI on Kobalte: items, checkboxes, radio groups, delayed submenus, shortcuts and separators with the separator role.
+keywords: [dropdown menu, menu, solidjs dropdown menu, tailwind menu, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A menu on a button click: a list of commands, checkboxes, a single choice out of
+several and nested levels. Navigation, roles and typeahead come from Kobalte; the
+look is the kit's — a `bg-popover` panel with a hairline border and
+`shadow-popover`.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="dropdown-menu" />
+
+```tsx
+<DropdownMenu>
+  <DropdownMenuTrigger>Actions</DropdownMenuTrigger>
+  <DropdownMenuContent class="w-56">
+    <DropdownMenuGroup>
+      <DropdownMenuLabel>Component</DropdownMenuLabel>
+      <DropdownMenuItem onSelect={copy}>
+        Copy name
+        <DropdownMenuShortcut>⌘C</DropdownMenuShortcut>
+      </DropdownMenuItem>
+    </DropdownMenuGroup>
+    <DropdownMenuSeparator />
+    <DropdownMenuItem disabled>Archive</DropdownMenuItem>
+  </DropdownMenuContent>
+</DropdownMenu>
+```
+
+## Variants
+
+| Variant | Part | When to use |
+| --- | --- | --- |
+| Plain item | `DropdownMenuItem` | A menu command |
+| Destructive item | `DropdownMenuItem variant="destructive"` | Deletion and other irreversible actions |
+| Inset item | `DropdownMenuItem inset` | A row without a check mark: the text lines up with its neighbours |
+| Checkbox | `DropdownMenuCheckboxItem` + `DropdownMenuItemIndicator` | Independent switches: grid, ruler, word wrap |
+| Radio group | `DropdownMenuRadioGroup` + `DropdownMenuRadioItem` | One of many: density, zoom, mode |
+| Submenu | `DropdownMenuSub` + `DropdownMenuSubTrigger` + `DropdownMenuSubContent` | A nested level: export, "Open in…" |
+| Separator | `DropdownMenuSeparator` | A break between meaningful groups |
+| Shortcut | `DropdownMenuShortcut` | A keyboard hint on the right |
+
+A group label (`DropdownMenuLabel`) belongs inside `DropdownMenuGroup`: Kobalte
+ties the group to the label through `aria-labelledby` and throws outside one. Long
+lists scroll inside the panel — the height is capped by the free space around the
+anchor.
+
+## API
+
+| Part | `data-slot` | Purpose |
+| --- | --- | --- |
+| `DropdownMenu` | — | Root: `open`, `defaultOpen`, `onOpenChange`, `placement`, `gutter`, `modal` |
+| `DropdownMenuTrigger` | `dropdown-menu-trigger` | Opens the menu |
+| `DropdownMenuPortal` | — | Portal into `document.body` |
+| `DropdownMenuContent` | `dropdown-menu-content` | Menu panel with its portal |
+| `DropdownMenuGroup` | `dropdown-menu-group` | A meaningful group of items |
+| `DropdownMenuLabel` | `dropdown-menu-label` | Group heading (`inset`) |
+| `DropdownMenuItem` | `dropdown-menu-item` | Menu item: `variant`, `inset`, `onSelect`, `disabled` |
+| `DropdownMenuCheckboxItem` | `dropdown-menu-checkbox-item` | Checkbox item: `checked`, `onChange`, `disabled` |
+| `DropdownMenuItemIndicator` | `dropdown-menu-item-indicator` | Check mark of the selected item |
+| `DropdownMenuRadioGroup` | `dropdown-menu-radio-group` | Radio group: `value`, `onChange` |
+| `DropdownMenuRadioItem` | `dropdown-menu-radio-item` | Radio item: `value`, `disabled` |
+| `DropdownMenuSeparator` | `dropdown-menu-separator` | Separator with role `separator` |
+| `DropdownMenuShortcut` | `dropdown-menu-shortcut` | Keyboard hint |
+| `DropdownMenuSub` | — | Submenu container |
+| `DropdownMenuSubTrigger` | `dropdown-menu-sub-trigger` | Item that opens a submenu (`inset`) |
+| `DropdownMenuSubContent` | `dropdown-menu-sub-content` | Submenu panel in a separate portal |
+
+| Part / prop | Type | Default |
+| --- | --- | --- |
+| `DropdownMenuTrigger.variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"outline"` |
+| `DropdownMenuTrigger.size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"md"` |
+| `DropdownMenuItem.variant` | `"default" \| "destructive"` | `"default"` |
+| `DropdownMenuItem.inset` | `boolean` | `false` |
+| `DropdownMenuLabel.inset` | `boolean` | `false` |
+| `DropdownMenuSubTrigger.inset` | `boolean` | `false` |
+
+## Accessibility
+
+* Roles `menu` and `menuitem`; checkboxes are `menuitemcheckbox`, radios are
+  `menuitemradio` with `aria-checked`, and unavailable items carry `aria-disabled`
+  plus `data-disabled`.
+* Keyboard: `↑` / `↓` move between items, `Home` / `End` jump to the edges, a
+  letter starts typeahead, `→` opens a submenu, `←` goes back, `Escape` closes,
+  `Enter` and `Space` select. Selection works from both mouse and keyboard.
+* Submenus open after a 100 ms delay so the pointer can cross an item without
+  unfolding the nested level.
+* Focus returns to the trigger on close. Inside a `Dialog` the menu stays on top
+  (`z-(--z-popover)` is above `z-(--z-overlay)`) and is not hidden from screen
+  readers.
+* The panel appears by fading in; nothing moves.

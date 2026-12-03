@@ -1,0 +1,101 @@
+---
+title: PromptInput
+group: ai
+description: Stele UI prompt field: auto-height up to maxRows, Enter sends, Shift+Enter breaks the line, attachments and a character counter.
+keywords: [prompt input, chat input, textarea, auto-height, solidjs prompt, stele ui]
+status: stable
+since: 0.1.0
+---
+
+The prompt field grows with its content up to `maxRows`, sends on Enter, breaks
+the line on Shift+Enter and swaps the send button for a stop button while
+generation runs.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { PromptInput } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="prompt-input" />
+
+```tsx
+import { Paperclip } from "lucide-solid";
+import { Attachment, Button, PromptInput } from "@stele-ui/ui";
+
+<PromptInput
+  busy={generating}
+  maxRows={6}
+  placeholder="Ask me something"
+  attachments={<Attachment name="brief.pdf" type="application/pdf" size={243712} onRemove={drop} />}
+  onSubmit={(value) => send(value)}
+  onStop={stop}
+>
+  <Button variant="ghost" size="icon-sm" aria-label="Attach File">
+    <Paperclip aria-hidden="true" />
+  </Button>
+</PromptInput>;
+```
+
+## Variants
+
+Behaviour comes from `busy`, `maxRows` and `maxLength`:
+
+| Action | Result |
+| --- | --- |
+| `Enter` | Sends the prompt when there is text and no running generation |
+| `Shift + Enter` | Breaks the line |
+| Enter during IME | Belongs to character input and does not send |
+| Text growth | The field grows up to `maxRows`, then scrolls internally |
+| `busy` | The field is locked, the send button becomes a stop button |
+| 80 % of `maxLength` | The counter appears; it turns amber near the limit and red at zero remaining |
+
+The component owns its `textarea`: the field has its own height, limit and key
+logic, while tokens, font and radii are shared with the rest of the kit.
+
+## API
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` / `defaultValue` | `string` | `""` | Controlled and initial value |
+| `onValueChange` | `(value: string) => void` | — | Text change |
+| `onSubmit` | `(value: string) => void` | — | Submit: Enter or the button |
+| `onStop` | `() => void` | — | Stop generation |
+| `busy` | `boolean` | `false` | Generation is running: the field locks, the button changes |
+| `disabled` | `boolean` | `false` | The field is switched off entirely |
+| `maxRows` | `number` | `8` | How many lines the field grows to |
+| `maxLength` | `number` | `4000` | Character limit and the point where the counter appears |
+| `placeholder` | `string` | "Ask me something" | Hint in the empty field |
+| `inputLabel` | `string` | `placeholder ?? "Ask me something"` | Accessible name (`aria-label`) of the `textarea` |
+| `attachments` | `JSX.Element` | — | Attachment slot above the field |
+| `hint` | `string \| false` | keyboard hint | Your own hint, or switch it off |
+| `submitLabel` / `stopLabel` | `string` | "Send" / "Stop Generator" | Accessible button names |
+| `children` | `JSX.Element` | — | Actions on the left of the toolbar |
+| `class` | `string` | — | Classes, applied last |
+
+All remaining `PromptInput` props (`Omit<ComponentProps<"form">, "onSubmit">`)
+are forwarded to the root `<form>` element. The `PromptInputProps` type is
+exported. Markup slots: `prompt-input`, `prompt-input-attachments`,
+`prompt-input-textarea`, `prompt-input-toolbar`, `prompt-input-actions`,
+`prompt-input-counter`, `prompt-input-hint`, `prompt-input-submit`,
+`prompt-input-stop`.
+
+## Accessibility
+
+- The field is a real `textarea`; the counter is tied to it through
+  `aria-describedby`, and the counter itself announces changes as a live region,
+  so the remaining limit is never lost.
+- Both buttons are icon-only and therefore carry `aria-label`; the labels are
+  configurable through `submitLabel` and `stopLabel` — for another language or
+  another meaning.
+- While generation runs the form carries `aria-busy="true"` and the field is
+  disabled: a stray Enter will not send a second request.
+- The focus ring is drawn around the whole pill
+  (`has-[textarea:focus-visible]:outline-*`) — the frame is visible in full
+  instead of being clipped by the inner field.
+- The keyboard hint is set in `kbd` and hidden on narrow screens: a phone has no
+  physical keyboard, and the toolbar space is better spent on the button.

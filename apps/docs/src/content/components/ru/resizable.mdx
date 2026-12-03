@@ -1,0 +1,68 @@
+---
+title: Resizable
+group: navigation
+description: Позвольте менять ширину или высоту соседних панелей, например редактора и предпросмотра. Разделитель работает мышью и с клавиатуры.
+keywords: [панели, resizable, solidjs resizable, tailwind split view, stele ui, corvu]
+status: stable
+since: 0.1.0
+---
+
+Расположите редактор рядом с предпросмотром или список рядом с деталями.
+`@corvu/resizable` позволяет двигать разделитель мышью и с клавиатуры, задавать пределы
+размера и сворачивать панели.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import { Resizable, ResizablePanel, ResizableHandle } from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="resizable" />
+
+## Варианты
+
+| Проп | Значения | Смысл |
+| --- | --- | --- |
+| `orientation` | `horizontal`, `vertical` | Ось разделения панелей |
+| `initialSize` | `number` | Начальная доля панели от 0 до 1 |
+| `minSize` / `maxSize` | `number` | Границы хода панели |
+| `collapsible` / `collapsedSize` | `boolean` / `number` | Панель схлопывается при передёргивании до `collapsedSize` |
+| `withHandle` | `boolean` | Центрированная плашка-ручка (`data-slot="resizable-handle-grip"`) с иконкой `GripVertical` на разделителе |
+| `sizes` / `onSizesChange` | `number[]` | Контролируемые размеры всех панелей |
+
+Разделитель — линия 1px, но зона попадания шире: по 4px с каждой стороны, 9px в сумме,
+поэтому мышью в него легко попасть, не целясь. При `withHandle` поверх линии отображается плашка-ручка (поворачивается на 90° при `orientation="vertical"`).
+
+## API
+
+| Компонент | Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- | --- |
+| `Resizable` | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Ось разделения |
+| `Resizable` | `initialSizes` | `number[]` | — | Доли панелей при первом рендере |
+| `Resizable` | `sizes` / `onSizesChange` | `number[]` / `(sizes: number[]) => void` | — | Контролируемый режим |
+| `Resizable` | `keyboardDelta` | `number` | `0.1` | Шаг стрелок |
+| `ResizablePanel` | `initialSize` | `number` | `0.5` | Начальная доля конкретной панели |
+| `ResizablePanel` | `minSize` / `maxSize` | `number` | `0` / `1` | Минимальная и максимальная доля панели |
+| `ResizablePanel` | `collapsible` | `boolean` | `false` | Разрешить схлопывание панели при уводе за `minSize` |
+| `ResizablePanel` | `collapsedSize` | `number` | `0` | Размер в схлопнутом виде |
+| `ResizableHandle` | `withHandle` | `boolean` | `false` | Показать плашку-ручку `resizable-handle-grip` с иконкой `GripVertical` |
+| `ResizableHandle` | `title` | `string` | `"Потяните, чтобы изменить размер. Двойной клик — сброс."` | Всплывающая подсказка на разделителе |
+| `ResizableHandle` | `onDblClick` | `(event: MouseEvent) => void` | сброс пропорций | Обработчик двойного клика (выполняется вместе со сбросом к исходным размерам) |
+
+## Доступность
+
+- Разделитель — `<button role="separator">` с `aria-orientation`, `aria-controls`
+  на соседнюю панель и текущим значением в `aria-valuenow`; границы хода —
+  `aria-valuemin` и `aria-valuemax`.
+- Клавиатура: стрелки вдоль оси разделения меняют размер на `keyboardDelta`
+  (по умолчанию 0.1), `Alt` плюс стрелка — точный шаг.
+- Двойной клик по разделителю возвращает исходные пропорции — те, что были при
+  первом рендере, до первого перетаскивания.
+- Разделитель подсвечивается на hover и во время перетаскивания
+  (`data-dragging`), а фокус обводит его общим кольцом кита.
+- При `collapsible` панель схлопывается только при явном передёргивании —
+  случайное движение не «съедает» содержимое.

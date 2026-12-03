@@ -1,0 +1,71 @@
+---
+import { translator, type Locale } from "../lib/i18n";
+
+/* ────────────────────────────────────────────────────────────────────────────
+   FLOW BACKS
+
+   Last element — current page: not referenced and marked
+   `aria-current="page"`. JSON-LD `BreadcrumbList` Added here to
+   visible markings and structured data did not separate: searcher
+   Sees exactly what the reader sees
+   A layout for page language, just the marking and the signature of navigation.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+interface Crumb {
+  /** Absolutely or root path. */
+  href?: string;
+  label: string;
+}
+
+interface Props {
+  items: Crumb[];
+  locale: Locale;
+  class?: string;
+}
+
+const { items, locale, class: className } = Astro.props;
+const t = translator(locale);
+
+const origin = Astro.site ?? new URL(Astro.url.origin);
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: items.map((item, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name: item.label,
+    ...(item.href ? { item: new URL(item.href, origin).toString() } : {}),
+  })),
+};
+---
+
+<nav aria-label={t("crumbs.label")} class:list={["text-sm", className]}>
+  <ol class="flex flex-wrap items-center gap-1.5">
+    {
+      items.map((item, index) => (
+        <li class="flex items-center gap-1.5">
+          {index > 0 && (
+            <span class="text-muted-foreground" aria-hidden="true">
+              /
+            </span>
+          )}
+          {item.href && index < items.length - 1 ? (
+            <a
+              href={item.href}
+              class="rounded-xs text-muted-foreground transition-colors duration-fast hover:text-foreground"
+            >
+              {item.label}
+            </a>
+          ) : (
+            <span class="text-foreground" aria-current="page">
+              {item.label}
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />

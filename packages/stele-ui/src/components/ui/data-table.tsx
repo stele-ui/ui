@@ -48,9 +48,9 @@ import {
 import { cn } from "../../lib/cn";
 
 /**
- * Возможности таблицы данных: сортировка по клику, выбор строк, пагинация.
- * Набор статический — так TanStack строит строго типизированный экземпляр
- * и не тянет в бандл неиспользованные возможности.
+ * The data table is capable of sorting by click, selecting lines, pagination.
+ * The Static Set — So TanStack Builds a Stereotyping Style
+ * And doesn’t drag the band to the opportunity that was not used.
  */
 export const dataTableFeatures = tableFeatures({
   rowSortingFeature,
@@ -62,36 +62,36 @@ export const dataTableFeatures = tableFeatures({
 
 export type DataTableFeatures = typeof dataTableFeatures;
 
-/** Колонка таблицы данных. */
+/** Column of the data table. */
 export type DataTableColumn<TData extends RowData> = ColumnDef<DataTableFeatures, TData>;
 
-/** Хелпер для описания колонок с выводом типов из модели данных. */
+/** Helper to describe columns with type output from the data model. */
 export function createDataTableColumns<TData extends RowData>() {
   return createColumnHelper<DataTableFeatures, TData>();
 }
 
 export type DataTableProps<TData extends RowData> = Omit<ComponentProps<"div">, "children"> & {
-  /** Строки. Меняется ссылка — таблица пересчитывает модель. */
+  /** Line: Change of link - table re-reads model. */
   data: TData[];
-  /** Описание колонок. */
+  /** Description of columns. */
   columns: DataTableColumn<TData>[];
-  /** Строк на странице. `0` отключает пагинацию. */
+  /** Line on the page. `0` It’s shutting down the pagination. */
   pageSize?: number;
-  /** Колонка с чекбоксами выбора строк. */
+  /** The box-shoes-shoes column. */
   selectable?: boolean;
-  /** Загрузка: вместо строк рисуется скелетон. */
+  /** Loading: Instead of lines, a skeleton is drawn. */
   loading?: boolean;
-  /** Сколько строк-заглушек показывать при загрузке. */
+  /** How many lines do you want to show when you’re uploading? */
   loadingRows?: number;
-  /** Текст пустого состояния. */
+  /** Text of empty state. */
   emptyMessage?: string;
-  /** Подпись таблицы для скринридера. */
+  /** Sign the table for the screenrider. */
   caption?: string;
-  /** Идентификатор строки: нужен, чтобы выбор пережил сортировку. */
+  /** Line identifier: You need to get through the sorting. */
   getRowId?: (row: TData) => string;
-  /** Доступное имя чекбокса строки. */
+  /** The name of the line’s checkbox. */
   getRowLabel?: (row: TData) => string;
-  /** Текущий выбор строк. */
+  /** Current choice of lines. */
   onSelectionChange?: (rows: TData[]) => void;
   class?: string;
 };
@@ -103,7 +103,7 @@ const CHECKBOX_CONTROL_CLASS = [
   "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring",
 ].join(" ");
 
-/** Мобильная карточка: та же разметка, другая раскладка — как в референсе. */
+/** Mobile card: same markup, different layout, like in the reference book. */
 const ROW_CLASS = [
   "max-md:mb-2.5 max-md:block max-md:h-auto max-md:rounded-md max-md:border max-md:border-border",
   "max-md:bg-card max-md:p-3.5 max-md:last:mb-0",
@@ -114,7 +114,7 @@ const CELL_CLASS = [
   "max-md:border-0 max-md:px-0 max-md:py-1.5",
 ].join(" ");
 
-/** Заголовок колонки словами — для подписи ячейки на мобильных. */
+/** The title of the column is for the cell to sign on to the mobile. */
 function columnLabel<TData extends RowData>(
   column: Column<DataTableFeatures, TData, unknown>,
 ): string {
@@ -124,7 +124,7 @@ function columnLabel<TData extends RowData>(
   return meta?.label ?? "";
 }
 
-/** Направление сортировки колонки в терминах ARIA. */
+/** Direction of the column sorting in ARIA terms. */
 function ariaSortOf<TData extends RowData>(
   header: Header<DataTableFeatures, TData, unknown>,
 ): "ascending" | "descending" | "none" | undefined {
@@ -136,19 +136,19 @@ function ariaSortOf<TData extends RowData>(
 }
 
 /**
- * Таблица данных: обёртка над `@tanstack/solid-table`.
+ * Data table: wrapping above `@tanstack/solid-table`.
  *
- * Сортировка — кнопкой в шапке (состояние уходит в `aria-sort`), выбор строк —
- * чекбоксами с неопределённым состоянием в шапке, пагинация — в подвале.
- * До 768px строки становятся карточками, а `thead` остаётся в дереве
- * доступности как `sr-only`: скринридер по-прежнему связывает ячейки с
- * названиями колонок.
+ * Sorting - A Blade in a Hat (state goes to `aria-sort`), line selection —
+ * The cap has an uncertain state of cupboxes, and the pagination is in the basement.
+ * Up to 768px lines become cards, and `thead` stays in a tree
+ * accessibility as a `sr-only`:: The screenr still links cells to
+ * by the names of columns.
  *
  * @example
  * ```tsx
  * const columns: DataTableColumn<Person>[] = [
- *   { accessorKey: "name", header: "Имя" },
- *   { accessorKey: "role", header: "Роль" },
+ *   { accessorKey: "name", header: "Name" },
+ *   { accessorKey: "role", header: "Role" },
  * ];
  * <DataTable data={people} columns={columns} selectable />
  * ```
@@ -208,7 +208,7 @@ export function DataTable<TData extends RowData>(props: DataTableProps<TData>) {
   });
 
   createEffect(() => {
-    // Подписка на срез состояния: колбэк получает актуальный выбор.
+    // Subscription: The sausage is given a valid choice.
     rowSelection();
     const rows = table.getSelectedRowModel().rows.map((row) => row.original);
     local.onSelectionChange?.(rows);
@@ -218,7 +218,7 @@ export function DataTable<TData extends RowData>(props: DataTableProps<TData>) {
   const pageCount = () => Math.max(table.getPageCount(), 1);
   const visibleColumnCount = () => table.getAllLeafColumns().length + (local.selectable ? 1 : 0);
 
-  const rowLabel = (row: TData, index: number) => local.getRowLabel?.(row) ?? `Строку ${index + 1}`;
+  const rowLabel = (row: TData, index: number) => local.getRowLabel?.(row) ?? `Line ${index + 1}`;
 
   return (
     <div data-slot="data-table" class={cn("w-full", local.class)} {...rest}>
@@ -237,7 +237,7 @@ export function DataTable<TData extends RowData>(props: DataTableProps<TData>) {
                       indeterminate={table.getIsSomePageRowsSelected()}
                       onChange={(checked) => table.toggleAllPageRowsSelected(checked)}
                     >
-                      <Checkbox.Input aria-label="Выбрать все строки" class="peer sr-only" />
+                      <Checkbox.Input aria-label="Select all lines" class="peer sr-only" />
                       <Checkbox.Control class={CHECKBOX_CONTROL_CLASS}>
                         <Checkbox.Indicator>
                           {table.getIsSomePageRowsSelected() ? (
@@ -320,7 +320,7 @@ export function DataTable<TData extends RowData>(props: DataTableProps<TData>) {
                 colSpan={visibleColumnCount()}
                 class={cn("h-24 text-center text-muted-foreground", CELL_CLASS)}
               >
-                {local.emptyMessage ?? "Ничего не найдено"}
+                {local.emptyMessage ?? "Nothing found"}
               </TableCell>
             </TableRow>
           </Show>
@@ -339,7 +339,7 @@ export function DataTable<TData extends RowData>(props: DataTableProps<TData>) {
                       onChange={(checked) => row.toggleSelected(checked)}
                     >
                       <Checkbox.Input
-                        aria-label={`Выбрать ${rowLabel(row.original, row.index)}`}
+                        aria-label={`Select ${rowLabel(row.original, row.index)}`}
                         class="peer sr-only"
                       />
                       <Checkbox.Control class={CHECKBOX_CONTROL_CLASS}>
@@ -385,27 +385,27 @@ export function DataTable<TData extends RowData>(props: DataTableProps<TData>) {
               when={local.selectable}
               fallback={
                 <>
-                  Всего строк: <span class="mono">{local.data.length}</span>
+                  Total rows: <span class="mono">{local.data.length}</span>
                 </>
               }
             >
-              Выбрано <span class="mono">{table.getSelectedRowModel().rows.length}</span> из{" "}
+              Selected <span class="mono">{table.getSelectedRowModel().rows.length}</span> of{" "}
               <span class="mono">{local.data.length}</span>
             </Show>
           </p>
 
-          {/* Одна страница — не повод показывать листалку: счётчик строк полезен,
-              а две заведомо недоступные стрелки только шумят. */}
+          {/* One page is not a reason to show the liner: the line counter is useful,
+              And two known unaffordable arrows are just making noise. */}
           <Show when={pageCount() > 1}>
             <div class="flex items-center gap-2">
               <span class="text-sm text-muted-foreground">
-                Страница <span class="mono">{pagination().pageIndex + 1}</span> из{" "}
+                Page <span class="mono">{pagination().pageIndex + 1}</span> of{" "}
                 <span class="mono">{pageCount()}</span>
               </span>
               <Button
                 variant="outline"
                 size="icon-sm"
-                aria-label="Предыдущая страница"
+                aria-label="Previous page"
                 disabled={!table.getCanPreviousPage()}
                 onClick={() => table.previousPage()}
               >
@@ -414,7 +414,7 @@ export function DataTable<TData extends RowData>(props: DataTableProps<TData>) {
               <Button
                 variant="outline"
                 size="icon-sm"
-                aria-label="Следующая страница"
+                aria-label="Next Page"
                 disabled={!table.getCanNextPage()}
                 onClick={() => table.nextPage()}
               >

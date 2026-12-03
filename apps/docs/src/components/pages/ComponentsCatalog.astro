@@ -1,0 +1,142 @@
+---
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import { CATALOG } from "../../lib/content/catalog";
+import { localeEntries } from "../../lib/content/entries";
+import { componentStatus, componentsCount, fillTemplate, translate, type Locale } from "../../lib/i18n";
+import { COUNTS, buildNavGroups, localizedHref } from "../../lib/nav";
+
+/* ────────────────────────────────────────────────────────────────────────────
+   COMPONENT CATALOGIES — `/docs/components`
+
+   The only page that shows the composition of the whole library is including
+   components whose pages are still written: they are marked “in the near future“ and not by reference
+   Lists, groups and metering are taken from `registry.json`; which
+   Pages already written, depending on language: English version of the catalogue
+   Shows English pages, and untranslated ones mark and offer
+   Russian version, if it exists.
+
+   No one’s got a scratched component name.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tr = (key: Parameters<typeof translate>[1]) => translate(locale, key);
+const t = CATALOG[locale];
+
+const { documentedIds, options } = await localeEntries(locale);
+const groups = buildNavGroups(documentedIds, options);
+
+const total = groups.flatMap((group) => group.components).length;
+const undocumented = groups
+  .flatMap((group) => group.components)
+  .filter((component) => !component.documented).length;
+
+const lead = fillTemplate(t.lead, {
+  total: COUNTS.total,
+  componentCount: componentsCount(locale, COUNTS.total),
+});
+const pending = fillTemplate(t.pending, { count: componentsCount(locale, undocumented) });
+
+const installationHref = localizedHref("/docs/installation", locale);
+
+const itemListSchema = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: `Stele UI — ${t.title}`,
+  numberOfItems: total,
+  itemListElement: groups.flatMap((group) =>
+    group.components.map((component, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: `${component.label} — ${group.shortTitle}`,
+      url: new URL(component.href, Astro.site ?? Astro.url.origin).toString(),
+    })),
+  ),
+};
+---
+
+<DocsLayout sidebar={false} locale={locale}>
+  <div class="mb-6 flex flex-col gap-3">
+    <h1 class="text-3xl font-bold tracking-tight">{t.title}</h1>
+    <p class="max-w-2xl text-sm text-muted-foreground" set:html={lead} />
+    {undocumented > 0 && <p class="text-sm text-muted-foreground">{pending}</p>}
+  </div>
+
+  <nav
+    aria-label={t.title}
+    class="mb-8 flex flex-wrap items-center gap-1.5 border-b border-border pb-4"
+  >
+    {
+      groups.map((group) => (
+        <a
+          href={`#${group.id}`}
+          class="inline-flex h-control-sm items-center gap-1.5 rounded-md border border-border bg-card px-3 text-sm transition-colors duration-fast hover:border-border-hover hover:bg-tag"
+        >
+          <span>{group.shortTitle}</span>
+          <span class="label-mono">{group.components.length}</span>
+        </a>
+      ))
+    }
+  </nav>
+
+  <div class="flex flex-col gap-10">
+    {
+      groups.map((group) => (
+        <section id={group.id} class="scroll-mt-20">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-2">
+            <h2 class="text-lg font-bold tracking-tight">{group.title}</h2>
+            <span class="label-mono">{componentsCount(locale, group.components.length)}</span>
+          </div>
+
+          <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {group.components.map((component) =>
+              component.documented ? (
+                <li class="flex">
+                  <a
+                    href={component.href}
+                    class="flex w-full flex-col gap-1.5 rounded-md border border-border bg-card p-4 transition-colors duration-base hover:border-border-hover hover:bg-surface"
+                  >
+                    <span class="flex items-baseline justify-between gap-2">
+                      <span class="text-sm font-bold text-foreground">{component.label}</span>
+                      <span class="label-mono shrink-0">{componentStatus(locale, component.status)}</span>
+                    </span>
+                    <span class="clamp-2 text-sm text-muted-foreground">
+                      {component.description || tr("catalog.noDescription")}
+                    </span>
+                  </a>
+                </li>
+              ) : (
+                <li class="flex flex-col gap-1.5 rounded-md border border-border bg-card p-4">
+                  <span class="flex items-baseline justify-between gap-2">
+                    <span class="text-sm font-bold">{component.label}</span>
+                    <span class="label-mono shrink-0">{tr("common.soon")}</span>
+                  </span>
+                  <span class="clamp-2 text-sm text-muted-foreground">
+                    {component.description || tr("catalog.noDescription")}
+                  </span>
+                </li>
+              ),
+            )}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+
+  <p class="mt-10 text-sm text-muted-foreground">
+    {tr("catalog.hintBefore")}
+    <kbd class="mono mx-1 rounded-xs border border-border px-1.5">⌘K</kbd>
+    {tr("catalog.hintAfter")}{" "}
+    <a
+      href={installationHref}
+      class="text-foreground underline decoration-border-hover underline-offset-[3px] hover:decoration-foreground"
+    >
+      {tr("catalog.installation")}
+    </a>.
+  </p>
+</DocsLayout>
+
+<script type="application/ld+json" set:html={JSON.stringify(itemListSchema)} />

@@ -1,0 +1,82 @@
+---
+title: Tooltip
+group: overlays
+description: Tooltip for Stele UI on Kobalte: opens with a delay on hover and focus, never steals focus and is linked to its trigger via aria-describedby.
+keywords: [tooltip, hint, solidjs tooltip, tailwind tooltip, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A short label for an element: the name of an icon, a keyboard shortcut, a
+clarification. It opens with a delay and neither takes nor holds focus — the hint
+supports the interface instead of getting in the way of keyboard work.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Tooltip, TooltipContent, TooltipTrigger } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="tooltip" />
+
+```tsx
+<Tooltip>
+  <TooltipTrigger aria-label="Save" size="icon-sm">
+    <Save class="size-4" aria-hidden="true" />
+  </TooltipTrigger>
+  <TooltipContent>Save — ⌘S</TooltipContent>
+</Tooltip>
+```
+
+## Variants
+
+| Variant | How to enable | When to use |
+| --- | --- | --- |
+| Default delay | default (200 ms) | Buttons, icons, fields |
+| Long delay | `openDelay={500}` | Dense toolbars where a hint must not follow every pointer move |
+| No delay | `openDelay={0}` | Tests and onboarding flows |
+| Focus only | `triggerOnFocusOnly` | The mouse should not raise tooltips |
+| Disabled | `disabled` | A no-hints mode, touch input |
+
+The trigger is a regular button styled by `buttonVariants`: put a tooltip on a text
+button or on a square `size="icon-sm"` icon. Tooltip text is capped at `max-w-72`
+and wraps between words.
+
+## API
+
+| Part | `data-slot` | Purpose |
+| --- | --- | --- |
+| `Tooltip` | — | Root: `open`, `defaultOpen`, `onOpenChange`, `openDelay`, `closeDelay`, `disabled`, `triggerOnFocusOnly` |
+| `TooltipTrigger` | `tooltip-trigger` | The element the hint belongs to |
+| `TooltipPortal` | — | Portal into `document.body` |
+| `TooltipContent` | `tooltip-content` | The hint itself; role `tooltip` |
+
+| Part / prop | Type | Default |
+| --- | --- | --- |
+| `Tooltip.openDelay` | `number` | `200` |
+| `Tooltip.closeDelay` | `number` | `100` |
+| `Tooltip.placement` | `Placement` | `"top"` |
+| `Tooltip.gutter` | `number` | `8` |
+| `Tooltip.triggerOnFocusOnly` | `boolean` | `false` |
+| `Tooltip.disabled` | `boolean` | `false` |
+| `TooltipTrigger.variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"outline"` |
+| `TooltipTrigger.size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"md"` |
+
+Default delays: `openDelay` is 200 ms, `closeDelay` is 100 ms.
+
+## Accessibility
+
+* The content has role `tooltip` and the trigger gains `aria-describedby`: screen
+  readers announce the hint on focus, but it never replaces the accessible name.
+* An icon without text still needs `aria-label` — the hint is visual, the button
+  name is mandatory.
+* Focus stays on the trigger: the layer is not focusable and does not intercept
+  `Tab`.
+* The hint appears on hover and on keyboard focus alike; `Escape` hides it without
+  moving focus.
+* The entrance animates opacity only, so under `prefers-reduced-motion` the hint
+  simply fades in.

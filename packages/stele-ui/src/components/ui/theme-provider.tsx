@@ -12,9 +12,9 @@ import {
 import { Moon, Sun } from "lucide-solid";
 import { cn } from "../../lib/cn";
 
-/** Выбор пользователя: конкретная тема или следование системе. */
+/** User selection: specific theme or follow the system. */
 export type Theme = "light" | "dark" | "system";
-/** Фактически применённая тема — без «system». */
+/** The actual topic used is “system free“. */
 export type ResolvedTheme = "light" | "dark";
 
 export const THEME_STORAGE_KEY = "stele-theme";
@@ -28,16 +28,16 @@ type ThemeContextValue = {
 
 const ThemeContext = createContext<ThemeContextValue>();
 
-/** Системная тема. Вне браузера — светлая: SSR не знает о настройках пользователя. */
+/** System theme: Outside the browser is bright: SSR does not know about user settings. */
 function systemTheme(): ResolvedTheme {
   if (typeof window === "undefined" || !window.matchMedia) return "light";
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
 /**
- * `<meta name="theme-color">` берётся из вычисленного `--background`,
- * а не из hex в коде: тема — единственный источник истины о фоне, и при
- * смене токена адресная строка не разъедется с интерфейсом.
+ * `<meta name="theme-color">` from the calculated `--background`,
+ * Not from the hex in the code: the subject is the only source of truth about the background, and at the
+ * The current change is not separated by the interface.
  */
 function syncThemeColor(): void {
   if (typeof document === "undefined") return;
@@ -48,38 +48,38 @@ function syncThemeColor(): void {
     .getPropertyValue("--background")
     .trim();
 
-  // Стили ещё не подгружены (инлайн-скрипт в <head>) — meta не трогаем,
-  // чтобы не записать пустое значение.
+  // The stiles are not yet loaded (inline script in <head>) - Don’t touch meta,
+  // I don’t want to write down a blank value.
   if (background) meta.setAttribute("content", background);
 }
 
-/** Инлайн-скрипт до первой отрисовки: иначе тёмная тема «вспыхивает» светлым. */
+/** The online script before the first drawing: otherwise the dark theme “blows up“ lightly. */
 function themeInitScript(storageKey: string, fallback: Theme): string {
-  // В SSR HTML-парсер читает содержимое script раньше JS, поэтому одного JSON-экранирования мало.
+  // In SSR, the HTML parser reads the content of the script before JS, so there is little JSON screen.
   const keyJson = JSON.stringify(storageKey).replace(/</g, "\\u003c");
   const fallbackJson = JSON.stringify(fallback).replace(/</g, "\\u003c");
   return `(function(){try{var k=${keyJson};var f=${fallbackJson};var s=localStorage.getItem(k)||f;var m=window.matchMedia("(prefers-color-scheme: dark)").matches;var d=s==="dark"||(s!=="light"&&m);document.documentElement.classList.toggle("dark",d);var t=document.querySelector('meta[name="theme-color"]');if(t){var c=getComputedStyle(document.documentElement).getPropertyValue("--background").trim();if(c)t.setAttribute("content",c);}}catch(e){}})();`;
 }
 
 export type ThemeProviderProps = ComponentProps<"div"> & {
-  /** Тема, если в хранилище пусто. По умолчанию — как в системе. */
+  /** The subject is if the vault is empty. The default is the same as the system. */
   defaultTheme?: Theme;
-  /** Ключ localStorage. */
+  /** LocalStorage Key. */
   storageKey?: string;
-  /** Содержимое `<noscript>`-предупреждения не требуется — тема работает и без JS. */
+  /** Content `<noscript>`- No warning required - the subject works without JS. */
   class?: string;
 };
 
 /**
- * Тёмная тема через класс `.dark` на `<html>` — тот же селектор, что
- * в `theme.css` (`@custom-variant dark (&:is(.dark *))`).
+ * Dark topic through class `.dark` as at `<html>` - same solo that
+ * in `theme.css` (`@custom-variant dark (&:is(.dark *))`).
  *
- * Порядок работы:
- * 1. SSR отдаёт инлайн-скрипт **до** первой отрисовки: класс ставится из
- *    `localStorage`, иначе из `prefers-color-scheme` — вспышки нет;
- * 2. провайдер читает то же значение в контекст и слушает систему, пока
- *    выбран режим `system`;
- * 3. `setTheme` пишет выбор в `localStorage` и обновляет `theme-color`.
+ * Working arrangements:
+ * 1. SSR provides an online script **up to** First drawing: class to be taken from
+ *    `localStorage`, or from `prefers-color-scheme` - no flash;
+ * 2. The provider reads the same meaning in context and listens to the system as long as
+ *    Mode selected `system`;
+ * 3. `setTheme` writes a choice to `localStorage` and update `theme-color`.
  *
  * @example
  * ```tsx
@@ -112,7 +112,7 @@ export function ThemeProvider(props: ThemeProviderProps) {
     try {
       localStorage.setItem(storageKey(), next);
     } catch {
-      // Приватный режим: выбор не сохранится, но текущая сессия работает.
+      // Private regime: No choice will be retained, but the current session is in session.
     }
     apply();
   };
@@ -150,11 +150,11 @@ export function ThemeProvider(props: ThemeProviderProps) {
   );
 }
 
-/** Текущая тема и способы её переключить. Вне провайдера — ошибка. */
+/** The current topic and the ways to change it. Outside the provider, it’s a mistake. */
 export function useTheme(): ThemeContextValue {
   const context = useContext(ThemeContext);
   if (!context) {
-    throw new Error("[stele-ui]: `useTheme` доступен только внутри `ThemeProvider`");
+    throw new Error("[stele-ui]: `useTheme` available only inside `ThemeProvider`");
   }
   return context;
 }
@@ -163,7 +163,7 @@ export type ThemeToggleProps = ComponentProps<"button"> & {
   class?: string;
 };
 
-/** Кнопка-переключатель светлой и тёмной темы. */
+/** The light and dark theme switch. */
 export function ThemeToggle(props: ThemeToggleProps) {
   const context = useTheme();
   const [local, rest] = splitProps(props, ["class", "title", "aria-label"]);
@@ -175,8 +175,8 @@ export function ThemeToggle(props: ThemeToggleProps) {
       data-slot="theme-toggle"
       type="button"
       aria-pressed={isDark()}
-      aria-label={local["aria-label"] ?? (isDark() ? "Включить светлую тему" : "Включить тёмную тему")}
-      title={local.title ?? local["aria-label"] ?? (isDark() ? "Светлая тема" : "Тёмная тема")}
+      aria-label={local["aria-label"] ?? (isDark() ? "Switch to light theme" : "Switch to dark theme")}
+      title={local.title ?? local["aria-label"] ?? (isDark() ? "Light theme" : "Dark theme")}
       onClick={() => context.toggle()}
       class={cn(
         "inline-flex size-icon-btn shrink-0 items-center justify-center rounded-xs",

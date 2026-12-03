@@ -1,0 +1,83 @@
+---
+title: NavigationMenu
+group: navigation
+description: Stele UI top-level menu with dropdown panels: hover and keyboard opening, Escape to close, highlight on the current item.
+keywords: [navigation menu, menubar, solidjs menu, tailwind menu, stele ui, kobalte]
+status: stable
+since: 0.1.0
+---
+
+A top-level menu for a site header: a row of items and one shared layer for the
+dropdown panels. Behaviour comes from Kobalte's `NavigationMenu`: hover,
+keyboard, Escape.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  NavigationMenu,
+  NavigationMenuMenu,
+  NavigationMenuTrigger,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  navigationMenuTriggerVariants,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="navigation-menu" />
+
+## Variants
+
+| Part | Purpose |
+| --- | --- |
+| `NavigationMenu` | Root `<ul role="menubar">` row (`data-slot="navigation-menu"`) with a built-in shared `data-slot="navigation-menu-viewport"` layer |
+| `NavigationMenuMenu` | A “trigger + panel” pair (`data-slot="navigation-menu-menu"`) |
+| `NavigationMenuTrigger` | Button that opens a panel (`data-slot="navigation-menu-trigger"`) |
+| `NavigationMenuContent` | Dropdown panel inside the shared viewport (`data-slot="navigation-menu-content"`) |
+| `NavigationMenuItem` | Link inside a panel, role `menuitem` (`data-slot="navigation-menu-item"`) |
+| `NavigationMenuLink` | Top-level item without a panel, just `href` (`data-slot="navigation-menu-link"`) |
+
+The top-level item style is exported as `navigationMenuTriggerVariants`, so a
+router link can look exactly like a menu item.
+
+The panel opens below the start of the active item by default, or next to it in
+a vertical menu. Near a screen edge, the panel shifts to stay in view. The shared
+`data-slot="navigation-menu-viewport"` renders through a portal so scrolling
+containers cannot clip it.
+
+## API
+
+| Component | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `NavigationMenu` | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Orientation of the menu bar |
+| `NavigationMenu` | `delayDuration` | `number` | `200` | Hover-open delay, ms |
+| `NavigationMenu` | `skipDelayDuration` | `number` | `300` | Window in which the next menu opens instantly, ms |
+| `NavigationMenuMenu` | `open` / `defaultOpen` | `boolean` | `false` | Controlled and initial open state of a submenu |
+| `NavigationMenuMenu` | `onOpenChange` | `(open: boolean) => void` | — | Called when the submenu opens or closes |
+| `NavigationMenuTrigger` | `disabled` | `boolean` | `false` | Disables the submenu trigger |
+| `NavigationMenuContent` | `forceMount` | `boolean` | `false` | Keep the panel in the DOM while closed |
+| `NavigationMenuContent` | `class` | `string` | — | Width and layout of a panel |
+| `NavigationMenuItem` | `href` | `string` | — | Link URL inside the panel |
+| `NavigationMenuItem` | `current` | `boolean` | `false` | Marks the item as the current page (`aria-current="page"`) |
+| `NavigationMenuLink` | `href` | `string` | — | Top-level link URL |
+| `NavigationMenuLink` | `current` | `boolean` | `false` | Marks a top-level link as the current page (`aria-current="page"`) |
+
+## Accessibility
+
+- The row is `role="menubar"` and items are `role="menuitem"` with a roving
+  tabindex: only one item sits in the tab order, the rest are reached with
+  arrows.
+- Hover opens a panel after a delay; hovering again within `skipDelayDuration`
+  opens it instantly. From the keyboard a panel opens on Enter, Space or Arrow
+  Down.
+- Escape closes the panel and returns focus to the trigger. A click outside
+  closes the menu without moving focus away from the page.
+- The current item carries `aria-current="page"` and is highlighted with
+  `bg-tag`; meaning never rests on colour alone, the text is always there.
+- The trigger is tied to its panel through `aria-expanded` and `aria-controls`,
+  so a screen reader announces the state before it is opened.

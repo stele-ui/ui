@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { CodeBlock } from "./code-block";
 
-const SOURCE = `pnpm add stele-ui\nimport { Button } from "stele-ui";`;
+const SOURCE = `pnpm add stele-ui\nimport { Button } from "@stele-ui/ui";`;
 
 function stubClipboard() {
   const writeText = vi.fn().mockResolvedValue(undefined);
@@ -14,7 +14,7 @@ function stubClipboard() {
 }
 
 describe("CodeBlock", () => {
-  it("рендерит окно кода с шапкой и именем файла", () => {
+  it("renders the code window with the hat and file name", () => {
     const { container } = render(() => (
       <CodeBlock code={SOURCE} filename="app.tsx" language="tsx" />
     ));
@@ -28,31 +28,31 @@ describe("CodeBlock", () => {
     );
   });
 
-  it("копирует код и помечает кнопку состоянием", async () => {
+  it("Copys the code and marks the status button", async () => {
     const writeText = stubClipboard();
     render(() => <CodeBlock code={SOURCE} />);
 
-    const button = screen.getByRole("button", { name: "Скопировать код" });
+    const button = screen.getByRole("button", { name: "Copy Code" });
     fireEvent.click(button);
 
-    await screen.findByRole("button", { name: "Скопировано" });
+    await screen.findByRole("button", { name: "Copied" });
     expect(writeText).toHaveBeenCalledWith(SOURCE);
     expect(button).toHaveAttribute("data-copied", "true");
   });
 
-  it("нумерует строки, когда попросили", () => {
+  it("numbering lines when asked", () => {
     const { container } = render(() => <CodeBlock code={"a\nb\nc\n"} showLineNumbers />);
 
     const numbers = container.querySelector("[data-slot=code-block-body] pre[aria-hidden=true]");
     expect(numbers?.textContent).toBe("1\n2\n3");
   });
 
-  it("принимает класс снаружи и произвольные атрибуты", () => {
+  it("takes class from the outside and arbitrary attributes", () => {
     const { container } = render(() => (
-      <CodeBlock code="x" class="custom" data-testid="code" aria-label="Пример" />
+      <CodeBlock code="x" class="custom" data-testid="code" aria-label="Example" />
     ));
 
     expect(container.querySelector("[data-slot=code-block]")?.className).toContain("custom");
-    expect(screen.getByTestId("code")).toHaveAttribute("aria-label", "Пример");
+    expect(screen.getByTestId("code")).toHaveAttribute("aria-label", "Example");
   });
 });

@@ -1,16 +1,16 @@
 // ┌──────────────────────────────────────────────────────────────────────────┐
-// │  СГЕНЕРИРОВАНО. Не редактировать руками.                                 │
-// │  Источник: tools/manifest.json + packages/stele-ui/src/components/ui/    │
-// │  Пересобрать: pnpm gen                                                   │
+// │  - Don’t edit with your hands.                                 │
+// │  Source: tools/manifest.json + packages/stele-ui/src/components/ui/    │
+// │  Reschedule: pnpm gen                                                   │
 // └──────────────────────────────────────────────────────────────────────────┘
 
 export { cn } from "./lib/cn";
 
-// Foundation / Ядро
+// Foundation
 export * from "./components/ui/button";
 export * from "./components/ui/card";
 
-// Forms & Inputs / Формы и ввод
+// Forms & Inputs
 export * from "./components/ui/button-group";
 export * from "./components/ui/calendar";
 export * from "./components/ui/checkbox";
@@ -30,7 +30,7 @@ export * from "./components/ui/textarea";
 export * from "./components/ui/toggle";
 export * from "./components/ui/toggle-group";
 
-// Overlays & Menus / Оверлеи и меню
+// Overlays & Menus
 export * from "./components/ui/alert-dialog";
 export * from "./components/ui/command";
 export * from "./components/ui/context-menu";
@@ -43,7 +43,7 @@ export * from "./components/ui/popover";
 export * from "./components/ui/sheet";
 export * from "./components/ui/tooltip";
 
-// Navigation & Layout / Навигация и раскладка
+// Navigation & Layout
 export * from "./components/ui/accordion";
 export * from "./components/ui/aspect-ratio";
 export * from "./components/ui/breadcrumb";
@@ -64,7 +64,7 @@ export * from "./components/ui/tabs";
 export * from "./components/ui/theme-provider";
 export * from "./components/ui/typography";
 
-// Data Display / Данные
+// Data Display
 export * from "./components/ui/avatar";
 export * from "./components/ui/badge";
 export * from "./components/ui/carousel";
@@ -78,7 +78,7 @@ export * from "./components/ui/table";
 export * from "./components/ui/tag";
 export * from "./components/ui/timeline";
 
-// Feedback & Status / Отклик и статусы
+// Feedback & Status
 export * from "./components/ui/alert";
 export * from "./components/ui/banner";
 export * from "./components/ui/callout";
@@ -90,7 +90,7 @@ export * from "./components/ui/spinner";
 export * from "./components/ui/status-dot";
 export * from "./components/ui/toast";
 
-// AI & Conversation / Диалог с моделью
+// AI & Conversation
 export * from "./components/ui/attachment";
 export * from "./components/ui/bubble";
 export * from "./components/ui/marker";

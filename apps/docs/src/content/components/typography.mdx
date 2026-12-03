@@ -1,0 +1,74 @@
+---
+title: Typography
+group: navigation
+description: Article typography — h1–h6 steps, a 20px rhythm, square list markers, quotes, code and tables.
+keywords: [typography, prose, solidjs prose, tailwind prose, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Styling for article text: headings, paragraphs, lists, quotes, code and tables,
+all on kit tokens. Stele UI uses 14px as both its base and minimum font size.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Typography } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="typography" />
+
+## Variants
+
+| Element | Styling |
+| --- | --- |
+| `h1` | 24px (`text-2xl`), weight 700, 48px above, `scroll-mt-header` (56px) |
+| `h2` | 20px (`text-xl`), weight 700, 44px above, `scroll-mt-header` (56px) |
+| `h3` | 17px (`text-h3`, token `--text-h3`), weight 700, 32px above, `scroll-mt-header` (56px) |
+| `h4` | 14px (`text-sm`), weight 700, 24px above, `scroll-mt-header` (56px) |
+| `h5` | 14px (`text-sm`), weight 600, 20px above, `scroll-mt-header` (56px) |
+| `h6` | 14px (`text-sm`), weight 600, `--muted-foreground`, 20px above, `scroll-mt-header` (56px) |
+| `a` | Underline in `--muted-foreground`, on hover in the text colour (`--foreground`) |
+| `strong` | Semi-bold weight (`font-semibold`, weight 600) |
+| `ul` | Square 4×4px markers instead of dots, logical padding (`ps-[18px]`, nested `li > ul` at `ps-[22px]`) |
+| `ol` | Decimal numbering (`ps-[22px]`), marker in `--muted-foreground` |
+| `blockquote` | 2px border on the logical axis (`border-s-2`), upright text (`not-italic`), muted foreground |
+| `code` | Inline `bg-tag` (`--tag-bg`) plate, `font-mono`, 2px radius (`rounded-xs`) |
+| `pre` | Code block with horizontal scroll, `border-border` border and `bg-card` background |
+| `kbd` | Inline keycap: `border-border` border with 2px bottom bevel (`border-b-2`), `bg-surface` plate, `font-mono` |
+| `img` | Responsive illustration (`w-full h-auto`) with `rounded-md` corners and a `border-border` frame |
+| `hr` | 1px horizontal hairline divider (`border-t border-border`) with `my-10` vertical margins |
+| `table`, `th`, `td` | `th` header in `label-mono` on `bg-surface`, cells with `border-border` bottom dividers; scrolls horizontally on narrow screens |
+
+Headings below the third level do not grow: the size hits the 14px floor, so
+`h4`–`h6` differ in weight and colour. Above a heading the gap is larger
+(48/44/32px), below it the text sits closer — 10px (`mt-2.5`), so a heading holds on to its
+paragraph instead of drifting away from it. The first child in the container has no top margin (`[&>*:first-child]:mt-0`), and sibling blocks step by 20px (`[&>*+*]:mt-5`). Every heading `h1`–`h6` includes `scroll-mt-header` (56px) so anchor jumps never hide the heading under the sticky header.
+
+There is no modifier class: adjust the block from the outside, for example
+`class="max-w-[65ch]"`.
+
+## API
+
+| Export / Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Typography` | component | — | `<div data-slot="typography">` prose container styled with `typographyClass` |
+| `class` | `string` | — | Block classes: column width, spacing |
+| `children` | `JSX.Element` | — | Article content: headings, paragraphs, lists, tables |
+| `typographyClass` | `string` | — | Prebuilt prose class string to attach to an existing container (`<article>`, `<section>`) without an extra `div` |
+| `TypographyProps` | type | — | Props type for `Typography` (`ComponentProps<"div">`) |
+
+## Accessibility
+
+- This is styling, not markup: heading levels come from the content, so `h2` and
+  `h3` must follow in order without gaps.
+- Links stay links with an underline: both colour and line carry meaning, so
+  they read fine in a monochrome theme.
+- Inline code is not a substitute for `kbd` and not decorative highlighting —
+  only file names, tokens and code fragments.
+- Tables inside the block are real `table`, `th` and `td` elements: screen
+  readers bind cells to their column headers.

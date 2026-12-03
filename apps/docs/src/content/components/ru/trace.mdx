@@ -1,0 +1,100 @@
+---
+title: Trace
+group: ai
+description: "Покажите этапы работы модели: поиск, вызовы инструментов и результаты. Подробности можно свернуть, чтобы освободить место в чате."
+keywords: [рассуждения, trace, reasoning, шаги, инструменты, solidjs trace, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Покажите, какие шаги выполнил помощник перед ответом, например поиск или чтение файлов. По
+умолчанию список свёрнут, и в чате виден только итог. Чтобы увидеть статусы и время
+отдельных шагов, пользователь может раскрыть список.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import { Trace, TraceStep, formatDuration } from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="trace" />
+
+```tsx
+import { Trace, TraceStep } from "@stele-ui/ui";
+
+<Trace duration={12_400} busy={running} defaultOpen>
+  <TraceStep title="Ищу в документации" status="done" duration={900} />
+  <TraceStep
+    title="Читаю файлы"
+    status="running"
+    details={<p class="mono">src/index.ts</p>}
+  />
+  <TraceStep title="Считаю токены" status="error" details={<p>Превышен лимит</p>} />
+</Trace>;
+```
+
+## Варианты
+
+Статус шага задаётся пропом `status`. Состояние читается формой иконки, цвет
+только помогает:
+
+| `status` шага | Иконка | Подпись для скринридера |
+| --- | --- | --- |
+| `running` | Вращающийся `LoaderCircle` | «выполняется» |
+| `done` (по умолчанию) | `CircleCheck` | «готово» |
+| `error` | `CircleAlert` | «ошибка» |
+
+Итоговая строка собирается сама: `duration={12_400}` даёт «Размышлял 12 секунд».
+Свой текст передавайте через `summary`. `busy` вешает `aria-busy` на контейнер и
+добавляет спиннер в шапку, пока шаги ещё идут.
+
+Длинное название шага обрезается многоточием, полный текст остаётся в подсказке
+при наведении. Шаг без `details` остаётся обычной строкой, поэтому в списке не
+появляется кнопок, которые ничего не открывают.
+
+В `details` можно положить второй `Trace` — у подзадачи бывают свои шаги и свой
+итог. Вложенность ограничена только здравым смыслом: три уровня уже никто не
+читает.
+
+## API
+
+| Компонент | Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- | --- |
+| `Trace` | `summary` | `string` | `"Ход рассуждений"` или из `duration` | Итоговая строка в шапке |
+| `Trace` | `duration` | `number` | — | Миллисекунды рассуждений |
+| `Trace` | `defaultOpen` | `boolean` | `false` | Раскрыть список при первом рендере |
+| `Trace` | `open` | `boolean` | — | Управляемое раскрытие (`data-state="open" \| "closed"`) |
+| `Trace` | `onOpenChange` | `(open: boolean) => void` | — | Событие раскрытия `Trace` |
+| `Trace` | `busy` | `boolean` | `false` | Шаги ещё выполняются: `aria-busy` и спиннер |
+| `TraceStep` | `title` | `string` | — | Что делала модель |
+| `TraceStep` | `status` | `TraceStatus` (`"running" \| "done" \| "error"`) | `"done"` | Состояние шага (`data-status`) |
+| `TraceStep` | `duration` | `number` | — | Длительность шага в миллисекундах |
+| `TraceStep` | `details` | `JSX.Element` | — | Подробности; без них шаг не раскрывается |
+| `TraceStep` | `defaultOpen` | `boolean` | `false` | Раскрыть подробности сразу |
+| `TraceStep` | `open` | `boolean` | — | Управляемое раскрытие подробностей шага (`data-state="open" \| "closed"`) |
+| `TraceStep` | `onOpenChange` | `(open: boolean) => void` | — | Событие раскрытия `TraceStep` |
+| любой | `class` | `string` | — | Классы, применяются последними |
+
+`formatDuration(65_000)` → `1 мин 5 с`, `formatDuration(1_200)` → `1 секунда`,
+`formatDuration(900)` → `< 1 с` (для значений `> 0` и `< 1000` мс),
+`formatDuration(0)` → `0 секунд`. Функция и типы `TraceStatus`, `TraceProps`,
+`TraceStepProps` экспортируются. Слоты разметки: `trace`, `trace-trigger`,
+`trace-content`, `trace-steps`, `trace-step`, `trace-step-row`,
+`trace-step-trigger`, `trace-step-details`.
+
+## Доступность
+
+- Шапка — настоящая кнопка с `aria-expanded` и `aria-controls`: состояние
+  раскрытия слышно, а не только видно по повороту шеврона.
+- Шаги лежат в `ol`: скринридер объявляет «список из 3 элементов» и нумерует
+  шаги — здесь важен порядок, а не просто набор строк.
+- Статус не передаётся одним цветом: у иконки своя форма, рядом лежит скрытая
+  подпись «выполняется» / «готово» / «ошибка».
+- Шаг с подробностями — тоже кнопка с `aria-expanded`; шаг без `details`
+  остаётся обычной строкой, чтобы Tab не упирался в пустые кнопки.
+- Пока `busy`, у контейнера `aria-busy="true"` — вспомогательные технологии
+  дождутся конца обновления, прежде чем читать список.

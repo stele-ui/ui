@@ -1,0 +1,2724 @@
+{
+  "$schema": "https://stele-ui.dev/registry.schema.json",
+  "name": "@stele-ui/ui",
+  "version": "0.1.0",
+  "base": "monochrome",
+  "baseFontSize": 14,
+  "generated": true,
+  "counts": {
+    "total": 81
+  },
+  "groups": [
+    {
+      "id": "foundation",
+      "title": "Foundation",
+      "count": 2
+    },
+    {
+      "id": "forms",
+      "title": "Forms & Inputs",
+      "count": 18
+    },
+    {
+      "id": "overlays",
+      "title": "Overlays & Menus",
+      "count": 11
+    },
+    {
+      "id": "navigation",
+      "title": "Navigation & Layout",
+      "count": 19
+    },
+    {
+      "id": "data",
+      "title": "Data Display",
+      "count": 12
+    },
+    {
+      "id": "feedback",
+      "title": "Feedback & Status",
+      "count": 10
+    },
+    {
+      "id": "ai",
+      "title": "AI & Conversation",
+      "count": 9
+    }
+  ],
+  "components": [
+    {
+      "id": "accordion",
+      "name": "Accordion",
+      "group": "navigation",
+      "description": "Stele UI accordion on Kobalte: aria-expanded and aria-controls, animated height, hairline dividers and prefers-reduced-motion support.",
+      "keywords": [
+        "accordion",
+        "solidjs accordion",
+        "tailwind accordion",
+        "stele ui",
+        "kobalte",
+        "disclosure"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Accordion",
+        "AccordionContent",
+        "AccordionHeader",
+        "AccordionItem",
+        "AccordionTrigger"
+      ],
+      "types": [
+        "AccordionContentProps",
+        "AccordionHeaderProps",
+        "AccordionItemProps",
+        "AccordionProps",
+        "AccordionTriggerProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/accordion.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/accordion.mdx"
+    },
+    {
+      "id": "alert",
+      "name": "Alert",
+      "group": "feedback",
+      "description": "Inline message with four statuses and slots for an icon, title, description and action. Urgent variants get role=alert, calm ones role=status.",
+      "keywords": [
+        "alert",
+        "message",
+        "notification",
+        "status",
+        "solidjs alert",
+        "tailwind alert",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Alert",
+        "AlertAction",
+        "AlertDescription",
+        "AlertIcon",
+        "AlertTitle"
+      ],
+      "types": [
+        "AlertActionProps",
+        "AlertDescriptionProps",
+        "AlertIconProps",
+        "AlertProps",
+        "AlertTitleProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/alert.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/alert.mdx"
+    },
+    {
+      "id": "alert-dialog",
+      "name": "AlertDialog",
+      "group": "overlays",
+      "description": "Alert dialog for Stele UI: interrupts the flow, ignores outside clicks and demands an explicit choice — confirm or cancel.",
+      "keywords": [
+        "alert dialog",
+        "confirmation",
+        "solidjs alert dialog",
+        "tailwind alert dialog",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "AlertDialog",
+        "AlertDialogAction",
+        "AlertDialogCancel",
+        "AlertDialogClose",
+        "AlertDialogContent",
+        "AlertDialogDescription",
+        "AlertDialogFooter",
+        "AlertDialogHeader",
+        "AlertDialogMedia",
+        "AlertDialogOverlay",
+        "AlertDialogPortal",
+        "AlertDialogTitle",
+        "AlertDialogTrigger"
+      ],
+      "types": [
+        "AlertDialogActionProps",
+        "AlertDialogCancelProps",
+        "AlertDialogCloseProps",
+        "AlertDialogContentProps",
+        "AlertDialogProps",
+        "AlertDialogTriggerProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/alert-dialog.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/alert-dialog.mdx"
+    },
+    {
+      "id": "aspect-ratio",
+      "name": "AspectRatio",
+      "group": "navigation",
+      "description": "Cover and preview ratios — 16/9, square, 4/3, 21/9 and 3/4 — set by the ratio variant instead of an inline style.",
+      "keywords": [
+        "aspect ratio",
+        "solidjs aspect ratio",
+        "tailwind aspect",
+        "image ratio",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "AspectRatio"
+      ],
+      "types": [
+        "AspectRatioProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/aspect-ratio.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/aspect-ratio.mdx"
+    },
+    {
+      "id": "attachment",
+      "name": "Attachment",
+      "group": "ai",
+      "description": "Stele UI attachment: a file, image or audio item with preview, size, type, upload progress and a labelled remove button.",
+      "keywords": [
+        "attachment",
+        "file",
+        "upload",
+        "progress",
+        "image preview",
+        "solidjs attachment",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Attachment",
+        "AttachmentInfo",
+        "AttachmentMedia",
+        "AttachmentProgress"
+      ],
+      "types": [
+        "AttachmentInfoProps",
+        "AttachmentMediaProps",
+        "AttachmentProgressProps",
+        "AttachmentProps",
+        "AttachmentState"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/attachment.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/attachment.mdx"
+    },
+    {
+      "id": "avatar",
+      "name": "Avatar",
+      "group": "data",
+      "description": "Stele UI avatar: an image with an initials fallback, a status indicator and group overlap with a card-coloured ring.",
+      "keywords": [
+        "avatar",
+        "initials",
+        "status",
+        "avatar group",
+        "solidjs avatar",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Avatar",
+        "AvatarGroup",
+        "AvatarGroupCount"
+      ],
+      "types": [
+        "AvatarGroupCountProps",
+        "AvatarGroupProps",
+        "AvatarProps",
+        "AvatarStatus"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/avatar.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/avatar.mdx"
+    },
+    {
+      "id": "badge",
+      "name": "Badge",
+      "group": "data",
+      "description": "Stele UI status badge: 2px radius, Inter 14px/600 and six variants — from the inverted one to status badges with a 10% fill.",
+      "keywords": [
+        "badge",
+        "status badge",
+        "solidjs badge",
+        "tailwind badge",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Badge"
+      ],
+      "types": [
+        "BadgeProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/badge.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/badge.mdx"
+    },
+    {
+      "id": "banner",
+      "name": "Banner",
+      "group": "feedback",
+      "description": "Dark announcement strip: a slot for an ad or a release note, a sticky variant, an action on the right and dismissal you can remember. Text wraps, not squeezes.",
+      "keywords": [
+        "banner",
+        "announcement",
+        "ad slot",
+        "notice",
+        "solidjs banner",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Banner",
+        "BannerDescription",
+        "BannerTitle"
+      ],
+      "types": [
+        "BannerDescriptionProps",
+        "BannerProps",
+        "BannerTitleProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/banner.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/banner.mdx"
+    },
+    {
+      "id": "breadcrumb",
+      "name": "Breadcrumb",
+      "group": "navigation",
+      "description": "Stele UI breadcrumb: a labelled nav, an ordered path, chevron separators and aria-current on the current page.",
+      "keywords": [
+        "breadcrumb",
+        "solidjs breadcrumb",
+        "tailwind breadcrumb",
+        "stele ui",
+        "navigation",
+        "aria-current"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Breadcrumb",
+        "BreadcrumbEllipsis",
+        "BreadcrumbItem",
+        "BreadcrumbLink",
+        "BreadcrumbList",
+        "BreadcrumbPage",
+        "BreadcrumbSeparator"
+      ],
+      "types": [
+        "BreadcrumbEllipsisProps",
+        "BreadcrumbItemProps",
+        "BreadcrumbLinkProps",
+        "BreadcrumbListProps",
+        "BreadcrumbPageProps",
+        "BreadcrumbProps",
+        "BreadcrumbSeparatorProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/breadcrumb.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/breadcrumb.mdx"
+    },
+    {
+      "id": "bubble",
+      "name": "Bubble",
+      "group": "ai",
+      "description": "Stele UI message bubble: three surfaces — outline, filled and ghost — an attachment shelf, reactions and long-word wrapping.",
+      "keywords": [
+        "bubble",
+        "chat bubble",
+        "message",
+        "solidjs bubble",
+        "tailwind bubble",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Bubble",
+        "BubbleAttachments",
+        "BubbleContent",
+        "BubbleReaction",
+        "BubbleReactions"
+      ],
+      "types": [
+        "BubbleAttachmentsProps",
+        "BubbleContentProps",
+        "BubbleProps",
+        "BubbleReactionProps",
+        "BubbleReactionsProps",
+        "BubbleVariant"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/bubble.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/bubble.mdx"
+    },
+    {
+      "id": "button",
+      "name": "Button",
+      "group": "foundation",
+      "description": "Stele UI button: six variants and six sizes, from the compact 28px to the large 44px. Icons inside are exactly 16px, icon sizes match text button heights.",
+      "keywords": [
+        "button",
+        "solidjs button",
+        "tailwind button",
+        "button variants",
+        "button sizes",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Button"
+      ],
+      "types": [
+        "ButtonProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/button.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/button.mdx"
+    },
+    {
+      "id": "button-group",
+      "name": "ButtonGroup",
+      "group": "forms",
+      "description": "Several buttons as one control: a single 1px seam with no doubled lines, radii only on the outer edges, horizontal and vertical layouts, text plates inside.",
+      "keywords": [
+        "button group",
+        "toolbar",
+        "solidjs button group",
+        "tailwind",
+        "grouped buttons",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "ButtonGroup",
+        "ButtonGroupSeparator",
+        "ButtonGroupText"
+      ],
+      "types": [
+        "ButtonGroupProps",
+        "ButtonGroupSeparatorProps",
+        "ButtonGroupTextProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/button-group.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/button-group.mdx"
+    },
+    {
+      "id": "calendar",
+      "name": "Calendar",
+      "group": "forms",
+      "description": "A calendar on @internationalized/date: a 6×7 grid that never changes height, month and year pickers, en-US locale, weeks starting on Monday and a full keyboard.",
+      "keywords": [
+        "calendar",
+        "date",
+        "date picker",
+        "solidjs calendar",
+        "tailwind",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Calendar"
+      ],
+      "types": [
+        "CalendarLabels",
+        "CalendarProps",
+        "CalendarValue",
+        "CalendarWeekStart"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/calendar.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/calendar.mdx"
+    },
+    {
+      "id": "callout",
+      "name": "Callout",
+      "group": "feedback",
+      "description": "A soft aside with a 2px left border, the surface background and a right-only radius. It marks a remark in the flow of text instead of interrupting it.",
+      "keywords": [
+        "callout",
+        "aside",
+        "remark",
+        "note",
+        "admonition",
+        "solidjs callout",
+        "tailwind callout",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Callout",
+        "CalloutDescription",
+        "CalloutIcon",
+        "CalloutTitle"
+      ],
+      "types": [
+        "CalloutDescriptionProps",
+        "CalloutIconProps",
+        "CalloutProps",
+        "CalloutTitleProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/callout.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/callout.mdx"
+    },
+    {
+      "id": "card",
+      "name": "Card",
+      "group": "foundation",
+      "description": "The base surface of the kit: bg-card on the page background, a 1px hairline border, 4px radius and no shadow. Three border behaviours and ready-made parts with 16px padding.",
+      "keywords": [
+        "card",
+        "container",
+        "surface",
+        "solidjs card",
+        "tailwind card",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Card",
+        "CardAction",
+        "CardContent",
+        "CardDescription",
+        "CardFooter",
+        "CardHeader",
+        "CardTitle"
+      ],
+      "types": [
+        "CardActionProps",
+        "CardContentProps",
+        "CardDescriptionProps",
+        "CardFooterProps",
+        "CardHeaderProps",
+        "CardProps",
+        "CardTitleProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/card.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/card.mdx"
+    },
+    {
+      "id": "carousel",
+      "name": "Carousel",
+      "group": "data",
+      "description": "Stele UI carousel on embla-carousel-solid: swipe, arrows, dots and the ARIA contract with \"N of M\" slide labels and keyboard arrows.",
+      "keywords": [
+        "carousel",
+        "slider",
+        "embla",
+        "solidjs carousel",
+        "swipe",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Carousel",
+        "CarouselContent",
+        "CarouselDots",
+        "CarouselItem",
+        "CarouselNext",
+        "CarouselPrevious",
+        "CarouselStatus"
+      ],
+      "types": [
+        "CarouselButtonProps",
+        "CarouselContentProps",
+        "CarouselDotsProps",
+        "CarouselItemProps",
+        "CarouselOptions",
+        "CarouselOrientation",
+        "CarouselProps",
+        "CarouselStatusProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/carousel.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/carousel.mdx"
+    },
+    {
+      "id": "chart",
+      "name": "Chart",
+      "group": "data",
+      "description": "A monochrome SVG chart with no dependencies: line, area and bars, a token-based grid, a keyboard tooltip and a data summary in aria-label.",
+      "keywords": [
+        "chart",
+        "diagram",
+        "sparkline",
+        "svg chart",
+        "solidjs chart",
+        "stele ui"
+      ],
+      "status": "beta",
+      "since": "0.1.0",
+      "exports": [
+        "Chart"
+      ],
+      "types": [
+        "ChartComparison",
+        "ChartPoint",
+        "ChartProps",
+        "ChartTone",
+        "ChartType"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/chart.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/chart.mdx"
+    },
+    {
+      "id": "checkbox",
+      "name": "Checkbox",
+      "group": "forms",
+      "description": "Stele UI checkbox: a 16px box with a 4px radius, a lucide check or dash, an indeterminate state, and Field wiring through id and aria-describedby.",
+      "keywords": [
+        "checkbox",
+        "check box",
+        "solidjs checkbox",
+        "stele ui",
+        "forms"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Checkbox",
+        "CheckboxControl",
+        "CheckboxDescription",
+        "CheckboxErrorMessage",
+        "CheckboxIndicator",
+        "CheckboxLabel"
+      ],
+      "types": [
+        "CheckboxControlProps",
+        "CheckboxDescriptionProps",
+        "CheckboxErrorMessageProps",
+        "CheckboxIndicatorProps",
+        "CheckboxLabelProps",
+        "CheckboxProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/checkbox.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/checkbox.mdx"
+    },
+    {
+      "id": "code-block",
+      "name": "CodeBlock",
+      "group": "data",
+      "description": "A VS Code-style code window: three dots, a file name, a copy button with a data-copied state and horizontal scrolling.",
+      "keywords": [
+        "code",
+        "code block",
+        "code window",
+        "syntax highlighting",
+        "copy",
+        "solidjs code",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "CodeBlock"
+      ],
+      "types": [
+        "CodeBlockProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/code-block.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/code-block.mdx"
+    },
+    {
+      "id": "collapsible",
+      "name": "Collapsible",
+      "group": "navigation",
+      "description": "Stele UI collapsible block: aria-expanded and aria-controls, animated height and correct behaviour under prefers-reduced-motion.",
+      "keywords": [
+        "collapsible",
+        "disclosure",
+        "solidjs collapsible",
+        "tailwind collapsible",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Collapsible",
+        "CollapsibleContent",
+        "CollapsibleTrigger"
+      ],
+      "types": [
+        "CollapsibleContentProps",
+        "CollapsibleProps",
+        "CollapsibleTriggerProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/collapsible.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/collapsible.mdx"
+    },
+    {
+      "id": "combobox",
+      "name": "Combobox",
+      "group": "forms",
+      "description": "A Stele UI field with a filtered list: type to search, an empty state, groups, and multi-select with chips.",
+      "keywords": [
+        "combobox",
+        "autocomplete",
+        "search field",
+        "filtered list",
+        "solidjs combobox",
+        "tailwind",
+        "forms",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Combobox",
+        "ComboboxContent",
+        "ComboboxControl",
+        "ComboboxEmpty",
+        "ComboboxGroup",
+        "ComboboxGroupLabel",
+        "ComboboxIcon",
+        "ComboboxInput",
+        "ComboboxItem",
+        "ComboboxItemDescription",
+        "ComboboxItemIndicator",
+        "ComboboxItemLabel",
+        "ComboboxListbox",
+        "ComboboxSection",
+        "ComboboxTrigger"
+      ],
+      "types": [
+        "ComboboxContentProps",
+        "ComboboxControlProps",
+        "ComboboxEmptyProps",
+        "ComboboxGroupLabelProps",
+        "ComboboxGroupProps",
+        "ComboboxIconProps",
+        "ComboboxInputProps",
+        "ComboboxItemDescriptionProps",
+        "ComboboxItemIndicatorProps",
+        "ComboboxItemLabelProps",
+        "ComboboxItemProps",
+        "ComboboxListboxProps",
+        "ComboboxProps",
+        "ComboboxSectionProps",
+        "ComboboxTriggerProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/combobox.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/combobox.mdx"
+    },
+    {
+      "id": "command",
+      "name": "Command",
+      "group": "overlays",
+      "description": "Command palette for Stele UI: a search field, fuzzy matching, groups with headings, an empty state and scrolling for long lists.",
+      "keywords": [
+        "command palette",
+        "search",
+        "solidjs command",
+        "tailwind command",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Command",
+        "CommandDialog",
+        "CommandEmpty",
+        "CommandGroup",
+        "CommandInput",
+        "CommandItem",
+        "CommandList",
+        "CommandSeparator",
+        "CommandShortcut"
+      ],
+      "types": [
+        "CommandDialogProps",
+        "CommandEmptyProps",
+        "CommandGroupProps",
+        "CommandInputProps",
+        "CommandItemProps",
+        "CommandListProps",
+        "CommandProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/command.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/command.mdx"
+    },
+    {
+      "id": "container",
+      "name": "Container",
+      "group": "navigation",
+      "description": "A horizontal page container — 1440px, 10px gutters and three widths: narrow 768px, working width and full window.",
+      "keywords": [
+        "container",
+        "layout",
+        "solidjs layout",
+        "tailwind container",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Container"
+      ],
+      "types": [
+        "ContainerProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/container.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/container.mdx"
+    },
+    {
+      "id": "context-menu",
+      "name": "ContextMenu",
+      "group": "overlays",
+      "description": "Context menu for Stele UI on Kobalte: right click and Shift+F10, arrow keys, typeahead, submenus, checkboxes and disabled items.",
+      "keywords": [
+        "context menu",
+        "right click",
+        "solidjs context menu",
+        "tailwind menu",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "ContextMenu",
+        "ContextMenuCheckboxItem",
+        "ContextMenuContent",
+        "ContextMenuGroup",
+        "ContextMenuItem",
+        "ContextMenuItemIndicator",
+        "ContextMenuLabel",
+        "ContextMenuPortal",
+        "ContextMenuRadioGroup",
+        "ContextMenuRadioItem",
+        "ContextMenuSeparator",
+        "ContextMenuShortcut",
+        "ContextMenuSub",
+        "ContextMenuSubContent",
+        "ContextMenuSubTrigger",
+        "ContextMenuTrigger"
+      ],
+      "types": [
+        "ContextMenuCheckboxItemProps",
+        "ContextMenuContentProps",
+        "ContextMenuGroupProps",
+        "ContextMenuItemIndicatorProps",
+        "ContextMenuItemProps",
+        "ContextMenuLabelProps",
+        "ContextMenuProps",
+        "ContextMenuRadioGroupProps",
+        "ContextMenuRadioItemProps",
+        "ContextMenuSeparatorProps",
+        "ContextMenuShortcutProps",
+        "ContextMenuSubContentProps",
+        "ContextMenuSubProps",
+        "ContextMenuSubTriggerProps",
+        "ContextMenuTriggerProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/context-menu.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/context-menu.mdx"
+    },
+    {
+      "id": "data-table",
+      "name": "DataTable",
+      "group": "data",
+      "description": "A data table on @tanstack/solid-table: sorting with aria-sort, row selection, pagination, an empty state and mobile cards.",
+      "keywords": [
+        "data table",
+        "tanstack table",
+        "solidjs table",
+        "sorting",
+        "pagination",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "DataTable"
+      ],
+      "types": [
+        "DataTableColumn",
+        "DataTableFeatures",
+        "DataTableProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/data-table.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/data-table.mdx"
+    },
+    {
+      "id": "date-picker",
+      "name": "DatePicker",
+      "group": "forms",
+      "description": "Date selection: a trigger button in the shared control surface and a popover with the calendar. Range bounds, busy days, a footer with \"Today\" and \"Clear\".",
+      "keywords": [
+        "date picker",
+        "date selection",
+        "calendar",
+        "date",
+        "solidjs date picker",
+        "tailwind",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "DatePicker"
+      ],
+      "types": [
+        "DatePickerLabels",
+        "DatePickerProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/date-picker.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/date-picker.mdx"
+    },
+    {
+      "id": "description-list",
+      "name": "DescriptionList",
+      "group": "data",
+      "description": "A description list on dl, dt and dd: two columns on desktop, one on mobile and a hairline between rows.",
+      "keywords": [
+        "description list",
+        "dl",
+        "dt",
+        "dd",
+        "specs",
+        "solidjs",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "DescriptionDetails",
+        "DescriptionItem",
+        "DescriptionList",
+        "DescriptionTerm"
+      ],
+      "types": [
+        "DescriptionDetailsProps",
+        "DescriptionItemProps",
+        "DescriptionListProps",
+        "DescriptionTermProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/description-list.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/description-list.mdx"
+    },
+    {
+      "id": "dialog",
+      "name": "Dialog",
+      "group": "overlays",
+      "description": "Modal window for Stele UI: bg-overlay scrim, focus trapped inside the panel, Escape and outside click to close, focus returned to the trigger.",
+      "keywords": [
+        "dialog",
+        "modal",
+        "solidjs dialog",
+        "tailwind dialog",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Dialog",
+        "DialogClose",
+        "DialogContent",
+        "DialogDescription",
+        "DialogFooter",
+        "DialogHeader",
+        "DialogOverlay",
+        "DialogPortal",
+        "DialogTitle",
+        "DialogTrigger"
+      ],
+      "types": [
+        "DialogCloseProps",
+        "DialogContentProps",
+        "DialogFooterProps",
+        "DialogProps",
+        "DialogTriggerProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/dialog.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/dialog.mdx"
+    },
+    {
+      "id": "direction",
+      "name": "DirectionProvider",
+      "group": "navigation",
+      "description": "Writing direction for Arabic and Hebrew — dir on the root, logical ms/me properties and the useDirection context.",
+      "keywords": [
+        "rtl",
+        "ltr",
+        "direction",
+        "writing direction",
+        "solidjs rtl",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "DirectionProvider"
+      ],
+      "types": [
+        "Direction",
+        "DirectionProviderProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/direction.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/direction.mdx"
+    },
+    {
+      "id": "drawer",
+      "name": "BottomSheetDialog",
+      "group": "overlays",
+      "description": "BottomSheetDialog for Stele UI built on @corvu/drawer: rubber-band dragging, swipe to close, snap points and a modal look on desktop.",
+      "keywords": [
+        "drawer",
+        "bottom sheet",
+        "swipe",
+        "solidjs drawer",
+        "tailwind drawer",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "BottomSheetDialog",
+        "BottomSheetDialogClose",
+        "BottomSheetDialogContent",
+        "BottomSheetDialogDescription",
+        "BottomSheetDialogFooter",
+        "BottomSheetDialogHandle",
+        "BottomSheetDialogHeader",
+        "BottomSheetDialogOverlay",
+        "BottomSheetDialogPortal",
+        "BottomSheetDialogTitle",
+        "BottomSheetDialogTrigger",
+        "Drawer",
+        "DrawerClose",
+        "DrawerContent",
+        "DrawerDescription",
+        "DrawerFooter",
+        "DrawerHandle",
+        "DrawerHeader",
+        "DrawerOverlay",
+        "DrawerPortal",
+        "DrawerTitle",
+        "DrawerTrigger"
+      ],
+      "types": [
+        "BottomSheetDialogCloseProps",
+        "BottomSheetDialogContentProps",
+        "BottomSheetDialogProps",
+        "BottomSheetDialogTriggerProps",
+        "DrawerCloseProps",
+        "DrawerContentProps",
+        "DrawerProps",
+        "DrawerTriggerProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/drawer.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/drawer.mdx"
+    },
+    {
+      "id": "dropdown-menu",
+      "name": "DropdownMenu",
+      "group": "overlays",
+      "description": "Dropdown menu for Stele UI on Kobalte: items, checkboxes, radio groups, delayed submenus, shortcuts and separators with the separator role.",
+      "keywords": [
+        "dropdown menu",
+        "menu",
+        "solidjs dropdown menu",
+        "tailwind menu",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "DropdownMenu",
+        "DropdownMenuCheckboxItem",
+        "DropdownMenuContent",
+        "DropdownMenuGroup",
+        "DropdownMenuItem",
+        "DropdownMenuItemIndicator",
+        "DropdownMenuLabel",
+        "DropdownMenuPortal",
+        "DropdownMenuRadioGroup",
+        "DropdownMenuRadioItem",
+        "DropdownMenuSeparator",
+        "DropdownMenuShortcut",
+        "DropdownMenuSub",
+        "DropdownMenuSubContent",
+        "DropdownMenuSubTrigger",
+        "DropdownMenuTrigger"
+      ],
+      "types": [
+        "DropdownMenuCheckboxItemProps",
+        "DropdownMenuContentProps",
+        "DropdownMenuGroupProps",
+        "DropdownMenuItemIndicatorProps",
+        "DropdownMenuItemProps",
+        "DropdownMenuLabelProps",
+        "DropdownMenuProps",
+        "DropdownMenuRadioGroupProps",
+        "DropdownMenuRadioItemProps",
+        "DropdownMenuSeparatorProps",
+        "DropdownMenuShortcutProps",
+        "DropdownMenuSubContentProps",
+        "DropdownMenuSubProps",
+        "DropdownMenuSubTriggerProps",
+        "DropdownMenuTriggerProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/dropdown-menu.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/dropdown-menu.mdx"
+    },
+    {
+      "id": "empty",
+      "name": "Empty",
+      "group": "feedback",
+      "description": "Empty state with an icon, a meaningful title, an explanation and an action. The default copy says what will appear here and what to do about it.",
+      "keywords": [
+        "empty",
+        "empty state",
+        "placeholder",
+        "no data",
+        "solidjs empty",
+        "tailwind empty",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Empty"
+      ],
+      "types": [
+        "EmptyProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/empty.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/empty.mdx"
+    },
+    {
+      "id": "field",
+      "name": "Field",
+      "group": "forms",
+      "description": "The backbone of Stele UI forms: label, control, hint and error. It wires id, for, aria-describedby and aria-invalid itself, so the markup stays flat.",
+      "keywords": [
+        "field",
+        "form field",
+        "validation",
+        "aria-describedby",
+        "solidjs form",
+        "tailwind form",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Field",
+        "FieldContent",
+        "FieldDescription",
+        "FieldError",
+        "FieldGroup",
+        "FieldLabel",
+        "FieldLegend",
+        "FieldSeparator",
+        "FieldSet",
+        "FieldTitle"
+      ],
+      "types": [
+        "FieldContentProps",
+        "FieldContextValue",
+        "FieldDescriptionProps",
+        "FieldErrorProps",
+        "FieldGroupProps",
+        "FieldLabelProps",
+        "FieldLegendProps",
+        "FieldProps",
+        "FieldSeparatorProps",
+        "FieldSetProps",
+        "FieldTitleProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/field.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/field.mdx"
+    },
+    {
+      "id": "hover-card",
+      "name": "HoverCard",
+      "group": "overlays",
+      "description": "HoverCard for Stele UI on Kobalte: a rich preview on hover with a delay, interactive content inside and a shadow-popover surface.",
+      "keywords": [
+        "hover card",
+        "preview",
+        "solidjs hover card",
+        "tailwind hover card",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "HoverCard",
+        "HoverCardContent",
+        "HoverCardPortal",
+        "HoverCardTrigger"
+      ],
+      "types": [
+        "HoverCardContentProps",
+        "HoverCardProps",
+        "HoverCardTriggerProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/hover-card.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/hover-card.mdx"
+    },
+    {
+      "id": "input",
+      "name": "Input",
+      "group": "forms",
+      "description": "Single-line field for Stele UI: 36px tall, 1px hairline border, three sizes. Field wires up the hint and the error for you.",
+      "keywords": [
+        "input",
+        "text field",
+        "solidjs input",
+        "tailwind input",
+        "forms",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Input"
+      ],
+      "types": [
+        "InputProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/input.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/input.mdx"
+    },
+    {
+      "id": "input-group",
+      "name": "InputGroup",
+      "group": "forms",
+      "description": "An input with addons: an icon, a unit of measure or a button inside one frame. Focus and error highlight the shared frame, not the nested field.",
+      "keywords": [
+        "input group",
+        "input addon",
+        "prefix",
+        "suffix",
+        "solidjs",
+        "tailwind",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "InputGroup",
+        "InputGroupAddon",
+        "InputGroupButton",
+        "InputGroupText"
+      ],
+      "types": [
+        "InputGroupAddonProps",
+        "InputGroupButtonProps",
+        "InputGroupProps",
+        "InputGroupTextProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/input-group.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/input-group.mdx"
+    },
+    {
+      "id": "input-otp",
+      "name": "InputOTP",
+      "group": "forms",
+      "description": "A one-time code field on @corvu/otp-field: separate cells as tall as a regular input, paste support, auto-advance and a numeric keypad on mobile.",
+      "keywords": [
+        "input otp",
+        "one-time code",
+        "verification code",
+        "sms code",
+        "solidjs otp",
+        "tailwind",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "InputOTP",
+        "InputOTPGroup",
+        "InputOTPSeparator",
+        "InputOTPSlot"
+      ],
+      "types": [
+        "InputOTPGroupProps",
+        "InputOTPProps",
+        "InputOTPSeparatorProps",
+        "InputOTPSlotProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/input-otp.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/input-otp.mdx"
+    },
+    {
+      "id": "item",
+      "name": "Item",
+      "group": "navigation",
+      "description": "A list row with start, content and end slots, selected and disabled states, and hover highlight on bg-accent.",
+      "keywords": [
+        "list item",
+        "item",
+        "solidjs list item",
+        "tailwind list",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Item",
+        "ItemContent",
+        "ItemDescription",
+        "ItemEnd",
+        "ItemGroup",
+        "ItemStart",
+        "ItemTitle"
+      ],
+      "types": [
+        "ItemContentProps",
+        "ItemDescriptionProps",
+        "ItemEndProps",
+        "ItemGroupProps",
+        "ItemProps",
+        "ItemStartProps",
+        "ItemTitleProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/item.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/item.mdx"
+    },
+    {
+      "id": "kbd",
+      "name": "Kbd",
+      "group": "data",
+      "description": "Stele UI key: JetBrains Mono 14px, a hairline border and a 2px bottom edge that gives depth without a shadow.",
+      "keywords": [
+        "key",
+        "kbd",
+        "hotkeys",
+        "keyboard shortcut",
+        "solidjs kbd",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Kbd",
+        "KbdGroup"
+      ],
+      "types": [
+        "KbdGroupProps",
+        "KbdProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/kbd.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/kbd.mdx"
+    },
+    {
+      "id": "label",
+      "name": "Label",
+      "group": "forms",
+      "description": "Field label for Stele UI: Inter 14px/500, aligned with the first line of the control. Inside Field it binds itself through for and id.",
+      "keywords": [
+        "label",
+        "field label",
+        "caption",
+        "solidjs label",
+        "tailwind label",
+        "forms",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Label"
+      ],
+      "types": [
+        "LabelProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/label.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/label.mdx"
+    },
+    {
+      "id": "marker",
+      "name": "Marker",
+      "group": "ai",
+      "description": "A mark in the Stele UI conversation feed: start of chat, model switch, tool step — with an icon, a hairline and the right markup role.",
+      "keywords": [
+        "marker",
+        "separator",
+        "chat divider",
+        "conversation",
+        "solidjs marker",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Marker"
+      ],
+      "types": [
+        "MarkerProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/marker.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/marker.mdx"
+    },
+    {
+      "id": "menubar",
+      "name": "Menubar",
+      "group": "overlays",
+      "description": "Menubar for Stele UI on Kobalte: File, Edit and View menus, left/right arrow switching, submenus, checkboxes and radio items.",
+      "keywords": [
+        "menubar",
+        "app menu",
+        "solidjs menubar",
+        "tailwind menubar",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Menubar",
+        "MenubarCheckboxItem",
+        "MenubarContent",
+        "MenubarGroup",
+        "MenubarItem",
+        "MenubarItemIndicator",
+        "MenubarLabel",
+        "MenubarMenu",
+        "MenubarPortal",
+        "MenubarRadioGroup",
+        "MenubarRadioItem",
+        "MenubarSeparator",
+        "MenubarShortcut",
+        "MenubarSub",
+        "MenubarSubContent",
+        "MenubarSubTrigger",
+        "MenubarTrigger"
+      ],
+      "types": [
+        "MenubarCheckboxItemProps",
+        "MenubarContentProps",
+        "MenubarGroupProps",
+        "MenubarItemIndicatorProps",
+        "MenubarItemProps",
+        "MenubarLabelProps",
+        "MenubarMenuProps",
+        "MenubarProps",
+        "MenubarRadioGroupProps",
+        "MenubarRadioItemProps",
+        "MenubarSeparatorProps",
+        "MenubarShortcutProps",
+        "MenubarSubContentProps",
+        "MenubarSubProps",
+        "MenubarSubTriggerProps",
+        "MenubarTriggerProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/menubar.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/menubar.mdx"
+    },
+    {
+      "id": "message",
+      "name": "Message",
+      "group": "ai",
+      "description": "A Stele UI conversation message: user, assistant and system roles, avatar, author, time and action slots, capped at 75ch.",
+      "keywords": [
+        "message",
+        "chat message",
+        "conversation",
+        "solidjs message",
+        "tailwind message",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Message",
+        "MessageAction",
+        "MessageActions",
+        "MessageAuthor",
+        "MessageAvatar",
+        "MessageContent",
+        "MessageHeader",
+        "MessageTime"
+      ],
+      "types": [
+        "MessageActionProps",
+        "MessageActionsProps",
+        "MessageAlign",
+        "MessageAuthorProps",
+        "MessageAvatarProps",
+        "MessageContentProps",
+        "MessageHeaderProps",
+        "MessageProps",
+        "MessageRole",
+        "MessageTimeProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/message.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/message.mdx"
+    },
+    {
+      "id": "message-scroller",
+      "name": "MessageScroller",
+      "group": "ai",
+      "description": "Stele UI message feed: auto-scroll to the bottom, a new-message button, reading position kept while history loads and on manual scroll.",
+      "keywords": [
+        "message list",
+        "message scroller",
+        "chat",
+        "auto-scroll",
+        "solidjs chat",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "MessageScroller"
+      ],
+      "types": [
+        "MessageScrollerProps",
+        "MessageScrollerScrollHandler"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/message-scroller.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/message-scroller.mdx"
+    },
+    {
+      "id": "meter",
+      "name": "Meter",
+      "group": "feedback",
+      "description": "A measurement within a range: role=meter, low, high and optimum thresholds, a status word and an icon. Colour reinforces the meaning, never carries it alone.",
+      "keywords": [
+        "meter",
+        "gauge",
+        "measurement",
+        "value",
+        "solidjs meter",
+        "tailwind meter",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Meter"
+      ],
+      "types": [
+        "MeterProps",
+        "MeterState"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/meter.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/meter.mdx"
+    },
+    {
+      "id": "native-select",
+      "name": "NativeSelect",
+      "group": "forms",
+      "description": "A styled native select for Stele UI: 28/36/44px heights, a hairline border and a custom icon. The platform picker on mobile, optgroup support, works without JS.",
+      "keywords": [
+        "native select",
+        "select",
+        "dropdown",
+        "solidjs select",
+        "tailwind select",
+        "forms",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "NativeSelect",
+        "NativeSelectOptGroup",
+        "NativeSelectOption"
+      ],
+      "types": [
+        "NativeSelectOptGroupProps",
+        "NativeSelectOptionProps",
+        "NativeSelectProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/native-select.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/native-select.mdx"
+    },
+    {
+      "id": "navigation-menu",
+      "name": "NavigationMenu",
+      "group": "navigation",
+      "description": "Stele UI top-level menu with dropdown panels: hover and keyboard opening, Escape to close, highlight on the current item.",
+      "keywords": [
+        "navigation menu",
+        "menubar",
+        "solidjs menu",
+        "tailwind menu",
+        "stele ui",
+        "kobalte"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "NavigationMenu",
+        "NavigationMenuContent",
+        "NavigationMenuItem",
+        "NavigationMenuLink",
+        "NavigationMenuMenu",
+        "NavigationMenuTrigger"
+      ],
+      "types": [
+        "NavigationMenuContentProps",
+        "NavigationMenuItemProps",
+        "NavigationMenuLinkProps",
+        "NavigationMenuMenuProps",
+        "NavigationMenuProps",
+        "NavigationMenuTriggerProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/navigation-menu.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/navigation-menu.mdx"
+    },
+    {
+      "id": "page-header",
+      "name": "PageHeader",
+      "group": "navigation",
+      "description": "A page header — breadcrumbs, an h1, a description and actions on the right; it stacks into a column on narrow screens.",
+      "keywords": [
+        "page header",
+        "header",
+        "solidjs page header",
+        "tailwind header",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "PageHeader"
+      ],
+      "types": [
+        "PageHeaderCrumb",
+        "PageHeaderProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/page-header.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/page-header.mdx"
+    },
+    {
+      "id": "pagination",
+      "name": "Pagination",
+      "group": "navigation",
+      "description": "Stele UI pagination: previous/next buttons, ellipsis truncation, aria-current on the current page and localisable labels.",
+      "keywords": [
+        "pagination",
+        "solidjs pagination",
+        "tailwind pagination",
+        "stele ui",
+        "page numbers"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Pagination",
+        "PaginationEllipsis",
+        "PaginationItem",
+        "PaginationItems",
+        "PaginationNext",
+        "PaginationPrevious"
+      ],
+      "types": [
+        "PaginationEllipsisProps",
+        "PaginationItemProps",
+        "PaginationProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/pagination.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/pagination.mdx"
+    },
+    {
+      "id": "popover",
+      "name": "Popover",
+      "group": "overlays",
+      "description": "Popover for Stele UI on Kobalte: a non-modal panel anchored to a trigger, positioned with placement and gutter, closed by Escape or an outside click.",
+      "keywords": [
+        "popover",
+        "floating panel",
+        "solidjs popover",
+        "tailwind popover",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Popover",
+        "PopoverAnchor",
+        "PopoverClose",
+        "PopoverContent",
+        "PopoverDescription",
+        "PopoverHeader",
+        "PopoverPortal",
+        "PopoverTitle",
+        "PopoverTrigger"
+      ],
+      "types": [
+        "PopoverCloseProps",
+        "PopoverContentProps",
+        "PopoverProps",
+        "PopoverTriggerProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/popover.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/popover.mdx"
+    },
+    {
+      "id": "progress",
+      "name": "Progress",
+      "group": "feedback",
+      "description": "Progress bar for a running task: role=progressbar with aria-valuenow, three thicknesses and an indeterminate mode for unknown durations.",
+      "keywords": [
+        "progress",
+        "progress bar",
+        "progressbar",
+        "loading",
+        "solidjs progress",
+        "tailwind progress",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Progress"
+      ],
+      "types": [
+        "ProgressProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/progress.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/progress.mdx"
+    },
+    {
+      "id": "prompt-input",
+      "name": "PromptInput",
+      "group": "ai",
+      "description": "Stele UI prompt field: auto-height up to maxRows, Enter sends, Shift+Enter breaks the line, attachments and a character counter.",
+      "keywords": [
+        "prompt input",
+        "chat input",
+        "textarea",
+        "auto-height",
+        "solidjs prompt",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "PromptInput"
+      ],
+      "types": [
+        "PromptInputProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/prompt-input.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/prompt-input.mdx"
+    },
+    {
+      "id": "questionnaire",
+      "name": "Questionnaire",
+      "group": "ai",
+      "description": "A Stele UI clarifying questionnaire: single and multiple choice, submit through a real form, and a read-only answered state.",
+      "keywords": [
+        "questionnaire",
+        "clarifying questions",
+        "radio",
+        "checkbox",
+        "solidjs questionnaire",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Questionnaire",
+        "QuestionnaireOption",
+        "QuestionnaireQuestion"
+      ],
+      "types": [
+        "QuestionnaireAnswers",
+        "QuestionnaireOptionProps",
+        "QuestionnaireProps",
+        "QuestionnaireQuestionProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/questionnaire.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/questionnaire.mdx"
+    },
+    {
+      "id": "radio-group",
+      "name": "RadioGroup",
+      "group": "forms",
+      "description": "Stele UI radio group: one choice from a list, a 16px circle with an 8px dot, arrow keys and Space, and Field wiring.",
+      "keywords": [
+        "radio group",
+        "radio buttons",
+        "solidjs radio",
+        "stele ui",
+        "forms"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "RadioGroup",
+        "RadioGroupDescription",
+        "RadioGroupErrorMessage",
+        "RadioGroupItem",
+        "RadioGroupItemControl",
+        "RadioGroupItemDescription",
+        "RadioGroupItemIndicator",
+        "RadioGroupItemLabel",
+        "RadioGroupLabel"
+      ],
+      "types": [
+        "RadioGroupDescriptionProps",
+        "RadioGroupErrorMessageProps",
+        "RadioGroupItemControlProps",
+        "RadioGroupItemDescriptionProps",
+        "RadioGroupItemIndicatorProps",
+        "RadioGroupItemLabelProps",
+        "RadioGroupItemProps",
+        "RadioGroupLabelProps",
+        "RadioGroupProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/radio-group.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/radio-group.mdx"
+    },
+    {
+      "id": "resizable",
+      "name": "Resizable",
+      "group": "navigation",
+      "description": "Stele UI resizable panels on @corvu/resizable: role=separator, arrow keys, min/max limits and double-click reset.",
+      "keywords": [
+        "resizable",
+        "split view",
+        "panels",
+        "solidjs resizable",
+        "tailwind split view",
+        "stele ui",
+        "corvu"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Resizable",
+        "ResizableHandle",
+        "ResizablePanel"
+      ],
+      "types": [
+        "ResizableHandleProps",
+        "ResizablePanelProps",
+        "ResizableProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/resizable.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/resizable.mdx"
+    },
+    {
+      "id": "scroll-area",
+      "name": "ScrollArea",
+      "group": "navigation",
+      "description": "Stele UI scroll area with a token-based 6px scrollbar, edge fade hints and keyboard scrolling.",
+      "keywords": [
+        "scroll area",
+        "scrollbar",
+        "solidjs scroll",
+        "tailwind scrollbar",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "ScrollArea"
+      ],
+      "types": [
+        "ScrollAreaProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/scroll-area.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/scroll-area.mdx"
+    },
+    {
+      "id": "section",
+      "name": "Section",
+      "group": "navigation",
+      "description": "A meaningful page block — vertical spacing from the scale, an h2 heading, an anchor and room for the 56px sticky header.",
+      "keywords": [
+        "section",
+        "layout",
+        "solidjs layout",
+        "tailwind section",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Section",
+        "SectionDescription",
+        "SectionHeader",
+        "SectionTitle"
+      ],
+      "types": [
+        "SectionDescriptionProps",
+        "SectionHeaderProps",
+        "SectionProps",
+        "SectionTitleProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/section.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/section.mdx"
+    },
+    {
+      "id": "select",
+      "name": "Select",
+      "group": "forms",
+      "description": "A Stele UI dropdown built on Kobalte: the listbox role, option groups, multi-select, and Field wiring without hand-written aria attributes.",
+      "keywords": [
+        "select",
+        "dropdown",
+        "combobox",
+        "solidjs select",
+        "tailwind select",
+        "forms",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Select",
+        "SelectContent",
+        "SelectDescription",
+        "SelectErrorMessage",
+        "SelectGroup",
+        "SelectGroupLabel",
+        "SelectIcon",
+        "SelectItem",
+        "SelectItemDescription",
+        "SelectItemIndicator",
+        "SelectItemLabel",
+        "SelectLabel",
+        "SelectListbox",
+        "SelectSection",
+        "SelectSeparator",
+        "SelectTrigger",
+        "SelectValue"
+      ],
+      "types": [
+        "SelectContentProps",
+        "SelectDescriptionProps",
+        "SelectErrorMessageProps",
+        "SelectGroupLabelProps",
+        "SelectGroupProps",
+        "SelectIconProps",
+        "SelectItemDescriptionProps",
+        "SelectItemIndicatorProps",
+        "SelectItemLabelProps",
+        "SelectItemProps",
+        "SelectLabelProps",
+        "SelectListboxProps",
+        "SelectProps",
+        "SelectSectionProps",
+        "SelectSeparatorProps",
+        "SelectTriggerProps",
+        "SelectValueProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/select.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/select.mdx"
+    },
+    {
+      "id": "separator",
+      "name": "Separator",
+      "group": "navigation",
+      "description": "A 1px hairline divider — horizontal and vertical, with the separator role and aria-orientation for screen readers.",
+      "keywords": [
+        "separator",
+        "divider",
+        "solidjs separator",
+        "tailwind divider",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Separator"
+      ],
+      "types": [
+        "SeparatorProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/separator.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/separator.mdx"
+    },
+    {
+      "id": "sheet",
+      "name": "Sheet",
+      "group": "overlays",
+      "description": "Sheet for Stele UI on Kobalte Dialog: slides in from any edge, sizes itself to the content and respects prefers-reduced-motion.",
+      "keywords": [
+        "sheet",
+        "side panel",
+        "drawer",
+        "solidjs sheet",
+        "tailwind sheet",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Sheet",
+        "SheetClose",
+        "SheetContent",
+        "SheetDescription",
+        "SheetFooter",
+        "SheetHeader",
+        "SheetOverlay",
+        "SheetPortal",
+        "SheetTitle",
+        "SheetTrigger"
+      ],
+      "types": [
+        "SheetCloseProps",
+        "SheetContentProps",
+        "SheetProps",
+        "SheetSide",
+        "SheetSize",
+        "SheetTriggerProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/sheet.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/sheet.mdx"
+    },
+    {
+      "id": "sidebar",
+      "name": "Sidebar",
+      "group": "navigation",
+      "description": "Stele UI sidebar: state in context, icon, offcanvas and none modes, mobile slide-over with a scrim behind it.",
+      "keywords": [
+        "sidebar",
+        "solidjs sidebar",
+        "tailwind sidebar",
+        "stele ui",
+        "navigation",
+        "offcanvas"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Sidebar",
+        "SidebarContent",
+        "SidebarFooter",
+        "SidebarGroup",
+        "SidebarGroupLabel",
+        "SidebarHeader",
+        "SidebarInset",
+        "SidebarMenu",
+        "SidebarMenuButton",
+        "SidebarMenuItem",
+        "SidebarProvider",
+        "SidebarSeparator",
+        "SidebarTrigger"
+      ],
+      "types": [
+        "SidebarCollapsible",
+        "SidebarMenuButtonProps",
+        "SidebarProps",
+        "SidebarProviderProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/sidebar.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/sidebar.mdx"
+    },
+    {
+      "id": "skeleton",
+      "name": "Skeleton",
+      "group": "feedback",
+      "description": "Loading placeholder with block, text and circle variants. A text line takes exactly one 14px/20px line box, so the layout never jumps when data arrives.",
+      "keywords": [
+        "skeleton",
+        "placeholder",
+        "loading",
+        "shimmer",
+        "solidjs skeleton",
+        "tailwind skeleton",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Skeleton"
+      ],
+      "types": [
+        "SkeletonProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/skeleton.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/skeleton.mdx"
+    },
+    {
+      "id": "slider",
+      "name": "Slider",
+      "group": "forms",
+      "description": "A slider built on Kobalte: grey track, dark fill, white thumb. A range with two thumbs, a vertical mode and full keyboard support.",
+      "keywords": [
+        "slider",
+        "range",
+        "range slider",
+        "solidjs slider",
+        "tailwind slider",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Slider",
+        "SliderDescription",
+        "SliderErrorMessage",
+        "SliderFill",
+        "SliderInput",
+        "SliderLabel",
+        "SliderThumb",
+        "SliderTrack",
+        "SliderValueLabel"
+      ],
+      "types": [
+        "SliderDescriptionProps",
+        "SliderErrorMessageProps",
+        "SliderFillProps",
+        "SliderInputProps",
+        "SliderLabelProps",
+        "SliderProps",
+        "SliderThumbProps",
+        "SliderTrackProps",
+        "SliderValueLabelProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/slider.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/slider.mdx"
+    },
+    {
+      "id": "spinner",
+      "name": "Spinner",
+      "group": "feedback",
+      "description": "Waiting indicator with three sizes, role=status and a text label for screen readers. The arc stops spinning under prefers-reduced-motion but stays visible.",
+      "keywords": [
+        "spinner",
+        "loader",
+        "loading indicator",
+        "busy",
+        "solidjs spinner",
+        "tailwind spinner",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Spinner"
+      ],
+      "types": [
+        "SpinnerProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/spinner.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/spinner.mdx"
+    },
+    {
+      "id": "stack",
+      "name": "Stack",
+      "group": "navigation",
+      "description": "The base kit layout — a flow with a step from the scale, cross-axis alignment, distribution and wrapping.",
+      "keywords": [
+        "layout",
+        "stack",
+        "solidjs layout",
+        "tailwind flex stack",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Stack"
+      ],
+      "types": [
+        "StackProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/stack.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/stack.mdx"
+    },
+    {
+      "id": "stat",
+      "name": "Stat",
+      "group": "data",
+      "description": "Stele UI KPI block: an uppercase label, a large value with tabular-nums and a delta with an arrow, a number and a word for screen readers.",
+      "keywords": [
+        "metric",
+        "stat",
+        "kpi",
+        "indicator",
+        "delta",
+        "solidjs stat",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Stat"
+      ],
+      "types": [
+        "StatProps",
+        "StatTone",
+        "StatTrend"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/stat.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/stat.mdx"
+    },
+    {
+      "id": "status-dot",
+      "name": "StatusDot",
+      "group": "feedback",
+      "description": "Status dot with online, offline, busy and away states, the status word in aria-label, optional pulse and three sizes. Colour is always backed by words.",
+      "keywords": [
+        "status dot",
+        "presence",
+        "online",
+        "offline",
+        "busy",
+        "solidjs status",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "StatusDot"
+      ],
+      "types": [
+        "StatusDotProps",
+        "StatusDotStatus"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/status-dot.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/status-dot.mdx"
+    },
+    {
+      "id": "switch",
+      "name": "Switch",
+      "group": "forms",
+      "description": "Stele UI switch: a 36×20 track with a 14px thumb, on and off states, a hidden input carrying the switch role, and Field wiring.",
+      "keywords": [
+        "switch",
+        "toggle",
+        "solidjs switch",
+        "stele ui",
+        "forms"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Switch",
+        "SwitchControl",
+        "SwitchDescription",
+        "SwitchErrorMessage",
+        "SwitchLabel",
+        "SwitchThumb"
+      ],
+      "types": [
+        "SwitchControlProps",
+        "SwitchDescriptionProps",
+        "SwitchErrorMessageProps",
+        "SwitchLabelProps",
+        "SwitchProps",
+        "SwitchThumbProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/switch.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/switch.mdx"
+    },
+    {
+      "id": "table",
+      "name": "Table",
+      "group": "data",
+      "description": "Stele UI table primitives: a 44px header on bg-surface, 56px rows, hairline dividers, a sticky header and no zebra stripes.",
+      "keywords": [
+        "table",
+        "solidjs table",
+        "tailwind table",
+        "stele ui",
+        "table primitives"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Table",
+        "TableBody",
+        "TableCaption",
+        "TableCell",
+        "TableFooter",
+        "TableHead",
+        "TableHeader",
+        "TableRow"
+      ],
+      "types": [
+        "TableBodyProps",
+        "TableCaptionProps",
+        "TableCellProps",
+        "TableFooterProps",
+        "TableHeadProps",
+        "TableHeaderProps",
+        "TableProps",
+        "TableRowProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/table.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/table.mdx"
+    },
+    {
+      "id": "tabs",
+      "name": "Tabs",
+      "group": "navigation",
+      "description": "Stele UI tabs on Kobalte: panel switching, arrow keys and Home/End, two looks — underline and segmented.",
+      "keywords": [
+        "tabs",
+        "solidjs tabs",
+        "tailwind tabs",
+        "stele ui",
+        "kobalte",
+        "tablist"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Tabs",
+        "TabsContent",
+        "TabsList",
+        "TabsTrigger"
+      ],
+      "types": [
+        "TabsContentProps",
+        "TabsListProps",
+        "TabsProps",
+        "TabsTriggerProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/tabs.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/tabs.mdx"
+    },
+    {
+      "id": "tag",
+      "name": "Tag",
+      "group": "data",
+      "description": "Stele UI \"pill\" tag: 3 by 8px padding, 2px radius, Inter 14px/600 and a ghost variant with a transparent background and hairline border.",
+      "keywords": [
+        "tag",
+        "label",
+        "chip",
+        "pill",
+        "solidjs tag",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Tag"
+      ],
+      "types": [
+        "TagProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/tag.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/tag.mdx"
+    },
+    {
+      "id": "textarea",
+      "name": "Textarea",
+      "group": "forms",
+      "description": "Multi-line field for Stele UI: the same surface as input, an 80px minimum height and vertical resizing. Build a character counter with Field.",
+      "keywords": [
+        "textarea",
+        "multi-line field",
+        "solidjs textarea",
+        "tailwind textarea",
+        "forms",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Textarea"
+      ],
+      "types": [
+        "TextareaProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/textarea.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/textarea.mdx"
+    },
+    {
+      "id": "theme-provider",
+      "name": "ThemeProvider",
+      "group": "navigation",
+      "description": "Dark theme through the dark class on html — no flash on load, with prefers-color-scheme, localStorage and theme-color read from the computed background.",
+      "keywords": [
+        "dark theme",
+        "theme provider",
+        "dark mode",
+        "solidjs theme",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "THEME_STORAGE_KEY",
+        "ThemeProvider",
+        "ThemeToggle"
+      ],
+      "types": [
+        "ResolvedTheme",
+        "Theme",
+        "ThemeProviderProps",
+        "ThemeToggleProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/theme-provider.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/theme-provider.mdx"
+    },
+    {
+      "id": "timeline",
+      "name": "Timeline",
+      "group": "data",
+      "description": "A vertical event feed: a dot, a border-border line, a label-mono date, a title and a description with the event's tone.",
+      "keywords": [
+        "timeline",
+        "events",
+        "history",
+        "chronology",
+        "solidjs timeline",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Timeline",
+        "TimelineItem"
+      ],
+      "types": [
+        "TimelineItemProps",
+        "TimelineProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/timeline.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/timeline.mdx"
+    },
+    {
+      "id": "toast",
+      "name": "Toast",
+      "group": "feedback",
+      "description": "Kobalte toasts: an imperative toast(), a stack in the bottom-right corner of at most three, auto-dismiss paused on hover and focus, Escape to close.",
+      "keywords": [
+        "toast",
+        "notification",
+        "snackbar",
+        "solidjs toast",
+        "tailwind toast",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Toaster"
+      ],
+      "types": [
+        "ToastHelper",
+        "ToastOptions",
+        "ToastVariant",
+        "ToasterProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/toast.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/toast.mdx"
+    },
+    {
+      "id": "toggle",
+      "name": "Toggle",
+      "group": "forms",
+      "description": "A button that holds a mode: state lives in aria-pressed. The pressed state is visible in both light and dark themes — a filled plate plus a ring.",
+      "keywords": [
+        "toggle",
+        "toggle button",
+        "pressed state",
+        "solidjs toggle",
+        "tailwind toggle",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Toggle"
+      ],
+      "types": [
+        "ToggleProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/toggle.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/toggle.mdx"
+    },
+    {
+      "id": "toggle-group",
+      "name": "ToggleGroup",
+      "group": "forms",
+      "description": "A row of toggles: single and multiple selection, a shared 1px seam, horizontal and vertical layouts, one tab stop for the whole group.",
+      "keywords": [
+        "toggle group",
+        "toolbar",
+        "segmented control",
+        "solidjs toggle group",
+        "tailwind",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "ToggleGroup",
+        "ToggleGroupItem",
+        "ToggleGroupSeparator"
+      ],
+      "types": [
+        "ToggleGroupItemProps",
+        "ToggleGroupProps",
+        "ToggleGroupSeparatorProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/toggle-group.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/toggle-group.mdx"
+    },
+    {
+      "id": "tooltip",
+      "name": "Tooltip",
+      "group": "overlays",
+      "description": "Tooltip for Stele UI on Kobalte: opens with a delay on hover and focus, never steals focus and is linked to its trigger via aria-describedby.",
+      "keywords": [
+        "tooltip",
+        "hint",
+        "solidjs tooltip",
+        "tailwind tooltip",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Tooltip",
+        "TooltipContent",
+        "TooltipPortal",
+        "TooltipTrigger"
+      ],
+      "types": [
+        "TooltipContentProps",
+        "TooltipProps",
+        "TooltipTriggerProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/tooltip.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/tooltip.mdx"
+    },
+    {
+      "id": "trace",
+      "name": "Trace",
+      "group": "ai",
+      "description": "Stele UI reasoning trace: collapsible steps with status and duration, nested subtasks and the \"Thought for N seconds\" summary.",
+      "keywords": [
+        "reasoning",
+        "trace",
+        "thinking steps",
+        "tool calls",
+        "solidjs trace",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Trace",
+        "TraceStep"
+      ],
+      "types": [
+        "TraceProps",
+        "TraceStatus",
+        "TraceStepProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/trace.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/trace.mdx"
+    },
+    {
+      "id": "typing-indicator",
+      "name": "TypingIndicator",
+      "group": "ai",
+      "description": "Stele UI typing indicator: three pulsing dots, role=\"status\" and a static caption under prefers-reduced-motion.",
+      "keywords": [
+        "typing indicator",
+        "is typing",
+        "status",
+        "solidjs typing",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "TypingIndicator"
+      ],
+      "types": [
+        "TypingIndicatorProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/typing-indicator.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/typing-indicator.mdx"
+    },
+    {
+      "id": "typography",
+      "name": "Typography",
+      "group": "navigation",
+      "description": "Article typography — h1–h6 steps, a 20px rhythm, square list markers, quotes, code and tables.",
+      "keywords": [
+        "typography",
+        "prose",
+        "solidjs prose",
+        "tailwind prose",
+        "stele ui"
+      ],
+      "status": "stable",
+      "since": "0.1.0",
+      "exports": [
+        "Typography"
+      ],
+      "types": [
+        "TypographyProps"
+      ],
+      "files": [
+        "packages/stele-ui/src/components/ui/typography.tsx"
+      ],
+      "docs": "apps/docs/src/content/components/typography.mdx"
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+---
+title: Progress
+group: feedback
+description: Progress bar for a running task: role=progressbar with aria-valuenow, three thicknesses and an indeterminate mode for unknown durations.
+keywords: [progress, progress bar, progressbar, loading, solidjs progress, tailwind progress, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Shows how much of a task is already behind you. When the value is known there
+is a percentage; when it is not, the bar pulses and says nothing about numbers
+instead of inventing them.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Progress } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="progress" />
+
+```tsx
+import { Progress } from "@stele-ui/ui";
+
+<Progress value={64} label="Uploading the file" showValue />;
+<Progress indeterminate label="Looking for updates" />;
+```
+
+The fill takes its width from the `--kb-progress-fill-width` variable set by the
+`Progress` primitive from `@kobalte/core`. At zero no fill is visible at all; at
+the maximum it fills the whole track — both ends of the range are covered by
+tests.
+
+## Sizes and modes
+
+| Size | Height | Where it fits |
+| --- | --- | --- |
+| `sm` | 2px | table rows, compact panels |
+| `md` | 4px | the default |
+| `lg` | 6px | large full-screen loading blocks |
+
+There are two modes. The determinate one reads `value`, `min` and `max`. The
+indeterminate one (`indeterminate`) sets no `aria-valuenow` at all: a
+percentage that does not exist is a lie, not progress.
+
+## API
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `number` | `0` | current value, clamped to the range |
+| `min` | `number` | `0` | lower bound of the range |
+| `max` | `number` | `100` | upper bound of the range |
+| `indeterminate` | `boolean` | `false` | duration unknown |
+| `label` | `string` | — | visible label, also the accessible name |
+| `showValue` | `boolean` | `false` | show the percentage next to the label |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | bar thickness |
+| `getValueLabel` | `(details: { value: number; min: number; max: number }) => string` | `"Implemented N per cent"` (“Completed N%”) | custom `aria-valuetext`; pass `getValueLabel` to localize |
+| `class` | `string` | — | extra classes, applied last |
+
+The range can be anything: `min={0} max={7}` reports `"43 per cent implemented"`
+(“Completed 43%”) by default for the third pipeline step; pass `getValueLabel`
+to format an English `aria-valuetext`.
+
+Module exports: `Progress`, the `progressTrackVariants` generator, and the
+`ProgressProps` type.
+
+Markup attributes: `data-slot="progress"`, `progress-header`, `progress-label`,
+`progress-value`, `progress-track`, and `progress-fill`. In indeterminate mode
+the root carries `data-indeterminate`.
+
+## Accessibility
+
+* `role="progressbar"`, `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and
+  `aria-valuetext` come from the primitive — do not duplicate them by hand.
+* The label is tied to the bar through `aria-labelledby`: an unnamed bar is
+  useless, so always pass `label`.
+* The percentage next to the label is marked `aria-hidden="true"`. The value is
+  already spoken through `aria-valuetext`; reading it twice helps nobody.
+* The pulse of the indeterminate mode is dropped under
+  `prefers-reduced-motion`: the bar stays visible but static.

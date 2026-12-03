@@ -1,0 +1,110 @@
+---
+title: Sidebar
+group: navigation
+description: Соберите боковую навигацию с группами пунктов. На широком экране панель можно свернуть до иконок, на телефоне она откроется поверх страницы.
+keywords: [боковая панель, sidebar, solidjs sidebar, tailwind sidebar, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Соберите боковую навигацию с шапкой, группами ссылок и подвалом. Кнопка в шапке и сама
+панель получают общее состояние из `SidebarProvider`.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import {
+  SidebarProvider,
+  Sidebar,
+  SidebarHeader,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarSeparator,
+  SidebarTrigger,
+  SidebarInset,
+  useSidebar,
+} from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="sidebar" />
+
+## Варианты
+
+| `collapsible` | Поведение свёрнутой панели |
+| --- | --- |
+| `icon` | Сжимается до 52px, подписи визуально скрываются через `sr-only`, иконки остаются |
+| `offcanvas` | Уезжает за край, контент занимает всю ширину |
+| `none` | На широком экране не сворачивается вовсе |
+
+Режим сворачивания действует только у свёрнутой панели (`data-state="collapsed"`): пока она раскрыта (`data-state="expanded"`), атрибут `data-collapsible` отсутствует, заголовки групп и подписи пунктов на месте. В режиме `icon` подпись `<span>` внутри `SidebarMenuButton` получает `sr-only`, поэтому скринридер всегда читает название пункта, а всплывающая подсказка `title` подставляется из `title`, `tooltip` или текста пункта.
+
+| Часть | `data-slot` | Назначение |
+| --- | --- | --- |
+| `SidebarProvider` | `sidebar-provider` | Контекст состояния и корневой flex-каркас (`min-h-svh`) |
+| `Sidebar` | `sidebar` (и `sidebar-backdrop` на мобильном затемнении) | Панель `<aside>` с `data-state`, `data-collapsible`, `data-mobile` |
+| `SidebarTrigger` | `sidebar-trigger` | Кнопка сворачивания/разворачивания панели |
+| `SidebarHeader` | `sidebar-header` | Шапка панели (`56px`, нижняя граница) |
+| `SidebarContent` | `sidebar-content` | Прокручиваемая центральная область |
+| `SidebarFooter` | `sidebar-footer` | Подвал панели (прижат к низу, верхняя граница) |
+| `SidebarGroup` | `sidebar-group` | Смысловая группа пунктов |
+| `SidebarGroupLabel` | `sidebar-group-label` | Заголовок группы (`label-mono`, скрыт в режиме `icon`) |
+| `SidebarMenu` | `sidebar-menu` | Список пунктов `<ul>` |
+| `SidebarMenuItem` | `sidebar-menu-item` | Элемент списка `<li>` |
+| `SidebarMenuButton` | `sidebar-menu-button` | Кнопка или ссылка (`href`) пункта меню |
+| `SidebarSeparator` | `sidebar-separator` | Горизонтальный разделитель `1px` (`role="separator"`) |
+| `SidebarInset` | `sidebar-inset` | Основная область контента `<main>` рядом с панелью |
+
+Высоту по умолчанию задаёт окно: `SidebarProvider` берёт `min-h-svh`, поэтому
+в корне приложения панель сразу занимает экран. Если панель живёт в каркасе
+с собственной высотой (рамка демо, модальное окно, вложенный блок), минимум
+снимается классом `min-h-0` — иначе `min-h-svh` раздует контейнер:
+
+```tsx
+<div class="h-[360px] overflow-hidden">
+  <SidebarProvider collapsible="icon" class="min-h-0">
+    …
+  </SidebarProvider>
+</div>
+```
+
+На мобильном (по умолчанию уже 768px) панель получает атрибут `data-mobile` и всегда выезжает поверх контента вместе с кнопкой-затемнением `data-slot="sidebar-backdrop"`:
+режим `collapsible` там не действует.
+
+## API
+
+| Компонент | Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- | --- |
+| `SidebarProvider` | `defaultOpen` | `boolean` | `true` | Открыта ли панель при первом рендере |
+| `SidebarProvider` | `open` / `onOpenChange` | `boolean` / `(open: boolean) => void` | — | Контролируемое состояние |
+| `SidebarProvider` | `collapsible` | `"icon" \| "offcanvas" \| "none"` | `"offcanvas"` | Режим сворачивания |
+| `SidebarProvider` | `mobileBreakpoint` | `number` | `768` | Ширина окна (px), с которой начинается мобильный режим |
+| `Sidebar` | `side` | `"start" \| "end"` | `"start"` | С какой стороны панель |
+| `Sidebar` | `aria-label` | `string` | `"Боковая панель"` | Доступное имя области `<aside>` |
+| `SidebarMenuButton` | `href` | `string` | — | Рендерит ссылку `<a>` вместо `<button>` |
+| `SidebarMenuButton` | `active` | `boolean` | `false` | Подсветка `bg-tag` и `aria-current="page"` |
+| `SidebarMenuButton` | `tooltip` | `string` | — | Явный текст всплывающей подсказки (`title`) |
+
+## Доступность
+
+- Панель — `<aside aria-label>` с состоянием в `data-state`
+  (`expanded` / `collapsed`), режимом свёрнутой панели в `data-collapsible` (`icon` / `offcanvas` / `none`) и маркером `data-mobile` на узком экране; контент рядом — `<main>` (`SidebarInset`): области страницы
+  размечены без дополнительных ролей.
+- `SidebarTrigger` — настоящая кнопка с доступным именем «Свернуть меню» или
+  «Развернуть меню» и состоянием `aria-expanded`, синхронизированным с `open()` на десктопе и `openMobile()` на мобильном экране.
+- На мобильном затемнение (`data-slot="sidebar-backdrop"`) — это кнопка «Закрыть меню», а не `div`
+  с обработчиком: панель закрывается и тапом, и с клавиатуры.
+- Пункты меню — ссылки при `href` и кнопки без него; активный пункт помечен
+  `aria-current="page"` и подсвечен `bg-tag`.
+- Когда панель сжата до иконок (`data-collapsible="icon"`), подписи внутри `<span>` скрываются визуально классом `sr-only` (а не `display: none`), поэтому скринридер всегда читает название пункта. Всплывающая подсказка `title` для мыши берётся из `title`, `tooltip` или текстового содержимого кнопки.
+- `useSidebar()` отдаёт `open`, `setOpen`, `toggle`, `openMobile`, `setOpenMobile`,
+  `isMobile` и `collapsible` — этого достаточно для своих триггеров в любом
+  месте поддерева.

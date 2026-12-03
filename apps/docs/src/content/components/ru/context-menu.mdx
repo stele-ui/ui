@@ -1,0 +1,109 @@
+---
+title: ContextMenu
+group: overlays
+description: Откройте действия для строки или карточки по правому клику либо Shift+F10. Можно добавить подменю, флажки и выбор одного варианта.
+keywords: [контекстное меню, правый клик, context menu, solidjs context menu, tailwind menu, stele ui]
+status: stable
+since: 0.1.0
+---
+
+При щелчке правой кнопкой мыши меню открывается рядом с курсором. Внутри можно
+перемещаться стрелками или выбирать пункт по первым буквам. Как и в `DropdownMenu`,
+доступны подменю, флажки и выбор одного из нескольких вариантов.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+} from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="context-menu" />
+
+```tsx
+<ContextMenu>
+  <ContextMenuTrigger class="flex h-32 items-center justify-center">
+    Правый клик по этой области
+  </ContextMenuTrigger>
+  <ContextMenuContent class="w-56">
+    <ContextMenuItem onSelect={copy}>Копировать стиль</ContextMenuItem>
+    <ContextMenuSeparator />
+    <ContextMenuItem disabled>Сбросить переопределения</ContextMenuItem>
+  </ContextMenuContent>
+</ContextMenu>
+```
+
+## Варианты
+
+| Вариант | Как включить | Когда использовать |
+| --- | --- | --- |
+| Область с подсказкой | стиль по умолчанию у `ContextMenuTrigger` | Пунктир обозначает область, для которой работает контекстное меню |
+| Меню для своего элемента | `class="…"` на триггере | Строка таблицы, карточка, элемент канваса |
+| Отключённое меню | `disabled` на триггере | Режим только для чтения |
+| Опасный пункт | `ContextMenuItem variant="destructive"` | Удаление и другие необратимые действия |
+| Пункт с иконкой | `icon={<Copy />}` на `ContextMenuItem` или `ContextMenuSubTrigger` | Декоративная иконка перед подписью |
+| С отступом | `inset` на `ContextMenuItem`, `ContextMenuLabel`, `ContextMenuSubTrigger` | Выравнивание текста по колонке с галочками (`pl-8`) |
+| Флажок | `ContextMenuCheckboxItem` + `ContextMenuItemIndicator` | Независимые переключатели: сетка, границы |
+| Радио-группа | `ContextMenuRadioGroup` + `ContextMenuRadioItem` | Взаимоисключающий выбор: масштаб, режим |
+| Подменю | `ContextMenuSub` + `ContextMenuSubTrigger` + `ContextMenuSubContent` | Вложенный уровень: выравнивание, экспорт |
+| Группа с меткой | `ContextMenuGroup` + `ContextMenuLabel` | Разделы меню: «Выравнивание», «Порядок» |
+| Разделитель и шорткат | `ContextMenuSeparator` / `ContextMenuShortcut` | Граница между группами и подсказка клавиши |
+
+У примитива нет ни `defaultOpen`, ни управляемого `open`: состояние хранится внутри
+и меняется только событием `contextmenu` — правый клик, долгое нажатие,
+`Shift+F10` или клавиша «Меню». Кит обрабатывает два последних сочетания сам,
+поэтому область клика фокусируема (`tabindex="0"`): она получает события клавиатуры.
+Для своего элемента можно переопределить атрибут — например, `tabindex={-1}`, если
+фокус уже держит вложенный элемент.
+
+## API
+
+| Часть | `data-slot` | Назначение |
+| --- | --- | --- |
+| `ContextMenu` | — | Корень: `onOpenChange`, `placement`, `gutter`, `modal` |
+| `ContextMenuTrigger` | `context-menu-trigger` | Область правого клика (`disabled`, `tabindex`, `onKeyDown`) |
+| `ContextMenuPortal` | — | Портал в `document.body` |
+| `ContextMenuContent` | `context-menu-content` | Панель меню вместе с порталом |
+| `ContextMenuGroup` | `context-menu-group` | Смысловая группа пунктов |
+| `ContextMenuLabel` | `context-menu-label` | Заголовок группы (`inset`) |
+| `ContextMenuItem` | `context-menu-item` | Пункт меню: `variant`, `inset`, `icon`, `onSelect`, `disabled`, `closeOnSelect` |
+| `ContextMenuCheckboxItem` | `context-menu-checkbox-item` | Пункт-флажок: `checked`, `onChange`, `disabled`, `closeOnSelect` |
+| `ContextMenuItemIndicator` | `context-menu-item-indicator` | Галочка выбранного пункта |
+| `ContextMenuRadioGroup` | `context-menu-radio-group` | Группа радиопунктов: `value`, `onChange`, `disabled` |
+| `ContextMenuRadioItem` | `context-menu-radio-item` | Радиопункт: `value`, `disabled`, `closeOnSelect` |
+| `ContextMenuSeparator` | `context-menu-separator` | Разделитель, роль `separator` |
+| `ContextMenuShortcut` | `context-menu-shortcut` | Подсказка клавиши |
+| `ContextMenuSub` | — | Контейнер подменю |
+| `ContextMenuSubTrigger` | `context-menu-sub-trigger` | Пункт, раскрывающий подменю (`inset`, `icon`, `disabled`) |
+| `ContextMenuSubContent` | `context-menu-sub-content` | Панель подменю в отдельном портале |
+
+| Часть / проп | Тип | По умолчанию |
+| --- | --- | --- |
+| `ContextMenu.modal` | `boolean` | `true` |
+| `ContextMenuTrigger.disabled` | `boolean` | `false` |
+| `ContextMenuTrigger.tabindex` | `number` | `0` |
+| `ContextMenuItem.variant` | `"default" \| "destructive"` | `"default"` |
+| `ContextMenuItem.inset` | `boolean` | `false` |
+| `ContextMenuLabel.inset` | `boolean` | `false` |
+| `ContextMenuSubTrigger.inset` | `boolean` | `false` |
+
+## Доступность
+
+* Роли `menu` / `menuitem`, флажки — `menuitemcheckbox`, радио — `menuitemradio`
+  с `aria-checked`, недоступные пункты — `aria-disabled`.
+* `Shift+F10` и клавиша «Меню» раскрывают меню от центра области, дальше работают
+  `↑` / `↓`, `Home` / `End`, typeahead по букве, `→` — подменю, `Escape` — закрыть.
+  Это сочетание требует WAI-ARIA APG, поэтому кит обрабатывает его сам.
+* Метка группы обязана находиться внутри `ContextMenuGroup`: примитив связывает
+  группу с меткой через `aria-labelledby`.
+* Панель — слой `z-(--z-popover)`: внутри диалога она остаётся выше подложки,
+  длинный список прокручивается внутри панели.
+* Появление панели — смена прозрачности, движение не анимируется.

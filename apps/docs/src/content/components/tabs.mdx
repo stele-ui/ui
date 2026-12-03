@@ -1,0 +1,72 @@
+---
+title: Tabs
+group: navigation
+description: Stele UI tabs on Kobalte: panel switching, arrow keys and Home/End, two looks — underline and segmented.
+keywords: [tabs, solidjs tabs, tailwind tabs, stele ui, kobalte, tablist]
+status: stable
+since: 0.1.0
+---
+
+Tabs switch panels inside a single page. Kobalte handles behaviour and ARIA,
+Stele UI handles looks: hairline borders and steps of grey, no accent colours.
+
+## Installation
+
+The component ships with the `stele-ui` package.
+
+<InstallationLink />
+
+```tsx
+import { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="tabs" />
+
+## Variants
+
+| `TabsList` variant | Look |
+| --- | --- |
+| `line` | Underline on the active tab, sitting on the shared border (bottom in `horizontal`, right in `vertical`) |
+| `pill` | Segmented control inside a `--muted` plate |
+
+List variants are exported as `tabsListVariants`, and the chosen variant is reflected on `TabsList` as `data-variant="line" | "pill"` and shared with triggers through a group selector. The list is as wide as its content (`w-fit`), not the whole card: two tabs do not stretch into an empty plate. When labels do not fit, the list scrolls horizontally. With `orientation="vertical"`, the `Tabs` root switches to `flex-row` and `TabsList` stacks triggers in a vertical column (`flex-col items-stretch`).
+
+| Prop | Values | Meaning |
+| --- | --- | --- |
+| `orientation` | `horizontal`, `vertical` | Axis of the tab list (`data-orientation` on `Tabs`, `TabsList` and `TabsTrigger`) |
+| `activationMode` | `automatic`, `manual` | Switch on arrow, or only on Enter / Space |
+| `defaultValue` / `value` | `string` | Uncontrolled and controlled selection |
+| `disabled` | `boolean` | Disable the entire tab set or an individual `TabsTrigger` |
+
+## API
+
+| Component | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `Tabs` | `defaultValue` | `string` | — | Tab active on first render |
+| `Tabs` | `value` / `onChange` | `string` / `(value: string) => void` | — | Controlled state |
+| `Tabs` | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Tab axis |
+| `Tabs` | `activationMode` | `"automatic" \| "manual"` | `"automatic"` | Activation mode when moving focus with arrows |
+| `Tabs` | `disabled` | `boolean` | `false` | Disables all tabs |
+| `TabsList` | `variant` | `"line" \| "pill"` | `"line"` | Look of the list (`data-variant`) |
+| `TabsTrigger` | `value` | `string` | — | Tab id, required |
+| `TabsTrigger` | `disabled` | `boolean` | `false` | Tab is unavailable |
+| `TabsContent` | `value` | `string` | — | Panel that belongs to the tab |
+| `TabsContent` | `forceMount` | `boolean` | `false` | Keep the panel in the DOM hidden |
+
+## Accessibility
+
+- The list is `role="tablist"`, a tab is `role="tab"`, a panel is
+  `role="tabpanel"`.
+- A tab is tied to its panel through `aria-controls` ↔ `aria-labelledby`; no
+  manual ids needed.
+- Keyboard: arrows (`ArrowLeft`/`ArrowRight` in `horizontal`, `ArrowUp`/`ArrowDown` in `vertical`) move between tabs, `Home` and `End` jump to the first and the
+  last. With the default `activationMode="automatic"` the panel follows the
+  arrow; with `manual` it opens on Enter or Space.
+- Only one tab sits in the tab order: the active one holds `tabindex="0"`, the
+  rest are reachable with arrows.
+- Tabs carry `data-state="active" | "inactive"` and `aria-selected="true" | "false"`
+  (Kobalte also emits `data-selected` on the active tab), so state is readable by tests and by
+  outside selectors.
+- A disabled tab cannot take focus and is announced as `aria-disabled`.

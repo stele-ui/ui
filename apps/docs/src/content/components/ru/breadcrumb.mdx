@@ -1,0 +1,79 @@
+---
+title: Breadcrumb
+group: navigation
+description: Покажите путь к текущей странице и дайте вернуться на уровень выше. Скринридер сможет определить текущую страницу.
+keywords: [хлебные крошки, breadcrumb, solidjs breadcrumb, tailwind breadcrumb, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Хлебные крошки показывают, где находится пользователь и куда можно вернуться. Компонент
+выводит ссылки списком внутри `nav` и обозначает текущую страницу через `aria-current`.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import {
+  Breadcrumb,
+  BreadcrumbEllipsis,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="breadcrumb" />
+
+## Варианты
+
+| Часть | Когда использовать |
+| --- | --- |
+| `Breadcrumb` | Корневой ориентир `<nav>` (`data-slot="breadcrumb"`) |
+| `BreadcrumbList` | Упорядоченный список `<ol>` (`data-slot="breadcrumb-list"`) |
+| `BreadcrumbItem` | Элемент пути `<li>` (`data-slot="breadcrumb-item"`) |
+| `BreadcrumbLink` | Промежуточный пункт со ссылкой `<a>` (`data-slot="breadcrumb-link"`) |
+| `BreadcrumbLink current` | Пункт-ссылка, который ведёт на текущую страницу (`aria-current="page"`) |
+| `BreadcrumbPage` | Последний пункт: текст `<span>`, а не ссылка (`data-slot="breadcrumb-page"`) |
+| `BreadcrumbEllipsis` | Длинная цепочка: «…» вместо скрытых пунктов (`data-slot="breadcrumb-ellipsis"`) |
+| `BreadcrumbSeparator` | Шеврон `ChevronRight` по умолчанию, можно передать свой (`data-slot="breadcrumb-separator"`) |
+
+По умолчанию список переносится по строкам. Для длинного пути в одну строку
+используйте `<BreadcrumbList variant="scroll">`. Его можно прокручивать
+жестом, полосой прокрутки или стрелками, когда список в фокусе.
+
+## API
+
+| Компонент | Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- | --- |
+| `Breadcrumb` | `aria-label` | `string` | `"Хлебные крошки"` | Доступное имя навигации |
+| `Breadcrumb` | `class` | `string` | — | Классы корневого `<nav>` |
+| `BreadcrumbList` | `class` | `string` | — | Классы списка `<ol>` |
+| `BreadcrumbList` | `variant` | `"wrap" \| "scroll"` | `"wrap"` | Перенос или горизонтальная прокрутка |
+| `BreadcrumbItem` | `class` | `string` | — | Классы пункта `<li>` |
+| `BreadcrumbLink` | `href` | `string` | — | Адрес пункта |
+| `BreadcrumbLink` | `current` | `boolean` | `false` | Добавляет `aria-current="page"` и жирное начертание |
+| `BreadcrumbPage` | `class` | `string` | — | Классы текущей страницы `<span>` |
+| `BreadcrumbEllipsis` | `label` | `string` | `"Пропущенные пункты"` | Скрытая подпись (`.sr-only`) многоточия — для другой локали |
+| `BreadcrumbSeparator` | `children` | `JSX.Element` | шеврон `ChevronRight` | Свой разделитель |
+
+## Доступность
+
+- Корень — `<nav aria-label="Хлебные крошки">`: скринридер объявляет область
+  навигации и не путает её с основным меню. Своё имя передаётся пропом
+  `aria-label` — для английского интерфейса это `aria-label="Breadcrumb"`.
+- Пункты — настоящий `<ol>` с `<li>`: длина пути и позиция читаются
+  автоматически.
+- Последний пункт помечен `aria-current="page"`. Если он всё же ссылка,
+  используйте `BreadcrumbLink current` — атрибут выставится сам.
+- Разделители декоративны: `aria-hidden="true"` и `role="presentation"`,
+  поэтому в озвучке остаются только названия пунктов.
+- Многоточие — знак пропуска, а не действие: фокус на нём не останавливается.
+  Скрытую подпись «Пропущенные пункты» можно заменить пропом `label`, чтобы
+  путь не звучал оборванным и в другой локали.
+- В режиме `scroll` сам список доступен по Tab для прокрутки с клавиатуры.

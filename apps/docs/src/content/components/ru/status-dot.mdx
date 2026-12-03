@@ -1,0 +1,78 @@
+---
+title: StatusDot
+group: feedback
+description: Покажите, что человек в сети, занят или отошёл. Статус можно подписать на экране, а скринридер получит его текстовое название.
+keywords: [status dot, статус, присутствие, online, presence, solidjs status, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Поставьте рядом с именем точку статуса, например «В сети» или «Занят». Добавьте видимую
+подпись при необходимости. Скринридер получает название статуса даже без неё.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import { StatusDot } from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="status-dot" />
+
+```tsx
+import { StatusDot } from "@stele-ui/ui";
+
+<StatusDot status="online" showLabel />;
+<StatusDot status="busy" pulse label="Идёт запись" />;
+```
+
+## Статусы и размеры
+
+| Статус | Цвет точки | Подпись по умолчанию |
+| --- | --- | --- |
+| `online` | `success` | В сети |
+| `offline` | `muted-foreground` | Не в сети |
+| `busy` | `destructive` | Занят |
+| `away` | `warning` | Отошёл |
+
+| Размер | Габарит |
+| --- | --- |
+| `sm` | 8px |
+| `md` | 10px |
+| `lg` | 12px |
+
+Проп `pulse` добавляет пульсирующий ореол — это признак процесса («идёт
+запись», «подключается»), а не ещё один статус.
+
+## API
+
+| Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `status` | `"online" \| "offline" \| "busy" \| "away"` | `"offline"` | состояние |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | размер точки |
+| `label` | `string` | `"В сети"` / `"Не в сети"` / `"Занят"` / `"Отошёл"` | текстовая формулировка, она же доступное имя |
+| `pulse` | `boolean` | `false` | пульсирующий ореол |
+| `showLabel` | `boolean` | `false` | показать текст рядом с точкой |
+| `class` | `string` | — | дополнительные классы, применяются последними |
+
+Экспорты модуля: компонент `StatusDot`, генератор вариантов `statusDotVariants`
+и типы `StatusDotStatus`, `StatusDotProps`.
+
+Разметка помечается слотами `data-slot="status-dot"`, `status-dot-indicator`,
+`status-dot-pulse` (при `pulse`), `status-dot-core` и `status-dot-label` (при
+`showLabel`).
+
+## Доступность
+
+* Точка — `role="img"` с `aria-label`: скринридер получает словами «В сети»,
+  «Занят», «Отошёл», а не догадку по оттенку.
+* `showLabel` выводит ту же формулировку видимым текстом. Это обязательный
+  режим там, где точка стоит одна: в списках участников, карточках
+  пользователей, шапках профиля.
+* Пульсация отключается при `prefers-reduced-motion` и помечена
+  `aria-hidden="true"`: это декоративный слой.
+* Статус, который меняется в реальном времени, сама точка не озвучивает —
+  оберните её в контейнер с `aria-live="polite"`.

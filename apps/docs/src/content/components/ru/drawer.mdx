@@ -1,0 +1,102 @@
+---
+title: BottomSheetDialog
+group: overlays
+description: Откройте нижнюю панель, которую можно потянуть мышью или пальцем. Задайте высоты, на которых она останавливается.
+keywords: [ящик, нижняя панель, drawer, bottom sheet, solidjs drawer, tailwind drawer, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Откройте панель снизу для настроек или списка действий. Её можно потянуть мышью или
+пальцем, оставить на одной из заданных высот или закрыть свайпом вниз. На широком экране
+панель выглядит как окно с затемнением за ним.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import {
+  BottomSheetDialog,
+  BottomSheetDialogClose,
+  BottomSheetDialogContent,
+  BottomSheetDialogDescription,
+  BottomSheetDialogFooter,
+  BottomSheetDialogHeader,
+  BottomSheetDialogTitle,
+  BottomSheetDialogTrigger,
+} from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="drawer" />
+
+```tsx
+<BottomSheetDialog>
+  <BottomSheetDialogTrigger>Корзина</BottomSheetDialogTrigger>
+  <BottomSheetDialogContent>
+    <BottomSheetDialogHeader>
+      <BottomSheetDialogTitle>Корзина</BottomSheetDialogTitle>
+      <BottomSheetDialogDescription>Потяните панель вниз, чтобы закрыть.</BottomSheetDialogDescription>
+    </BottomSheetDialogHeader>
+    <BottomSheetDialogFooter>
+      <BottomSheetDialogClose variant="primary">Удалить</BottomSheetDialogClose>
+    </BottomSheetDialogFooter>
+  </BottomSheetDialogContent>
+</BottomSheetDialog>
+```
+
+## Варианты
+
+| Вариант | Как включить | Когда использовать |
+| --- | --- | --- |
+| Одна точка | по умолчанию | Короткая форма, подтверждение, корзина |
+| Половина и полный размер | `snapPoints={[0, 0.5, 1]}` + `defaultSnapPoint={0.5}` | Журнал или длинный список: высоту выбирает пользователь |
+| Своя сторона | `side="left"` | Навигация на планшете |
+| Вместе со скроллом | `handleScrollableElements` | Внутри прокручиваемый список: примитив сам различает жест и прокрутку |
+
+Точки идут от меньшей к большей, `defaultSnapPoint` задаёт высоту при открытии.
+Числовые значения от 0 до 1 считаются от полной высоты панели.
+
+## API
+
+| Часть | `data-slot` | Назначение |
+| --- | --- | --- |
+| `BottomSheetDialog` | — | Корень: `open`, `initialOpen`, `onOpenChange`, `side`, `snapPoints`, `defaultSnapPoint` |
+| `BottomSheetDialogTrigger` | `drawer-trigger` | Кнопка открытия |
+| `BottomSheetDialogPortal` | — | Портал в `document.body` |
+| `BottomSheetDialogOverlay` | `drawer-overlay` | Затемнение `bg-overlay` |
+| `BottomSheetDialogContent` | `drawer-content` | Панель вместе с порталом, подложкой и «ручкой» |
+| `BottomSheetDialogHandle` | `drawer-handle` | «Ручка» перетаскивания; `aria-hidden` (скрывается для `side="left"` и `side="right"`) |
+| `BottomSheetDialogHeader` | `drawer-header` | Шапка: заголовок и описание |
+| `BottomSheetDialogFooter` | `drawer-footer` | Подвал: действия прижаты к низу |
+| `BottomSheetDialogTitle` | `drawer-title` | Заголовок; доступное имя панели |
+| `BottomSheetDialogDescription` | `drawer-description` | Описание панели |
+| `BottomSheetDialogClose` | `drawer-close` | Кнопка закрытия |
+
+| Часть / проп | Тип | По умолчанию |
+| --- | --- | --- |
+| `BottomSheetDialog.side` | `"bottom" \| "top" \| "left" \| "right"` | `"bottom"` |
+| `BottomSheetDialog.snapPoints` | ``(number \| `${number}px`)[]`` | `[0, 1]` |
+| `BottomSheetDialog.defaultSnapPoint` | ``number \| `${number}px` `` | `1` |
+| `BottomSheetDialogTrigger.variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"outline"` |
+| `BottomSheetDialogTrigger.size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"md"` |
+| `BottomSheetDialogClose.variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"outline"` |
+| `BottomSheetDialogClose.size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"md"` |
+
+Корень — `@corvu/drawer`, поэтому доступны и его пропсы: `snapPoints`,
+`breakPoints`, `defaultSnapPoint`, `dampFunction`, `velocityFunction`,
+`allowSkippingSnapPoints`, `handleScrollableElements`, `transitionResize`.
+
+## Доступность
+
+* Роль `dialog` и `aria-modal="true"`: заголовок связывается через
+  `aria-labelledby`, описание — через `aria-describedby`.
+* Фокус замыкается внутри панели и возвращается на триггер при закрытии
+  (`trapFocus` и `restoreFocus` включены по умолчанию).
+* Закрывают: свайп вниз, клик по подложке, `Escape` и кнопка `BottomSheetDialogClose`.
+* «Ручка» помечена `aria-hidden`: это подсказка для глаза, тянуть можно за любое
+  место панели, а скринридеру она ничего не сообщает.
+* Панель плавно сдвигается, а подложка появляется и исчезает вместе с ней.
+  При `prefers-reduced-motion` панель появляется без сдвига.

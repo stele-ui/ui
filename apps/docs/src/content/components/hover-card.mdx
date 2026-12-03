@@ -1,0 +1,77 @@
+---
+title: HoverCard
+group: overlays
+description: HoverCard for Stele UI on Kobalte: a rich preview on hover with a delay, interactive content inside and a shadow-popover surface.
+keywords: [hover card, preview, solidjs hover card, tailwind hover card, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A preview that opens on hover: name, description, metrics, links. The card can hold
+interactive content — as long as the pointer stays inside it, the layer stays open.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="hover-card" />
+
+```tsx
+<HoverCard>
+  <HoverCardTrigger as="button" type="button">
+    Stele UI theme
+  </HoverCardTrigger>
+  <HoverCardContent>
+    <p class="text-sm font-bold">Stele UI theme</p>
+    <p class="text-sm text-muted-foreground">Tokens for the light and dark themes</p>
+  </HoverCardContent>
+</HoverCard>
+```
+
+## Variants
+
+| Variant | How to enable | When to use |
+| --- | --- | --- |
+| Default delay | default (300 ms) | Links to profiles and other entities |
+| Fast preview | `openDelay={100}` | Dense lists where the preview is the main way to read |
+| Link trigger | default (`<a>`) | The preview complements the navigation instead of replacing it |
+| Button trigger | `as="button"` | The entity has no page of its own |
+
+The close delay (`closeDelay`, 200 ms by default) keeps the card alive while the
+pointer travels from the trigger into it.
+
+## API
+
+| Part | `data-slot` | Purpose |
+| --- | --- | --- |
+| `HoverCard` | — | Root: `open`, `defaultOpen`, `onOpenChange`, `openDelay`, `closeDelay`, `placement` |
+| `HoverCardTrigger` | `hover-card-trigger` | The link or button that opens the preview |
+| `HoverCardPortal` | — | Portal into `document.body` |
+| `HoverCardContent` | `hover-card-content` | The preview card |
+
+| Part / prop | Type | Default |
+| --- | --- | --- |
+| `HoverCard.openDelay` | `number` | `300` |
+| `HoverCard.closeDelay` | `number` | `200` |
+| `HoverCard.placement` | `Placement` | `"bottom"` |
+| `HoverCard.gutter` | `number` | `8` |
+| `HoverCardTrigger.as` | `ValidComponent` | `"a"` |
+
+## Accessibility
+
+* The trigger stays a regular link: the preview neither replaces navigation nor
+  blocks opening the page in a new tab.
+* The card never takes focus and does not intercept `Tab` — it is not a dialog.
+  `Escape` and an outside click close the preview.
+* The 300 ms delay stops a casual pointer sweep across a list of links from
+  raising a cascade of cards.
+* The content does not repeat the link: anything important stays in the page text,
+  otherwise the preview becomes the only carrier of information.
+* The entrance animates opacity only — nothing moves under
+  `prefers-reduced-motion`.

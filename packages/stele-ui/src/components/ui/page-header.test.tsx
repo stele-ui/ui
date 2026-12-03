@@ -3,63 +3,63 @@ import { describe, expect, it } from "vitest";
 import { PageHeader } from "./page-header";
 
 describe("PageHeader", () => {
-  it("рендерит h1, описание и действия", () => {
+  it("renders h1, description and actions", () => {
     render(() => (
       <PageHeader
-        title="Кнопка"
-        description="Шесть вариантов, четыре размера"
-        actions={<button type="button">Скопировать</button>}
+        title="Button"
+        description="Six options, four sizes"
+        actions={<button type="button">Copy</button>}
       />
     ));
 
-    expect(screen.getByRole("heading", { level: 1, name: "Кнопка" })).toBeInTheDocument();
-    expect(screen.getByText("Шесть вариантов, четыре размера")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Скопировать" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Button" })).toBeInTheDocument();
+    expect(screen.getByText("Six options, four sizes")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Copy" })).toBeInTheDocument();
     expect(document.querySelector('[data-slot="page-header-actions"]')).not.toBeNull();
   });
 
-  it("строит хлебные крошки и помечает текущую страницу", () => {
+  it("Builds bread crumbs and marks the current page", () => {
     render(() => (
       <PageHeader
-        title="Кнопка"
+        title="Button"
         breadcrumbs={[
-          { label: "Компоненты", href: "/components" },
-          { label: "Кнопка" },
+          { label: "Components", href: "/components" },
+          { label: "Button" },
         ]}
       />
     ));
 
-    expect(screen.getByRole("navigation", { name: "Хлебные крошки" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Компоненты" })).toHaveAttribute(
+    expect(screen.getByRole("navigation", { name: "Breadcrumbs" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Components" })).toHaveAttribute(
       "href",
       "/components",
     );
-    expect(screen.getByText("Кнопка", { selector: '[data-slot="breadcrumb-page"]' })).toHaveAttribute(
+    expect(screen.getByText("Button", { selector: '[data-slot="breadcrumb-page"]' })).toHaveAttribute(
       "aria-current",
       "page",
     );
   });
 
-  it("складывается в колонку на мобильном", () => {
-    render(() => <PageHeader title="Кнопка" actions={<button type="button">Ок</button>} />);
+  it("in the column on the mobile", () => {
+    render(() => <PageHeader title="Button" actions={<button type="button">Okay</button>} />);
 
     const header = document.querySelector('[data-slot="page-header"]')!;
     expect(header.className).toContain("flex-col");
     expect(header.className).toContain("md:flex-row");
   });
 
-  it("рендерит дополнительный слот children под описанием", () => {
+  it("renders additional hildren item described", () => {
     render(() => (
-      <PageHeader title="Кнопка">
-        <p>Дополнительная строка</p>
+      <PageHeader title="Button">
+        <p>Additional line</p>
       </PageHeader>
     ));
 
-    expect(screen.getByText("Дополнительная строка")).toBeInTheDocument();
+    expect(screen.getByText("Additional line")).toBeInTheDocument();
   });
 
-  it("позволяет переопределить класс снаружи и пробрасывает атрибуты", () => {
-    render(() => <PageHeader title="Кнопка" class="custom" data-testid="header" />);
+  it("allows the class to be re-defined from the outside and throws out attributes", () => {
+    render(() => <PageHeader title="Button" class="custom" data-testid="header" />);
 
     const header = screen.getByTestId("header");
     expect(header.className).toContain("custom");
@@ -67,8 +67,8 @@ describe("PageHeader", () => {
     expect(header).toHaveAttribute("data-slot", "page-header");
   });
 
-  it("переносит длинный заголовок и описание, а не выдавливает их за край", () => {
-    render(() => <PageHeader title="Переключатель темы" description="Длинное пояснение" />);
+  it("He carries a long title and description, not throws them out of the edge", () => {
+    render(() => <PageHeader title="Subject switch" description="Long explanation" />);
 
     expect(document.querySelector('[data-slot="page-header-title"]')!.className).toContain(
       "wrap-break-word",
@@ -78,7 +78,7 @@ describe("PageHeader", () => {
     );
   });
 
-  it("позволяет переопределить aria-label навигации крошек через breadcrumbLabel", () => {
+  it("allows the re-definition of aria-label crumb navigation via breadcrumbLabel", () => {
     render(() => (
       <PageHeader
         title="Button"

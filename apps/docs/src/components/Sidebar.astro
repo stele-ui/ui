@@ -1,0 +1,115 @@
+---
+import { translator, type Locale } from "../lib/i18n";
+import { guideNav, pathWithoutBase, type NavGroup } from "../lib/nav";
+
+/* ────────────────────────────────────────────────────────────────────────────
+   SIDEBAR
+
+   It is built from a register (groups , components) and a list of sections
+   Hard code: component added to `tools/manifest.json`, appears
+   Here myself after `pnpm gen`.
+
+   Components without MDX page in the current language are marked “almost“ and remain
+   visible — so the reader understands that the composition of the library is wider than the written dock —
+   But they don’t make it a link: you can’t lead anywhere. For the English version, that’s
+   It’s a normal condition while other groups write its pages.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+interface Props {
+  groups: NavGroup[];
+  /** The current path without a publication base, along with the language segment. */
+  current: string;
+  locale: Locale;
+}
+
+const { groups, current, locale } = Astro.props;
+const t = translator(locale);
+
+const isActive = (href: string) => current === pathWithoutBase(href);
+
+const activeClass = "border-s-ring bg-secondary font-semibold text-secondary-foreground";
+const idleClass = "border-transparent text-muted-foreground hover:bg-accent hover:text-foreground";
+---
+
+<nav
+  data-print="hide"
+  data-sidebar-nav
+  aria-label={t("sidebar.nav")}
+  class="flex min-h-0 flex-col gap-6 overflow-y-auto pb-10 pr-2"
+>
+  <div class="flex flex-col gap-1">
+    <h2 class="label-mono px-2 pb-1">{t("sidebar.sections")}</h2>
+    <ul class="flex flex-col gap-0.5">
+      {
+        guideNav(locale).map((link) => (
+          <li>
+            <a
+              href={link.href}
+              aria-current={isActive(link.href) ? "page" : undefined}
+              class:list={[
+                "block rounded-md border-s px-2 py-1.5 text-sm transition-colors duration-fast",
+                isActive(link.href) ? activeClass : idleClass,
+              ]}
+            >
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  {
+    groups.map((group) => (
+      <div class="flex flex-col gap-1">
+        <h2 class="label-mono flex items-baseline justify-between gap-2 px-2 pb-1">
+          <span>{group.shortTitle}</span>
+          <span class="text-muted-foreground">{group.components.length}</span>
+        </h2>
+        <ul class="flex flex-col gap-0.5">
+          {group.components.map((component) => (
+            <li>
+              {component.documented ? (
+                <a
+                  href={component.href}
+                  aria-current={isActive(component.href) ? "page" : undefined}
+                  class:list={[
+                    "flex items-baseline justify-between gap-2 rounded-md border-s px-2 py-1.5 text-sm transition-colors duration-fast",
+                    isActive(component.href) ? activeClass : idleClass,
+                  ]}
+                >
+                  <span class="truncate">{component.label}</span>
+                </a>
+              ) : (
+                <span class="flex items-baseline justify-between gap-2 rounded-md px-2 py-1.5 text-sm text-muted-foreground">
+                  <span class="truncate">{component.label}</span>
+                  <span class="label-mono shrink-0">{t("common.soon")}</span>
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</nav>
+
+<script>
+  for (const nav of document.querySelectorAll<HTMLElement>("[data-sidebar-nav]")) {
+    const active = nav.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!active) continue;
+
+    // We’re only running the menu to keep the article and its anchor position.
+    const revealCurrent = () => {
+      if (nav.clientHeight === 0) return;
+      const viewport = nav.getBoundingClientRect();
+      const item = active.getBoundingClientRect();
+      if (item.top < viewport.top || item.bottom > viewport.bottom) {
+        nav.scrollTop += item.top - viewport.top - (nav.clientHeight - item.height) / 2;
+      }
+    };
+
+    revealCurrent();
+    new ResizeObserver(revealCurrent).observe(nav);
+  }
+</script>

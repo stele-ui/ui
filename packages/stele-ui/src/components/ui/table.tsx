@@ -11,16 +11,16 @@ export type TableCellProps = ComponentProps<"td"> & { class?: string };
 export type TableCaptionProps = ComponentProps<"caption"> & { class?: string };
 
 /**
- * Примитивы таблицы: только разметка, без логики.
+ * Table primitives: only markings, no logic.
  *
- * Шапка 44px на `bg-surface`,
- * строки 56px, hairline-разделители `border-border`, зебры нет, выделенная
- * строка — `bg-surface`.
+ * 44px cap on `bg-surface`,
+ * Line 56px, hairline dividers `border-border`, zebra no, single-out
+ * Line — `bg-surface`.
  *
- * `border-separate border-spacing-0` вместо `border-collapse: collapse`:
- * в схлопнутой модели границы принадлежат таблице, и `sticky`-шапка при
- * скролле теряет нижнюю линию. При раздельных границах hairline-разделители
- * живут на ячейках и остаются на месте.
+ * `border-separate border-spacing-0` For `border-collapse: collapse`:
+ * in the slammed boundary model the table is owned, and `sticky`- the hat in the
+ * The lower line is lost at separate limits of the hailine dividers
+ * They are living in cells and remain in place.
  */
 export function Table(props: TableProps) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -34,21 +34,21 @@ export function Table(props: TableProps) {
   );
 }
 
-/** Шапка таблицы: служебная строка, которая не участвует в выделении. */
+/** Table hat: Service line that does not participate in the selection. */
 export function TableHeader(props: TableHeaderProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return <thead data-slot="table-header" class={cn(local.class)} {...rest} />;
 }
 
-/** Тело таблицы: строки данных. */
+/** Table Tel: Data lines. */
 export function TableBody(props: TableBodyProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
   return <tbody data-slot="table-body" class={cn(local.class)} {...rest} />;
 }
 
-/** Подвал: итоги и агрегаты. Отделён от тела линией и подложкой `bg-surface`. */
+/** Basement: summations and aggregates, separated from body by line and substrate `bg-surface`. */
 export function TableFooter(props: TableFooterProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -62,8 +62,8 @@ export function TableFooter(props: TableFooterProps) {
 }
 
 /**
- * Строка таблицы. Выделенное состояние приходит атрибутом `data-state="selected"`
- * (его ставит и `data-table`, и потребитель). Подсветка та же, что при наведении.
+ * Table line. The status shown comes with an attribute `data-state="selected"`
+ * (which is `data-table`, The light is the same as when you’re in the orientation.
  */
 export function TableRow(props: TableRowProps) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -82,10 +82,10 @@ export function TableRow(props: TableRowProps) {
 }
 
 /**
- * Ячейка шапки. `sticky top-(--spacing-header)` держит её под шапкой сайта
- * (56px, токен `--spacing-header`); потребитель может переопределить отступ
- * классом `top-*` — утилита записана через `var()` специально, чтобы
- * `tailwind-merge` видел конфликт и `top-0` действительно побеждал.
+ * A box of hats. `sticky top-(--spacing-header)` Keeps her under the website hat
+ * (56px, token) `--spacing-header`); the consumer may re-identify the derogation
+ * Class `top-*` - is recorded via `var()` Especially to
+ * `tailwind-merge` I saw the conflict and `top-0` I really won.
  */
 export function TableHead(props: TableHeadProps) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -103,7 +103,7 @@ export function TableHead(props: TableHeadProps) {
   );
 }
 
-/** Ячейка тела. Числа принято набирать классом `mono` — цифры не «пляшут». */
+/** Body cell `mono` – numbers do not dance. */
 export function TableCell(props: TableCellProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -116,7 +116,7 @@ export function TableCell(props: TableCellProps) {
   );
 }
 
-/** Подпись под таблицей: что в ней за данные и за какой период. */
+/** Signature under table: what is the data and for what period? */
 export function TableCaption(props: TableCaptionProps) {
   const [local, rest] = splitProps(props, ["class"]);
 

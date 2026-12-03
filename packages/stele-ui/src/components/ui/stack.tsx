@@ -3,11 +3,11 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 /**
- * Базовая раскладка кита: поток с шагом из шкалы отступов.
+ * The base position of the library: flow with step from the scale of retreats.
  *
- * Шаги намеренно крупные (0/4/8/12/16/24px) — это ступени, а не «на глаз»:
- * вся вертикальная ритмика страниц собирается из `gap="sm|md|lg"`, чтобы
- * секции разных страниц не разъезжались по отступам.
+ * The steps are deliberately large (0/4/8/12/16/24px) - steps rather than “in the eye“:
+ * All vertical rhythms of pages are collected from `gap="sm|md|lg"`, to
+ * The sections of the different pages did not depart.
  */
 export const stackVariants = cva("flex", {
   variants: {
@@ -52,21 +52,21 @@ export const stackVariants = cva("flex", {
 
 export type StackProps = ComponentProps<"div"> &
   VariantProps<typeof stackVariants> & {
-    /** Отступы по логической оси — работают и в RTL. */
+    /** The log-axle steps are also in operation in RTL. */
     class?: string;
   };
 
 /**
- * Поток элементов: вертикальный по умолчанию, горизонтальный через
+ * Element flow: default vertical, horizontal through
  * `direction="horizontal"`.
  *
  * @example
  * ```tsx
  * <Stack gap="lg">
- *   <PageHeader title="Компоненты" />
+ *   <PageHeader title="Components" />
  *   <Stack direction="horizontal" gap="sm" align="center">
- *     <Button>Создать</Button>
- *     <Button variant="ghost">Фильтр</Button>
+ *     <Button>New</Button>
+ *     <Button variant="ghost">Filter</Button>
  *   </Stack>
  * </Stack>
  * ```

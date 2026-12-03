@@ -3,20 +3,20 @@ import { describe, expect, it } from "vitest";
 import { ScrollArea } from "./scroll-area";
 
 describe("ScrollArea", () => {
-  it("рендерит фокусируемую область прокрутки с доступным именем", () => {
+  it("Re-engineer the focus area of the scroll with an accessible name", () => {
     render(() => (
-      <ScrollArea label="Список компонентов">
-        <p>Кнопка</p>
+      <ScrollArea label="List of components">
+        <p>Button</p>
       </ScrollArea>
     ));
 
-    const region = screen.getByRole("region", { name: "Список компонентов" });
+    const region = screen.getByRole("region", { name: "List of components" });
     expect(region).toHaveAttribute("data-slot", "scroll-area-viewport");
     expect(region).toHaveAttribute("tabindex", "0");
-    expect(screen.getByText("Кнопка")).toBeInTheDocument();
+    expect(screen.getByText("Button")).toBeInTheDocument();
   });
 
-  it("включает прокрутку по нужной оси", () => {
+  it("includes rolling on the required axle", () => {
     render(() => (
       <>
         <ScrollArea data-testid="vertical" />
@@ -33,14 +33,14 @@ describe("ScrollArea", () => {
     expect(viewport("both").className).toContain("overflow-auto");
   });
 
-  it("показывает тень-подсказку только когда есть куда прокручивать", () => {
+  it("Shows a shadow clue only when there’s a place to spin", () => {
     render(() => (
-      <ScrollArea label="Лента">
-        <p>Строка</p>
+      <ScrollArea label="Lent">
+        <p>Line</p>
       </ScrollArea>
     ));
 
-    const viewport = screen.getByRole("region", { name: "Лента" });
+    const viewport = screen.getByRole("region", { name: "Lent" });
     Object.defineProperty(viewport, "scrollHeight", { value: 400, configurable: true });
     Object.defineProperty(viewport, "clientHeight", { value: 100, configurable: true });
 
@@ -56,21 +56,21 @@ describe("ScrollArea", () => {
     expect(document.querySelector('[data-slot="scroll-area-fade-end"]')).toBeNull();
   });
 
-  it("отключает подсказки пропом fade", () => {
-    render(() => <ScrollArea fade={false} label="Без подсказок" />);
+  it("Disables the clues of the missing fade", () => {
+    render(() => <ScrollArea fade={false} label="No clues" />);
 
     expect(document.querySelector('[data-slot="scroll-area-fade-start"]')).toBeNull();
     expect(document.querySelector('[data-slot="scroll-area-fade-end"]')).toBeNull();
   });
 
-  it("в режиме orientation=both отслеживает и вертикальное, и горизонтальное переполнение", () => {
+  it("in orientation mode=both tracks both vertical and horizontal overcrowding", () => {
     render(() => (
-      <ScrollArea orientation="both" label="Таблица">
-        <div>Ячейки</div>
+      <ScrollArea orientation="both" label="Table">
+        <div>Cells</div>
       </ScrollArea>
     ));
 
-    const viewport = screen.getByRole("region", { name: "Таблица" });
+    const viewport = screen.getByRole("region", { name: "Table" });
     Object.defineProperty(viewport, "scrollHeight", { value: 400, configurable: true });
     Object.defineProperty(viewport, "clientHeight", { value: 100, configurable: true });
     Object.defineProperty(viewport, "scrollWidth", { value: 500, configurable: true });
@@ -93,7 +93,7 @@ describe("ScrollArea", () => {
       document.querySelector('[data-slot="scroll-area-fade-end"][data-orientation="horizontal"]'),
     ).not.toBeNull();
 
-    // Прокручиваем по горизонтали до правого края: вертикальные остаются, правая горизонтальная исчезает
+    // Roll horizontally to the right edge: vertical remains, right horizontal disappears
     viewport.scrollLeft = 350;
     fireEvent.scroll(viewport);
 
@@ -105,12 +105,12 @@ describe("ScrollArea", () => {
     ).toBeNull();
   });
 
-  it("позволяет переопределить класс снаружи и пробрасывает атрибуты", () => {
-    render(() => <ScrollArea class="custom" data-testid="scroll" aria-label="Лента новостей" />);
+  it("allows the class to be re-defined from the outside and throws out attributes", () => {
+    render(() => <ScrollArea class="custom" data-testid="scroll" aria-label="Newscast" />);
 
     const root = screen.getByTestId("scroll");
     expect(root.className).toContain("custom");
-    expect(root).toHaveAttribute("aria-label", "Лента новостей");
+    expect(root).toHaveAttribute("aria-label", "Newscast");
     expect(root).toHaveAttribute("data-slot", "scroll-area");
   });
 });

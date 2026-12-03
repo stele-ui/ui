@@ -1,0 +1,184 @@
+---
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import Sidebar from "../components/Sidebar.astro";
+import TableOfContents from "../components/TableOfContents.astro";
+import { localeEntries } from "../lib/content/entries";
+import { stripLocale, translate, type Locale } from "../lib/i18n";
+import { GUIDE_IDS, buildNavGroups, localizedHref, pathWithoutBase, type GuideId } from "../lib/nav";
+
+/* ────────────────────────────────────────────────────────────────────────────
+   The document has been prepared by the secretariat
+
+   Three columns on a wide screen: navigation, content, content.
+   The setup is checked at 375 / 768 / 1280 / 1440 px:
+
+     · < 768px is a column that goes to the MobileNav),
+                  The contents are being turned into a folding block;
+     768px+ is content and content;
+     · 1280px+ is a three-line column, saidbar is sticky and hides itself.
+
+   Bread crumbs are collected from the path: `components/<id>` takes human
+   The name from the registry, the rest of the section is from the dictionary(`/en`) in
+   The crumbs are not in: it’s part of the address, not the documentation section.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings?: Heading[];
+  /** Show side navigation. It is not required on the service pages. */
+  sidebar?: boolean;
+  /** Page language; default is from address. */
+  locale?: Locale;
+}
+
+const { headings = [], sidebar = true, locale: localeProp } = Astro.props;
+
+// `base` We’re cleaning it up because when we get to the sub-roll, the way starts with
+// `/stele-ui`; the segment of the language is removed separately; it does not separate the dock.
+const current = pathWithoutBase(Astro.url.pathname);
+const { locale: detected, path: bare } = stripLocale(current);
+const locale = localeProp ?? detected;
+const t = (key: Parameters<typeof translate>[1]) => translate(locale, key);
+
+const { documentedIds, options } = await localeEntries(locale);
+const groups = buildNavGroups(documentedIds, options);
+
+const SECTION_TITLES: Record<string, string> = {
+  docs: t("section.docs"),
+  components: t("section.components"),
+};
+
+/**
+ * Where the baby’s taking the cut `/components` and `/docs` no one’s own
+ * Index Pages: Component Catalogue Lives on `/docs/components`, and the section itself
+ * The documentation starts with the installation. Without this comparison, the crumbs were led on
+ * The non-existent addresses were given 404.
+ */
+const SECTION_HREFS: Record<string, string> = {
+  docs: "/docs/installation",
+  components: "/docs/components",
+};
+
+/** Bread crumbs: `components/button` ♪ Main / Components / Button */
+function crumbs(): { href?: string; label: string }[] {
+  const items: { href?: string; label: string }[] = [
+    { href: localizedHref("/", locale), label: t("crumbs.home") },
+  ];
+  const segments = bare.split("/").filter(Boolean);
+  if (segments.length === 0) return items;
+
+  const section = segments[0] ?? "";
+  const id = segments[1];
+  const sectionTitle = SECTION_TITLES[section] ?? section;
+  const sectionHref = SECTION_HREFS[section];
+  // The little one at the last level leads to the page itself, and we don’t want to link her to her.
+  items.push(
+    sectionHref && id
+      ? { href: localizedHref(sectionHref, locale), label: sectionTitle }
+      : { label: sectionTitle },
+  );
+
+  if (id) {
+    // `components/<id>` - from the register, `docs/<guide>` - A section from the dictionary:
+    // The baby used to show a raw segment of the address (“components“).
+    const label = GUIDE_IDS.includes(id as GuideId)
+      ? t(`guide.${id as GuideId}.label`)
+      : (groups.flatMap((group) => group.components).find((component) => component.id === id)
+          ?.label ?? id);
+    items.push({ label });
+  }
+
+  return items;
+}
+
+const breadcrumbs = crumbs();
+const tocItems = headings.filter((heading) => heading.depth >= 2 && heading.depth <= 3);
+const hasToc = tocItems.length > 0;
+
+/* Columns are not set by pixels, but by folding tons: the side column is
+   `w-sidebar` (256px) so she’s taking up grid `auto`So the width of the panel
+   changes in one place, in one place `theme.css`, - not in the markings.
+   Starting with `lg` (1024px) appears left sidebar components and c `xl`
+   (b) The right column of the table of contents is added (1280px). */
+const columns = [
+  sidebar && "lg:grid-cols-[auto_minmax(0,1fr)]",
+  !sidebar && hasToc && "lg:grid-cols-[minmax(0,1fr)_auto]",
+  sidebar && hasToc && "xl:grid-cols-[auto_minmax(0,1fr)_auto]",
+]
+  .filter(Boolean)
+  .join(" ");
+---
+
+<div class="container-page flex-1 py-6 md:py-8">
+  <div class:list={["grid gap-6 lg:gap-8 xl:gap-10", columns]}>
+    {
+      sidebar && (
+        <aside class="hidden w-sidebar shrink-0 lg:block" data-print="hide">
+          <div class="sticky top-header flex max-h-[calc(100vh-var(--spacing-header)-32px)] flex-col pt-2">
+            <Sidebar groups={groups} current={current} locale={locale} />
+          </div>
+        </aside>
+      )
+    }
+
+    <main id="main" class="min-w-0">
+      <Breadcrumbs items={breadcrumbs} locale={locale} class="mb-4" />
+
+      {
+        hasToc && (
+          <details
+            class:list={[
+              "group mb-6 rounded-md border border-border bg-card",
+              sidebar ? "xl:hidden" : "lg:hidden",
+            ]}
+            data-print="hide"
+          >
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 text-sm font-medium text-foreground select-none [&::-webkit-details-marker]:hidden">
+              <span class="flex items-center gap-2">
+                <svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  class="size-4 shrink-0 text-muted-foreground transition-transform duration-fast group-open:rotate-90"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M6 4l4 4-4 4"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span>{t("toc.summary")}</span>
+              </span>
+              <span class="label-mono rounded-xs bg-tag px-1.5 py-0.5">{tocItems.length}</span>
+            </summary>
+            <div class="border-t border-border px-3.5 py-3">
+              <TableOfContents headings={headings} locale={locale} />
+            </div>
+          </details>
+        )
+      }
+
+      <slot />
+    </main>
+
+    {
+      hasToc && (
+        <aside
+          class:list={["hidden w-56 shrink-0", sidebar ? "xl:block" : "lg:block"]}
+          data-print="hide"
+        >
+          <div class="sticky top-header max-h-[calc(100vh-var(--spacing-header)-32px)] overflow-y-auto pt-2">
+            <TableOfContents headings={headings} locale={locale} />
+          </div>
+        </aside>
+      )
+    }
+  </div>
+</div>

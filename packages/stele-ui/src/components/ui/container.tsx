@@ -3,22 +3,22 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 /**
- * Контейнер страницы: `width: 100%`, `max-width: 1440px`,
+ * Page container: `width: 100%`, `max-width: 1440px`,
  * `margin-inline: auto`, `padding-inline: 10px`.
  *
- * Значения держим в шкале Tailwind, а не в произвольных пикселях: `px-2.5` —
- * это ровно 10px, `max-w-3xl` — ровно 768px. Единственное исключение —
- * `max-w-page` (1440px из токена `--container-page`): в дефолтной шкале такого шага нет, а 1440 — требование
- * дизайна, поэтому просим у лида токен `--container-page` (см. отчёт).
+ * The values of the Tailwind scale are not arbitrary pixels: `px-2.5` —
+ * That’s exactly 10px, `max-w-3xl` - Exactly 768px
+ * `max-w-page` (1440px from current) `--container-page`): no default scale, and 1440 requirement
+ * design, so we’re asking for a token from the leed `--container-page` (see report).
  */
 export const containerVariants = cva("mx-auto w-full px-2.5", {
   variants: {
     size: {
-      /** 768px — колонка для текста и форм. */
+      /** 768px is a column for text and forms. */
       narrow: "max-w-3xl",
-      /** 1440px — рабочая ширина страниц Stele UI. */
+      /** 1440px is the working width of Stele UI pages. */
       default: "max-w-page",
-      /** 100% — на всю ширину окна (дашборды, таблицы). */
+      /** 100% over the full width of the window (dashboards, tables). */
       wide: "max-w-full",
     },
   },
@@ -30,13 +30,13 @@ export const containerVariants = cva("mx-auto w-full px-2.5", {
 export type ContainerProps = ComponentProps<"div"> & VariantProps<typeof containerVariants>;
 
 /**
- * Горизонтальный контейнер страницы: центрирует содержимое и держит поля
- * 10px по бокам на любой ширине окна.
+ * Horizontal container page: centralizes contents and holds fields
+ * 10px to the sides on any width of the window.
  *
  * @example
  * ```tsx
  * <Container size="narrow">
- *   <PageHeader title="Компоненты" />
+ *   <PageHeader title="Components" />
  * </Container>
  * ```
  */

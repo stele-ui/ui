@@ -1,0 +1,18 @@
+---
+import ThemingGuide from "../../components/pages/ThemingGuide.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { THEMING } from "../../lib/content/theming";
+
+/* ────────────────────────────────────────────────────────────────────────────
+   /docs/theming is a Russian version
+
+   The previous route; the page selects the language and gives the metadata to the model,
+   and tables — in `components/pages/ThemingGuide.astro`.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+const t = THEMING.canonical;
+---
+
+<BaseLayout title={t.metaTitle} description={t.metaDescription} locale="canonical">
+  <ThemingGuide locale="canonical" />
+</BaseLayout>

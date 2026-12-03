@@ -1,0 +1,106 @@
+---
+title: Calendar
+group: forms
+description: Добавьте календарь, в котором можно выбрать дату мышью или с клавиатуры. Сетка сохраняет высоту при смене месяца, даже если недель меньше.
+keywords: [calendar, календарь, дата, date picker, solidjs calendar, tailwind, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Календарь использует `@internationalized/date` для работы с датами. Дни размечены как
+сетка с `role="grid"`. В последовательности Tab находится один день, а к другим датам
+можно перейти стрелками.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import { Calendar } from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="calendar" />
+
+```tsx
+import { Calendar } from "@stele-ui/ui";
+
+<Calendar
+  value={value()}
+  onValueChange={(date) => setValue(date.toString())}
+  minValue="2026-05-01"
+  maxValue="2026-05-31"
+/>;
+```
+
+Дата принимается и объектом `CalendarDate`, и ISO-строкой `"2026-05-15"` — чтобы
+не тянуть зависимость ради одного поля формы. Наружу значение всегда уходит
+объектом: у него есть `toString()`, `compare()`, `add()` и остальные операции.
+Для ручного приведения строки или `DateValue` экспортируется утилита
+`toDateValue(value: CalendarValue | null | undefined): DateValue | null` и типы
+`CalendarProps`, `CalendarValue`, `CalendarWeekStart`, `CalendarLabels`.
+
+## Слоты и навигация
+
+| Элемент | `data-slot` | Что делает |
+| --- | --- | --- |
+| корень календаря | `calendar` | карточка календаря (`data-disabled` при `disabled`) |
+| шапка с селектами | `calendar-caption` | контейнер списков месяца и года и скрытого `aria-live` заголовка |
+| список месяцев | `calendar-month` | нативный `<select>`, переводит календарь на выбранный месяц |
+| список годов | `calendar-year` | нативный `<select>`, переводит календарь на выбранный год |
+| стрелки `‹` и `›` | `calendar-nav` | листают по одному месяцу (`data-nav="previous-month" \| "next-month"`); на границе `minValue`/`maxValue` и при `disabled` гаснут |
+| кнопка дня | `calendar-day` | ячейка даты (`data-day="YYYY-MM-DD"`) |
+
+Годы в списке ограничены значениями `minValue` и `maxValue`, а без них — окном
+вокруг сегодняшнего года. Год из `value` попадает в список всегда, иначе
+выбранная дата не отобразилась бы в шапке. При `disabled` блокируются все дни,
+обе стрелки переключения месяца и оба списка выбора месяца и года.
+
+## Состояния дней
+
+| Состояние | Признак | Вид |
+| --- | --- | --- |
+| выбранный | `data-selected`, `aria-selected` на ячейке | инверсия: `bg-primary` |
+| сегодняшний | `data-today`, `aria-current="date"` | рамка и жирное начертание |
+| соседний месяц | `data-outside` | приглушённый текст |
+| недоступный | `data-unavailable` и `disabled` | перечёркнут и приглушён |
+
+Подсветка «сегодня» снимается, если день выбран или принадлежит соседнему
+месяцу: две заливки спорили бы за один фон, и исход зависел бы от порядка
+правил в собранном CSS. Для скринридера сегодняшний день помечен всегда —
+атрибутом `aria-current="date"`.
+
+Сетка всегда 6 строк по 7 дней: при перелистывании месяца высота блока не
+меняется.
+
+## API
+
+| Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `value` | `CalendarValue \| null` (`DateValue \| string \| null`) | — | выбранная дата (controlled) |
+| `defaultValue` | `CalendarValue \| null` (`DateValue \| string \| null`) | — | дата по умолчанию |
+| `onValueChange` | `(value: DateValue) => void` | — | выбор дня |
+| `locale` | `string` | `"ru-RU"` | язык подписей месяцев и дней |
+| `weekStartsOn` | `CalendarWeekStart` (`"sun" \| "mon" \| "tue" \| "wed" \| "thu" \| "fri" \| "sat"`) | `"mon"` | первый день недели |
+| `minValue` / `maxValue` | `CalendarValue` (`DateValue \| string`) | — | границы доступного диапазона |
+| `isDateUnavailable` | `(date: DateValue) => boolean` | — | свои правила: занятые слоты, выходные |
+| `disabled` | `boolean` | `false` | блокирует весь календарь (дни, стрелки и селекты месяца/года) |
+| `labels` | `CalendarLabels` (`{ previousMonth?, nextMonth?, month?, year? }`) | русские подписи | доступные имена кнопок и списков |
+| `aria-label` | `string` | `"Календарь"` | доступное имя сетки `role="grid"` |
+| `class` | `string` | — | дополнительные классы, применяются последними |
+
+Разметка размечена ролями: `role="grid"` → `role="row"` → `role="gridcell"` с
+`aria-selected` у выбранной ячейки. Доступное имя сетки — полная подпись месяца,
+она же объявляется при смене месяца (`aria-live="polite"`).
+
+## Доступность
+
+* Клавиатура: `←` и `→` — день назад и вперёд, `↑` и `↓` — неделя,
+  `PageUp`/`PageDown` — месяц, `Shift + PageUp/PageDown` — год, `Home`/`End` —
+  начало и конец недели, `Enter` и `Space` — выбор.
+* Перемещение фокуса перелистывает месяц: день за границей сетки не теряется.
+* Одна tab-остановка на календарь (скользящий `tabindex`): `Tab` не проходит
+  через 42 кнопки.
+* Списки месяцев и годов — нативные `<select>`: работают стрелки, поиск по
+  первой букве и мобильный барабан.

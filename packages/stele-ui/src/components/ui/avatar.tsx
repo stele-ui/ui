@@ -2,7 +2,7 @@ import { Show, createEffect, createSignal, splitProps, type ComponentProps } fro
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
-/** Размеры аватара берутся из шкалы контролов кита: 28 / 36 / 44px. */
+/** The avatar size is taken from the library’s counterol scale: 28 / 36 / 44px. */
 export const avatarSizeVariants = cva("relative inline-flex shrink-0", {
   variants: {
     size: {
@@ -21,7 +21,7 @@ export const avatarSizeVariants = cva("relative inline-flex shrink-0", {
   },
 });
 
-/** Статус дублируется текстом для скринридера: цвет не единственный носитель смысла. */
+/** Status duplicates the text for the screenrider: colour is not the only thing that makes sense. */
 const STATUS_CLASS: Record<AvatarStatus, string> = {
   online: "bg-success",
   offline: "bg-muted-foreground",
@@ -30,28 +30,28 @@ const STATUS_CLASS: Record<AvatarStatus, string> = {
 };
 
 const STATUS_LABEL: Record<AvatarStatus, string> = {
-  online: "в сети",
-  offline: "не в сети",
-  busy: "занят",
-  away: "отошёл",
+  online: "online",
+  offline: "offline",
+  busy: "busy",
+  away: "away",
 };
 
 export type AvatarStatus = "online" | "offline" | "busy" | "away";
 
 export type AvatarProps = ComponentProps<"span"> &
   VariantProps<typeof avatarSizeVariants> & {
-    /** Адрес изображения. Не задан — показываются инициалы. */
+    /** The address of the image is not specified. The initials are shown. */
     src?: string;
-    /** Имя человека: идёт в `alt` и в доступное имя аватара. */
+    /** Human name: Goes to `alt` And the available name of the avatar. */
     alt?: string;
-    /** Инициалы. По умолчанию собираются из `alt`. */
+    /** Initials. By default, they’re collected from `alt`. */
     fallback?: string;
-    /** Индикатор статуса в правом нижнем углу. */
+    /** Status indicator in the lower right corner. */
     status?: AvatarStatus;
     class?: string;
   };
 
-/** Инициалы из имени: «Анна Петрова» → «АП», «Ada Lovelace» → «AL». */
+/** The initials are: “Anna Petrova“ , “AP“, “Ada Lovelace“ , “AL“. */
 function initialsFrom(name: string): string {
   const letters = name
     .split(/\s+/)
@@ -63,11 +63,11 @@ function initialsFrom(name: string): string {
 }
 
 /**
- * Аватар: изображение с фолбэком на инициалы и индикатором статуса.
+ * Avatar: image with folback on initials and status indicator.
  *
- * Корень отвечает за размер и позицию индикатора, внутренняя рамка — за
- * обрезку изображения по радиусу. Разделение нужно, чтобы индикатор статуса
- * не срезался `overflow-hidden`.
+ * The root is responsible for the size and position of the indicator, the inner frame for the indicator
+ * The image is cut in a radius. The separation needs to be a status indicator
+ * I didn’t cut it `overflow-hidden`.
  */
 export function Avatar(props: AvatarProps) {
   const [local, rest] = splitProps(props, [
@@ -99,21 +99,21 @@ export function Avatar(props: AvatarProps) {
     >
       <span
         data-slot="avatar-frame"
-        // Инициалы — полноценный текст, а не «второстепенный»: даже после
-        // затемнения токенов пара `muted-foreground` на `bg-muted` даёт в
-        // тёмной теме 4.9:1 — на грани, а `foreground` на той же подложке
-        // 9.6:1 (светлая: 16.1:1). Приглушённая подложка кадра сохраняется,
-        // страдает только цвет текста, который и должен читаться.
+        // Initials are full text, not “secondary“: even after
+        // vapours darkening `muted-foreground` as at `bg-muted` ♪ it’s in ♪
+        // 4.9:1 - On the verge of, and `foreground` on the same substrate
+        // 9.6.:1 (light: 16.1:1). The muffled frame of the frame shall be retained,
+        // only the color of the text, which should be read.
         class="flex size-full items-center justify-center overflow-hidden rounded-[inherit] border border-border bg-muted font-sans font-semibold text-foreground select-none"
       >
         <Show
           when={showImage()}
           fallback={
-            // Инициалы («ИП») сами по себе ничего не значат для скринридера,
-            // поэтому узел — `role="img"` с именем из `alt`: без этого аватар
-            // без картинки остаётся для AT безымянной пустотой. Содержимое
-            // внутри `role="img"` для доступного имени не читается, так что
-            // видимые инициалы и объявляемое имя не дублируются.
+            // The initials (IP) mean nothing to the screenr,
+            // So the node is-- `role="img"` with a name from `alt`: without this avatar
+            // The contents of the AT are left blank without a picture
+            // Inside `role="img"` It’s not readable for an accessible name, so
+            // The visible initials and the declared name are not duplicated.
             <span
               data-slot="avatar-fallback"
               role="img"
@@ -154,8 +154,8 @@ export type AvatarGroupProps = ComponentProps<"div"> & { class?: string };
 export type AvatarGroupCountProps = ComponentProps<"span"> & { class?: string };
 
 /**
- * Групповое наложение: аватары встают вплотную друг к другу и «прорезают»
- * соседа кольцом цвета карточки.
+ * Group overlay: Avatars stand close together and cut through
+ * The next door is a card-coloured ring.
  */
 export function AvatarGroup(props: AvatarGroupProps) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -173,7 +173,7 @@ export function AvatarGroup(props: AvatarGroupProps) {
   );
 }
 
-/** Счётчик скрытых участников группы: `+3`. */
+/** The hidden group members’ counter: `+3`. */
 export function AvatarGroupCount(props: AvatarGroupCountProps) {
   const [local, rest] = splitProps(props, ["class"]);
 

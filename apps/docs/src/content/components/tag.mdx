@@ -1,0 +1,60 @@
+---
+title: Tag
+group: data
+description: Stele UI "pill" tag: 3 by 8px padding, 2px radius, Inter 14px/600 and a ghost variant with a transparent background and hairline border.
+keywords: [tag, label, chip, pill, solidjs tag, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A compact pill for labels, filters and technology names. Padding 3 × 8px, 2px radius, Inter 14px/600 with 0.01em tracking,
+background `bg-tag`. The `ghost` variant has a transparent background and a
+`border-border` hairline border.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Tag } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="tag" />
+
+## Variants
+
+| Variant | Look | When to use |
+| --- | --- | --- |
+| `default` | `bg-tag` + `text-tag-foreground` | A label, a technology, a filter |
+| `ghost` | transparent background, `border-border`, muted text | Secondary labels and captions |
+
+The difference from `Badge`: a tag is about belonging ("SolidJS", "MIT"), a badge
+is about status ("Published", "Rejected"). Visually a tag has no status fill, and
+a badge has no `ghost` variant. An SVG icon inside a tag inherits a 16px size
+(`size-4`).
+
+## API
+
+Exports the `Tag` component (`data-slot="tag"`), the `tagVariants` helper and
+the `TagProps` type.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `default \| ghost` | `default` | Tag look |
+| `size` | `sm \| default \| lg` | `default` | Changes the padding and keeps the text at 14px |
+| `class` | `string` | — | Classes on top of the component styles |
+
+The variants are also exported separately as `tagVariants`; the remaining props
+go to the `<span>`.
+
+## Accessibility
+
+* The tag is not interactive and never enters the focus order — it is a label,
+  not a button.
+* The variants share the same height and padding at each size: the border is always declared
+  and `ghost` only reveals it, so a row of tags does not "jump" when the variant
+  changes.
+* The tag text is never clipped: `whitespace-nowrap`, a line break does not break
+  the "pill".

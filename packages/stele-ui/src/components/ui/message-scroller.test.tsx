@@ -3,7 +3,7 @@ import { createSignal, For } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { MessageScroller } from "./message-scroller";
 
-/** jsdom не умеет прокручивать: подменяем метрики области и шлём событие. */
+/** jsdom can’t spin: replace the area metrics and the event. */
 function scrollTo(viewport: HTMLElement, metrics: { scrollTop: number; scrollHeight: number }) {
   Object.defineProperty(viewport, "scrollHeight", {
     value: metrics.scrollHeight,
@@ -16,55 +16,55 @@ function scrollTo(viewport: HTMLElement, metrics: { scrollTop: number; scrollHei
 
 function getViewport(): HTMLElement {
   const viewport = document.querySelector<HTMLElement>("[data-slot=message-scroller-viewport]");
-  if (!viewport) throw new Error("Область прокрутки не найдена");
+  if (!viewport) throw new Error("No scroll area found");
   return viewport;
 }
 
 describe("MessageScroller", () => {
-  it("рендерит ленту как live-регион и не «протекает» прокруткой на страницу", () => {
+  it("renders the tape as a live region and not “roll“ to the page", () => {
     render(() => (
-      <MessageScroller aria-label="Диалог">
-        <p>Первое сообщение</p>
+      <MessageScroller aria-label="Dialogue">
+        <p>First message</p>
       </MessageScroller>
     ));
 
-    const viewport = screen.getByRole("log", { name: "Диалог" });
+    const viewport = screen.getByRole("log", { name: "Dialogue" });
     expect(viewport).toHaveAttribute("aria-live", "polite");
     expect(viewport.className).toContain("overscroll-contain");
     expect(viewport.className).toContain("overflow-y-auto");
 
     const content = viewport.querySelector("[data-slot=message-scroller-content]");
-    expect(content).toHaveTextContent("Первое сообщение");
+    expect(content).toHaveTextContent("First message");
   });
 
-  it("помечает ленту aria-busy во время генерации", () => {
-    render(() => <MessageScroller busy aria-label="Диалог" />);
-    expect(screen.getByRole("log", { name: "Диалог" })).toHaveAttribute("aria-busy", "true");
+  it("Marks the aria-busy tape during the generation", () => {
+    render(() => <MessageScroller busy aria-label="Dialogue" />);
+    expect(screen.getByRole("log", { name: "Dialogue" })).toHaveAttribute("aria-busy", "true");
   });
 
-  it("не показывает кнопку возврата, пока пользователь внизу", () => {
-    render(() => <MessageScroller aria-label="Диалог" />);
+  it("does not show the return button while the user is downstairs", () => {
+    render(() => <MessageScroller aria-label="Dialogue" />);
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
-  it("показывает кнопку с числом новых сообщений, когда пользователь читает историю", async () => {
+  it("Shows the button with the number of new messages when the user reads history", async () => {
     render(() => (
-      <MessageScroller aria-label="Диалог" newMessageCount={3}>
-        <p>Сообщение</p>
+      <MessageScroller aria-label="Dialogue" newMessageCount={3}>
+        <p>Communication</p>
       </MessageScroller>
     ));
 
     scrollTo(getViewport(), { scrollTop: 0, scrollHeight: 1000 });
 
-    const button = await screen.findByRole("button", { name: /новых: 3/ });
+    const button = await screen.findByRole("button", { name: /new: 3/ });
     expect(button).toHaveAttribute("data-slot", "message-scroller-button");
     expect(button).toHaveTextContent("3");
   });
 
-  it("считает новые сообщения сам и сбрасывает счётчик при возврате вниз", async () => {
+  it("Considers new messages themselves and drops the counter when returned", async () => {
     const [messages, setMessages] = createSignal<string[]>([]);
     render(() => (
-      <MessageScroller aria-label="Диалог">
+      <MessageScroller aria-label="Dialogue">
         <For each={messages()}>{(text) => <p>{text}</p>}</For>
       </MessageScroller>
     ));
@@ -72,19 +72,19 @@ describe("MessageScroller", () => {
     const viewport = getViewport();
     scrollTo(viewport, { scrollTop: 0, scrollHeight: 1000 });
 
-    setMessages(["Раз", "Два"]);
-    const button = await screen.findByRole("button", { name: /новых: 2/ });
+    setMessages(["One", "Two"]);
+    const button = await screen.findByRole("button", { name: /new: 2/ });
 
     button.click();
     await waitFor(() => expect(screen.queryByRole("button")).not.toBeInTheDocument());
     expect(viewport.scrollTop).toBe(1000);
   });
 
-  it("не накручивает счётчик при внутренних мутациях существующего сообщения", async () => {
+  it("does not twist the counter when internal mutations of the existing message", async () => {
     render(() => (
-      <MessageScroller aria-label="Диалог">
+      <MessageScroller aria-label="Dialogue">
         <div data-testid="existing-msg">
-          <span>Печатает...</span>
+          <span>Printing...</span>
         </div>
       </MessageScroller>
     ));
@@ -92,18 +92,18 @@ describe("MessageScroller", () => {
     const viewport = getViewport();
     scrollTo(viewport, { scrollTop: 0, scrollHeight: 1000 });
 
-    // Внутри существующего сообщения появляется новый DOM-элемент (например, замена индикатора на пузырь)
+    // A new DOM element (e.g. replacement indicator by bubble) appears inside the existing message)
     screen.getByTestId("existing-msg").append(document.createElement("p"));
 
-    // Кнопка возврата видна, но счётчика новых сообщений нет
-    const button = await screen.findByRole("button", { name: "К последним сообщениям" });
+    // Return button visible, but no new messages
+    const button = await screen.findByRole("button", { name: "Latest reports" });
     expect(button).not.toHaveTextContent(/\d+/);
   });
 
-  it("не отключает автоскролл от колеса вниз или касания внизу ленты", async () => {
+  it("does not shut down the car scroll from the wheel down or touch the bottom of the tape", async () => {
     render(() => (
-      <MessageScroller aria-label="Диалог">
-        <p>Первое</p>
+      <MessageScroller aria-label="Dialogue">
+        <p>First</p>
       </MessageScroller>
     ));
 
@@ -120,15 +120,15 @@ describe("MessageScroller", () => {
     await waitFor(() => expect(viewport.scrollTop).toBe(1200));
   });
 
-  it("подгружает историю у верхней границы и сохраняет позицию чтения", async () => {
+  it("load history at the upper limit and keep reading position", async () => {
     const onLoadMore = vi.fn();
-    render(() => <MessageScroller aria-label="Диалог" onLoadMore={onLoadMore} />);
+    render(() => <MessageScroller aria-label="Dialogue" onLoadMore={onLoadMore} />);
 
     const viewport = getViewport();
     scrollTo(viewport, { scrollTop: 0, scrollHeight: 1000 });
     expect(onLoadMore).toHaveBeenCalledTimes(1);
 
-    // Вставка истории вверх: точка чтения не должна «прыгнуть» в начало.
+    // The box of history up: the reading point should not jump to the beginning.
     Object.defineProperty(viewport, "scrollHeight", { value: 1400, configurable: true });
     viewport
       .querySelector("[data-slot=message-scroller-content]")
@@ -137,30 +137,30 @@ describe("MessageScroller", () => {
     await waitFor(() => expect(viewport.scrollTop).toBe(400));
   });
 
-  it("не утягивает вниз, если рост ленты вернул расстояние в порог «прилипания»", async () => {
+  it("does not drag down if the ribbon height has returned the distance to the “clicking“ threshold", async () => {
     render(() => (
-      <MessageScroller aria-label="Диалог">
-        <p>Сообщение</p>
+      <MessageScroller aria-label="Dialogue">
+        <p>Communication</p>
       </MessageScroller>
     ));
 
     const viewport = getViewport();
     const inner = viewport.querySelector("[data-slot=message-scroller-content]");
-    // Человек отлистал вверх на 100px и читает историю.
+    // A man has gone up 100px and reads history.
     scrollTo(viewport, { scrollTop: 0, scrollHeight: 500 });
     viewport.dispatchEvent(new WheelEvent("wheel", { deltaY: -100, bubbles: true }));
 
-    // Ответ печатается: лента подросла, и арифметика снова говорит «ты внизу»
-    // (расстояние 20px меньше порога 24px). Без признака ручной прокрутки
-    // лента уехала бы вниз, хотя человек читает историю.
+    // The answer is printed: the tape is growing, and arithmetic says “you’re down“ again
+    // (20px less than 24px) No sign of manual rolling
+    // The tape would go down, even though a man reads history.
     Object.defineProperty(viewport, "scrollHeight", { value: 420, configurable: true });
     inner?.append(document.createElement("p"));
 
-    expect(await screen.findByRole("button", { name: /новых: 1/ })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /new: 1/ })).toBeInTheDocument();
     expect(viewport.scrollTop).toBe(0);
   });
 
-  it("передаёт произвольные атрибуты и внешний класс", () => {
+  it("transmits arbitrary attributes and the external class", () => {
     render(() => <MessageScroller class="custom-class" data-testid="scroller" />);
     const root = screen.getByTestId("scroller");
     expect(root.className).toContain("custom-class");

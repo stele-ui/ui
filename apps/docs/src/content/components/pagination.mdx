@@ -1,0 +1,78 @@
+---
+title: Pagination
+group: navigation
+description: Stele UI pagination: previous/next buttons, ellipsis truncation, aria-current on the current page and localisable labels.
+keywords: [pagination, solidjs pagination, tailwind pagination, stele ui, page numbers]
+status: stable
+since: 0.1.0
+---
+
+Page navigation. Kobalte computes the range and the ellipsis, Stele UI supplies
+the look: 32×32 squares and an inverted current page.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  Pagination,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationItems,
+  PaginationNext,
+  PaginationPrevious,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="pagination" />
+
+## Variants
+
+| Prop | Values | Meaning |
+| --- | --- | --- |
+| `count` | `number` | Total pages, required |
+| `siblingCount` | `number` | Pages around the current one (1 by default) |
+| `showFirst` / `showLast` | `boolean` | Always show the first and the last page |
+| `fixedItems` | `boolean \| "no-ellipsis"` | Keep the number of buttons constant |
+
+Custom markup is assembled from the parts: `PaginationPrevious`,
+`PaginationItems`, `PaginationNext`, `PaginationItem`, `PaginationEllipsis`.
+Pass `children` and the ready-made set is not rendered.
+
+## API
+
+| Component | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `Pagination` | `count` | `number` | — | Total pages |
+| `Pagination` | `page` / `onPageChange` | `number` / `(page: number) => void` | — | Controlled state |
+| `Pagination` | `defaultPage` | `number` | `1` | Page on first render |
+| `Pagination` | `siblingCount` | `number` | `1` | Neighbours on each side |
+| `Pagination` | `showFirst` / `showLast` | `boolean` | `true` | Always show the first / last page |
+| `Pagination` | `fixedItems` | `boolean \| "no-ellipsis"` | `false` | Keep the number of buttons constant |
+| `Pagination` | `disabled` | `boolean` | `false` | Blocks the whole navigation |
+| `Pagination` | `labels` | `{ navigation?, previous?, next?, ellipsis?, page? }` | English labels | Localisation for navigation, buttons, ellipsis and page `aria-label` (`labels.page?: (page: number) => string`) |
+| `Pagination` | `children` | `JSX.Element` | — | Custom markup inside the navigation |
+| `PaginationItems` | — | — | — | Renders the computed range of page numbers and ellipses |
+| `PaginationItem` | `page` | `number` | — | Page number (required) |
+| `PaginationPrevious` | `children` | `JSX.Element` | `"Back"` | Label of the previous page button |
+| `PaginationNext` | `children` | `JSX.Element` | `"Next"` | Label of the next page button |
+| `PaginationEllipsis` | `label` | `string` | `"Missing pages"` | Hidden label (`.sr-only`) of the ellipsis |
+
+## Accessibility
+
+- The root is `<nav aria-label="Pugging">`. Rename it with
+  `labels.navigation`, the buttons with `labels.previous` / `labels.next`, the ellipsis with `labels.ellipsis` and page number buttons with `labels.page` —
+  for an English UI pass `{ navigation: "Pagination", previous: "Previous",
+  next: "Next", ellipsis: "More pages", page: (p) => \`Page \${p}\` }`.
+- Previous and next are real `<button>` elements with text names. On the first
+  and the last page they become `disabled` and leave the tab order.
+- The current page carries `aria-current="page"` and `data-current`, and every
+  Nomber Has an accessible name sum as  `labels.page`).
+- A skipped range becomes an ellipsis with the visually hidden label
+  ♪ Missing pages ♪ so a screen reader never lands on an power control.
+- The ellipsis cannot take focus: it is a mark of omission, not an action.
+- The row wraps: on a narrow screen the buttons move to a second line instead of
+  overflowing the container.

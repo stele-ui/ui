@@ -4,32 +4,32 @@ import { TriangleAlert } from "lucide-solid";
 import { Alert, AlertAction, AlertDescription, AlertIcon, AlertTitle } from "./alert";
 
 describe("Alert", () => {
-  it("рендерит информационное сообщение как status с заголовком и описанием", () => {
+  it("renders the information message as status with title and description", () => {
     render(() => (
       <Alert>
-        <AlertTitle>Черновик сохранён</AlertTitle>
-        <AlertDescription>Изменения видит только ваша команда.</AlertDescription>
+        <AlertTitle>Black Sea is saved</AlertTitle>
+        <AlertDescription>Only your team sees the changes.</AlertDescription>
       </Alert>
     ));
 
     const alert = screen.getByRole("status");
     expect(alert).toHaveAttribute("data-slot", "alert");
-    expect(screen.getByText("Черновик сохранён")).toHaveAttribute("data-slot", "alert-title");
-    expect(screen.getByText("Изменения видит только ваша команда.")).toHaveAttribute(
+    expect(screen.getByText("Black Sea is saved")).toHaveAttribute("data-slot", "alert-title");
+    expect(screen.getByText("Only your team sees the changes.")).toHaveAttribute(
       "data-slot",
       "alert-description",
     );
   });
 
-  it("срочный вариант получает role=alert и слоты иконки и действия", () => {
+  it("The urgent option is given to roll=alert and icon slots and actions", () => {
     const { container } = render(() => (
       <Alert variant="destructive">
         <AlertIcon>
           <TriangleAlert />
         </AlertIcon>
-        <AlertTitle>Не удалось сохранить</AlertTitle>
+        <AlertTitle>Unable to save</AlertTitle>
         <AlertAction>
-          <button type="button">Повторить</button>
+          <button type="button">Retry</button>
         </AlertAction>
       </Alert>
     ));
@@ -38,23 +38,23 @@ describe("Alert", () => {
     expect(alert).toHaveAttribute("data-variant", "destructive");
     expect(alert.className).toContain("border-destructive");
     expect(container.querySelector("[data-slot=alert-icon]")).toHaveAttribute("aria-hidden", "true");
-    expect(screen.getByRole("button", { name: "Повторить" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
   });
 
-  it("позволяет заменить роль, когда сообщение не про статус", () => {
+  it("allows a role to be replaced when the status message is not", () => {
     render(() => (
-      <Alert role="note" aria-label="Подсказка">
-        <AlertTitle>Подсказка</AlertTitle>
+      <Alert role="note" aria-label="A clue">
+        <AlertTitle>A clue</AlertTitle>
       </Alert>
     ));
 
-    expect(screen.getByRole("note", { name: "Подсказка" })).toBeInTheDocument();
+    expect(screen.getByRole("note", { name: "A clue" })).toBeInTheDocument();
   });
 
-  it("применяет вариант success и переопределяется классом снаружи", () => {
+  it("Applys the option of access and is redefined by the outside class", () => {
     render(() => (
       <Alert variant="success" class="custom-alert">
-        <AlertTitle>Готово</AlertTitle>
+        <AlertTitle>Done</AlertTitle>
       </Alert>
     ));
 
@@ -63,30 +63,30 @@ describe("Alert", () => {
     expect(alert.className).toContain("custom-alert");
   });
 
-  it("уводит действие под текст в узком контейнере", () => {
+  it("it takes effect in a narrow container", () => {
     const { container } = render(() => (
       <Alert variant="warning">
         <AlertIcon>
           <TriangleAlert />
         </AlertIcon>
-        <AlertTitle>Заканчивается место</AlertTitle>
+        <AlertTitle>The place ends</AlertTitle>
         <AlertAction>
-          <button type="button">Освободить</button>
+          <button type="button">Release</button>
         </AlertAction>
       </Alert>
     ));
 
-    // Корень — контейнер запроса, действие переезжает в третью строку.
+    // The root is a container of a request, the action moves to the third line.
     expect(screen.getByRole("alert").className).toContain("@container");
     const action = container.querySelector("[data-slot=alert-action]");
     expect(action?.className).toContain("@max-[22rem]:row-start-3");
     expect(action?.className).toContain("@max-[22rem]:col-start-2");
   });
 
-  it("пробрасывает произвольные атрибуты", () => {
+  it("Throws away arbitrary attributes", () => {
     render(() => (
       <Alert data-testid="alert" aria-live="off">
-        <AlertTitle>Текст</AlertTitle>
+        <AlertTitle>Text</AlertTitle>
       </Alert>
     ));
 

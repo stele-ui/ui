@@ -1,0 +1,77 @@
+---
+title: HoverCard
+group: overlays
+description: Покажите краткий профиль или подробности при наведении. Внутри карточки можно разместить ссылки и другие интерактивные элементы.
+keywords: [превью, наведение, hover card, solidjs hover card, tailwind hover card, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Покажите имя, описание или краткую статистику при наведении. Когда курсор переходит со
+ссылки в карточку, она остаётся открытой.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="hover-card" />
+
+```tsx
+<HoverCard>
+  <HoverCardTrigger as="button" type="button">
+    Тема Stele UI
+  </HoverCardTrigger>
+  <HoverCardContent>
+    <p class="text-sm font-bold">Тема Stele UI</p>
+    <p class="text-sm text-muted-foreground">Токены светлой и тёмной тем</p>
+  </HoverCardContent>
+</HoverCard>
+```
+
+## Варианты
+
+| Вариант | Как включить | Когда использовать |
+| --- | --- | --- |
+| Обычная задержка | по умолчанию (300 мс) | Ссылки на профили и сущности |
+| Быстрое превью | `openDelay={100}` | Плотные списки, где превью — основной способ чтения |
+| Ссылка как триггер | по умолчанию (`<a>`) | Превью дополняет переход, а не заменяет его |
+| Кнопка как триггер | `as="button"` | У сущности нет своей страницы |
+
+Задержка закрытия (`closeDelay`, по умолчанию 200 мс) нужна, чтобы карточка не
+пропадала, пока курсор едет с триггера внутрь неё.
+
+## API
+
+| Часть | `data-slot` | Назначение |
+| --- | --- | --- |
+| `HoverCard` | — | Корень: `open`, `defaultOpen`, `onOpenChange`, `openDelay`, `closeDelay`, `placement` |
+| `HoverCardTrigger` | `hover-card-trigger` | Ссылка или кнопка, раскрывающая превью |
+| `HoverCardPortal` | — | Портал в `document.body` |
+| `HoverCardContent` | `hover-card-content` | Карточка превью |
+
+| Часть / проп | Тип | По умолчанию |
+| --- | --- | --- |
+| `HoverCard.openDelay` | `number` | `300` |
+| `HoverCard.closeDelay` | `number` | `200` |
+| `HoverCard.placement` | `Placement` | `"bottom"` |
+| `HoverCard.gutter` | `number` | `8` |
+| `HoverCardTrigger.as` | `ValidComponent` | `"a"` |
+
+## Доступность
+
+* Триггер остаётся обычной ссылкой: превью не подменяет переход и не мешает
+  открыть страницу в новой вкладке.
+* Карточка не перехватывает фокус и не ловит `Tab` — это не диалог. `Escape` и
+  клик мимо закрывают превью.
+* Задержка 300 мс не даёт случайному движению курсора по списку ссылок вызвать
+  каскад карточек.
+* Содержимое не дублирует смысл ссылки: всё важное остаётся в тексте страницы,
+  иначе превью становится единственным носителем информации.
+* Появление анимируется только прозрачностью — движения при
+  `prefers-reduced-motion` нет.

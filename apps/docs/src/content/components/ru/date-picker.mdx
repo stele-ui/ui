@@ -1,0 +1,96 @@
+---
+title: DatePicker
+group: forms
+description: Дайте выбрать дату из календаря. Можно ограничить доступный период, отметить занятые дни и добавить кнопки «Сегодня» и «Очистить».
+keywords: [date picker, выбор даты, календарь, дата, solidjs date picker, tailwind, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Дайте выбрать дату из календаря. Кнопка открытия выглядит как обычное поле и показывает
+выбранное значение.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import { DatePicker } from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="date-picker" />
+
+```tsx
+import { Field, FieldDescription, FieldLabel, DatePicker } from "@stele-ui/ui";
+
+<Field>
+  <FieldLabel>Дата отгрузки</FieldLabel>
+  <DatePicker
+    value={shipping()}
+    onValueChange={(date) => setShipping(date?.toString() ?? null)}
+    minValue="2026-05-01"
+  />
+  <FieldDescription>Прошедшие даты недоступны.</FieldDescription>
+</Field>;
+```
+
+Значение — объект `@internationalized/date` или ISO-строка (`CalendarValue`,
+приводится утилитой `toDateValue`); `onValueChange` получает объект либо `null`
+после сброса. Модуль экспортирует `DatePicker`, `datePickerVariants` и типы
+`DatePickerProps`, `DatePickerLabels`.
+
+## Слоты и настройки
+
+| Слот (`data-slot`) | Элемент | Назначение |
+| --- | --- | --- |
+| `date-picker-trigger` | `<button>` | кнопка-триггер с `controlSurface`, `datePickerVariants` и `data-placeholder` |
+| `date-picker-value` | `<span>` | текст выбранной даты или плейсхолдера (`min-w-0 truncate`) |
+| `date-picker-content` | `<div>` в `Portal` | поповер с календарём и подвалом |
+| `date-picker-today` | `<button>` | кнопка «Сегодня» в подвале поповера |
+| `date-picker-clear` | `<button>` | кнопка «Очистить» в подвале поповера |
+
+Поповер собран на примитиве `@kobalte/core/popover`: фокус уходит внутрь,
+закрывается по `Esc` и по клику вне, возвращает фокус на триггер. Календарь —
+тот же `Calendar`, поэтому списки месяцев и годов, стрелки и клавиатура
+работают здесь ровно так же. Если сегодняшний день выходит за границы
+`minValue` / `maxValue` или запрещён функцией `isDateUnavailable`, кнопка
+«Сегодня» (`data-slot="date-picker-today"`) автоматически получает `disabled` и
+не выбирает недоступную дату.
+
+## API
+
+| Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `value` | `CalendarValue \| null` (`DateValue \| string \| null`) | — | выбранная дата (controlled) |
+| `defaultValue` | `CalendarValue \| null` (`DateValue \| string \| null`) | — | дата по умолчанию |
+| `onValueChange` | `(value: DateValue \| null) => void` | — | выбор или сброс даты |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | размер кнопки-триггера (28 / 36 / 44 px, `datePickerVariants`) |
+| `invalid` | `boolean` | `false` | признак ошибки: ставит `aria-invalid="true"` и красит рамку триггера |
+| `disabled` | `boolean` | `false` | блокировка поля (или наследуется из `<Field disabled>`) |
+| `placeholder` | `string` | `"Выберите дату"` | текст, когда дата не выбрана (`data-placeholder`) |
+| `clearable` | `boolean` | `true` | показывать ли подвал с кнопками «Сегодня» и «Очистить» |
+| `locale` | `string` | `"ru-RU"` | локализация даты на кнопке и в календаре |
+| `weekStartsOn` | `CalendarWeekStart` | `"mon"` | первый день недели |
+| `minValue` / `maxValue` | `CalendarValue` | — | границы доступного диапазона |
+| `isDateUnavailable` | `(date: DateValue) => boolean` | — | свои правила доступности дней (также проверяет кнопку «Сегодня») |
+| `labels` | `DatePickerLabels` (`{ today?, clear?, previousMonth?, nextMonth?, month?, year? }`) | русские подписи | подписи кнопок подвала и шапки вложенного `<Calendar />` |
+| `contentClass` | `string` | — | классы поповера `data-slot="date-picker-content"` |
+| `class` | `string` | — | классы триггера `data-slot="date-picker-trigger"` |
+
+Триггер несёт `aria-haspopup="dialog"`, пустое значение помечается
+`data-placeholder` и красится в `text-muted-foreground`. Длинная дата
+обрезается многоточием, а не вылезает за кнопку.
+
+## Доступность
+
+* Это кнопка, а не текстовое поле: дату нельзя ввести с опечаткой. Нужен ручной
+  ввод — берите `Input type="date"`.
+* Клавиатура: `Enter` и `Space` открывают календарь, `Esc` закрывает и
+  возвращает фокус на триггер; внутри работают стрелки, `PageUp`/`PageDown`,
+  `Home` и `End`.
+* Внутри `<Field>` триггер получает `id`, `aria-describedby` и `aria-invalid`,
+  а подпись поля становится его доступным именем.
+* Подпись форматирует `Intl` (через `@internationalized/date`), поэтому дата
+  читается так, как принято в локали.

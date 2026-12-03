@@ -1,0 +1,107 @@
+---
+title: MessageScroller
+group: ai
+description: Stele UI message feed: auto-scroll to the bottom, a new-message button, reading position kept while history loads and on manual scroll.
+keywords: [message list, message scroller, chat, auto-scroll, solidjs chat, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A conversation feed: a scrollable area that follows new messages while the reader
+is at the bottom. Scroll up and the feed holds still, counts new messages and
+shows a button back down.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { MessageScroller } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="message-scroller" />
+
+```tsx
+import { Message, MessageScroller } from "@stele-ui/ui";
+
+<MessageScroller
+  class="h-[26rem] rounded-md border border-border"
+  busy={generating()}
+  onLoadMore={loadOlder}
+  aria-label="AI & Conversation"
+>
+  <Message role="assistant">Hey</Message>
+</MessageScroller>;
+```
+
+The height comes from the consumer (`h-[26rem]`, or `flex-1` inside a column) —
+the component stretches the scroll area to whatever it is given. Classes for the
+area itself go through `viewportClass`.
+
+The fade at the bottom edge takes its colour from the `--scroll-fade-color` token
+(page background by default), so paint the
+scroll area with the same background (`bg-background` or `bg-card`); otherwise the
+transition shows up as a stripe.
+
+## Variants
+
+| State | What happens |
+| --- | --- |
+| Reader at the bottom | New content is caught by auto-scroll, no button |
+| Reader above the threshold | The feed stays put, a button with the new count appears |
+| Manual scroll up | Following switches off until the reader returns to the bottom — even if growth brings the offset back inside the threshold |
+| `busy` | The area gets `aria-busy`, the text is read as a live region |
+| `onLoadMore` | History loads at the top edge, the reading position does not jump |
+| `newMessageCount` | The number on the button comes from outside instead of being counted from mutations |
+
+The stick threshold is `stickThreshold` (24px by default), the history threshold
+is `loadMoreThreshold` (64px).
+
+New messages are counted only from direct child elements added to
+`message-scroller-content`, so internal mutations inside an existing message — a
+word-by-word stream or replacing `TypingIndicator` with `Bubble` — do not
+inflate the counter. Wheeling down at the bottom or tapping a message
+(`touchstart`) does not turn auto-scroll off.
+
+## API
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `JSX.Element` | — | Feed content: `Message`, `Marker`, `Trace` |
+| `busy` | `boolean` | `false` | Generation is running: `aria-busy` on the area |
+| `onLoadMore` | `() => void \| Promise<void>` | — | Load history upwards |
+| `newMessageCount` | `number` | — | Controlled number of new messages |
+| `stickThreshold` | `number` | `24` | How close to the bottom still counts as "at the bottom" |
+| `loadMoreThreshold` | `number` | `64` | Threshold that triggers loading history |
+| `scrollButtonLabel` | `string` | "Latest reports" | Base button label; the count is appended automatically |
+| `viewportClass` | `string` | — | Classes for the scroll area |
+| `onScroll` | `MessageScrollerScrollHandler` | — | External scroll handler for the area |
+| `aria-label` / `aria-labelledby` | `string` | — | Accessible name of the feed |
+| `tabIndex` | `number` | `0` | The area is reachable from the keyboard |
+| `class` | `string` | — | Classes for the root |
+
+Exported types: `MessageScrollerProps` and `MessageScrollerScrollHandler`.
+Markup slots: `message-scroller`, `message-scroller-viewport`,
+`message-scroller-content`, `message-scroller-button`.
+
+## Surface under the feed
+
+The fade at the bottom edge takes its colour from the `--scroll-fade-color`
+token (page background by default). If the feed sits on a card, override it with
+a class: `class="[--scroll-fade-color:var(--card)]"`.
+
+## Accessibility
+
+- The scroll area is `role="log"` with `aria-live="polite"` and
+  `aria-relevant="additions text"`: a streaming reply is read as it appears
+  without interrupting the reader.
+- `overscroll-contain` keeps feed scrolling from leaking into the page, and
+  `tabIndex="0"` keeps the arrow keys and PageUp/PageDown working.
+- The jump button is a real button with an accessible name: the new count lands
+  in the name ("Latest reports, new: 3"), not only in a badge.
+- Loading history does not move the reading position: the height of the added
+  content is added to `scrollTop`, so the line under the cursor stays put.
+- Auto-scroll is switched off by the upward gesture itself — wheel, finger or
+  `ArrowUp`/`PageUp`/`Home`. Following resumes at the bottom edge.

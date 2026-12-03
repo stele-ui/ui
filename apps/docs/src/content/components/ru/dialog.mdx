@@ -1,0 +1,119 @@
+---
+title: Dialog
+group: overlays
+description: Откройте поверх страницы форму или настройки. Пока окно открыто, фокус остаётся внутри, а после закрытия возвращается на кнопку открытия.
+keywords: [диалог, модальное окно, dialog, modal, solidjs dialog, tailwind dialog, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Откройте модальное окно для короткой задачи, например переименования проекта. Пока оно
+открыто, пользователь работает с окном, а остальная страница недоступна для
+взаимодействия.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="dialog" />
+
+```tsx
+<Dialog>
+  <DialogTrigger>Переименовать проект</DialogTrigger>
+  <DialogContent>
+    <DialogHeader>
+      <DialogTitle>Переименовать проект</DialogTitle>
+      <DialogDescription>Имя видно в ссылках и в истории коммитов.</DialogDescription>
+    </DialogHeader>
+    <DialogFooter>
+      <DialogClose>Отмена</DialogClose>
+      <DialogClose variant="primary">Сохранить</DialogClose>
+    </DialogFooter>
+  </DialogContent>
+</Dialog>
+```
+
+`DialogContent` сам рисует портал и подложку, поэтому в разметке они не нужны.
+Отдельные `DialogPortal` и `DialogOverlay` остаются доступными — например, чтобы
+собрать нестандартную подложку.
+
+## Варианты
+
+| Вариант | Как включить | Когда использовать |
+| --- | --- | --- |
+| Стандартный | `size="default"` | Короткий сценарий, ширина до 512 px |
+| Средний | `size="medium"` | Форма с несколькими полями, ширина до 672 px |
+| Широкий | `size="wide"` | Сравнение или содержимое в нескольких колонках, ширина до 1024 px |
+| С крестиком | по умолчанию | Форма: у пользователя всегда есть явный выход |
+| Без крестика | `showCloseButton={false}` | Короткое подтверждение, где действие только в подвале |
+| Управляемый | `open` + `onOpenChange` | Окно открывается из кода: горячей клавишей, из меню, после запроса |
+| Немодальный | `modal={false}` | Панель, с которой работают параллельно со страницей |
+
+Триггер и кнопки закрытия берут вид у `buttonVariants` — тот же набор, что у
+`Button`:
+
+```tsx
+<DialogTrigger variant="primary" size="sm">
+  Открыть
+</DialogTrigger>
+```
+
+## API
+
+| Часть | `data-slot` | Назначение |
+| --- | --- | --- |
+| `Dialog` | — | Корень: `open`, `defaultOpen`, `onOpenChange`, `modal`, `preventScroll` |
+| `DialogTrigger` | `dialog-trigger` | Кнопка открытия; варианты `variant` и размеры `size` как у `Button` |
+| `DialogPortal` | — | Портал в `document.body` |
+| `DialogOverlay` | `dialog-overlay` | Затемнение `bg-overlay` |
+| `DialogContent` | `dialog-content` | Панель диалога вместе с порталом и подложкой |
+| `DialogHeader` | `dialog-header` | Шапка: заголовок и описание |
+| `DialogFooter` | `dialog-footer` | Подвал: действия справа и опциональная кнопка закрытия |
+| `DialogTitle` | `dialog-title` | Заголовок; задаёт доступное имя диалога |
+| `DialogDescription` | `dialog-description` | Описание; связывается через `aria-describedby` |
+| `DialogClose` | `dialog-close` | Кнопка закрытия; варианты `variant` и размеры `size` как у `Button` |
+
+| Часть / проп | Тип | По умолчанию |
+| --- | --- | --- |
+| `DialogContent.size` | `"default" \| "medium" \| "wide"` | `"default"` |
+| `DialogContent.showCloseButton` | `boolean` | `true` |
+| `DialogFooter.showCloseButton` | `boolean` | `false` |
+| `DialogTrigger.variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"outline"` |
+| `DialogTrigger.size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"md"` |
+| `DialogClose.variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"outline"` |
+| `DialogClose.size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"md"` |
+| `class` | `string` | — |
+
+Панель оставляет по 16 px с каждой стороны. Если содержимое выше доступной
+области, оно прокручивается внутри окна.
+
+Если описывать окно нечем, снимите связь явно: `aria-describedby={undefined}`.
+
+## Доступность
+
+* Роль `dialog` и `aria-modal="true"`. Внешнее содержимое Kobalte прячет через
+  `aria-hidden`; сам `aria-modal` кит добавляет — примитив его не ставит.
+* Фокус при открытии уходит внутрь панели и замыкается там, при закрытии —
+  возвращается на триггер. Это `createFocusScope` из Kobalte, а не CSS.
+* `Escape` и клик по подложке закрывают окно. Оба события отменяются через
+  `onEscapeKeyDown` и `onInteractOutside`.
+* Без `DialogTitle` у диалога не будет доступного имени — заголовок обязателен.
+  Крестик получает `aria-label="Закрыть"`, а у кнопки с текстом имя берётся из
+  текста: `aria-label` его не перебивает.
+* Появление — только смена прозрачности (`transition-opacity duration-base`),
+  поэтому `prefers-reduced-motion` ничего не ломает.

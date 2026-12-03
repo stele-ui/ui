@@ -1,0 +1,111 @@
+---
+title: Calendar
+group: forms
+description: A calendar on @internationalized/date: a 6×7 grid that never changes height, month and year pickers, en-US locale, weeks starting on Monday and a full keyboard.
+keywords: [calendar, date, date picker, solidjs calendar, tailwind, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A calendar built on `@internationalized/date`. `@kobalte/core@0.13` has no
+Calendar primitive, so the behaviour lives in the component itself: a
+`role="grid"` grid, a roving tabindex over the days and the keyboard of a native
+date picker.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Calendar } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="calendar" />
+
+```tsx
+import { Calendar } from "@stele-ui/ui";
+
+<Calendar
+  value={value()}
+  onValueChange={(date) => setValue(date.toString())}
+  minValue="2026-05-01"
+  maxValue="2026-05-31"
+/>;
+```
+
+The value is accepted as a `CalendarDate` object or as an ISO string
+(`"2026-05-15"`), so you do not have to pull in a dependency for a single form
+field. Outgoing values are always objects: they have `toString()`, `compare()`,
+`add()` and the rest. For manual normalization the module also exports
+`toDateValue(value: CalendarValue | null | undefined): DateValue | null` along
+with the `CalendarProps`, `CalendarValue`, `CalendarWeekStart` and
+`CalendarLabels` types.
+
+## Slots and navigation
+
+| Element | `data-slot` | What it does |
+| --- | --- | --- |
+| calendar root | `calendar` | the calendar card (`data-disabled` when `disabled`) |
+| header caption | `calendar-caption` | container for the month/year selects and the hidden `aria-live` heading |
+| month picker | `calendar-month` | native `<select>` that moves the calendar to the chosen month |
+| year picker | `calendar-year` | native `<select>` that moves the calendar to the chosen year |
+| `‹` and `›` arrows | `calendar-nav` | step one month at a time (`data-nav="previous-month" \| "next-month"`); disabled at the `minValue`/`maxValue` edge and when `disabled` |
+| day button | `calendar-day` | date cell button (`data-day="YYYY-MM-DD"`) |
+
+The year list is bounded by `minValue` and `maxValue`, or by a window around the
+current year when neither is given. The year from `value` is always in the list —
+otherwise the selected date could not be shown in the header. When `disabled` is
+set, all day buttons, both month navigation buttons and both month/year `<select>`
+elements are disabled.
+
+## Day states
+
+| State | Marker | Look |
+| --- | --- | --- |
+| selected | `data-selected`, `aria-selected` on the cell | inverted: `bg-primary` |
+| today | `data-today`, `aria-current="date"` | border and bold weight |
+| outside | `data-outside` | muted text |
+| unavailable | `data-unavailable` and `disabled` | struck through and muted |
+
+The "today" highlight is dropped when the day is selected or belongs to a
+neighbouring month: two fills would fight for the same background and the result
+would depend on rule order in the built CSS. For screen readers today is always
+marked, through `aria-current="date"`.
+
+The grid is always 6 rows of 7 days, so the block never jumps in height when you
+switch months.
+
+## API
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `CalendarValue \| null` (`DateValue \| string \| null`) | — | selected date (controlled) |
+| `defaultValue` | `CalendarValue \| null` (`DateValue \| string \| null`) | — | initial date |
+| `onValueChange` | `(value: DateValue) => void` | — | called when a day is picked |
+| `locale` | `string` | `"en-US"` | language of month and day labels |
+| `weekStartsOn` | `CalendarWeekStart` (`"sun" \| "mon" \| "tue" \| "wed" \| "thu" \| "fri" \| "sat"`) | `"mon"` | first day of the week |
+| `minValue` / `maxValue` | `CalendarValue` (`DateValue \| string`) | — | bounds of the available range |
+| `isDateUnavailable` | `(date: DateValue) => boolean` | — | custom rules: busy slots, weekends |
+| `disabled` | `boolean` | `false` | disables the whole calendar (days, arrows and month/year selects) |
+| `labels` | `CalendarLabels` (`{ previousMonth?, nextMonth?, month?, year? }`) | English labels | accessible names of the arrows and pickers |
+| `aria-label` | `string` | `"Calendar"` | accessible name of the `role="grid"` element |
+| `class` | `string` | — | extra classes, applied last |
+
+The markup carries roles: `role="grid"` → `role="row"` → `role="gridcell"` with
+`aria-selected` on the selected cell. The accessible name of the grid is the full
+month caption, and it is announced when the month changes
+(`aria-live="polite"`).
+
+## Accessibility
+
+* Keyboard: `←` and `→` move a day back and forward, `↑` and `↓` a week,
+  `PageUp`/`PageDown` a month, `Shift + PageUp/PageDown` a year, `Home`/`End` the
+  start and the end of the week, `Enter` and `Space` pick the day.
+* Moving focus across the grid edge flips the month: a day outside the grid is
+  never lost.
+* One tab stop for the whole calendar (roving `tabindex`): `Tab` does not walk
+  through 42 buttons.
+* The month and year pickers are native `<select>` elements: arrows, type-ahead
+  and the mobile wheel all work.

@@ -1,0 +1,83 @@
+---
+title: Table
+group: data
+description: Stele UI table primitives: a 44px header on bg-surface, 56px rows, hairline dividers, a sticky header and no zebra stripes.
+keywords: [table, solidjs table, tailwind table, stele ui, table primitives]
+status: stable
+since: 0.1.0
+---
+
+A table made of native HTML elements with a 44px header on `bg-surface`, 56px rows, `border-border` hairline
+dividers, no zebra stripes, and a selected row highlighted with a surface fill.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableFooter,
+  TableRow,
+  TableHead,
+  TableCell,
+  TableCaption,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="table" />
+
+The preview includes a table with totals, a compact table, and a wide table.
+To make a wide table scroll on a phone, set a minimum width and wrap it in a
+named region with `overflow-x-auto` and `tabIndex={0}`.
+
+The parts are assembled by hand: `Table` is the root, `TableHeader` and
+`TableBody` are sections, `TableRow` is a row, `TableHead` and `TableCell` are
+cells, `TableCaption` is the caption under the table.
+
+## Variants
+
+| Part | What it sets |
+| --- | --- |
+| `Table` | `data-slot="table"`, `border-separate border-spacing-0` — so the `sticky` header keeps its bottom line |
+| `TableHeader` / `TableBody` | `data-slot="table-header"` (`<thead>`) and `data-slot="table-body"` (`<tbody>`) |
+| `TableHead` | `data-slot="table-head"`, 44px (`h-control-lg`), `bg-surface`, `label-mono`, `sticky top-[var(--spacing-header)] z-(--z-sticky)` under the site header |
+| `TableCell` | `data-slot="table-cell"`, 56px (`h-row`), `border-b border-border`, vertically centred |
+| `TableRow` | `data-slot="table-row"`, hover and `data-state="selected"` — a `bg-surface` fill |
+| `TableFooter` | `data-slot="table-footer"`, `[&>tr]:bg-surface [&>tr]:font-semibold [&>td]:border-b-0` for totals without an extra bottom border |
+| `TableCaption` | `data-slot="table-caption"`, `caption-bottom pt-3 text-sm text-muted-foreground` |
+
+Numbers are set with the `mono` utility — monospaced digits with `tabular-nums`:
+`<TableCell class="mono text-right">1 204</TableCell>`.
+
+## API
+
+Exports `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`,
+`TableHead`, `TableCell`, `TableCaption` and types `TableProps`,
+`TableHeaderProps`, `TableBodyProps`, `TableFooterProps`, `TableRowProps`,
+`TableHeadProps`, `TableCellProps`, `TableCaptionProps`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `class` | `string` | — | Classes on top of the component styles, always the last argument of `cn()` |
+| `data-state` | `"selected"` | — | On `TableRow`, turns on the selected-row highlight |
+
+The remaining props go to the matching DOM element: `colSpan`, `aria-*`,
+`data-*`, `ref`.
+
+## Accessibility
+
+* The markup is real: `table` / `thead` / `tbody` / `tfoot` / `tr` / `th` / `td` /
+  `caption`, and the browser supplies the roles.
+* `sticky top-[var(--spacing-header)] z-(--z-sticky)` assumes a 56px site header
+  (`--spacing-header`). Using `var()` lets `tailwind-merge` cleanly resolve a
+  custom `top-*` override (such as `top-0`).
+* Wrap a wide table in `<div class="overflow-x-auto">`: the scroll container
+  cancels the header sticking to the viewport, but saves the columns from being
+  clipped.
+* The table caption (`TableCaption`) is visible to everyone and repeats the
+  context for screen readers — cheaper than an `aria-label` on `<table>`.

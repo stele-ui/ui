@@ -1,0 +1,110 @@
+---
+title: AlertDialog
+group: overlays
+description: Попросите подтвердить важное действие, например удаление проекта. Окно ждёт выбора и остаётся открытым при клике снаружи.
+keywords: [alert dialog, предупреждение, подтверждение, solidjs alert dialog, tailwind alert dialog, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Используйте этот диалог, когда нужно дождаться решения, например перед удалением проекта
+или отзывом доступа. Нажатие за пределами окна его не закрывает. Пользователь может
+выбрать действие или отменить его клавишей `Escape`.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="alert-dialog" />
+
+```tsx
+<AlertDialog>
+  <AlertDialogTrigger variant="destructive">Удалить проект</AlertDialogTrigger>
+  <AlertDialogContent>
+    <AlertDialogHeader>
+      <AlertDialogTitle>Удалить проект?</AlertDialogTitle>
+      <AlertDialogDescription>Восстановить его не получится.</AlertDialogDescription>
+    </AlertDialogHeader>
+    <AlertDialogFooter>
+      <AlertDialogCancel>Отмена</AlertDialogCancel>
+      <AlertDialogAction variant="destructive">Удалить навсегда</AlertDialogAction>
+    </AlertDialogFooter>
+  </AlertDialogContent>
+</AlertDialog>
+```
+
+## Варианты
+
+| Вариант | Как включить | Когда использовать |
+| --- | --- | --- |
+| Опасное действие | `variant="destructive"` у `AlertDialogAction` | Удаление, отзыв доступа, необратимая операция |
+| С медальоном | `AlertDialogMedia` над заголовком | У диалога есть зрительный якорь: иконка удаления или предупреждения |
+| Компактный размер | `size="sm"` на `AlertDialogContent` | Короткий вопрос в одну-две строки (`sm:max-w-sm`) |
+| Обычное подтверждение | `variant="primary"` (по умолчанию) | Публикация, отправка, применение настроек |
+| Управляемый | `open` + `onOpenChange` | Окно вызывается из кода, а не кнопкой |
+| Без крестика | — | Крестика нет: выход только через выбор |
+
+Кнопки выбора стилизуются `buttonVariants` — набор тот же, что у `Button`:
+`primary`, `outline`, `secondary`, `ghost`, `destructive`, `link` и размеры
+`sm` / `md` / `lg`.
+
+## API
+
+| Часть | `data-slot` | Назначение |
+| --- | --- | --- |
+| `AlertDialog` | — | Корень: `open`, `defaultOpen`, `onOpenChange`, `modal` |
+| `AlertDialogTrigger` | `alert-dialog-trigger` | Кнопка открытия |
+| `AlertDialogPortal` | — | Портал в `document.body` |
+| `AlertDialogOverlay` | `alert-dialog-overlay` | Затемнение `bg-overlay` |
+| `AlertDialogContent` | `alert-dialog-content` | Панель с порталом и подложкой; роль `alertdialog` |
+| `AlertDialogHeader` | `alert-dialog-header` | Шапка: заголовок и описание |
+| `AlertDialogMedia` | `alert-dialog-media` | Медальон под иконку: 40px, декоративная иконка 20px |
+| `AlertDialogFooter` | `alert-dialog-footer` | Подвал: кнопки выбора |
+| `AlertDialogTitle` | `alert-dialog-title` | Заголовок; доступное имя диалога |
+| `AlertDialogDescription` | `alert-dialog-description` | Что именно произойдёт после подтверждения |
+| `AlertDialogAction` | `alert-dialog-action` | Подтверждение; закрывает диалог и вызывает `onClick` |
+| `AlertDialogCancel` | `alert-dialog-cancel` | Отказ; закрывает диалог |
+| `AlertDialogClose` | `alert-dialog-close` | Нейтральное закрытие, когда своих кнопок в подвале нет |
+
+| Часть / проп | Тип | По умолчанию |
+| --- | --- | --- |
+| `AlertDialogContent.size` | `"default" \| "sm"` | `"default"` |
+| `AlertDialogTrigger.variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"outline"` |
+| `AlertDialogTrigger.size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"md"` |
+| `AlertDialogAction.variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"primary"` |
+| `AlertDialogAction.size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"md"` |
+| `AlertDialogCancel.variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"outline"` |
+| `AlertDialogCancel.size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"md"` |
+| `AlertDialogClose.variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"outline"` |
+| `AlertDialogClose.size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"md"` |
+
+## Доступность
+
+* Роль `alertdialog` вместо `dialog`: ассистивные технологии читают содержимое
+  сразу, не дожидаясь перехода фокуса. `aria-modal="true"` добавляет кит —
+  Kobalte ограничивается `aria-hidden` на внешнем содержимом.
+* Клик по подложке и перевод фокуса наружу окно не закрывают: обработчики
+  `onPointerDownOutside` и `onInteractOutside` отменяются всегда. Ваш обработчик
+  при этом вызовется — окно просто останется на месте.
+* `Escape` закрывает: отказаться от решения должно быть можно. Нужно жёстче —
+  отмените событие в `onEscapeKeyDown`.
+* Фокус замыкается внутри панели и возвращается на триггер при закрытии.
+* Без `AlertDialogTitle` диалог останется без доступного имени.
+* Появление анимируется только прозрачностью, так что
+  `prefers-reduced-motion` её отключает без потери читаемости.

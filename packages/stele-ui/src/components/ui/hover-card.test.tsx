@@ -3,13 +3,13 @@ import { describe, expect, it } from "vitest";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "./hover-card";
 
 describe("HoverCard", () => {
-  it("раскрывает превью по наведению", async () => {
+  it("Unlocks the cap on the tip", async () => {
     render(() => (
       <HoverCard openDelay={0}>
         <HoverCardTrigger href="/u/rosherh">@rosherh</HoverCardTrigger>
         <HoverCardContent>
-          <p class="text-sm font-bold">Рушер</p>
-          <p class="text-sm text-muted-foreground">Автор кита Stele UI</p>
+          <p class="text-sm font-bold">Rusher</p>
+          <p class="text-sm text-muted-foreground">Author of Stele UI library</p>
         </HoverCardContent>
       </HoverCard>
     ));
@@ -24,15 +24,15 @@ describe("HoverCard", () => {
       return node as HTMLElement;
     });
 
-    expect(content).toHaveTextContent("Автор кита Stele UI");
+    expect(content).toHaveTextContent("Author of Stele UI library");
     expect(content.className).toContain("shadow-popover");
   });
 
-  it("закрывается по Escape", async () => {
+  it("Closes on Escape", async () => {
     render(() => (
       <HoverCard openDelay={0}>
         <HoverCardTrigger href="/u/rosherh">@rosherh</HoverCardTrigger>
-        <HoverCardContent>Превью</HoverCardContent>
+        <HoverCardContent>Previe</HoverCardContent>
       </HoverCard>
     ));
 
@@ -47,14 +47,14 @@ describe("HoverCard", () => {
     );
   });
 
-  it("остаётся ссылкой и пробрасывает атрибуты с классом", async () => {
+  it("remains a reference and throws attributes with class", async () => {
     render(() => (
       <HoverCard openDelay={0}>
         <HoverCardTrigger href="/u/rosherh" class="custom-trigger" data-testid="trigger">
           @rosherh
         </HoverCardTrigger>
         <HoverCardContent class="custom-card" data-testid="card">
-          Превью
+          Previe
         </HoverCardContent>
       </HoverCard>
     ));

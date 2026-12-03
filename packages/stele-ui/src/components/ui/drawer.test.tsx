@@ -15,35 +15,35 @@ import {
 } from "./drawer";
 
 describe("Drawer", () => {
-  it("рендерит панель с заголовком и доступным именем", async () => {
+  it("renders panel with title and accessible name", async () => {
     render(() => (
       <BottomSheetDialog initialOpen>
         <BottomSheetDialogContent>
           <DrawerHeader>
-            <BottomSheetDialogTitle>Корзина</BottomSheetDialogTitle>
-            <DrawerDescription>Три компонента готовы к удалению.</DrawerDescription>
+            <BottomSheetDialogTitle>The basket</BottomSheetDialogTitle>
+            <DrawerDescription>Three components ready to be removed.</DrawerDescription>
           </DrawerHeader>
         </BottomSheetDialogContent>
       </BottomSheetDialog>
     ));
 
-    const drawer = await screen.findByRole("dialog", { name: "Корзина" });
+    const drawer = await screen.findByRole("dialog", { name: "The basket" });
 
     expect(drawer).toHaveAttribute("data-slot", "drawer-content");
     expect(drawer.className).toContain("shadow-overlay");
     expect(drawer.className).toContain("transition-transform");
-    expect(drawer).toHaveAccessibleDescription("Три компонента готовы к удалению.");
+    expect(drawer).toHaveAccessibleDescription("Three components ready to be removed.");
     expect(document.querySelector('[data-slot="drawer-handle"]')).not.toBeNull();
   });
 
-  it("открывается триггером и закрывается кнопкой", async () => {
+  it("Opens with a trigger and closes with a button", async () => {
     render(() => (
       <Drawer>
-        <DrawerTrigger>Открыть корзину</DrawerTrigger>
+        <DrawerTrigger>Open the basket</DrawerTrigger>
         <DrawerContent>
-          <DrawerTitle>Корзина</DrawerTitle>
+          <DrawerTitle>The basket</DrawerTitle>
           <DrawerFooter>
-            <DrawerClose>Закрыть</DrawerClose>
+            <DrawerClose>Close</DrawerClose>
           </DrawerFooter>
         </DrawerContent>
       </Drawer>
@@ -51,23 +51,23 @@ describe("Drawer", () => {
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Открыть корзину" }));
-    await screen.findByRole("dialog", { name: "Корзина" });
+    fireEvent.click(screen.getByRole("button", { name: "Open the basket" }));
+    await screen.findByRole("dialog", { name: "The basket" });
 
-    fireEvent.click(screen.getByRole("button", { name: "Закрыть" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
-  it("подложка закрывает ящик", async () => {
+  it("substrate closes the box", async () => {
     render(() => (
       <Drawer initialOpen>
         <DrawerContent>
-          <DrawerTitle>Подложка</DrawerTitle>
+          <DrawerTitle>Substrate</DrawerTitle>
         </DrawerContent>
       </Drawer>
     ));
 
-    await screen.findByRole("dialog", { name: "Подложка" });
+    await screen.findByRole("dialog", { name: "Substrate" });
     const overlay = document.querySelector('[data-slot="drawer-overlay"]');
     expect(overlay).not.toBeNull();
 
@@ -78,11 +78,11 @@ describe("Drawer", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
-  it("позволяет переопределить класс и пробрасывает атрибуты", async () => {
+  it("allows the class to be re-defined and drops attributes", async () => {
     render(() => (
       <Drawer initialOpen>
         <DrawerContent class="custom-drawer" data-testid="drawer">
-          <DrawerTitle>Классы</DrawerTitle>
+          <DrawerTitle>Classes</DrawerTitle>
         </DrawerContent>
       </Drawer>
     ));
@@ -92,11 +92,11 @@ describe("Drawer", () => {
     expect(drawer.className).toContain("rounded-t-lg");
   });
 
-  it("поддерживает боковые стороны side='left' и side='right' и скрывает горизонтальную ручку", async () => {
+  it("Support side sides sideside='left' and side='right' and hides the horizontal pen", async () => {
     render(() => (
       <Drawer initialOpen side="left">
         <DrawerContent data-testid="left-drawer">
-          <DrawerTitle>Навигация</DrawerTitle>
+          <DrawerTitle>Navigation</DrawerTitle>
         </DrawerContent>
       </Drawer>
     ));

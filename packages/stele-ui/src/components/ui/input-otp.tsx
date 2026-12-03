@@ -4,25 +4,25 @@ import { cn } from "../../lib/cn";
 import { mergeDescribedBy, useField } from "./field";
 
 export type InputOTPProps = Omit<ComponentProps<"div">, "onChange"> & {
-  /** Сколько цифр в коде. По умолчанию 6 — самый частый формат. */
+  /** How many numbers are in the code. The default 6 is the most frequent format. */
   maxLength?: number;
   value?: string;
   onValueChange?: (value: string) => void;
-  /** Вызывается, когда все ячейки заполнены — удобно для автопроверки кода. */
+  /** It’s called when all the cells are filled, which is convenient for auto-checking the code. */
   onComplete?: (value: string) => void;
   disabled?: boolean;
-  /** Признак ошибки: красит рамки слотов в `border-destructive` и ставит `aria-invalid`. */
+  /** A sign of error: colores the slot frame in `border-destructive` And put it on `aria-invalid`. */
   invalid?: boolean;
   class?: string;
 };
 
 /**
- * Код подтверждения из нескольких ячеек на `@corvu/otp-field`.
+ * Several Cell Confirmation Code `@corvu/otp-field`.
  *
- * Corvu держит один настоящий `<input>` поверх ячеек: он принимает вставку из
- * буфера, работает с менеджерами паролей и автоответами SMS, а `InputOTPSlot`
- * лишь рисует символ по индексу. Поэтому вставка «123456» заполняет все шесть
- * ячеек сразу, а не одну.
+ * Corvu holds one real `<input>` On top of cells: he takes the box from
+ * The buffers, they work with password managers and SMS auto-responses, and `InputOTPSlot`
+ * So the box “123456“ fills all six
+ * Cells at once, not one.
  */
 export function InputOTP(props: InputOTPProps) {
   const field = useField();
@@ -51,9 +51,9 @@ export function InputOTP(props: InputOTPProps) {
       onValueChange={local.onValueChange}
       onComplete={local.onComplete}
       class={cn(
-        // `group/input-otp` — чтобы ячейки видели ошибку поля: своего
-        // `aria-invalid` у декоративной ячейки быть не может (у `div` нет роли,
-        // которая этот атрибут поддерживает).
+        // `group/input-otp` - so that cells can see the field error: their own
+        // `aria-invalid` Ornamental cell can’t have `div` No role,
+        // The same attribute supports this attribute).
         "group/input-otp relative flex w-fit items-center gap-2 has-disabled:opacity-50",
         local.class,
       )}
@@ -63,7 +63,7 @@ export function InputOTP(props: InputOTPProps) {
         data-slot="input-otp-control"
         id={local.id ?? field?.controlId}
         disabled={local.disabled ?? field?.disabled()}
-        aria-label={local["aria-label"] ?? (field ? undefined : "Код подтверждения")}
+        aria-label={local["aria-label"] ?? (field ? undefined : "Confirmation code")}
         aria-describedby={mergeDescribedBy(local["aria-describedby"], field)}
         aria-invalid={isInvalid() || undefined}
       />
@@ -74,7 +74,7 @@ export function InputOTP(props: InputOTPProps) {
 
 export type InputOTPGroupProps = ComponentProps<"div"> & { class?: string };
 
-/** Группа ячеек: одна рамка на группу, между группами — разделитель. */
+/** Cell group: one frame per group, group by group by unit by divider. */
 export function InputOTPGroup(props: InputOTPGroupProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -84,12 +84,12 @@ export function InputOTPGroup(props: InputOTPGroupProps) {
 }
 
 export type InputOTPSlotProps = ComponentProps<"div"> & {
-  /** Индекс ячейки, с нуля. */
+  /** Cell index, from zero. */
   index: number;
   class?: string;
 };
 
-/** Одна ячейка кода: символ, активное состояние и «каретка» в пустой ячейке. */
+/** One code box: symbol, active state and “carretque“ in an empty cell. */
 export function InputOTPSlot(props: InputOTPSlotProps) {
   const context = useOtpFieldContext();
   const [local, rest] = splitProps(props, ["class", "index"]);
@@ -104,12 +104,12 @@ export function InputOTPSlot(props: InputOTPSlotProps) {
       data-active={isActive() ? "" : undefined}
       data-filled={isFilled() ? "" : undefined}
       class={cn(
-        // Высота ячейки — общая высота контролов кита: код стоит в одной форме
-        // с полями ввода и обязан попадать с ними в одну линию.
+        // Cell height - total library counterol height: code in one form
+        // with the entry fields and is obliged to enter the same line with them.
         "relative flex size-control-md items-center justify-center border border-input bg-card",
         "font-mono text-sm text-foreground transition-colors duration-base ease-out",
         "first:rounded-l-md last:rounded-r-md",
-        // Общая граница без удвоения: каждая следующая ячейка наезжает на 1px.
+        // Common boundary without doubling: each of the following cells hits 1px.
         "not-first:-ml-px",
         "data-active:z-10 data-active:border-ring",
         "group-data-invalid/input-otp:border-destructive",
@@ -124,7 +124,7 @@ export function InputOTPSlot(props: InputOTPSlotProps) {
   );
 }
 
-/** Пустая активная ячейка показывает статичную каретку — без мигания. */
+/** An empty active cell shows a static carriage — without flashing. */
 function Caret(props: { active: boolean }) {
   return (
     <Show when={props.active}>
@@ -135,7 +135,7 @@ function Caret(props: { active: boolean }) {
 
 export type InputOTPSeparatorProps = ComponentProps<"div"> & { class?: string };
 
-/** Разделитель между группами ячеек: «123» — «456». */
+/** Cell divider: “123“ is “456. */
 export function InputOTPSeparator(props: InputOTPSeparatorProps) {
   const [local, rest] = splitProps(props, ["class"]);
 

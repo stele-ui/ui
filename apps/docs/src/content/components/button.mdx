@@ -1,0 +1,146 @@
+---
+title: Button
+group: foundation
+description: Stele UI button: six variants and six sizes, from the compact 28px to the large 44px. Icons inside are exactly 16px, icon sizes match text button heights.
+keywords: [button, solidjs button, tailwind button, button variants, button sizes, stele ui]
+status: stable
+since: 0.1.0
+---
+
+The button is the base control of the kit: 36px tall, 4px radius, Inter 14px/700,
+0.01em letter-spacing. Weight comes from inversion and a hairline border, not from
+colour: the primary action is a dark plate, everything else is a card with a
+1px frame.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Button } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="button" />
+
+Variants live in a separate function, `buttonVariants`. Use it when the button has
+to be an `<a>` or a router component instead of a `<button>`:
+
+```tsx
+import { buttonVariants } from "@stele-ui/ui";
+
+<a href="/docs/installation" class={buttonVariants({ variant: "primary" })}>
+  Read the docs
+</a>
+```
+
+## Variants
+
+| Variant | Look | When to use |
+| --- | --- | --- |
+| `primary` | inverted: `bg-primary` | The main action of the screen. One per page |
+| `outline` | `bg-card` + `border-border`, the default | A regular action next to the primary one |
+| `secondary` | `bg-secondary`, no border | An action on a dense background where a frame is noise |
+| `ghost` | transparent, highlighted on hover | Headers, toolbars, menus |
+| `destructive` | `bg-destructive` | Irreversible actions: delete, revoke access |
+| `link` | underlined text | A link inside a paragraph |
+
+## Sizes
+
+| Size | Box | Use |
+| --- | --- | --- |
+| `sm` | 28px (`h-control-sm`), 12px padding | Dense tables, toolbars, chips |
+| `md` | 36px (`h-control-md`), 16px padding | The default |
+| `lg` | 44px (`h-control-lg`), 20px padding | Touch targets, landing pages, sign-in forms |
+| `icon-sm` | 28×28 (`size-control-sm`) | A compact icon-only button |
+| `icon` | 36×36 (`size-control-md`) | A square icon-only button |
+| `icon-lg` | 44×44 (`size-control-lg`) | A large icon-only button |
+
+Icon sizes follow the same scale as the text ones: 28 / 36 / 44. A button with an
+icon and a button with a label sit at the same height in one row.
+
+The icon inside a button is exactly 16px (`size-4`). The size is set by the
+variant, so it does not depend on what `lucide-solid` renders by default. Need a
+different one? Pass a class whose name contains `size-`, for example `size-5` —
+the component leaves such icons alone.
+
+## Functional specification
+
+* **Base behaviour**: six visual weight variants, six sizes, protection
+  against flex compression (`shrink-0`, `whitespace-nowrap`), automatic SVG icon
+  sizing, and the `buttonVariants` export for links and router anchors.
+* **Stele UI additions**:
+  * defaults to `type="button"` so a button inside a `<form>` never submits it by
+    accident;
+  * defaults to `variant="outline"` (card surface with a 1px hairline border),
+    keeping `primary` for the single main action on the screen;
+  * supports both native `disabled` and `aria-disabled="true"`
+    (`aria-disabled:pointer-events-none aria-disabled:opacity-50`).
+* **Slots and state attributes**:
+  * `data-slot="button"` on the root `<button>`;
+  * `:disabled` and `[aria-disabled="true"]` — 50% opacity and disabled pointer events;
+  * `:focus-visible` — kit-wide focus ring (`outline: 2px solid var(--ring)`).
+
+## Long labels and narrow containers
+
+A button keeps its own width (`shrink-0`) and never wraps its label
+(`whitespace-nowrap`). That matters in a row with an input:
+otherwise the button shrinks faster than the field and the label breaks mid-word.
+The price is one: when the container is narrower than the label, the button
+sticks out of it.
+
+It is the container that limits the width, not the button:
+
+* give the row `flex-wrap` and the button moves to the next line;
+* when you want truncation, wrap the label in `<span class="truncate">` and pass
+  `class="min-w-0 shrink"` to the button: `cn()` drops `shrink-0` and the
+  ellipsis lands exactly where the room ends.
+
+```tsx
+<div class="w-56">
+  <Button variant="outline" class="min-w-0 shrink">
+    <span class="truncate">Export every record</span>
+  </Button>
+</div>
+```
+
+The component cannot truncate the label on its own: the button text is an
+anonymous flex item, and `text-overflow` does not apply to it. The decision
+therefore belongs to the markup, not to a button variant.
+
+## API
+
+### Exports
+
+| Export | Kind | Element / `data-slot` | Description |
+| --- | --- | --- | --- |
+| `Button` | component | `<button data-slot="button">` | Button with weight and size variants |
+| `buttonVariants` | `cva` | — | Builds button variant classes (`variant`, `size`) |
+| `ButtonProps` | type | — | `ComponentProps<"button"> & VariantProps<typeof buttonVariants> & { class?: string }` |
+
+### `Button` Props (`ButtonProps`)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `"primary" \| "outline" \| "secondary" \| "ghost" \| "destructive" \| "link"` | `"outline"` | Visual weight of the action |
+| `size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"md"` | Size |
+| `type` | `"button" \| "submit" \| "reset"` | `"button"` | Button type inside a form |
+| `disabled` | `boolean` | `false` | Unavailable and removed from tab order |
+| `class` | `string` | — | Extra classes, merged through `cn()` last |
+
+All other `<button>` attributes and handlers (`onClick`, `aria-*`, `data-*`, `ref`) are forwarded to the element as they are.
+
+## Accessibility
+
+* It is a real `<button>`: `Enter` and `Space` work, the role and focus come for
+  free.
+* `type="button"` is the default, so a button inside a form never submits it by
+  accident.
+* The `disabled` attribute takes the button out of tab order. When you need
+  "unavailable, but explained", use `aria-disabled`: focus stays and the tooltip
+  can tell the reason.
+* The focus ring is shared by the whole kit (`outline: 2px solid var(--ring)`) and
+  is not overridden locally.
+* Icon-only sizes have no text, so they need an `aria-label`. An icon without a
+  label and without a name is an accessibility bug.

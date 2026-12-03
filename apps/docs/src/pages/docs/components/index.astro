@@ -1,0 +1,24 @@
+---
+import ComponentsCatalog from "../../../components/pages/ComponentsCatalog.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { CATALOG } from "../../../lib/content/catalog";
+import { fillTemplate } from "../../../lib/i18n";
+import { COUNTS } from "../../../lib/nav";
+
+/* ────────────────────────────────────────────────────────────────────────────
+   /docs/components is a Russian version
+
+   The old route. The catalogue is collected from the register: list, groups and metering
+   come from `registry.json`, markings - from
+   `components/pages/ComponentsCatalog.astro`.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+const t = CATALOG.canonical;
+const description = fillTemplate(t.metaDescription, {
+  total: COUNTS.total,
+});
+---
+
+<BaseLayout title={t.metaTitle} description={description} locale="canonical">
+  <ComponentsCatalog locale="canonical" />
+</BaseLayout>

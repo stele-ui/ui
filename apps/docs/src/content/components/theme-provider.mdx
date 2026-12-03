@@ -1,0 +1,73 @@
+---
+title: ThemeProvider
+group: navigation
+description: Dark theme through the dark class on html — no flash on load, with prefers-color-scheme, localStorage and theme-color read from the computed background.
+keywords: [dark theme, theme provider, dark mode, solidjs theme, stele ui]
+status: stable
+since: 0.1.0
+---
+
+The dark theme turns on with the `.dark` class on `<html>` — exactly the selector
+`theme.css` listens to. The provider stores the user's choice, while an inline
+script sets the class before the first paint, so nothing flashes light.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { ThemeProvider, ThemeToggle, useTheme } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="theme-provider" />
+
+## Variants
+
+| Prop | Values | Meaning |
+| --- | --- | --- |
+| `defaultTheme` | `light`, `dark`, `system` | Theme when storage is empty (`system` by default) |
+| `storageKey` | `string` | localStorage key, `stele-theme` by default |
+| `useTheme().theme` | `light \| dark \| system` | The user's choice |
+| `useTheme().resolvedTheme` | `light \| dark` | What is actually applied |
+| `useTheme().setTheme` | `(theme: Theme) => void` | Apply a theme and remember it |
+| `useTheme().toggle` | `() => void` | Switch between light and dark |
+
+Switching a theme changes only the class on `<html>`: the markup is not
+rebuilt, so state — typed text, open layers, scroll position — stays where it
+was.
+
+## API
+
+| Export | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `ThemeProvider` | `defaultTheme` | `Theme` (`"light" \| "dark" \| "system"`) | `"system"` | Default theme when `localStorage` is empty |
+| `ThemeProvider` | `storageKey` | `string` | `"stele-theme"` (`THEME_STORAGE_KEY`) | `localStorage` key |
+| `ThemeProvider` | `class` | `string` | `"contents"` | Classes on the `<div data-slot="theme-provider">` wrapper |
+| `ThemeToggle` | `aria-label` | `string` | `"Switch to light theme"` / `"Switch to dark theme"` | Accessible name of `<button data-slot="theme-toggle">`; also used as `title` when `title` is omitted |
+| `ThemeToggle` | `title` | `string` | `aria-label` or `"Light theme"` / `"Dark theme"` | Tooltip text on the toggle button |
+| `ThemeToggle` | `class` | `string` | — | Toggle button classes |
+| `useTheme` | — | `() => ThemeContextValue` | — | Theme context hook; throws outside `ThemeProvider` |
+| `THEME_STORAGE_KEY` | — | `"stele-theme"` | — | Default `localStorage` key constant |
+| `Theme` | — | `"light" \| "dark" \| "system"` | — | User-selected theme mode type |
+| `ResolvedTheme` | — | `"light" \| "dark"` | — | Effective applied theme type |
+| `ThemeProviderProps` | — | type | — | Props for `ThemeProvider` (`ComponentProps<"div">` + `defaultTheme`, `storageKey`, `class`) |
+| `ThemeToggleProps` | — | type | — | Props for `ThemeToggle` (`ComponentProps<"button">` + `class`) |
+
+## Accessibility
+
+- The inline script runs before the first paint: the `.dark` class lands before
+  page styles, so the dark theme never flashes light.
+- While the mode is `system` the theme follows `prefers-color-scheme` and changes
+  with the system setting.
+- In private mode the `localStorage` write is skipped silently: the choice is not
+  remembered, but the current session keeps working.
+- `<meta name="theme-color">` is updated by reading the computed `--background`
+  rather than a hex in code, so the address bar matches the actual background.
+  When styles are not loaded yet and the token is empty, the value is left alone.
+- `ThemeToggle` is a real button with an `aria-pressed` state and a sun or moon
+  icon, so the theme reads without colour. The default accessible name and `title`
+  have English defaults; pass an `aria-label`
+  (for example `aria-label="Switch theme"`) to replace both the accessible name and
+  the default `title` tooltip at once (unless a separate `title` is provided).

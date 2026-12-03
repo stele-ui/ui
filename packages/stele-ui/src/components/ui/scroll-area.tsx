@@ -3,10 +3,10 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 /**
- * Область прокрутки с собственным скроллбаром 6px — как в `theme.css`,
- * но на токенах: `border-hover` в покое, `muted-foreground` на наведении.
- * Тень у края — подсказка «здесь есть ещё», а не декор: она появляется
- * только когда содержимое действительно не помещается.
+ * The spinner area with its own sculbar 6px is like in `theme.css`,
+ * But on the currents: `border-hover` Peace be upon you, `muted-foreground` On the lookout.
+ * The shadow at the edge is the clue “there is more here“ not the decor: it appears
+ * only when the contents are really not placed.
  */
 export const scrollAreaViewportVariants = cva("size-full overscroll-contain", {
   variants: {
@@ -23,26 +23,26 @@ export const scrollAreaViewportVariants = cva("size-full overscroll-contain", {
 
 export type ScrollAreaProps = ComponentProps<"div"> &
   VariantProps<typeof scrollAreaViewportVariants> & {
-    /** Доступное имя прокручиваемой области: она фокусируема с клавиатуры. */
+    /** The available name of the spinable area is that it is focused on the keyboard. */
     label?: string;
-    /** Тень-подсказка у краёв. */
+    /** Shadow tip from the woods. */
     fade?: boolean;
-    /** Классы для внутреннего viewport — например, ограничение высоты. */
+    /** Inner performance classes are like height limits. */
     viewportClass?: string;
   };
 
 /**
- * Прокручиваемая область. Фокусируется с клавиатуры (`role="region"` +
- * `aria-label`), поэтому стрелки, PageUp/PageDown и Space работают без мыши.
+ * The area to be rotated is defined from the keyboard (i.e(`role="region"` +
+ * `aria-label`), The shooters, PageUp/PageDown and Space are therefore operating without mice.
  *
- * Тень считается от реальных размеров, а не от факта прокрутки: и
- * `ResizeObserver`, и обработчик `scroll` пересчитывают состояние, поэтому
- * подсказка появляется и когда контейнер сузился, и когда содержимое
- * доехало до края. Если прокручивать нечего, теней нет вовсе.
+ * The shadow is considered to be of real size and not of a rolling fact: and
+ * `ResizeObserver`, and the processor `scroll` Recalculate, therefore
+ * The clue comes and when the container narrows down and when the contents
+ * If you have nothing to do, there are no shadows.
  *
  * @example
  * ```tsx
- * <ScrollArea label="Список компонентов" class="h-64">
+ * <ScrollArea label="List of components" class="h-64">
  *   <ItemGroup>…</ItemGroup>
  * </ScrollArea>
  * ```
@@ -72,8 +72,8 @@ export function ScrollArea(props: ScrollAreaProps) {
 
     const { scrollTop, clientHeight, scrollHeight, scrollLeft, clientWidth, scrollWidth } = viewport;
 
-    // 1px допуска: браузер отдаёт дробные размеры, и «ровно в край» иногда
-    // отличается на десятую долю пикселя.
+    // 1px tolerance: the browser gives fractional dimensions and “even to the edge“ sometimes
+    // is a tenth of the pixel.
     setOverflowsY(scrollHeight - clientHeight > 1);
     setAtTop(scrollTop <= 1);
     setAtBottom(scrollTop + clientHeight >= scrollHeight - 1);
@@ -84,13 +84,13 @@ export function ScrollArea(props: ScrollAreaProps) {
   };
 
   onMount(() => {
-    // Первая синхронизация — после раскладки: до неё scrollHeight ещё нулевой.
+    // The first sync is after the setup, and before it is scrollHight is still zero.
     sync();
     if (!viewport) return;
 
-    // Контейнер мог получить размер позже (шрифты, гидрация, смена ширины
-    // окна), а содержимое — доехать из динамического импорта демо. Поэтому
-    // слушаем и размеры viewport, и правки в нём, а не только `scroll`.
+    // Container could have been given a later size (shirts, hydration, width change)
+    // The contents are therefore to be brought from dynamic imports of demo
+    // we listen to both the dimensions of the view and the corrections in it, not just `scroll`.
     const resize = new ResizeObserver(sync);
     resize.observe(viewport);
 
@@ -135,12 +135,12 @@ export function ScrollArea(props: ScrollAreaProps) {
         data-slot="scroll-area-viewport"
         ref={viewport}
         role="region"
-        aria-label={local.label ?? "Прокручиваемая область"}
+        aria-label={local.label ?? "Rolling area"}
         tabindex={0}
         onScroll={sync}
         class={cn(
           scrollAreaViewportVariants({ orientation: local.orientation }),
-          // Скроллбар 6px на токенах — тот же ритм, что в базовом слое.
+          // The Scrillbar 6px on the currents is the same rhythm as in the base layer.
           "[&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar]:w-1.5",
           "[&::-webkit-scrollbar-track]:bg-transparent",
           "[&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border-hover",

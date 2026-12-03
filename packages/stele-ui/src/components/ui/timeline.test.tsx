@@ -3,34 +3,34 @@ import { describe, expect, it } from "vitest";
 import { Timeline, TimelineItem } from "./timeline";
 
 describe("Timeline", () => {
-  it("рендерит ленту событий списком", () => {
+  it("Resends the event tape with the list", () => {
     render(() => (
-      <Timeline aria-label="История релизов">
-        <TimelineItem date="12 марта 2026" title="Релиз 0.1.0">
-          Первый публичный выпуск
+      <Timeline aria-label="History of releases">
+        <TimelineItem date="12 March 2026" title="Relay 0.0">
+          First public release
         </TimelineItem>
-        <TimelineItem date="2 апреля 2026" title="Релиз 0.2.0" />
+        <TimelineItem date="2 April 2026" title="Relay 0.2.0" />
       </Timeline>
     ));
 
-    expect(screen.getByRole("list", { name: "История релизов" })).toHaveAttribute(
+    expect(screen.getByRole("list", { name: "History of releases" })).toHaveAttribute(
       "data-slot",
       "timeline",
     );
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
-    expect(screen.getByText("12 марта 2026").tagName).toBe("TIME");
-    expect(screen.getByText("Релиз 0.1.0")).toHaveAttribute("data-slot", "timeline-title");
-    expect(screen.getByText("Первый публичный выпуск")).toHaveAttribute(
+    expect(screen.getByText("12 March 2026").tagName).toBe("TIME");
+    expect(screen.getByText("Relay 0.0")).toHaveAttribute("data-slot", "timeline-title");
+    expect(screen.getByText("First public release")).toHaveAttribute(
       "data-slot",
       "timeline-description",
     );
   });
 
-  it("подрезает линию у крайних событий", () => {
+  it("cutting the line at extreme events", () => {
     const { container } = render(() => (
       <Timeline>
-        <TimelineItem date="Сегодня" title="Первое" />
-        <TimelineItem date="Вчера" title="Второе" />
+        <TimelineItem date="Today" title="First" />
+        <TimelineItem date="Yesterday" title="Second" />
       </Timeline>
     ));
 
@@ -45,10 +45,10 @@ describe("Timeline", () => {
     expect(rails[0]?.className).toContain("group-first:top-3");
   });
 
-  it("красит точку по тону события", () => {
+  it("Paints a dot by tone of event", () => {
     const { container } = render(() => (
       <Timeline>
-        <TimelineItem date="Сегодня" title="Сбой" tone="danger" />
+        <TimelineItem date="Today" title="Failure" tone="danger" />
       </Timeline>
     ));
 
@@ -56,7 +56,7 @@ describe("Timeline", () => {
     expect(marker?.className).toContain("bg-danger");
   });
 
-  it("принимает класс снаружи и произвольные атрибуты", () => {
+  it("takes class from the outside and arbitrary attributes", () => {
     const { container } = render(() => <Timeline class="custom" data-testid="timeline" />);
 
     expect(container.querySelector("[data-slot=timeline]")?.className).toContain("custom");

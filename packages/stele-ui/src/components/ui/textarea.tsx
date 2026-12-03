@@ -6,18 +6,18 @@ import { mergeDescribedBy, useField } from "./field";
 export type TextareaProps = ComponentProps<"textarea"> & { class?: string };
 
 /**
- * Многострочное поле. Поверхность берёт из `controlSurface` — той же строки,
- * что `input`, `native-select` и триггер `select`: одна рамка, один hover,
- * один фокус, одна ошибка. Своё здесь только вертикальное поведение.
+ * The multi-line field, the surface takes from `controlSurface` - same line,
+ * That `input`, `native-select` and trigger `select`: One frame, one hover,
+ * One trick, one mistake, it’s just vertical behavior.
  *
- * `resize-y` оставлен сознательно: в формах это ожидаемое действие, а
- * `resize-none` ломает длинные комментарии. Автовысоту (`field-sizing-content`
- * у shadcn) не берём: она меняет высоту формы от введённого текста, а
- * `min-h-20` (80px) даёт предсказуемые две-три строки.
+ * `resize-y` is consciously left in form this expected action, and
+ * `resize-none` It breaks the long comments(`field-sizing-content`
+ * (in Shadcn) do not take: it changes the shape height from the text entered, but
+ * `min-h-20` (80px gives predictable two to three lines.
  *
  * @example
  * ```tsx
- * <Textarea rows={4} placeholder="Комментарий" />
+ * <Textarea rows={4} placeholder="Commentary" />
  * ```
  */
 export function Textarea(props: TextareaProps) {

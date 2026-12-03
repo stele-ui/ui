@@ -1,0 +1,80 @@
+---
+title: Breadcrumb
+group: navigation
+description: Stele UI breadcrumb: a labelled nav, an ordered path, chevron separators and aria-current on the current page.
+keywords: [breadcrumb, solidjs breadcrumb, tailwind breadcrumb, stele ui, navigation, aria-current]
+status: stable
+since: 0.1.0
+---
+
+Breadcrumbs show the path to the current page. The markup is semantic: a
+navigation landmark, a list, real links — no decorative wrappers, no extra roles.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  Breadcrumb,
+  BreadcrumbEllipsis,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="breadcrumb" />
+
+## Variants
+
+| Part | When to use |
+| --- | --- |
+| `Breadcrumb` | Root `<nav>` landmark (`data-slot="breadcrumb"`) |
+| `BreadcrumbList` | Ordered `<ol>` path (`data-slot="breadcrumb-list"`) |
+| `BreadcrumbItem` | Step `<li>` (`data-slot="breadcrumb-item"`) |
+| `BreadcrumbLink` | An intermediate step with a link `<a>` (`data-slot="breadcrumb-link"`) |
+| `BreadcrumbLink current` | A link that points at the current page (`aria-current="page"`) |
+| `BreadcrumbPage` | The last step: text `<span>`, not a link (`data-slot="breadcrumb-page"`) |
+| `BreadcrumbEllipsis` | A long trail: “…” instead of hidden steps (`data-slot="breadcrumb-ellipsis"`) |
+| `BreadcrumbSeparator` | `ChevronRight` by default, any element can be passed (`data-slot="breadcrumb-separator"`) |
+
+The list wraps by default. Use `<BreadcrumbList variant="scroll">` for a long
+trail on one line. Scroll by swiping, using the scrollbar, or pressing the arrow
+keys with the list focused.
+
+## API
+
+| Component | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `Breadcrumb` | `aria-label` | `string` | `"Breadcrumbs"` | Accessible name of the navigation |
+| `Breadcrumb` | `class` | `string` | — | Classes of the root `<nav>` |
+| `BreadcrumbList` | `class` | `string` | — | Classes of the `<ol>` list |
+| `BreadcrumbList` | `variant` | `"wrap" \| "scroll"` | `"wrap"` | Wrap or scroll horizontally |
+| `BreadcrumbItem` | `class` | `string` | — | Classes of the `<li>` item |
+| `BreadcrumbLink` | `href` | `string` | — | Target of the step |
+| `BreadcrumbLink` | `current` | `boolean` | `false` | Adds `aria-current="page"` and bold styling |
+| `BreadcrumbPage` | `class` | `string` | — | Classes of the current page `<span>` |
+| `BreadcrumbEllipsis` | `label` | `string` | `"Missed items"` | Hidden label (`.sr-only`) of the ellipsis, for another locale |
+| `BreadcrumbSeparator` | `children` | `JSX.Element` | `ChevronRight` chevron | Custom separator |
+
+## Accessibility
+
+- The root is `<nav aria-label>`, so a screen reader announces a navigation
+  landmark instead of confusing it with the main menu. Both the landmark and the
+  ellipsis label have readable defaults; pass `aria-label="Breadcrumb"` and
+  `label="More"` for an English UI.
+- Steps are a real `<ol>` of `<li>`: length and position of the path come for
+  free.
+- The last step carries `aria-current="page"`. If it has to stay a link, use
+  `BreadcrumbLink current` and the attribute is set for you.
+- Separators are decorative: `aria-hidden="true"` and `role="presentation"`, so
+  only step names are announced.
+- The ellipsis is a mark of omission, not an action: it never takes focus. Its
+  visually hidden label can be replaced with the `label` prop so the path does
+  not sound broken in another locale.
+- In `scroll` mode, the list itself is reachable by Tab for keyboard scrolling.

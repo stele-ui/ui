@@ -1,0 +1,262 @@
+---
+title: Select
+group: forms
+description: Предложите выбрать готовые варианты, например страну или ответственного. В списке можно сгруппировать пункты и разрешить множественный выбор.
+keywords: [select, выпадающий список, combobox, solidjs select, tailwind select, форма, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Предложите выбрать готовое значение, например страну или тариф. Список открывается
+кнопкой, на которой видно выбранное значение. Для поиска по вариантам подойдёт `Combobox`.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import {
+  Select,
+  SelectContent,
+  SelectIcon,
+  SelectItem,
+  SelectItemIndicator,
+  SelectItemLabel,
+  SelectListbox,
+  SelectTrigger,
+  SelectValue,
+} from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="select" />
+
+```tsx
+import { createSignal } from "solid-js";
+import {
+  Field,
+  FieldDescription,
+  FieldLabel,
+  Select,
+  SelectContent,
+  SelectIcon,
+  SelectItem,
+  SelectItemIndicator,
+  SelectItemLabel,
+  SelectListbox,
+  SelectTrigger,
+  SelectValue,
+} from "@stele-ui/ui";
+
+type Country = { code: string; name: string; capital: string };
+
+const COUNTRIES: Country[] = [
+  { code: "ru", name: "Россия", capital: "Москва" },
+  { code: "de", name: "Германия", capital: "Берлин" },
+];
+
+const [country, setCountry] = createSignal<Country | null>(null);
+
+<Field>
+  <FieldLabel>Страна</FieldLabel>
+  <Select
+    options={COUNTRIES}
+    optionValue="code"
+    optionTextValue="name"
+    placeholder="Выберите страну"
+    value={country()}
+    onChange={setCountry}
+    itemComponent={(props) => (
+      <SelectItem item={props.item}>
+        <SelectItemLabel>{props.item.rawValue.name}</SelectItemLabel>
+        <SelectItemIndicator />
+      </SelectItem>
+    )}
+  >
+    <SelectTrigger>
+      <SelectValue<Country>>{(state) => state.selectedOption().name}</SelectValue>
+      <SelectIcon />
+    </SelectTrigger>
+    <SelectContent>
+      <SelectListbox />
+    </SelectContent>
+  </Select>
+  <FieldDescription>Как в паспорте</FieldDescription>
+</Field>;
+```
+
+Три вещи, которые стоит знать до первого запуска:
+
+* **Пункты приходят из `options`.** Kobalte не читает JSX-детей `SelectContent`:
+  разметку пункта он запрашивает через `itemComponent`, заголовок группы — через
+  `sectionComponent`. Поэтому `SelectItem` и соседи живут внутри этих
+  рендер-пропов, а `<SelectListbox />` остаётся пустым.
+* **Текст значения печатает потребитель.** `SelectValue` не знает, как превратить
+  объект опции в строку: без детей он покажет только плейсхолдер. Текст задаётся
+  рендер-пропом — `{(state) => state.selectedOption().name}`.
+* **`placeholder` — пропс корня**, а не `SelectValue`. Пока значение не выбрано,
+  Kobalte подставляет его в значение и помечает узел `data-placeholder`, который
+  красится в `text-muted-foreground`.
+
+## Размеры, функциональная спецификация и части
+
+* **Базовое поведение**: выпадающий список в портале `document.body` с
+  триггером трёх размеров (`sm` — 28px, `md` — 36px, `lg` — 44px), плейсхолдером,
+  группами пунктов (`SelectGroup` / `SelectSection`), разделителями
+  (`SelectSeparator`), галочкой выбранного пункта (`SelectItemIndicator`) и
+  подсветкой ошибки (`aria-invalid:border-destructive`,
+  `data-[invalid]:border-destructive`).
+* **Особенности Stele UI**:
+  * работа с типизированными объектами данных `Option` напрямую без приведения к
+    строкам (`options`, `optionValue`, `optionTextValue`, `optionDisabled`,
+    `optionGroupChildren`);
+  * множественный выбор через `multiple`;
+  * подпись-уточнение пункта `SelectItemDescription`, автоматически попадающая
+    в `aria-describedby` опции;
+  * полная связка с `<Field>` через `mergeLabelledBy` (сохраняет доступное имя
+    поля на триггере вместе с текущим значением) и `mergeDescribedBy`.
+
+| `size` триггера | Высота | Класс |
+| --- | --- | --- |
+| `sm` | 28px | `h-control-sm px-2.5` |
+| `md` | 36px | `h-control-md px-3` |
+| `lg` | 44px | `h-control-lg px-3.5` |
+
+| Часть | Элемент | `data-slot` | Назначение |
+| --- | --- | --- | --- |
+| `Select` | `<div role="group">` | `select` | Корень: `options`, `value`, `onChange`, `placeholder`, `multiple` |
+| `SelectTrigger` | `<button>` | `select-trigger` | Кнопка открытия со стилями `controlSurface`. Размер задаётся через `size` |
+| `SelectValue` | `<span>` | `select-value` | Выбранное значение или плейсхолдер (`data-placeholder`) |
+| `SelectIcon` | `<span>` | `select-icon` | Шеврон `ChevronDown`; можно передать свою иконку ребёнком |
+| `SelectContent` | `<div>` (в портале) | `select-content` | Панель выпадающего списка в портале (`shadow-popover`, `max-h-72`) |
+| `SelectListbox` | `<ul role="listbox">` | `select-listbox` | Фокусируемый список опций |
+| `SelectItem` | `<li role="option">` | `select-item` | Пункт списка (`data-highlighted`, `data-selected`, `data-disabled`) |
+| `SelectItemLabel` | `<div>` | `select-item-label` | Метка пункта (`aria-labelledby`) |
+| `SelectItemDescription` | `<div>` | `select-item-description` | Уточнение пункта (`aria-describedby`) |
+| `SelectItemIndicator` | `<div>` | `select-item-indicator` | Галочка `Check` выбранного пункта |
+| `SelectSection` | `<li role="presentation">` | `select-section` | Секция группы пунктов |
+| `SelectGroup` | `<li role="presentation">` | `select-group` | Короткая обёртка `SelectSection` + `SelectGroupLabel` |
+| `SelectGroupLabel` | `<div>` | `select-group-label` | Заголовок группы пунктов |
+| `SelectSeparator` | `<hr>` | `select-separator` | Горизонтальный разделитель между группами или пунктами |
+| `SelectLabel` | `<span>` | `select-label` | Метка списка вне `<Field>` |
+| `SelectDescription` | `<div>` | `select-description` | Подсказка списка вне `<Field>` |
+| `SelectErrorMessage` | `<div role="alert">` | `select-error-message` | Текст ошибки вне `<Field>` |
+
+### Группы пунктов
+
+Группа описывается в данных: `optionGroupChildren` указывает, где лежат пункты,
+`sectionComponent` рисует заголовок, `itemComponent` — сами пункты.
+
+```tsx
+<Select
+  options={REGIONS}
+  optionValue="code"
+  optionTextValue="name"
+  optionGroupChildren="countries"
+  itemComponent={(props) => (
+    <SelectItem item={props.item}>
+      <SelectItemLabel>{props.item.rawValue.name}</SelectItemLabel>
+      <SelectItemIndicator />
+    </SelectItem>
+  )}
+  sectionComponent={(props) => <SelectGroup>{props.section.rawValue.title}</SelectGroup>}
+>
+  <SelectTrigger>
+    <SelectValue<Country>>{(state) => state.selectedOption().name}</SelectValue>
+    <SelectIcon />
+  </SelectTrigger>
+  <SelectContent>
+    <SelectListbox />
+  </SelectContent>
+</Select>
+```
+
+### Множественный выбор
+
+Множественный выбор — нативный проп Kobalte `multiple`: `onChange` получает
+массив опций, `SelectValue` — их список. Отдельных «таблеток» в ките нет.
+
+```tsx
+<Select<Country>
+  multiple
+  options={COUNTRIES}
+  optionValue="code"
+  optionTextValue="name"
+  value={visited()}
+  onChange={setVisited}
+  itemComponent={(props) => (
+    <SelectItem item={props.item}>
+      <SelectItemLabel>{props.item.rawValue.name}</SelectItemLabel>
+      <SelectItemIndicator />
+    </SelectItem>
+  )}
+>
+  <SelectTrigger>
+    <SelectValue<Country>>
+      {(state) => state.selectedOptions().map((item) => item.name).join(", ")}
+    </SelectValue>
+    <SelectIcon />
+  </SelectTrigger>
+  <SelectContent>
+    <SelectListbox />
+  </SelectContent>
+</Select>
+```
+
+Тип опции при `multiple` указывайте явно (`<Select<Country> multiple>`): в типах
+Kobalte 0.13 `value` для одиночного и множественного выбора — один пропс, и без
+подсказки TypeScript читает массив значений как одну опцию.
+
+## API
+
+### Экспорты
+
+* **Компоненты**: `Select`, `SelectTrigger`, `SelectValue`, `SelectIcon`, `SelectContent`, `SelectListbox`, `SelectSection`, `SelectGroup`, `SelectGroupLabel`, `SelectItem`, `SelectItemLabel`, `SelectItemDescription`, `SelectItemIndicator`, `SelectLabel`, `SelectDescription`, `SelectErrorMessage`, `SelectSeparator`.
+* **Варианты `cva`**: `selectTriggerVariants`.
+* **Типы**: `SelectProps`, `SelectTriggerProps`, `SelectValueProps`, `SelectIconProps`, `SelectContentProps`, `SelectListboxProps`, `SelectSectionProps`, `SelectGroupProps`, `SelectGroupLabelProps`, `SelectItemProps`, `SelectItemLabelProps`, `SelectItemDescriptionProps`, `SelectItemIndicatorProps`, `SelectLabelProps`, `SelectDescriptionProps`, `SelectErrorMessageProps`, `SelectSeparatorProps`.
+
+### Пропсы `Select` (`SelectProps`) и `SelectTrigger` (`SelectTriggerProps`)
+
+| Компонент | Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- | --- |
+| `Select` | `options` | `Option[] \| OptGroup[]` | — | Обязательный список опций или групп |
+| `Select` | `optionValue` | `keyof Option \| (option: Option) => string` | — | Значение опции для идентификации и формы |
+| `Select` | `optionTextValue` | `keyof Option \| (option: Option) => string` | — | Текст для поиска по первым буквам с клавиатуры |
+| `Select` | `optionDisabled` | `keyof Option \| (option: Option) => boolean` | — | Признак недоступности опции |
+| `Select` | `itemComponent` | `(props: { item }) => JSX.Element` | — | Разметка пункта (`<SelectItem>`); без него список пуст |
+| `Select` | `sectionComponent` | `(props: { section }) => JSX.Element` | — | Разметка заголовка группы (`<SelectGroup>`) |
+| `Select` | `optionGroupChildren` | `keyof OptGroup` | — | Поле, где у объекта группы лежат пункты |
+| `Select` | `value` / `defaultValue` | `Option \| null` (или `Option[]` при `multiple`) | — | Контролируемое и начальное значение |
+| `Select` | `onChange` | `(value) => void` | — | Обработчик смены значения |
+| `Select` | `placeholder` | `JSX.Element` | — | Текст при пустом значении |
+| `Select` | `multiple` | `boolean` | `false` | Выбор нескольких опций |
+| `Select` | `disabled` | `boolean` | `field?.disabled() ?? false` | Блокировка списка |
+| `Select` | `invalid` | `boolean` | `field?.invalid() ?? false` | Ошибка: триггер получает `data-invalid` и рамку `border-destructive` |
+| `SelectTrigger` | `size` | `"sm" \| "md" \| "lg"` | `"md"` | Высота триггера (28 / 36 / 44px) |
+| Все части | `class` | `string` | — | Дополнительные классы части, применяются последними |
+
+Части принимают свои пропсы (`class`, `ref`, `aria-*`, `data-*`) и пробрасывают
+их на элемент: `SelectTrigger` — на `<button>` (плюс `size`), `SelectContent` —
+на панель списка, `SelectItem` — на `<li role="option">`.
+
+`SelectContent` сам оборачивает содержимое в `Select.Portal`, поэтому в
+`document.body` список попадает без ручного портала.
+
+## Доступность
+
+* Триггер — настоящая `<button>` с `aria-haspopup="listbox"`, `aria-expanded` и
+  `aria-controls`. Список — `<ul role="listbox">`, пункты — `<li role="option">`
+  с `aria-selected`.
+* Клавиатура: `Enter`, `Space`, `ArrowDown` и `ArrowUp` открывают список
+  (`ArrowUp` — с последнего пункта), стрелки ходят по пунктам, `Home` и `End`
+  переводят к краям, `Enter` выбирает, `Escape` закрывает и возвращает фокус на
+  триггер. Печать по буквам ищет пункт по `optionTextValue`.
+* Kobalte переносит фокус на сам список. Кольцо фокуса у списка погашено:
+  признак фокуса для клавиатуры — подсвеченный пункт (`data-highlighted`), как в
+  меню кита. Без этого вокруг поповера рисовался бы второй кадр 2px.
+* Имя триггера Kobalte собирает из текущего значения и плейсхолдера — как
+  нативный `<select>`. Внутри `<Field>` триггер получает id поля (на него
+  смотрит `<FieldLabel>`), `aria-invalid` и `aria-describedby` подсказки и ошибки.
+* Метка пункта связывается с опцией через `aria-labelledby`, уточнение — через
+  `aria-describedby`; выбранный пункт помечается галочкой, а не только цветом.

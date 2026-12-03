@@ -5,8 +5,8 @@ export type KbdProps = ComponentProps<"kbd"> & { class?: string };
 export type KbdGroupProps = ComponentProps<"span"> & { class?: string };
 
 /**
- * Клавиша: JetBrains Mono 14px, hairline-граница, нижняя грань 2px — она и
- * даёт «объём» без тени. Фон — `bg-surface`, как у шапки таблицы.
+ * Key: JetBrains Mono 14px, hailine border, bottom 2px - she and
+ * The background is the “body“ without the shadow `bg-surface`, like a hat in a table.
  */
 export function Kbd(props: KbdProps) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -25,7 +25,7 @@ export function Kbd(props: KbdProps) {
   );
 }
 
-/** Группа клавиш одного сочетания: `Ctrl` + `K` с общим ритмом отступов. */
+/** The group of keys in one combination: `Ctrl` + `K` with a general rhythm of retreats. */
 export function KbdGroup(props: KbdGroupProps) {
   const [local, rest] = splitProps(props, ["class"]);
 

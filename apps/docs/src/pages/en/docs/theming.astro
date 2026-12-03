@@ -1,0 +1,18 @@
+---
+import ThemingGuide from "../../../components/pages/ThemingGuide.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { THEMING } from "../../../lib/content/theming";
+
+/* ────────────────────────────────────────────────────────────────────────────
+   /en/docs/theming — English
+
+   The same component as the Russian route, with language `en`:: chatter, tables
+   The English half of the dictionary of the page is used for the size and printing.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+const t = THEMING.en;
+---
+
+<BaseLayout title={t.metaTitle} description={t.metaDescription} locale="en">
+  <ThemingGuide locale="en" />
+</BaseLayout>

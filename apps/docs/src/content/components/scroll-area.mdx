@@ -1,0 +1,63 @@
+---
+title: ScrollArea
+group: navigation
+description: Stele UI scroll area with a token-based 6px scrollbar, edge fade hints and keyboard scrolling.
+keywords: [scroll area, scrollbar, solidjs scroll, tailwind scrollbar, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A scroll area with a predictable 6px scrollbar and an edge hint: the fade shows
+up only when the content really does not fit.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { ScrollArea, scrollAreaViewportVariants } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="scroll-area" />
+
+## Variants
+
+| Prop | Values | Meaning |
+| --- | --- | --- |
+| `orientation` | `vertical`, `horizontal`, `both` | Which axis scrolls |
+| `fade` | `boolean` | Edge fade hint, on by default |
+| `--scroll-fade-color` | token | Fade colour. Page background by default; on a card override it: `class="[--scroll-fade-color:var(--card)]"` |
+| `label` | `string` | Accessible name of the region |
+| `viewportClass` | `string` | Classes of the inner viewport, e.g. a height cap |
+
+The fade is computed from the viewport and content sizes rather than from the
+fact that scrolling happened: a `ResizeObserver` and a `MutationObserver`
+recompute the state, so the hint appears both when the container shrinks and
+when the content reaches an edge. The fade follows the axis: top and bottom for
+a vertical area, the two ends of the row for a horizontal one, and both axes independently when `orientation="both"` (`data-orientation="vertical" | "horizontal"` on `scroll-area-fade-start` and `scroll-area-fade-end`).
+
+## API
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `orientation` | `vertical \| horizontal \| both` | `vertical` | Scroll axis |
+| `label` | `string` | `Rolling area` | `aria-label` of the region |
+| `fade` | `boolean` | `true` | Show the edge fade |
+| `viewportClass` | `string` | — | Classes of the inner viewport |
+| `class` | `string` | — | Root classes: height, border, radius |
+
+## Accessibility
+
+- The region is `role="region"` with an `aria-label`, so a screen reader
+  announces it as a named landmark. Pass an English `label` for an English UI.
+- The region is `tabindex="0"`: it can take focus, which means arrows, `PageUp`,
+  `PageDown`, `Space` and `Home`/`End` scroll the content without a mouse.
+- The edge fade is decorative (`aria-hidden="true"`) and never intercepts the
+  pointer: it is a hint, not a control.
+- The 6px scrollbar is styled with tokens (`--border-hover`,
+  `--muted-foreground`), so it stays visible in the dark theme instead of turning
+  into a black stripe.
+- When everything fits, no hint appears at all — the interface does not promise
+  scrolling that is not there.

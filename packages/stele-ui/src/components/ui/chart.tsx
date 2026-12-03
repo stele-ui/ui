@@ -12,14 +12,14 @@ import {
 import { cn } from "../../lib/cn";
 
 export type ChartPoint = {
-  /** Подпись точки по оси X. */
+  /** Sign the point on the X axis. */
   label: string;
   value: number;
 };
 
 export type ChartType = "line" | "area" | "bar";
 
-/** Тон серии. Монохром по умолчанию, цвет — только для статусных рядов. */
+/** The tone of the series is default, color is for status rows only. */
 export type ChartTone = "default" | "muted" | "success" | "danger";
 
 const TONE_CLASS: Record<ChartTone, string> = {
@@ -36,30 +36,30 @@ export type ChartComparison = {
 };
 
 export type ChartProps = Omit<ComponentProps<"div">, "children"> & {
-  /** Точки ряда слева направо. */
+  /** The rows are left to right. */
   data: ChartPoint[];
-  /** Второй ряд сравнивается по совпадающим подписям оси X. */
+  /** The second row is compared to the matching signatures of the X axis. */
   comparison?: ChartComparison;
-  /** Подпись основного ряда в легенде и подсказке сравнения. */
+  /** The signature of the main row in the legend and the clue of the comparison. */
   seriesLabel?: string;
-  /** Форма ряда: ломаная, площадь или столбцы. */
+  /** Form of row: broken, squared or columns. */
   type?: ChartType;
-  /** Высота области построения в пикселях. */
+  /** Height of the building area in pixels. */
   height?: number;
-  /** Тон серии. */
+  /** Tone of the series. */
   tone?: ChartTone;
-  /** Сетка по горизонтали. */
+  /** The grid is horizontal. */
   showGrid?: boolean;
-  /** Оси и подписи. Отключение оставляет чистый спарклайн. */
+  /** Axes and signatures, the blackout leaves a clean parkline. */
   showAxis?: boolean;
-  /** Заголовок графика — попадает в доступное имя. */
+  /** The title of the graph is in an accessible name. */
   label?: string;
-  /** Формат подписей значений. */
+  /** Format of signatures of values. */
   valueFormat?: (value: number) => string;
   class?: string;
 };
 
-/** Поля вокруг области построения: слева — подписи оси Y, снизу — ось X. */
+/** Fields around the building area: left - Y axis signatures, bottom - X axis. */
 const AXIS_PADDING = { top: 12, right: 12, bottom: 28, left: 48 } as const;
 const PLAIN_PADDING = { top: 12, right: 12, bottom: 12, left: 12 } as const;
 const FALLBACK_WIDTH = 600;
@@ -67,21 +67,21 @@ const MAX_X_LABELS = 7;
 const AXIS_CHAR_WIDTH = 9;
 
 const defaultFormat = (value: number) =>
-  new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 }).format(value);
+  new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(value);
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 /**
- * Монохромный график на собственном SVG — без внешних зависимостей.
+ * The monochrome graph on its own SVG is free of external dependence.
  *
- * Доступность: `role="img"` и `aria-label` со сводкой данных (точек, минимум,
- * максимум, последнее значение). Тултип доступен не только мышью: SVG
- * фокусируется, стрелки `←`/`→` двигают активную точку, `Home`/`End` —
- * к краям, `Esc` закрывает подсказку.
+ * Accessibility: `role="img"` and `aria-label` with data summary (point, minimum,
+ * The tulip is not only available in mouse: SVG
+ * Focus, arrows `←`/`→` Move the active point, `Home`/`End` —
+ * To the edges, `Esc` Closes the clue.
  *
  * @example
  * ```tsx
- * <Chart data={[{ label: "Пн", value: 12 }, { label: "Вт", value: 18 }]} type="area" />
+ * <Chart data={[{ label: "Mon", value: 12 }, { label: "Tue", value: 18 }]} type="area" />
  * ```
  */
 export function Chart(props: ChartProps) {
@@ -102,8 +102,8 @@ export function Chart(props: ChartProps) {
   const [active, setActive] = createSignal<number | null>(null);
   let container: HTMLDivElement | undefined;
 
-  // Ширину берём у контейнера: SVG рисуется в реальных пикселях, поэтому
-  // штрихи и подписи не масштабируются вместе с макетом.
+  // We take the width from the container: SVG is drawn in real pixels, so
+  // The bar and signatures are not scaled with the model.
   onMount(() => {
     if (!container) return;
     const observer = new ResizeObserver((entries) => {
@@ -125,7 +125,7 @@ export function Chart(props: ChartProps) {
   const comparisonValues = createMemo(() => comparisonPoints().map((point) => point?.value));
   const hasComparison = createMemo(() => comparisonPoints().some(Boolean));
   const comparisonTone = () => TONE_CLASS[local.comparison?.tone ?? "muted"];
-  const seriesLabel = () => local.seriesLabel ?? "Основной ряд";
+  const seriesLabel = () => local.seriesLabel ?? "Main row";
 
   const bounds = createMemo(() => {
     const values = local.data.map((point) => point.value);
@@ -137,7 +137,7 @@ export function Chart(props: ChartProps) {
       if (value < min) min = value;
       if (value > max) max = value;
     }
-    // Столбцы растут от нуля: без этого короткий ряд «висел» бы в воздухе.
+    // The columns grow from zero: without this, a short row of “visles“ would have been in the air.
     if (local.type === "bar") {
       min = Math.min(min, 0);
       max = Math.max(max, 0);
@@ -157,8 +157,8 @@ export function Chart(props: ChartProps) {
   const yLabels = createMemo(() => (local.showAxis === false ? [] : yValues().map(format)));
   const padding = createMemo(() => {
     if (local.showAxis === false) return PLAIN_PADDING;
-    // У сравниваемых рядов общая шкала. Оставляем место под самую длинную
-    // подпись, включая разделитель тысяч и дробную часть.
+    // The series are ranked by a common scale
+    // signature, including a thousand-seat cutter and a fraction.
     const widestLabel = Math.max(0, ...yLabels().map((label) => label.length));
     const labelWidth = widestLabel * AXIS_CHAR_WIDTH + 12;
     const left = clamp(labelWidth, AXIS_PADDING.left, Math.max(AXIS_PADDING.left, width() / 2));
@@ -167,7 +167,7 @@ export function Chart(props: ChartProps) {
   const plotWidth = () => Math.max(width() - padding().left - padding().right, 1);
   const plotHeight = () => Math.max(height() - padding().top - padding().bottom, 1);
 
-  /** Координата точки по оси X. Для столбцов — центр полосы. */
+  /** The coordinate of the point on the X axis. For columns, the centre of the lane. */
   const centerAt = (index: number) => {
     const total = count();
     if (total <= 1) return padding().left + plotWidth() / 2;
@@ -200,12 +200,12 @@ export function Chart(props: ChartProps) {
 
   const barWidth = () => Math.max((plotWidth() / Math.max(count(), 1)) * 0.6, 2);
 
-  /** Горизонтальные линии сетки с подписями значений. */
+  /** Horizontal grid lines with signatures. */
   const yTicks = createMemo(() =>
     yValues().map((value, index) => ({ y: yAt(value), label: yLabels()[index] })),
   );
 
-  /** Подписи оси X: не чаще, чем каждые MAX_X_LABELS точек. */
+  /** X-axis signatures: not more often than every MAX_X_LABELS dots. */
   const xLabels = createMemo(() => {
     if (local.showAxis === false || count() === 0) return [];
     const step = Math.ceil(count() / MAX_X_LABELS);
@@ -223,11 +223,11 @@ export function Chart(props: ChartProps) {
   const activeComparison = () => comparisonPoints()[active() ?? -1];
 
   const summary = (values: number[]) => {
-    if (values.length === 0) return "нет данных";
+    if (values.length === 0) return "No data";
     const last = values[values.length - 1] ?? 0;
     const min = values.reduce((result, value) => Math.min(result, value));
     const max = values.reduce((result, value) => Math.max(result, value));
-    return `Точек: ${values.length}. Минимум: ${format(min)}. Максимум: ${format(max)}. Последнее значение: ${format(last)}.`;
+    return `Point: ${values.length}Minimum: ${format(min)}II. Maximum: ${format(max)}Last value: ${format(last)}.`;
   };
 
   const ariaLabel = () => {
@@ -289,7 +289,7 @@ export function Chart(props: ChartProps) {
             class="flex items-center justify-center rounded-md border border-dashed border-border text-sm text-muted-foreground"
             style={{ height: `${height()}px` }}
           >
-            Нет данных
+            No data
           </p>
         }
       >
@@ -306,7 +306,7 @@ export function Chart(props: ChartProps) {
           onFocus={() => setActive(count() - 1)}
           onBlur={() => setActive(null)}
         >
-          {/* Сетка: тот же hairline-тон, что и границы кита. */}
+          {/* Grid: Same hairline-ton as the library borders. */}
           <Show when={local.showGrid ?? true}>
             <For each={yTicks()}>
               {(tick) => (
@@ -412,7 +412,7 @@ export function Chart(props: ChartProps) {
             </For>
           </Show>
 
-          {/* Активная точка: вертикальная направляющая и маркер. */}
+          {/* Active point: vertical guide and marker. */}
           <Show when={activePoint()}>
             {(point) => (
               <g data-slot="chart-active">

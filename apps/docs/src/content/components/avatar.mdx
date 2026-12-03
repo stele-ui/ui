@@ -1,0 +1,78 @@
+---
+title: Avatar
+group: data
+description: Stele UI avatar: an image with an initials fallback, a status indicator and group overlap with a card-coloured ring.
+keywords: [avatar, initials, status, avatar group, solidjs avatar, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A person's or project's avatar: an image, an initials fallback, a status
+indicator and group overlap. Sizes come from the kit's control scale —
+28 / 36 / 44px.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Avatar, AvatarGroup, AvatarGroupCount } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="avatar" />
+
+NASA portraits: [Sally Ride](https://commons.wikimedia.org/wiki/File:SallyRide.jpeg) and [Mae Jemison](https://commons.wikimedia.org/wiki/File:Mae_Carol_Jemison_(cropped_2).jpg).
+
+## Variants
+
+| Part | What it does |
+| --- | --- |
+| `Avatar` | The root (`data-slot="avatar"`, `data-size="sm \| md \| lg"`): size, radius, status indicator |
+| `AvatarGroup` | `-space-x-2` overlap, `group/avatar-group` container and a card-coloured ring on every avatar (`data-slot="avatar-group"`) |
+| `AvatarGroupCount` | A counter for hidden members (`data-slot="avatar-group-count"`): automatically matches the `data-size` of avatars inside the group |
+
+Sizes: `sm` (28px), `md` (36px), `lg` (44px). Statuses: `online`, `offline`,
+`busy`, `away` — a coloured dot plus text for screen readers. `AvatarGroupCount`
+automatically scales with the avatars in `AvatarGroup` via
+`group-has-data-[size=sm]/avatar-group:size-control-sm` and
+`group-has-data-[size=lg]/avatar-group:size-control-lg`.
+
+```tsx
+<Avatar src="/ada.png" alt="Ada Lovelace" size="lg" shape="circle" status="online" />
+<Avatar alt="Ada Lovelace" />            {/* initials «AL» */}
+<Avatar fallback="ST" alt="Stele UI" />  {/* initials by hand */}
+```
+
+## API
+
+Exports `Avatar`, `AvatarGroup`, `AvatarGroupCount`, `avatarSizeVariants` and
+types `AvatarProps`, `AvatarGroupProps`, `AvatarGroupCountProps`, `AvatarStatus`.
+Internal `Avatar` slots: `data-slot="avatar"`, `avatar-frame`, `avatar-image`,
+`avatar-fallback`, `avatar-status` (`data-status`).
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `src` | `string` | — | Image URL; changing `src` dynamically resets any previous load-error state |
+| `alt` | `string` | — | The name: goes into image `alt` and the fallback's `aria-label` |
+| `fallback` | `string` | from `alt` | Initials for the fallback |
+| `status` | `online \| offline \| busy \| away` | — | Indicator in the bottom-right corner |
+| `size` | `sm \| md \| lg` | `md` | 28 / 36 / 44px (also exposed as `data-size`) |
+| `shape` | `square \| circle` | `square` | Rounded square or circle. Also exposed as `data-shape` |
+| `class` | `string` | — | Classes on top of the component styles |
+
+## Accessibility
+
+* When an image is present and loads (`data-slot="avatar-image"`), it uses `alt`
+  with the person's name. When there is no image or loading fails, the initials
+  fallback (`data-slot="avatar-fallback"`) is rendered with `role="img"` and
+  `aria-label={alt ?? initials}`, so screen readers announce the full name
+  rather than a two-letter abbreviation.
+* Changing `src` dynamically resets the error flag via a reactive effect and
+  attempts to load the new image.
+* The status indicator (`data-slot="avatar-status"`) always includes a hidden
+  `sr-only` label (defaults: `"online"`, `"offline"`, `"busy"`,
+  `"away"`), so colour is not the only carrier of meaning.
+* Initials are built from the first letters of the first two words of the name
+  and uppercased: "Ada Lovelace" → "AL", "Anna Petrov" → "AP".

@@ -1,23 +1,23 @@
-Stele UI поставляется со шрифтами Inter и JetBrains Mono.
-Обе гарнитуры распространяются по лицензии SIL Open Font License 1.1,
-которая разрешает свободное использование, изменение и распространение,
-в том числе в составе коммерческих продуктов.
+Steel UI is available with Inter and JetBrains Mono fonts.
+Both garrisons are licensed by SIL Open Fon Lickense 1.1,
+which permits the free use, modification and distribution,
+Including commercial products.
 
 ────────────────────────────────────────────────────────────────────────────
 Inter
 Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
-Лицензия: SIL Open Font License, Version 1.1
-Полный текст: https://github.com/rsms/inter/blob/master/LICENSE.txt
+License: SIL Open Fon Lickense, Version 1.1
+Full text: https://github.com/rsms/inter/blob/master/LICENSE.txt
 
 ────────────────────────────────────────────────────────────────────────────
 JetBrains Mono
 Copyright (c) 2020 The JetBrains Mono Project Authors
 (https://github.com/JetBrains/JetBrainsMono)
-Лицензия: SIL Open Font License, Version 1.1
-Полный текст: https://github.com/JetBrains/JetBrainsMono/blob/master/OFL.txt
+License: SIL Open Fon Lickense, Version 1.1
+Full text: https://github.com/JetBrains/JetBrainsMono/blob/master/OFL.txt
 
 ────────────────────────────────────────────────────────────────────────────
-Текст лицензии SIL Open Font License 1.1
+SIL Open Font License 1.1
 ────────────────────────────────────────────────────────────────────────────
 
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007

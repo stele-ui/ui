@@ -1,0 +1,79 @@
+---
+title: ButtonGroup
+group: forms
+description: Several buttons as one control: a single 1px seam with no doubled lines, radii only on the outer edges, horizontal and vertical layouts, text plates inside.
+keywords: [button group, toolbar, solidjs button group, tailwind, grouped buttons, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Glues buttons into a single control. Regular `Button`s of any variant and size
+live inside: the group does not impose a look, it only removes the extra frames
+and radii.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="button-group" />
+
+```tsx
+import { Button, ButtonGroup } from "@stele-ui/ui";
+
+<ButtonGroup aria-label="Document actions">
+  <Button variant="outline">Cancel</Button>
+  <Button variant="outline">Draft</Button>
+  <Button variant="primary">Save</Button>
+</ButtonGroup>;
+```
+
+## Layout
+
+| Prop `orientation` | What it does |
+| --- | --- |
+| `horizontal` | buttons in a row, vertical seam, radii on the left and right |
+| `vertical` | buttons in a column, horizontal seam, radii on the top and bottom |
+
+The seam is made by a negative offset: every following item overlaps the previous
+one by exactly 1px, so the frame at the joint stays a single line instead of two.
+Radii are removed everywhere except the outer edges of the group. The rule applies
+to all children, not only to buttons: a text plate takes part in the same seam as
+its neighbours.
+
+## Parts and slots
+
+| Part | `data-slot` | Purpose |
+| --- | --- | --- |
+| `ButtonGroup` | `button-group` | Root: `role="group"`, `data-orientation`, child seam and radii (`buttonGroupVariants`) |
+| `ButtonGroupSeparator` | `button-group-separator` | Hairline (`role="separator"`) between meaningful blocks; the axis comes from the group |
+| `ButtonGroupText` | `button-group-text` | A non-clickable plate in the row: "100 %", "2 of 12" |
+
+`ButtonGroupText` uses the `muted` step so nobody mistakes it for one more button.
+Its width and height are inherited from the row.
+
+## API
+
+| Component | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `ButtonGroup` | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Direction of the seam (`buttonGroupVariants`, `data-orientation`) |
+| `ButtonGroup` | `class` | `string` | — | Extra classes for the container, applied last |
+| `ButtonGroupSeparator` | `class` | `string` | — | Extra classes for the separator (`ButtonGroupSeparatorProps`) |
+| `ButtonGroupText` | `class` | `string` | — | Extra classes for the text plate (`ButtonGroupTextProps`) |
+
+`role="group"` and `aria-label` are required: without a name a screen reader
+announces a set of unrelated buttons.
+
+## Accessibility
+
+* Every button stays its own tab stop — the group does not hijack the keyboard.
+* `Tab` walks the buttons in order, `Enter` and `Space` press them.
+* Hover and focus raise the item with `z-index`: otherwise the neighbouring frame
+  covers the focus ring.
+* `ButtonGroupSeparator` is `role="separator"` with `aria-orientation` taken from
+  the group: a meaningful boundary, not decoration.

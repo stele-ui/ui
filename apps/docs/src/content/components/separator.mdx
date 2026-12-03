@@ -1,0 +1,56 @@
+---
+title: Separator
+group: navigation
+description: A 1px hairline divider — horizontal and vertical, with the separator role and aria-orientation for screen readers.
+keywords: [separator, divider, solidjs separator, tailwind divider, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A 1px line on the `--border` token. In a monochrome system this is the main way
+to split blocks: colour and shadow are not an option here.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Separator } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="separator" />
+
+## Variants
+
+| Prop | Values | Meaning |
+| --- | --- | --- |
+| `orientation` | `horizontal`, `vertical` | Line axis |
+| `decorative` | `boolean` | Drop the role, keep the line |
+
+A vertical separator stretches to the row height (`self-stretch`) by default.
+When you set an explicit height, add `self-center` — otherwise the line sticks to
+the top of the row instead of centring on the text.
+
+## API
+
+| Prop / Export | Type | Default | Description |
+| --- | --- | --- | --- |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Separator axis (`h-px w-full` or `h-full w-px self-stretch`) |
+| `decorative` | `boolean` | `false` | Sets `role="none"` instead of `role="separator"` and drops `aria-orientation` |
+| `class` | `string` | — | Line classes: height, spacing |
+| `SeparatorProps` | type | — | Props type for `Separator` (`ComponentProps<"div">` + `orientation`, `decorative`) |
+
+The root renders `<div data-slot="separator">`.
+
+## Accessibility
+
+- A meaningful line gets `role="separator"`, and a vertical one also gets
+  `aria-orientation="vertical"`; the horizontal orientation is the default and
+  needs no duplicate.
+- The separator is not focusable and stays out of the tab order: it is not a
+  control. Dragging a line apart is the job of `resizable`.
+- For a purely visual line pass `decorative`, so screen readers do not announce
+  a border that carries nothing.
+- A separator reports no state — status is carried by text and an icon.

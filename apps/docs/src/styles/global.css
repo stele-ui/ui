@@ -1,0 +1,149 @@
+/* ════════════════════════════════════════════════════════════════════════════
+   STELE UI — DOKS
+   ────────────────────────────────────────────────────────────────────────────
+   Order is important:
+
+     1. Tailwind v4 is a utilitarian and ply;
+     2. `@stele-ui/ui/theme.css` - Whale design (only source)
+        colour, radius, height and ceps);
+     3. `prose.css` - printing of MDX pages;
+     4. Docks.
+
+   No hard-core color: palette lives on the whale theme, only here
+   `@font-face` The rules of the base layer of the dock itself are checked
+   `pnpm check:tokens`.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+@import "tailwindcss";
+@import "@stele-ui/ui/theme.css";
+@import "./prose.css";
+
+/* Tailwind v4 scans only the draft application. The whale’s reference points are in
+   Packages/ — Without these lines, the component classes will not be in CSS
+   The docks, and live examples, are given “naked.“ */
+@source "../../../../packages/stele-ui/src";
+@source "../demos";
+@source "../content";
+
+/* ────────────────────────────────────────────────
+   DOWN SHROPPERS
+   Inter is an interface, JetBrains Mono is a code and technical signature.
+   The roads are absolute (`/fonts/...`): files are in `public/`, when assembled `base`
+   it’s a setup `vite:css`, and in `astro dev` - Plagin `devPublicCssBase`.
+   ──────────────────────────────────────────────── */
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Inter-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Inter-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Inter-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Inter-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ────────────────────────────────────────────────
+   DOKY’S TITILTS
+   ──────────────────────────────────────────────── */
+
+/* The common width of content is token `max-w-page` (1440px), retreat 10px.
+   The position has been checked for 375 / 768 /
+   1280 / 1440 px. */
+@utility container-page {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: 10px;
+}
+
+/* The square button is just under the icon. */
+@utility icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  color: var(--muted-foreground);
+  transition-property: color, background-color, border-color;
+  transition-duration: var(--transition-fast);
+
+  &:hover {
+    color: var(--foreground);
+    background-color: var(--tag-bg);
+  }
+}
+
+/* Liner-splitting: Table hats, futer, sections. */
+@utility hairline {
+  height: 1px;
+  width: 100%;
+  background: var(--border);
+}
+
+@layer base {
+  html {
+    /* Scrillbar reserve: when moving between long pages of content
+       Not jumping sideways. */
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  /* Heading anchor: quiet default, manifest on the hover/focus.
+     Steely lives here because the link is finished by a client script
+     (`src/scripts/anchors.ts`) – She doesn’t have a class from the markings. */
+  .heading-anchor {
+    color: var(--muted-foreground);
+    text-decoration: none;
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+  }
+
+  :is(h1, h2, h3, h4):hover .heading-anchor,
+  .heading-anchor:focus-visible {
+    opacity: 1;
+  }
+}
+
+/* Printing: Cap, Sidebar and paper content are not needed. */
+@media print {
+  [data-print="hide"] {
+    display: none;
+  }
+}

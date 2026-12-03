@@ -15,7 +15,7 @@ import {
 import { PanelLeft } from "lucide-solid";
 import { cn } from "../../lib/cn";
 
-/** Как ведёт себя свёрнутая панель на широком экране. */
+/** Like a folded panel on a wide screen. */
 export type SidebarCollapsible = "icon" | "offcanvas" | "none";
 
 type SidebarContextValue = {
@@ -31,21 +31,21 @@ type SidebarContextValue = {
 const SidebarContext = createContext<SidebarContextValue>();
 
 export type SidebarProviderProps = ComponentProps<"div"> & {
-  /** Открыта ли панель при первом рендере. */
+  /** Whether the panel is open at the first ring. */
   defaultOpen?: boolean;
-  /** Контролируемое состояние. */
+  /** Controlled state. */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** Поведение свёрнутой панели: `icon` — 52px с иконками, `offcanvas` — уезжает, `none` — не сворачивается. */
+  /** Conduct of the closed panel: `icon` - 52px with icons, `offcanvas` - leaving, `none` - doesn’t roll. */
   collapsible?: SidebarCollapsible;
-  /** Ширина окна, с которой панель считается мобильной. */
+  /** The width of the window from which the panel is considered to be mobile. */
   mobileBreakpoint?: number;
 };
 
 /**
- * Состояние боковой панели. Одно на всё поддерево: триггер в шапке,
- * сама панель и контент читают одни и те же сигналы, поэтому «свернуть»
- * не приходится прокидывать пропсами через пять уровней.
+ * Side panel condition. One on all the back: trigger in the hat,
+ * The panel and content read the same signals, so “turn“
+ * I don’t have to go through five levels with props.
  */
 export function SidebarProvider(props: SidebarProviderProps) {
   const [local, rest] = splitProps(props, [
@@ -88,18 +88,18 @@ export function SidebarProvider(props: SidebarProviderProps) {
     setOpenMobile,
     isMobile,
     collapsible: () => local.collapsible ?? "offcanvas",
-    // На мобильном «свернуть» означает «закрыть выехавшую панель», а не
-    // сжать её до иконок: там панель всегда во всю ширину.
+    // On a mobile, “turn“ means “closed the exit panel“ rather than “closed“
+    // And then you squeeze it to the icons, and there’s always a panel in the widest possible area.
     toggle: () => (isMobile() ? setOpenMobile(!openMobile()) : setOpen(!open())),
   };
 
   return (
     <SidebarContext.Provider value={context}>
-      {/* По умолчанию панель занимает высоту окна: в приложении провайдер
-          стоит в корне, и без `min-h-svh` он схлопнулся бы у родителя без
-          высоты. Каркас с фиксированной высотой (демо, модальное окно)
-          переопределяет это классом `min-h-0` — `h-full` задаст высоту
-          родителя, а минимум по окну перестанет её раздувать. */}
+      {/* By default, the panel takes up the window height: in the service provider application
+          It’s a hard-on, and it’s not `min-h-svh` He would have slammed at his parent without
+          A fixed-height frame (demo, mode window)
+          Re-defined it in class `min-h-0` — `h-full` it’ll give you height
+          The parent, at least the window will stop blowing it up. */}
       <div
         data-slot="sidebar-provider"
         class={cn("relative flex h-full min-h-svh w-full", local.class)}
@@ -111,23 +111,23 @@ export function SidebarProvider(props: SidebarProviderProps) {
   );
 }
 
-/** Доступ к состоянию панели. */
+/** Access to panel status. */
 export function useSidebar(): SidebarContextValue {
   const context = useContext(SidebarContext);
   if (!context) {
-    throw new Error("[stele-ui]: `useSidebar` доступен только внутри `SidebarProvider`");
+    throw new Error("[stele-ui]: `useSidebar` available only inside `SidebarProvider`");
   }
   return context;
 }
 
 export type SidebarProps = ComponentProps<"aside"> & {
-  /** С какой стороны панель: `start` (по умолчанию) или `end`. */
+  /** On which side of the panel: `start` ( default) or `end`. */
   side?: "start" | "end";
 };
 
 /**
- * Боковая панель. На широком экране сворачивается по `collapsible`,
- * на мобильном выезжает поверх контента, а под ней ложится `bg-overlay`.
+ * Side panel. On wide screen, folds on `collapsible`,
+ * On the cell phone, it goes over the content and it falls below it `bg-overlay`.
  */
 export function Sidebar(props: SidebarProps) {
   const context = useSidebar();
@@ -137,13 +137,13 @@ export function Sidebar(props: SidebarProps) {
 
   return (
     <>
-      {/* Затемнение — настоящая кнопка: тап по нему закрывает панель,
-          и он доступен с клавиатуры, в отличие от div с onClick. */}
+      {/* The blackout is a real button: the slip on it closes the panel,
+          and it’s available from the keyboard, unlike div with onClick. */}
       <Show when={context.isMobile() && context.openMobile()}>
         <button
           data-slot="sidebar-backdrop"
           type="button"
-          aria-label="Закрыть меню"
+          aria-label="Close menu"
           onClick={() => context.setOpenMobile(false)}
           class="absolute inset-0 z-(--z-scrim) cursor-default bg-overlay"
         />
@@ -152,22 +152,22 @@ export function Sidebar(props: SidebarProps) {
       <aside
         data-slot="sidebar"
         data-state={context.open() ? "expanded" : "collapsed"}
-        // Режим сворачивания виден потомкам только у свёрнутой панели:
-        // в развёрнутом виде подписи и заголовки групп обязаны показываться,
-        // иначе `group-data-[collapsible=icon]` гасит их при открытой панели.
+        // The mode of closing is visible to the descendants only at the folded panel:
+        // in the open form of signatures and group headings are required to be displayed,
+        // other `group-data-[collapsible=icon]` It’s going to blow them off when the panel is open.
         data-collapsible={context.open() ? undefined : context.collapsible()}
         data-mobile={context.isMobile() ? "" : undefined}
-        aria-label={local["aria-label"] ?? "Боковая панель"}
+        aria-label={local["aria-label"] ?? "Side panel"}
         class={cn(
           "group/sidebar flex shrink-0 flex-col bg-card",
           "transition-[width,transform] duration-slow ease-out",
           local.side === "end" ? "border-s border-border" : "border-e border-border",
-          // Ширина: 256px в развёрнутом виде и 52px в режиме иконок.
+          // Width: 256px in open form and 52px in icon mode.
           isIcon() && !context.open() ? "w-sidebar-icon" : "w-sidebar",
           context.isMobile() &&
             cn(
-              // Позиционируем от `SidebarProvider`, а не от окна: панель
-              // выезжает внутри своего каркаса и не улетает к краю браузера.
+              // Positioning from `SidebarProvider`, not from the window: panel
+              // He leaves inside his shell and doesn’t fly to the edge of the browser.
               "absolute inset-y-0 z-(--z-overlay) w-sidebar shadow-overlay",
               local.side === "end" ? "inset-e-0" : "inset-s-0",
               context.openMobile()
@@ -190,7 +190,7 @@ export function Sidebar(props: SidebarProps) {
   );
 }
 
-/** Кнопка сворачивания/разворачивания панели. */
+/** The panel folding/turning button. */
 export function SidebarTrigger(props: ComponentProps<"button">) {
   const context = useSidebar();
   const [local, rest] = splitProps(props, ["class", "onClick"]);
@@ -202,7 +202,7 @@ export function SidebarTrigger(props: ComponentProps<"button">) {
       data-slot="sidebar-trigger"
       type="button"
       aria-expanded={isOpen()}
-      aria-label={isOpen() ? "Свернуть меню" : "Развернуть меню"}
+      aria-label={isOpen() ? "Cut menu" : "Show menu"}
       onClick={(event) => {
         const handler = local.onClick;
         if (typeof handler === "function") handler(event);
@@ -222,7 +222,7 @@ export function SidebarTrigger(props: ComponentProps<"button">) {
   );
 }
 
-/** Шапка панели: логотип, переключатель, кнопка сворачивания. */
+/** Panel cap: logo, switch, fold button. */
 export function SidebarHeader(props: ComponentProps<"div">) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -237,7 +237,7 @@ export function SidebarHeader(props: ComponentProps<"div">) {
   );
 }
 
-/** Прокручиваемая середина панели. */
+/** The spinning mid-bar. */
 export function SidebarContent(props: ComponentProps<"div">) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -249,7 +249,7 @@ export function SidebarContent(props: ComponentProps<"div">) {
   );
 }
 
-/** Подвал панели: пользователь, настройки, выход. */
+/** Panel basement: user, settings, exit. */
 export function SidebarFooter(props: ComponentProps<"div">) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -261,7 +261,7 @@ export function SidebarFooter(props: ComponentProps<"div">) {
   );
 }
 
-/** Смысловая группа пунктов. */
+/** A very small group of items. */
 export function SidebarGroup(props: ComponentProps<"div">) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -269,7 +269,7 @@ export function SidebarGroup(props: ComponentProps<"div">) {
   );
 }
 
-/** Заголовок группы: mono-капс; в свёрнутой до иконок панели скрывается. */
+/** Group title: mono-caps; in a folded panel, the panel is hidden. */
 export function SidebarGroupLabel(props: ComponentProps<"div">) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -285,7 +285,7 @@ export function SidebarGroupLabel(props: ComponentProps<"div">) {
   );
 }
 
-/** Список пунктов. */
+/** List of items. */
 export function SidebarMenu(props: ComponentProps<"ul">) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -297,7 +297,7 @@ export function SidebarMenu(props: ComponentProps<"ul">) {
   );
 }
 
-/** Пункт списка. */
+/** List item. */
 export function SidebarMenuItem(props: ComponentProps<"li">) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -310,22 +310,22 @@ export function SidebarMenuItem(props: ComponentProps<"li">) {
 }
 
 export type SidebarMenuButtonProps = Omit<ComponentProps<"button">, "type"> & {
-  /** Если задан — пункт рендерится ссылкой. */
+  /** If so, the paragraph is re-enacted by reference. */
   href?: string;
-  /** Пункт соответствует текущей странице. */
+  /** The paragraph corresponds to the current page. */
   active?: boolean;
-  /** Текст всплывающей подсказки (по умолчанию берётся из подписи пункта). */
+  /** Text of the pop-up clue (the default is taken from the signature of the paragraph). */
   tooltip?: string;
 };
 
 /**
- * Пункт меню: настоящая ссылка при `href`, иначе кнопка. В свёрнутой до
- * иконок панели подпись визуально скрывается через `sr-only`, а иконка
- * остаётся по центру.
+ * The menu item: the actual reference to the `href`, Or a button in a folded to the top
+ * The icon of the panel is visible through the signature `sr-only`, and the icon
+ * He’s still in the middle.
  *
- * Скринридер всегда читает текст из `<span>`, а для мыши на пункт ставится
- * `title` (из `title`, `tooltip`, строкового `children` или `textContent`
- * DOM-узла).
+ * The screenwriter always reads text from `<span>`, and for mice, the point is
+ * `title` (from `title`, `tooltip`, line `children` or `textContent`
+ * DOM-Laughing).
  */
 export function SidebarMenuButton(props: SidebarMenuButtonProps) {
   const [local, rest] = splitProps(props, [
@@ -408,7 +408,7 @@ export function SidebarMenuButton(props: SidebarMenuButtonProps) {
   );
 }
 
-/** Разделитель внутри панели. */
+/** The divider is inside the panel. */
 export function SidebarSeparator(props: ComponentProps<"div">) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -422,7 +422,7 @@ export function SidebarSeparator(props: ComponentProps<"div">) {
   );
 }
 
-/** Контент рядом с панелью: занимает всё оставшееся место. */
+/** The contact next to the panel is all the rest. */
 export function SidebarInset(props: ComponentProps<"main"> & { children?: JSX.Element }) {
   const [local, rest] = splitProps(props, ["class"]);
   return (

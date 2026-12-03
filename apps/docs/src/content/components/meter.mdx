@@ -1,0 +1,93 @@
+---
+title: Meter
+group: feedback
+description: A measurement within a range: role=meter, low, high and optimum thresholds, a status word and an icon. Colour reinforces the meaning, never carries it alone.
+keywords: [meter, gauge, measurement, value, solidjs meter, tailwind meter, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Not a task but a state: case temperature, disk usage, battery level. The value
+changes on its own, so a meter has thresholds — it can tell you whether this is
+normal or a deviation.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Meter, meterState } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="meter" />
+
+```tsx
+import { Meter } from "@stele-ui/ui";
+
+<Meter label="Disk usage" unit="%" value={92} low={60} high={85} optimum={30} />;
+```
+
+## Thresholds
+
+| Threshold | Meaning |
+| --- | --- |
+| `low` | below this value the scale counts as “little” |
+| `high` | above this value the scale counts as “a lot” |
+| `optimum` | where normal is: above `high`, below `low`, or inside the corridor |
+
+The region is computed the way the native `<meter>` does it: with the optimum
+above `high`, more is better; below `low`, less is better; inside the corridor,
+the corridor itself is normal and stepping outside the thresholds is a
+deviation.
+
+| State | Default word | Icon | Colour |
+| --- | --- | --- | --- |
+| `optimum` | `"Normal"` (“normal”) | `CircleCheck` | `text-success` |
+| `suboptimal` | `"Warning"` (“attention”) | `CircleAlert` | `text-warning` |
+| `poor` | `"deviation"` (“deviation”) | `CircleX` | `text-danger` |
+
+Without thresholds a meter always reads as normal — an honest “value only”
+mode. To localize the interface, override the default status words via
+`statusLabels={{ optimum: "normal", suboptimal: "Warning", poor: "deviation" }}`
+(and pass `getValueLabel` if `unit` is omitted, since the fallback without
+`unit` formats `"<value> from <max>"`). The bar thickness follows the same scale
+as `Progress`: `sm` 2px, `md` 4px, `lg` 6px.
+
+## API
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `number` | **required** | current value |
+| `min` / `max` | `number` | `0` / `100` | bounds of the scale |
+| `low` / `high` | `number` | `min` / `max` | “little” and “a lot” thresholds |
+| `optimum` | `number` | `(min + max) / 2` | where normal is |
+| `label` | `string` | **required** | measurement label, also the accessible name |
+| `unit` | `string` | — | unit: `%`, `GB`, `°C` (without it defaults to `"<value> from <max>"`) |
+| `icon` | `JSX.Element \| null` | by state | custom icon; `null` hides it |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | bar thickness |
+| `statusLabels` | `Partial<Record<MeterState, string>>` | `{ optimum: "Normal", suboptimal: "Warning", poor: "deviation" }` (“normal” / “attention” / “deviation”) | custom status labels for the visible status and `aria-valuetext` |
+| `getValueLabel` | `(details: { value: number; min: number; max: number }) => string` | `"<value> — <status>"` | custom `aria-valuetext`; pass `getValueLabel` or `statusLabels` to localize |
+| `class` | `string` | — | extra classes, applied last |
+
+Module exports: `Meter`, the pure function `meterState(value, thresholds)`, the
+`meterTrackVariants` generator, and types `MeterState`, `MeterProps`.
+
+Markup attributes: `data-slot="meter"`, `meter-header`, `meter-label`,
+`meter-value`, `meter-track`, `meter-fill`, `meter-status`, and
+`meter-status-label`, plus `data-state="optimum" | "suboptimal" | "poor"` on
+the root element.
+
+## Accessibility
+
+* The root is `role="meter"` with `aria-valuenow`, `aria-valuemin` and
+  `aria-valuemax`; the label is wired through `aria-labelledby`.
+* `aria-valuetext` combines the value and the status word: “92 % — deviation”
+  says more than “92”. The number and the unit are joined by a non-breaking
+  space and never split across lines.
+* Three independent signals carry the state: the fill position, the status word
+  and the icon. Colour only reinforces them, so a meter reads both with colour
+  blindness and in greyscale.
+* The bar fill stays monochrome (`bg-foreground`): the status colour is
+  reserved for the text and the icon.

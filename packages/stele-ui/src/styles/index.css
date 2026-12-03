@@ -1,20 +1,7 @@
-/* ════════════════════════════════════════════════════════════════════════════
-   STELE UI — ПОЛНЫЙ ВХОД СТИЛЕЙ
-   Для приложений без собственного Tailwind. Подключается одним импортом:
-
-     @import "stele-ui/index.css";
-
-   Если Tailwind в проекте уже есть — берите только `stele-ui/theme.css` и
-   добавьте `@source "../node_modules/stele-ui/dist";`, чтобы Tailwind увидел
-   классы компонентов.
-   ════════════════════════════════════════════════════════════════════════════ */
-
+/* Import @stele-ui/ui/index.css to load Tailwind and the Stele UI theme in one step. */
 @import "tailwindcss";
 @import "./fonts.css";
 @import "./theme.css";
 
-/* Классы компонентов живут в собранном бандле (`dist/index.js`), а не в
-   исходниках: в npm-пакет попадают только `dist`, `src/styles` и `src/fonts`.
-   Путь относителен этому файлу (`src/styles/`) и работает и в репозитории, и у
-   потребителя. */
+/* Scan the compiled components relative to this stylesheet. */
 @source "../../dist";

@@ -4,22 +4,22 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 /**
- * Полоска вкладок. Вариант живёт на списке и раздаётся триггерам через
- * `group-data-[variant=…]/tabs-list` — так у триггера нет второй копии
- * пропса, которую надо синхронизировать вручную.
+ * The tabs are a field. The option lives on the list and is distributed to triggers via
+ * `group-data-[variant=…]/tabs-list` - So the trigger doesn’t have a second copy
+ * A prop that needs to be manually synchronized.
  *
- * Ширина — по содержимому (`w-fit`): две вкладки не растягиваются в пустую
- * плашку на всю карточку. Избыток подписи прокручивается по горизонтали.
- * Кольцо фокуса смещено внутрь вкладки, чтобы список его не обрезал.
+ * Width by contents (in thousands of United States dollars(`w-fit`): Two tabs are not stretched to empty
+ * The signature is too much to go through the horizontal.
+ * The trick ring is moved inside the tab so the list doesn’t cut it.
  */
 export const tabsListVariants = cva(
   "group/tabs-list inline-flex w-fit max-w-full items-center overflow-x-auto overflow-y-hidden data-[orientation=vertical]:h-auto data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch",
   {
     variants: {
       variant: {
-        /** Подчёркивание активной вкладки — классика для контентных страниц. */
+        /** Underscoring active tabs is a classic for content pages. */
         line: "gap-1 border-b border-border data-[orientation=vertical]:border-b-0 data-[orientation=vertical]:border-r",
-        /** Сегментированный переключатель в плашке `--muted`. */
+        /** Segmented cap switch `--muted`. */
         pill: "gap-1 rounded-md bg-muted p-1",
       },
     },
@@ -36,19 +36,19 @@ export type TabsTriggerProps = ComponentProps<typeof KobalteTabs.Trigger>;
 export type TabsContentProps = ComponentProps<typeof KobalteTabs.Content>;
 
 /**
- * Вкладки: панели с переключением. Поведение и ARIA — Kobalte:
- * `role="tablist"` / `role="tab"` / `role="tabpanel"`, связка
- * `aria-controls` ↔ `aria-labelledby`, стрелки и Home/End по вкладкам.
+ * Substrates: Switched panels. Conduct and ARIA - Kobalte:
+ * `role="tablist"` / `role="tab"` / `role="tabpanel"`, ligament
+ * `aria-controls` ↔ `aria-labelledby`, arrows and Home/End tabs.
  *
  * @example
  * ```tsx
  * <Tabs defaultValue="props">
  *   <TabsList variant="line">
- *     <TabsTrigger value="props">Пропсы</TabsTrigger>
- *     <TabsTrigger value="a11y">Доступность</TabsTrigger>
+ *     <TabsTrigger value="props">Props</TabsTrigger>
+ *     <TabsTrigger value="a11y">Accessibility</TabsTrigger>
  *   </TabsList>
- *   <TabsContent value="props">Таблица пропсов.</TabsContent>
- *   <TabsContent value="a11y">Клавиатура и ARIA.</TabsContent>
+ *   <TabsContent value="props">The prop table.</TabsContent>
+ *   <TabsContent value="a11y">Keyboard and ARIA.</TabsContent>
  * </Tabs>
  * ```
  */
@@ -63,7 +63,7 @@ export function Tabs(props: TabsProps) {
   );
 }
 
-/** Список вкладок. `variant="line"` — подчёркивание, `pill` — сегменты. */
+/** The tab list. `variant="line"` - the emphasis, `pill` - segments. */
 export function TabsList(props: TabsListProps) {
   const [local, rest] = splitProps(props, ["class", "variant"]);
   return (
@@ -77,10 +77,10 @@ export function TabsList(props: TabsListProps) {
 }
 
 /**
- * Вкладка. Активная помечается `data-state="active"` (Kobalte отдаёт
- * `data-selected`) — единый словарь состояний кита.
+ * Tab: Active marked `data-state="active"` (Kobalte gives)
+ * `data-selected`) is a single dictionary of the state of the library.
  *
- * Высота одна на оба варианта (36px), чтобы вкладки оставались на одной линии.
+ * Height one per both options (36px) so that the tabs stay on the same line.
  */
 export function TabsTrigger(props: TabsTriggerProps) {
   const context = useTabsContext();
@@ -98,12 +98,12 @@ export function TabsTrigger(props: TabsTriggerProps) {
         "font-sans text-sm font-bold tracking-[0.01em]",
         "text-muted-foreground transition-colors duration-base ease-out focus-visible:-outline-offset-2",
         "hover:text-foreground disabled:pointer-events-none disabled:opacity-50",
-        // Линия остаётся внутри вкладки, чтобы не создавать переполнение списка.
+        // The line stays inside the tab to avoid overfilling the list.
         "group-data-[variant=line]/tabs-list:border-b-2 group-data-[variant=line]/tabs-list:border-transparent group-data-[variant=line]/tabs-list:px-3",
         "group-data-[variant=line]/tabs-list:data-[state=active]:border-foreground",
         "group-data-[variant=line]/tabs-list:data-[orientation=vertical]:border-b-0 group-data-[variant=line]/tabs-list:data-[orientation=vertical]:border-r-2 group-data-[variant=line]/tabs-list:data-[orientation=vertical]:border-transparent group-data-[variant=line]/tabs-list:data-[orientation=vertical]:data-selected:border-foreground group-data-[variant=line]/tabs-list:data-[orientation=vertical]:data-[state=active]:border-foreground",
-        // Pill: активный сегмент поднимается на `--card` и получает hairline,
-        // иначе в светлой теме он отличается от плашки на пару ступеней серого.
+        // Pill: active segment rises to `--card` And gets a hairline,
+        // Otherwise, on a bright topic, it’s different from a flat on a couple of steps of gray.
         "group-data-[variant=pill]/tabs-list:border group-data-[variant=pill]/tabs-list:border-transparent group-data-[variant=pill]/tabs-list:px-3",
         "group-data-[variant=pill]/tabs-list:data-[state=active]:border-border group-data-[variant=pill]/tabs-list:data-[state=active]:bg-card group-data-[variant=pill]/tabs-list:data-[state=active]:text-foreground",
         "data-[state=active]:text-foreground",
@@ -114,7 +114,7 @@ export function TabsTrigger(props: TabsTriggerProps) {
   );
 }
 
-/** Панель вкладки. Сама ссылается на свой триггер через `aria-labelledby`. */
+/** The tab panel `aria-labelledby`. */
 export function TabsContent(props: TabsContentProps) {
   const context = useTabsContext();
   const [local, rest] = splitProps(props, ["class", "value"]);

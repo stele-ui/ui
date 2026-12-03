@@ -3,64 +3,64 @@ import { describe, expect, it } from "vitest";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./collapsible";
 
 describe("Collapsible", () => {
-  it("раскрывает содержимое по клику и связывает его с триггером", () => {
+  it("Opens the contents click and links them to the trigger", () => {
     render(() => (
       <Collapsible>
-        <CollapsibleTrigger>Подробности</CollapsibleTrigger>
-        <CollapsibleContent>Текст, который был скрыт</CollapsibleContent>
+        <CollapsibleTrigger>Details</CollapsibleTrigger>
+        <CollapsibleContent>Text hidden</CollapsibleContent>
       </Collapsible>
     ));
 
-    const trigger = screen.getByRole("button", { name: "Подробности" });
+    const trigger = screen.getByRole("button", { name: "Details" });
     expect(trigger).toHaveAttribute("aria-expanded", "false");
 
     trigger.click();
 
     expect(trigger).toHaveAttribute("aria-expanded", "true");
-    const content = screen.getByText("Текст, который был скрыт");
+    const content = screen.getByText("Text hidden");
     expect(content).toBeInTheDocument();
     expect(trigger).toHaveAttribute("aria-controls", content.id);
   });
 
-  it("раскрывается сразу, если задан defaultOpen", () => {
+  it("is disclosed immediately if defaultOpen", () => {
     render(() => (
       <Collapsible defaultOpen>
-        <CollapsibleTrigger>Подробности</CollapsibleTrigger>
-        <CollapsibleContent>Открыто по умолчанию</CollapsibleContent>
+        <CollapsibleTrigger>Details</CollapsibleTrigger>
+        <CollapsibleContent>Open by default</CollapsibleContent>
       </Collapsible>
     ));
 
-    const trigger = screen.getByRole("button", { name: "Подробности" });
+    const trigger = screen.getByRole("button", { name: "Details" });
     expect(trigger).toHaveAttribute("aria-expanded", "true");
 
-    // Область содержимого — обычный div с id: роль у Kobalte несёт только
-    // триггер, а связь держится парой aria-expanded ↔ aria-controls.
-    const content = screen.getByText("Открыто по умолчанию");
+    // The content area is a normal div with id: Kobalte only plays
+    // The trigger, and the connection is held by a couple of aria-expanded ♪ aria-controls.
+    const content = screen.getByText("Open by default");
     expect(content).toHaveAttribute("data-slot", "collapsible-content");
     expect(trigger).toHaveAttribute("aria-controls", content.id);
   });
 
-  it("не раскрывается в состоянии disabled", () => {
+  it("not disclosed in disabled state", () => {
     render(() => (
       <Collapsible disabled>
-        <CollapsibleTrigger>Подробности</CollapsibleTrigger>
-        <CollapsibleContent>Скрыто навсегда</CollapsibleContent>
+        <CollapsibleTrigger>Details</CollapsibleTrigger>
+        <CollapsibleContent>Hidden forever</CollapsibleContent>
       </Collapsible>
     ));
 
-    const trigger = screen.getByRole("button", { name: "Подробности" });
+    const trigger = screen.getByRole("button", { name: "Details" });
     expect(trigger).toBeDisabled();
     trigger.click();
     expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("позволяет переопределить класс снаружи и пробрасывает атрибуты", () => {
+  it("allows the class to be re-defined from the outside and throws out attributes", () => {
     render(() => (
       <Collapsible forceMount class="custom" data-testid="root">
         <CollapsibleTrigger class="custom-trigger" data-testid="trigger">
-          Подробности
+          Details
         </CollapsibleTrigger>
-        <CollapsibleContent data-testid="content">Содержимое</CollapsibleContent>
+        <CollapsibleContent data-testid="content">Content</CollapsibleContent>
       </Collapsible>
     ));
 

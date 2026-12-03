@@ -1,0 +1,161 @@
+---
+title: RadioGroup
+group: forms
+description: "Stele UI radio group: one choice from a list, a 16px circle with an 8px dot, arrow keys and Space, and Field wiring."
+keywords: [radio group, radio buttons, solidjs radio, stele ui, forms]
+status: stable
+since: 0.1.0
+---
+
+One option out of a list: a plan, a UI density, a delivery method. The circle is
+16px, the selected item shows an 8px dot. Keyboard handling and ARIA come
+entirely from Kobalte.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  RadioGroup,
+  RadioGroupItem,
+  RadioGroupItemControl,
+  RadioGroupItemIndicator,
+  RadioGroupItemLabel,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="radio-group" />
+
+```tsx
+import {
+  RadioGroup,
+  RadioGroupItem,
+  RadioGroupItemControl,
+  RadioGroupItemIndicator,
+  RadioGroupItemLabel,
+} from "@stele-ui/ui";
+
+<RadioGroup defaultValue="cozy" aria-label="List density">
+  <RadioGroupItem value="compact">
+    <RadioGroupItemControl>
+      <RadioGroupItemIndicator />
+    </RadioGroupItemControl>
+    <RadioGroupItemLabel>Compact</RadioGroupItemLabel>
+  </RadioGroupItem>
+  <RadioGroupItem value="cozy">
+    <RadioGroupItemControl>
+      <RadioGroupItemIndicator />
+    </RadioGroupItemControl>
+    <RadioGroupItemLabel>Comfortable</RadioGroupItemLabel>
+  </RadioGroupItem>
+</RadioGroup>;
+```
+
+An item is a row, just like a checkbox: the circle on the left, the label and the
+description on the right. Keep item descriptions in their own block so they land
+under the label rather than beside it.
+
+```tsx
+<RadioGroupItem value="team">
+  <RadioGroupItemControl>
+    <RadioGroupItemIndicator />
+  </RadioGroupItemControl>
+  <div class="grid gap-1">
+    <RadioGroupItemLabel>Team</RadioGroupItemLabel>
+    <RadioGroupItemDescription>Up to ten people and shared settings.</RadioGroupItemDescription>
+  </div>
+</RadioGroupItem>
+```
+
+## States and functional specification
+
+| State | How to reach it | What you see |
+| --- | --- | --- |
+| Selected (`data-state="checked"`) | the group value matches the item value | a `--primary` border and an 8px dot inside |
+| Unselected (`data-state="unchecked"`) | the default | an `--input` hairline border on the card background |
+| Invalid (`data-invalid`, `aria-invalid`) | `invalid` or `<Field invalid>` | `aria-invalid` on the group, `border-destructive` on the circle, plus `RadioGroupErrorMessage` text |
+| Disabled (`data-disabled`) | `disabled` on the group or the item | 50% opacity, clicks ignored |
+
+Item state comes from `data-state`, which is `checked` or `unchecked` — the
+kit-wide vocabulary; Kobalte's native `data-checked` and `data-disabled` stay for
+styling.
+
+`orientation="horizontal"` lays the group out in a row (`radioGroupVariants`),
+keeping the layout and `aria-orientation` in agreement.
+
+* **Base behaviour**: mutually exclusive choice with roving `tabindex`,
+  arrow key navigation, group or per-item disabling, and
+  `data-[invalid]:border-destructive` error highlighting.
+* **Stele UI additions**:
+  * built-in labels and descriptions for both the group (`RadioGroupLabel`,
+    `RadioGroupDescription`, `RadioGroupErrorMessage`) and individual items
+    (`RadioGroupItemLabel`, `RadioGroupItemDescription`);
+  * automatic `<Field>` wiring (`id`, `disabled`, `invalid`, `aria-describedby`);
+  * synchronized `data-state="checked" | "unchecked"` on `RadioGroupItem` and
+    `RadioGroupItemControl`.
+
+## Anatomy and parts
+
+| Part | Element | `data-slot` | Purpose |
+| --- | --- | --- | --- |
+| `RadioGroup` | `<div role="radiogroup">` | `radio-group` | Radio group root container |
+| `RadioGroupLabel` | `<span>` | `radio-group-label` | Group heading bound to `role="radiogroup"` |
+| `RadioGroupDescription` | `<div>` | `radio-group-description` | A note about the group |
+| `RadioGroupErrorMessage` | `<div role="alert">` | `radio-group-error` | Error text, visible only when `invalid` |
+| `RadioGroupItem` | `<div>` | `radio-group-item` | An item row: circle and label |
+| `RadioGroupItemControl` | `<div>` + `<input type="radio">` | `radio-group-item-control` | The 16×16px circle; a hidden `radio` input lives inside |
+| `RadioGroupItemIndicator` | `<div>` | `radio-group-item-indicator` | The 8×8px dot on the selected item |
+| `RadioGroupItemLabel` | `<label>` | `radio-group-item-label` | Item caption; clicking it selects the item |
+| `RadioGroupItemDescription` | `<div>` | `radio-group-item-description` | A note about the item (`aria-describedby`) |
+
+## API
+
+### Exports
+
+* **Components**: `RadioGroup`, `RadioGroupLabel`, `RadioGroupDescription`, `RadioGroupErrorMessage`, `RadioGroupItem`, `RadioGroupItemControl`, `RadioGroupItemIndicator`, `RadioGroupItemLabel`, `RadioGroupItemDescription`.
+* **`cva` variants**: `radioGroupVariants`.
+* **Types**: `RadioGroupProps`, `RadioGroupLabelProps`, `RadioGroupDescriptionProps`, `RadioGroupErrorMessageProps`, `RadioGroupItemProps`, `RadioGroupItemControlProps`, `RadioGroupItemIndicatorProps`, `RadioGroupItemLabelProps`, `RadioGroupItemDescriptionProps`.
+
+### `RadioGroup` (`RadioGroupProps`)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string` | — | Controlled value of the selected item |
+| `defaultValue` | `string` | — | Item selected on first render |
+| `onChange` | `(value: string) => void` | — | Fires when an item is picked |
+| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | Layout and `aria-orientation` |
+| `invalid` | `boolean` | `field?.invalid() ?? false` | `validationState="invalid"`, `data-invalid` and `border-destructive` frame |
+| `disabled` | `boolean` | `field?.disabled() ?? false` | Disables the whole group |
+| `required` | `boolean` | `false` | A choice is required to submit |
+| `name` | `string` | — | Form field name |
+| `id` | `string` | `field?.controlId` | Group id |
+| `class` | `string` | — | Extra group classes, applied last |
+
+### `RadioGroupItem` (`RadioGroupItemProps`)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string` | — | Item value, required |
+| `disabled` | `boolean` | `false` | Disables a single item |
+| `class` | `string` | — | Extra item classes |
+
+All other parts accept `class?: string` and forward standard element attributes.
+
+## Accessibility
+
+* The group has the `radiogroup` role; each item hides an `<input type="radio">`
+  carrying the `radio` role, its name from `RadioGroupItemLabel` and the form
+  value.
+* Keyboard: `Tab` enters and leaves the group, the up and down arrows (left and
+  right with `orientation="horizontal"`) move the selection, `Space` picks the
+  focused item.
+* The heading binds to `role="radiogroup"` through `aria-labelledby`, so the
+  group always has a name — `RadioGroupLabel` or `aria-label`.
+* `RadioGroupDescription`, `RadioGroupErrorMessage` and item descriptions
+  register their ids in `aria-describedby` themselves; the error also carries
+  `role="alert"`.
+* Clicking the selected item again keeps it selected — same as a native
+  `input type="radio"`.

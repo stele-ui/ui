@@ -1,0 +1,94 @@
+---
+title: Bubble
+group: ai
+description: Stele UI message bubble: three surfaces — outline, filled and ghost — an attachment shelf, reactions and long-word wrapping.
+keywords: [bubble, chat bubble, message, solidjs bubble, tailwind bubble, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A bubble is the surface of a reply inside `Message`. There is no tail: the kit is
+rectangular, so a reply is read by its grey step and its side of the feed rather
+than by a cloud shape.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  Bubble,
+  BubbleAttachments,
+  BubbleContent,
+  BubbleReaction,
+  BubbleReactions,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="bubble" />
+
+```tsx
+import { Bubble, BubbleContent, BubbleReaction, BubbleReactions } from "@stele-ui/ui";
+
+<Bubble variant="outline">
+  <BubbleContent>Report is ready: the revenue has increased by 12%.</BubbleContent>
+  <BubbleReactions>
+    <BubbleReaction icon={<ThumbsUp />} count={2} aria-label="A Useful Answer" pressed />
+  </BubbleReactions>
+</Bubble>;
+```
+
+Inside `Message` you can skip the variant: `user` gets `filled`, `assistant` gets
+`outline`, `system` gets `ghost`.
+
+## Variants
+
+| Variant | Surface | When to use |
+| --- | --- | --- |
+| `outline` | `bg-card` + `border-border` | Model reply, the default |
+| `filled` | `bg-tag` | User message |
+| `ghost` | No background, muted text | Service note in the stream |
+
+The parts are `BubbleContent` (text), `BubbleAttachments` (attachment shelf with
+`role="group"` and `aria-label="Investments"` by default), `BubbleReactions`
+(reaction group with `role="group"` and `aria-label="Reactions"` by default) and
+`BubbleReaction` (reaction button).
+
+A model reply is rarely one line. `BubbleContent` keeps paragraphs (`p`) and
+line breaks, styles bulleted and numbered lists (`ul`, `ol`, `li`), underlines
+links (`a`), breaks long words, and gives code blocks (`pre`, `code`) a
+monospace font, a surface and horizontal scrolling — otherwise one long code
+line stretches the whole feed.
+
+## API
+
+| Component | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `Bubble` | `variant` | `BubbleVariant` (`"outline" \| "filled" \| "ghost"`) | from the message role (`"outline"` outside `Message`) | Reply surface (`data-variant`) |
+| `BubbleContent` | `children` | `JSX.Element` | — | Reply markup (paragraphs, `ul`/`ol`/`li` lists, `a` links, `pre`/`code`) |
+| `BubbleAttachments` | `aria-label` | `string` | "Investments" | Accessible name of the attachment group (`role="group"`) |
+| `BubbleAttachments` | `children` | `JSX.Element` | — | Attachments, usually `Attachment` |
+| `BubbleReactions` | `aria-label` | `string` | "Reactions" | Name of the reaction group (`role="group"`) |
+| `BubbleReaction` | `icon` | `JSX.Element` | — | Emoji or icon |
+| `BubbleReaction` | `count` | `number` | — | Counter; without it no number is drawn |
+| `BubbleReaction` | `aria-label` | `string` | — | Required name: emoji are not read out |
+| `BubbleReaction` | `pressed` | `boolean` | `false` | The current user picked this reaction |
+| any | `class` | `string` | — | Classes, applied last |
+
+`bubbleVariants` and the types `BubbleVariant`, `BubbleProps`,
+`BubbleContentProps`, `BubbleAttachmentsProps`, `BubbleReactionsProps`,
+`BubbleReactionProps` are exported. Markup slots: `bubble`, `bubble-content`,
+`bubble-attachments`, `bubble-reactions`, `bubble-reaction`.
+
+## Accessibility
+
+- Reactions are real buttons with `aria-pressed`: the state is audible, not only
+  visible through the pill background.
+- Every reaction has a text name; emoji and icons are marked `aria-hidden="true"`
+  and never reach speech.
+- The reaction and attachment groups are labelled (`aria-label`), so a screen
+  reader's group list says these are reactions of the reply.
+- Long words and code do not stretch the feed: the bubble breaks unbreakable
+  strings and code blocks scroll horizontally.

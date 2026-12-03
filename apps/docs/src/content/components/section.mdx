@@ -1,0 +1,69 @@
+---
+title: Section
+group: navigation
+description: A meaningful page block — vertical spacing from the scale, an h2 heading, an anchor and room for the 56px sticky header.
+keywords: [section, layout, solidjs layout, tailwind section, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A page block with its own heading and anchor. `scroll-mt-header` compensates for
+the 56px sticky header: following an anchor no longer hides the heading
+underneath it.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Section, SectionHeader, SectionTitle, SectionDescription } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="section" />
+
+## Variants
+
+| `spacing` | Vertical spacing |
+| --- | --- |
+| `none` | 0 — a section inside a card or a layer |
+| `sm` | 24px |
+| `md` | 40px (default) |
+| `lg` | 64px — landing page sections |
+
+Heading and description are optional: without them a section renders only its
+content. Actions move below the heading on narrow screens, so buttons never
+squeeze the text.
+
+## API
+
+| Component / Export | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `Section` | `id` | `string` | — | Anchor on `<section data-slot="section">` for links and a table of contents (`SectionProps`) |
+| `Section` | `spacing` | `"none" \| "sm" \| "md" \| "lg"` | `"md"` | Vertical spacing (`0 / 24 / 40 / 64px`) |
+| `Section` | `title` | `string` | — | Heading in the automatic section header; binds `<section>` to `<h2>` via `aria-labelledby` |
+| `Section` | `description` | `string` | — | Explanation under the heading in the automatic header |
+| `Section` | `actions` | `JSX.Element` | — | Actions next to the heading in the automatic header |
+| `Section` | `class` | `string` | — | Additional section classes |
+| `SectionHeader` | `title` | `string` | — | Heading inside `<div data-slot="section-header">` (`SectionHeaderProps`) |
+| `SectionHeader` | `description` | `string` | — | Explanation under the heading in the header |
+| `SectionHeader` | `actions` | `JSX.Element` | — | Actions slot `<div data-slot="section-actions">` on the right |
+| `SectionHeader` | `titleId` | `string` | — | `id` forwarded to `SectionTitle` for linking with `aria-labelledby` on the section |
+| `SectionHeader` | `children` | `JSX.Element` | — | Custom content inside the heading column `<div data-slot="section-heading">` |
+| `SectionTitle` | `children`, `class` | `JSX.Element`, `string` | — | `<h2 data-slot="section-title">` at 20px (`SectionTitleProps`) |
+| `SectionDescription` | `children`, `class` | `JSX.Element`, `string` | — | `<p data-slot="section-description">` capped at `70ch` (`SectionDescriptionProps`) |
+| `sectionVariants` | — | `cva` | — | Variant class generator for section vertical spacing |
+
+Markup slots (`data-slot`): `section` (root `<section>`), `section-header` (header wrapper), `section-heading` (left column with title, description and `children`), `section-title` (`<h2>`), `section-description` (`<p>`), `section-actions` (right actions container).
+
+## Accessibility
+
+- A section is a real `<section>`, and its heading is tied to it with
+  `aria-labelledby`, so the block appears in the screen reader landmark list
+  instead of staying unnamed.
+- The heading renders as `h2` — one step below the page `h1` and above body text.
+- The anchor `id` together with `scroll-margin-top` makes table-of-contents jumps
+  predictable, in both themes and on mobile.
+- With no `title`, `description` or `actions` the header is not rendered: no
+  empty headings end up in the accessibility tree.

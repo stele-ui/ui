@@ -6,9 +6,7 @@ dist/
 .netlify/
 *.tsbuildinfo
 
-# Сгенерированные артефакты (src/index.ts, registry.json) коммитятся намеренно:
-# репозиторий должен собираться сразу после клонирования. Актуальность
-# проверяет `pnpm gen --check` в CI. Руками их не править.
+# Keep generated exports and registries in version control. Update them with pnpm gen.
 
 .DS_Store
 *.log
@@ -19,6 +17,3 @@ dist/
 .vscode/*
 !.vscode/extensions.json
 .idea/
-
-# Кадры визуального прогона доки — артефакт проверки, не исходники.
-tools/visual/out/

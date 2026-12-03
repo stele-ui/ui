@@ -1,0 +1,65 @@
+---
+title: Timeline
+group: data
+description: Покажите историю изменений или этапы процесса. События идут по одной линии, у каждого есть дата, заголовок и описание.
+keywords: [лента, timeline, события, история, хронология, solidjs timeline, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Покажите историю проекта или этапы процесса в хронологическом порядке. Каждое событие
+отмечено точкой на общей линии и может содержать дату, заголовок и описание.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import { Timeline, TimelineItem } from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="timeline" />
+
+## Варианты
+
+| Часть | Что делает |
+| --- | --- |
+| `Timeline` | Корень-`<ol>` (`data-slot="timeline"`): порядок событий значим, поэтому нумерованный список |
+| `TimelineItem` | Событие (`data-slot="timeline-item"`): дата (`timeline-date`), заголовок (`timeline-title`), описание (`timeline-description`), линия (`timeline-rail`) и точка (`timeline-marker`) |
+| `tone` | Цвет точки: `default`, `success`, `warning`, `danger` |
+
+```tsx
+<Timeline aria-label="История проекта">
+  <TimelineItem date="12 марта 2026" datetime="2026-03-12" title="Релиз 0.1.0" tone="success">
+    Первый публичный выпуск.
+  </TimelineItem>
+</Timeline>
+```
+
+## API
+
+Экспортируются компоненты `Timeline`, `TimelineItem`, варианты
+`timelineMarkerVariants` и типы `TimelineProps`, `TimelineItemProps`.
+
+| Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `date` | `string` | — | Дата или время события |
+| `datetime` | `string` | — | Машинночитаемая дата для атрибута `datetime` |
+| `title` | `JSX.Element` | — | Заголовок события |
+| `tone` | `default \| success \| warning \| danger` | `default` | Цвет точки |
+| `children` | `JSX.Element` | — | Описание события |
+| `class` | `string` | — | Классы поверх стилей компонента |
+
+## Доступность
+
+* Лента — `<ol>`, события — `<li>`: скринридер объявляет и число, и порядок.
+* Дата заворачивается в `<time>`; если задан `datetime`, машины читают дату
+  однозначно, а человек видит привычную запись.
+* Линия и точка помечены `aria-hidden="true"` — это декор, смысл несут текст и
+  порядок.
+* Тон точки дублируется формулировкой события: «Проверка контраста» остаётся
+  понятной и без жёлтого цвета.
+* Линия подрезается на первом и последнем событии (`group-first` и
+  `group-last`), поэтому лента не начинается и не обрывается в пустоту.

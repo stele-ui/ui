@@ -1,0 +1,91 @@
+---
+title: InputOTP
+group: forms
+description: A one-time code field on @corvu/otp-field: separate cells as tall as a regular input, paste support, auto-advance and a numeric keypad on mobile.
+keywords: [input otp, one-time code, verification code, sms code, solidjs otp, tailwind, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A code made of several digits: from an SMS, an email or an authenticator app. The
+cells are drawn separately, but a single real input sits underneath them — that is
+why pasting a code fills every cell at once.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="input-otp" />
+
+```tsx
+import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@stele-ui/ui";
+
+<InputOTP maxLength={6} aria-label="Code from SMS" onComplete={(code) => verify(code)}>
+  <InputOTPGroup>
+    <InputOTPSlot index={0} />
+    <InputOTPSlot index={1} />
+    <InputOTPSlot index={2} />
+  </InputOTPGroup>
+  <InputOTPSeparator />
+  <InputOTPGroup>
+    <InputOTPSlot index={3} />
+    <InputOTPSlot index={4} />
+    <InputOTPSlot index={5} />
+  </InputOTPGroup>
+</InputOTP>;
+```
+
+## Parts and slots
+
+| Part | `data-slot` | Purpose |
+| --- | --- | --- |
+| `InputOTP` | `input-otp` (root), `input-otp-control` (inner `<input>`) | Root: context, the hidden input, `maxLength`, `data-invalid` |
+| `InputOTPGroup` | `input-otp-group` | A group of cells sharing one frame |
+| `InputOTPSlot` | `input-otp-slot` | One cell: required `index`, `data-filled`, `data-active` |
+| `InputOTPSeparator` | `input-otp-separator` | A hairline (`role="separator"`) between groups of cells |
+
+A cell is 36×36 — exactly the height of the other controls in the kit, so a code
+sits on the same line as the text inputs around it. Neighbouring cells share a
+1px seam and radii stay on the outer edges of a group; a separator stands between
+groups.
+
+## API
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `maxLength` | `number` | `6` | number of cells |
+| `value` | `string` | — | value (controlled) |
+| `onValueChange` | `(value: string) => void` | — | any input |
+| `onComplete` | `(value: string) => void` | — | every cell is filled |
+| `disabled` | `boolean` | `false` | disables the field (or inherited from `<Field disabled>`) |
+| `invalid` | `boolean` | `false` | error state: sets `data-invalid` on the root, `aria-invalid` on the `<input>` and paints slot borders with `border-destructive` |
+| `id` | `string` | `field?.controlId` | id of the inner `<input>` |
+| `aria-label` | `string` | `"Confirmation code"` (outside `Field`) | accessible name of the inner `<input>` |
+| `index` (`InputOTPSlot`) | `number` | — | required zero-based cell index (`0`, `1`, …) |
+| `class` | `string` | — | extra classes for the part |
+
+Outside `<Field>`, the inner `<input>` defaults to
+`aria-label="Confirmation code"` so the control is never nameless; pass your own
+`aria-label` or wrap the component in `<Field>` with a `<FieldLabel>` to override
+it.
+
+## Accessibility
+
+* The field is a regular `<input>` with `inputmode="numeric"`,
+  `autocomplete="one-time-code"` and `pattern="^\d*$"`: mobile browsers raise the
+  numeric keypad and offer the code from the SMS.
+* Pasting from the clipboard and auto-advance between cells work out of the box.
+* The active cell is marked with `data-active` and a `border-ring` frame, a filled
+  one with `data-filled`: the state never rests on colour alone.
+* A field error paints the frame of every cell (`data-invalid` on the root): the
+  control itself shows the error, not only the text below it.
+* Inside `<Field>` the input gets `id`, `aria-describedby` and `aria-invalid`, and
+  the field label becomes its accessible name.
+* The caret in an empty active cell does not blink: blinking distracts and
+  conflicts with `prefers-reduced-motion`.

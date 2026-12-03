@@ -1,0 +1,101 @@
+---
+title: Questionnaire
+group: ai
+description: Попросите пользователя уточнить задачу. Анкета поддерживает один или несколько вариантов и может показывать уже отправленные ответы.
+keywords: [анкета, questionnaire, вопросы, выбор, radio, checkbox, solidjs questionnaire, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Попросите пользователя уточнить формат ответа, объём или нужные источники. Анкета
+использует обычную HTML-форму. Ответы можно отправить кнопкой или клавишей Enter.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import { Questionnaire, QuestionnaireOption, QuestionnaireQuestion } from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="questionnaire" />
+
+```tsx
+import { Questionnaire, QuestionnaireOption, QuestionnaireQuestion } from "@stele-ui/ui";
+
+<Questionnaire title="Уточню детали" onSubmit={(answers) => send(answers)}>
+  <QuestionnaireQuestion question="Какой формат ответа?" name="format">
+    <QuestionnaireOption value="short">Коротко</QuestionnaireOption>
+    <QuestionnaireOption value="full">Подробно</QuestionnaireOption>
+  </QuestionnaireQuestion>
+
+  <QuestionnaireQuestion question="Что включить?" name="sources" multiple>
+    <QuestionnaireOption value="docs">Документацию</QuestionnaireOption>
+    <QuestionnaireOption value="tests">Тесты</QuestionnaireOption>
+  </QuestionnaireQuestion>
+</Questionnaire>;
+```
+
+`onSubmit` получает `{ format: ["short"], sources: ["docs", "tests"] }` —
+значения сгруппированы по `name` вопроса.
+
+## Варианты
+
+Анкета может ждать ответа или показывать уже отправленный ответ.
+
+| Состояние | Что происходит |
+| --- | --- |
+| Ожидание ответа | Кнопка «Отправить», варианты активны |
+| `answered` | Варианты `disabled`, кнопка сменяется строкой «Ответы отправлены» |
+| Повторная отправка | `onSubmit` не вызывается: форма уже отвечена |
+
+Тексты кнопки и подтверждения переопределяют `submitLabel` и `answeredLabel`.
+Отдельный вариант блокируется пропом `disabled` — например, когда он требует
+данных, которых у модели ещё нет.
+
+## API
+
+| Компонент | Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- | --- |
+| `Questionnaire` | `title` | `string` | — | Заголовок анкеты |
+| `Questionnaire` | `description` | `string` | — | Пояснение под заголовком |
+| `Questionnaire` | `submitLabel` | `string` | «Отправить» | Подпись кнопки |
+| `Questionnaire` | `answered` | `boolean` | `false` | Режим «отвечено»: только чтение (`data-answered`) |
+| `Questionnaire` | `answeredLabel` | `string` | «Ответы отправлены» | Текст подтверждения |
+| `Questionnaire` | `onSubmit` | `(answers: QuestionnaireAnswers) => void` | — | Ответы по `name` вопроса |
+| `QuestionnaireQuestion` | `question` | `string` | — | Текст вопроса, он же `legend` |
+| `QuestionnaireQuestion` | `name` | `string` | — | Имя поля в ответах |
+| `QuestionnaireQuestion` | `description` | `string` | — | Пояснение под вопросом |
+| `QuestionnaireQuestion` | `multiple` | `boolean` | `false` | Чекбоксы вместо радиокнопок (`data-multiple`) |
+| `QuestionnaireOption` | `value` | `string` | — | Значение варианта |
+| `QuestionnaireOption` | `checked` | `boolean` | — | Управляемое состояние выбора |
+| `QuestionnaireOption` | `defaultChecked` | `boolean` | — | Предвыбранный вариант в неуправляемом режиме |
+| `QuestionnaireOption` | `onChange` | `JSX.EventHandler<HTMLInputElement, Event>` | — | Обработчик изменения нативного контрола |
+| `QuestionnaireOption` | `disabled` | `boolean` | из `answered` | Блокировка варианта |
+| любой | `class` | `string` | — | Классы, применяются последними |
+
+Экспортируются типы `QuestionnaireAnswers`, `QuestionnaireProps`,
+`QuestionnaireQuestionProps`, `QuestionnaireOptionProps`. Все слоты
+разметки `data-slot`: `questionnaire`, `questionnaire-header`,
+`questionnaire-title`, `questionnaire-description`, `questionnaire-questions`,
+`questionnaire-footer`, `questionnaire-submit`, `questionnaire-answered`,
+`questionnaire-question`, `questionnaire-legend`,
+`questionnaire-question-description`, `questionnaire-options`,
+`questionnaire-option`, `questionnaire-indicator`, `questionnaire-control`,
+`questionnaire-option-label`.
+
+## Доступность
+
+- Каждый вопрос — `fieldset` с `legend`: скринридер читает вопрос перед каждым
+  вариантом, а не безликое «радиокнопка, не выбрано».
+- Группа подписана через `aria-labelledby` на `legend` и получает
+  `role="radiogroup"` или `role="group"` — слышно, одиночный это выбор или
+  множественный.
+- Внутри — нативные `radio` и `checkbox`: стрелки, пробел, Home/End и
+  автозаполнение работают без единой строки скрипта.
+- Фокус виден на индикаторе: прозрачный контрол растянут на видимую рамку, и
+  кольцо рисуется по ней, а не где-то за пределами экрана.
+- Блок подтверждения — live-регион: после отправки скринридер сообщает об этом,
+  не перебивая пользователя.

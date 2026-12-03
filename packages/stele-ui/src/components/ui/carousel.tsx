@@ -15,7 +15,7 @@ import createEmblaCarousel from "embla-carousel-solid";
 import { ChevronLeft, ChevronRight } from "lucide-solid";
 import { cn } from "../../lib/cn";
 
-/** Опции Embla: тип выводим из сигнатуры адаптера, чтобы не тянуть пакет embla напрямую. */
+/** Embla Options: Type is removed from the adapter signature to avoid pulling the embla package directly. */
 export type CarouselOptions = NonNullable<Parameters<typeof createEmblaCarousel>[0]> extends Accessor<
   infer Options
 >
@@ -40,11 +40,11 @@ type CarouselContextValue = {
 const CarouselContext = createContext<CarouselContextValue>();
 
 export type CarouselProps = Omit<ComponentProps<"div">, "class" | "children" | "onKeyDown"> & {
-  /** Опции Embla: `loop`, `align`, `slidesToScroll` и остальные. */
+  /** Embla Options: `loop`, `align`, `slidesToScroll` And the others. */
   opts?: CarouselOptions;
-  /** Ось прокрутки: горизонтальная или вертикальная. */
+  /** Rolling axis: horizontal or vertical. */
   orientation?: CarouselOrientation;
-  /** Доступное имя карусели. */
+  /** The name of the carousel is available. */
   label?: string;
   class?: string;
   children?: JSX.Element;
@@ -58,12 +58,12 @@ const CONTROL_CLASS = [
 ].join(" ");
 
 /**
- * Карусель на `embla-carousel-solid`: свайп, стрелки, точки.
+ * Carousel at `embla-carousel-solid`: Swipe, arrows, dots.
  *
- * Разметка следует паттерну WAI-ARIA Carousel: корень — `region` с
- * `aria-roledescription="carousel"`, слайды — `group` с
- * `aria-roledescription="slide"` и подписью «N из M». Стрелки `←`/`→` работают,
- * когда фокус внутри карусели.
+ * Marked by WAI-ARIA Carousel: root — `region` c
+ * `aria-roledescription="carousel"`, slides - `group` c
+ * `aria-roledescription="slide"` and signed “N from M“ `←`/`→` They’re working,
+ * I’m not sure if it’s a trick inside the carousel.
  */
 export function Carousel(props: CarouselProps) {
   const [local, rest] = splitProps(props, ["class", "opts", "orientation", "label", "children"]);
@@ -96,7 +96,7 @@ export function Carousel(props: CarouselProps) {
     });
   });
 
-  /** Слайды регистрируются сами: индекс и общее число нужны для `aria-label`. */
+  /** Slides are recorded by themselves: index and total number required for `aria-label`. */
   const registerSlide = (element: HTMLElement) => {
     setSlides((previous) => [...previous, element]);
     onCleanup(() => setSlides((previous) => previous.filter((item) => item !== element)));
@@ -138,7 +138,7 @@ export function Carousel(props: CarouselProps) {
         data-orientation={orientation()}
         role="region"
         aria-roledescription="carousel"
-        aria-label={local.label ?? "Карусель"}
+        aria-label={local.label ?? "Carousel"}
         class={cn("relative", local.class)}
         onKeyDown={handleKeyDown}
         {...rest}
@@ -154,7 +154,7 @@ export type CarouselItemProps = ComponentProps<"div"> & { class?: string };
 export type CarouselDotsProps = ComponentProps<"div"> & { class?: string };
 export type CarouselStatusProps = ComponentProps<"p"> & { class?: string };
 
-/** Область просмотра: обрезает ленту слайдов и служит опорой для Embla. */
+/** View area: Cuts slide ribbon and serves as a support for Embla. */
 export function CarouselContent(props: CarouselContentProps) {
   const context = useContext(CarouselContext);
   const [local, rest] = splitProps(props, ["class", "children"]);
@@ -176,7 +176,7 @@ export function CarouselContent(props: CarouselContentProps) {
   );
 }
 
-/** Слайд: `role="group"` и подпись «N из M» для скринридера. */
+/** Slide: `role="group"` and the signature of “N from M“ for the screenrider. */
 export function CarouselItem(props: CarouselItemProps) {
   const context = useContext(CarouselContext);
   const [local, rest] = splitProps(props, ["class", "children"]);
@@ -198,7 +198,7 @@ export function CarouselItem(props: CarouselItemProps) {
       data-slot="carousel-item"
       role="group"
       aria-roledescription="slide"
-      aria-label={`${index()} из ${total()}`}
+      aria-label={`${index()} of ${total()}`}
       class={cn(
         "min-w-0 shrink-0 grow-0 basis-full",
         context?.orientation() === "vertical" ? "pt-4" : "pl-4",
@@ -211,7 +211,7 @@ export function CarouselItem(props: CarouselItemProps) {
   );
 }
 
-/** Точки-переключатели. Кликабельная площадь — 32×32px (size-icon-btn), точка — 8px. */
+/** Switchpoints: The cliché area is 32×32px (size-icon-btn), and the point is 8px. */
 export function CarouselDots(props: CarouselDotsProps) {
   const context = useContext(CarouselContext);
   const [local, rest] = splitProps(props, ["class"]);
@@ -227,7 +227,7 @@ export function CarouselDots(props: CarouselDotsProps) {
           <button
             type="button"
             data-slot="carousel-dot"
-            aria-label={`Слайд ${index() + 1}`}
+            aria-label={`Slide ${index() + 1}`}
             aria-current={context?.selectedIndex() === index() ? "true" : undefined}
             class="inline-flex size-icon-btn items-center justify-center"
             onClick={() => context?.scrollTo(index())}
@@ -246,17 +246,17 @@ export function CarouselDots(props: CarouselDotsProps) {
 }
 
 export type CarouselButtonProps = Omit<ComponentProps<"button">, "aria-label"> & {
-  /** Доступное имя кнопки. */
+  /** The name of the button is available. */
   label?: string;
   class?: string;
 };
 
 /**
- * Стрелка «назад». На краю ленты кнопка недоступна, но остаётся на месте.
+ * The back arrow is not available on the edge of the tape, but it remains in place.
  *
- * Стоит за пределами области просмотра (`-left-12`), как в shadcn: слайд
- * выровнен по левому краю и при `left-3` стрелка накрывала бы начало строки.
- * Карусели нужен запас по ширине — не меньше 48px с каждой стороны.
+ * It is outside the viewing area (i.e(`-left-12`), as in Shadcn: slide
+ * leveled to the left and at `left-3` The shooter would have covered the beginning of the line.
+ * The carousel needs a reserve of at least 48px on each side.
  */
 export function CarouselPrevious(props: CarouselButtonProps) {
   const context = useContext(CarouselContext);
@@ -266,7 +266,7 @@ export function CarouselPrevious(props: CarouselButtonProps) {
     <button
       type="button"
       data-slot="carousel-previous"
-      aria-label={local.label ?? "Предыдущий слайд"}
+      aria-label={local.label ?? "Previous slide"}
       disabled={!context?.canScrollPrev()}
       class={cn(
         CONTROL_CLASS,
@@ -284,7 +284,7 @@ export function CarouselPrevious(props: CarouselButtonProps) {
   );
 }
 
-/** Стрелка «вперёд». */
+/** The forward arrow. */
 export function CarouselNext(props: CarouselButtonProps) {
   const context = useContext(CarouselContext);
   const [local, rest] = splitProps(props, ["class", "label"]);
@@ -293,7 +293,7 @@ export function CarouselNext(props: CarouselButtonProps) {
     <button
       type="button"
       data-slot="carousel-next"
-      aria-label={local.label ?? "Следующий слайд"}
+      aria-label={local.label ?? "Next slide"}
       disabled={!context?.canScrollNext()}
       class={cn(
         CONTROL_CLASS,
@@ -311,7 +311,7 @@ export function CarouselNext(props: CarouselButtonProps) {
   );
 }
 
-/** Показывает содержимое только тем, кто пользуется скринридером. */
+/** Shows the contents only to those who use the screenr. */
 export function CarouselStatus(props: CarouselStatusProps) {
   const context = useContext(CarouselContext);
   const [local, rest] = splitProps(props, ["class"]);
@@ -324,7 +324,7 @@ export function CarouselStatus(props: CarouselStatusProps) {
       {...rest}
     >
       <Show when={context?.slides().length}>
-        {(total) => `Слайд ${(context?.selectedIndex() ?? 0) + 1} из ${total()}`}
+        {(total) => `Slide ${(context?.selectedIndex() ?? 0) + 1} from ${total()}`}
       </Show>
     </p>
   );

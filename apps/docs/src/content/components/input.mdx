@@ -1,0 +1,105 @@
+---
+title: Input
+group: forms
+description: Single-line field for Stele UI: 36px tall, 1px hairline border, three sizes. Field wires up the hint and the error for you.
+keywords: [input, text field, solidjs input, tailwind input, forms, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A field for a single line: a name, an email, a search query. 36px tall, a 1px
+`--input` border, card background. Inside `<Field>` it picks up `id`,
+`aria-describedby` and `aria-invalid` on its own — no manual attribute wiring.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Input } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="input" />
+
+```tsx
+import { Field, FieldDescription, FieldError, FieldLabel, Input } from "@stele-ui/ui";
+
+<Field invalid={!email().includes("@")}>
+  <FieldLabel>Work email</FieldLabel>
+  <Input type="email" placeholder="you@example.com" autocomplete="email" />
+  <FieldDescription>Your company domain — the invite goes there.</FieldDescription>
+  <FieldError>An “@” is missing.</FieldError>
+</Field>;
+```
+
+`FieldError` renders only when it has content, so leaving it empty in the markup
+is safe.
+
+## Sizes
+
+| `size` | Height | Class | Where it fits |
+| --- | --- | --- | --- |
+| `sm` | 28px | `h-control-sm px-2.5` | filters above a table, dense panels |
+| `md` | 36px | `h-control-md px-3` | regular forms, the default |
+| `lg` | 44px | `h-control-lg px-3.5` | landing pages, single-column forms |
+
+The field type comes from the native `type`: `text`, `email`, `password`,
+`search`, `number`, `file`. In a file input the built-in button is transparent
+and 28px tall, so the control keeps a single border instead of looking like two.
+
+## Functional specification
+
+* **Base behaviour**: native `<input>` sharing `controlSurface`,
+  supporting all standard input types, styling the inner `type="file"` button,
+  and highlighting validation errors via `aria-invalid`.
+* **Stele UI additions**:
+  * three height steps in `inputVariants` (`sm` — 28px, `md` — 36px, `lg` — 44px)
+    aligned with buttons and select triggers;
+  * automatic `<Field>` context integration via `useField()` and
+    `mergeDescribedBy()`: the input picks up `id`, `disabled`, `aria-invalid`,
+    and merges any external `aria-describedby` with the rendered
+    `<FieldDescription>` and `<FieldError>` ids.
+* **Slots and state attributes**:
+  * `data-slot="input"` on the `<input>`;
+  * `aria-invalid="true"` — switches the border to `border-destructive`;
+  * `disabled` — applies `disabled:cursor-not-allowed disabled:opacity-50`;
+  * `:focus-visible` — 2px theme focus ring plus `focus-visible:border-ring`.
+
+## API
+
+### Exports
+
+| Export | Kind | Element / `data-slot` | Description |
+| --- | --- | --- | --- |
+| `Input` | component | `<input data-slot="input">` | Single-line text input |
+| `inputVariants` | `cva` | — | Size and surface variants (`size`) |
+| `InputProps` | type | — | `Omit<ComponentProps<"input">, "size"> & VariantProps<typeof inputVariants> & { class?: string }` |
+
+### `Input` Props (`InputProps`)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Field height and horizontal padding |
+| `id` | `string` | `field?.controlId` | Element `id`; supplied automatically inside `<Field>` |
+| `disabled` | `boolean` | `field?.disabled() ?? false` | Blocks input: `not-allowed` cursor, 50% opacity |
+| `aria-invalid` | `boolean \| "true" \| "false"` | `field?.invalid() \|\| undefined` | Validation error flag and `border-destructive` frame |
+| `aria-describedby` | `string` | from `<Field>` | Extra description ids; merged with the field hint and error |
+| `placeholder` | `string` | — | Hint text in `text-muted-foreground` |
+| `class` | `string` | — | Extra classes, applied last |
+
+Every other prop (`type`, `name`, `value`, `onInput`, `autocomplete`, `ref`,
+`aria-*`, `data-*`) goes to the native `<input>`.
+
+## Accessibility
+
+* A real `<input>`: autofill, the mobile keyboard and password managers work.
+* The name comes from `<FieldLabel>` (or any `<label for>`); without a visible
+  label, set `aria-label`.
+* Errors are announced twice over: `aria-invalid="true"` and a `--destructive`
+  border. Colour alone is not enough — pair it with `FieldError` text.
+* The hint and the error join `aria-describedby` only once they are rendered, so
+  there are no dangling ids.
+* The focus ring comes from the base layer of the theme — 2px outline, plus the
+  border switching to `--ring`.

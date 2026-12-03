@@ -1,0 +1,74 @@
+---
+title: Stat
+group: data
+description: Stele UI KPI block: an uppercase label, a large value with tabular-nums and a delta with an arrow, a number and a word for screen readers.
+keywords: [metric, stat, kpi, indicator, delta, solidjs stat, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A KPI block: the label is set in `label-mono` (monospace uppercase with
+tracking), the value is large with `tabular-nums`, and the delta is an arrow, a
+number and a caption. The arrow and the number's sign duplicate the colour, so
+the meaning survives in dark theme and with colour blindness.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Stat, type StatProps, type StatTone, type StatTrend } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="stat" />
+
+## Variants
+
+| Prop | What it gives |
+| --- | --- |
+| `label` | The indicator label (`data-slot="stat-label"`), `label-mono` |
+| `value` | A number (formatted as `en-US` with `maximumFractionDigits: 1`) or a ready-made string (`data-slot="stat-value"`) |
+| `delta` + `deltaLabel` | The delta (`data-slot="stat-delta"`, `data-trend="up \| down \| flat"`), its sign and a caption: "per week", "vs last month" |
+| `deltaSuffix` | The delta unit, `%` by default |
+| `tone` | `auto` (by sign), `success`, `danger`, `muted` |
+| `hint` | A hint under the value (`data-slot="stat-hint"`): method, caveat |
+| `children` | Extra content: a sparkline, a progress bar, a chart |
+
+The tone matters where growth is bad: response time or error count, for example.
+`tone="muted"` removes the status colour while keeping the arrow and the number.
+
+```tsx
+<Stat label="Errors" value={12} delta={8} tone="muted" hint="Growth within the norm" />
+```
+
+## API
+
+Exports `Stat` (`data-slot="stat"`) and types `StatProps`, `StatTrend`,
+`StatTone`. Internal slots: `stat-label`, `stat-value`, `stat-delta`
+(`data-trend`), `stat-hint`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | — | The indicator label |
+| `value` | `string \| number` | — | The value (numbers are rounded to 1 decimal place) |
+| `delta` | `number` | — | The delta; its sign sets the arrow and the tone (`maximumFractionDigits: 1`) |
+| `deltaSuffix` | `string` | `%` | The delta unit |
+| `deltaLabel` | `string` | — | A caption for the delta |
+| `hint` | `string` | — | A hint under the value |
+| `tone` | `auto \| success \| danger \| muted` | `auto` | How the delta is evaluated |
+| `children` | `JSX.Element` | — | Extra content under the value (sparkline, progress bar) |
+| `class` | `string` | — | Classes on top of the component styles |
+
+## Accessibility
+
+* The delta is read in full: the arrow (`aria-hidden`), the trend word
+  `"increase"` / `"decrease"` / `"unchanged"` in `sr-only`, and the number itself
+  with its sign. Colour is only an accent.
+* A negative delta uses a typographic minus (−), not a hyphen: the number does
+  not look like a range.
+* The value is aligned with `tabular-nums`, so digits do not "dance" when the
+  indicator updates and KPI columns line up evenly.
+* The label and the hint are regular text, not `title`: they work on touch
+  devices too.

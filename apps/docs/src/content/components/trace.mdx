@@ -1,0 +1,99 @@
+---
+title: Trace
+group: ai
+description: Stele UI reasoning trace: collapsible steps with status and duration, nested subtasks and the "Thought for N seconds" summary.
+keywords: [reasoning, trace, thinking steps, tool calls, solidjs trace, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Trace shows what the model did before answering: searching, reading files,
+calling tools. The list is collapsed by default — the feed keeps one summary line
+and details open on demand.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Trace, TraceStep, formatDuration } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="trace" />
+
+```tsx
+import { Trace, TraceStep } from "@stele-ui/ui";
+
+<Trace duration={12_400} busy={running} defaultOpen>
+  <TraceStep title="Looking in the files" status="done" duration={900} />
+  <TraceStep
+    title="Reading Files"
+    status="running"
+    details={<p class="mono">src/index.ts</p>}
+  />
+  <TraceStep title="I count the currents" status="error" details={<p>Overlimit</p>} />
+</Trace>;
+```
+
+## Variants
+
+A step status comes from the `status` prop. The state is read from the icon
+shape; colour only helps:
+
+| Step `status` | Icon | Screen-reader label |
+| --- | --- | --- |
+| `running` | Spinning `LoaderCircle` | "implemented" |
+| `done` (default) | `CircleCheck` | "Ready" |
+| `error` | `CircleAlert` | "error" |
+
+The summary line builds itself: `duration={12_400}` gives "I thought about it for 12 seconds".
+Pass your own text through `summary`. While work is running, `busy` sets
+`aria-busy` on the container and adds a spinner to the header.
+
+A long step title is truncated with an ellipsis; the full text stays in the hover
+tooltip. A step without `details` stays a plain row, so the list never grows
+buttons that open nothing.
+
+`details` may hold a second `Trace` — a subtask has steps and a summary of its
+own. Nesting is limited by common sense only: nobody reads three levels.
+
+## API
+
+| Component | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `Trace` | `summary` | `string` | `"The way in which we think about it"` or from `duration` | Summary line in the header |
+| `Trace` | `duration` | `number` | — | Reasoning time in milliseconds |
+| `Trace` | `defaultOpen` | `boolean` | `false` | Expand the list on first render |
+| `Trace` | `open` | `boolean` | — | Controlled expansion (`data-state="open" \| "closed"`) |
+| `Trace` | `onOpenChange` | `(open: boolean) => void` | — | Expansion event for `Trace` |
+| `Trace` | `busy` | `boolean` | `false` | Steps are still running: `aria-busy` and a spinner |
+| `TraceStep` | `title` | `string` | — | What the model did |
+| `TraceStep` | `status` | `TraceStatus` (`"running" \| "done" \| "error"`) | `"done"` | Step state (`data-status`) |
+| `TraceStep` | `duration` | `number` | — | Step duration in milliseconds |
+| `TraceStep` | `details` | `JSX.Element` | — | Details; without them the step does not expand |
+| `TraceStep` | `defaultOpen` | `boolean` | `false` | Expand the details right away |
+| `TraceStep` | `open` | `boolean` | — | Controlled expansion of step details (`data-state="open" \| "closed"`) |
+| `TraceStep` | `onOpenChange` | `(open: boolean) => void` | — | Expansion event for `TraceStep` |
+| any | `class` | `string` | — | Classes, applied last |
+
+`formatDuration(65_000)` → `1 min 5 s`, `formatDuration(1_200)` → `1 second`,
+`formatDuration(900)` → `< 1 s` (for values `> 0` and `< 1000` ms),
+`formatDuration(0)` → `0 seconds`. The function and types `TraceStatus`,
+`TraceProps`, `TraceStepProps` are exported. Markup slots: `trace`,
+`trace-trigger`, `trace-content`, `trace-steps`, `trace-step`, `trace-step-row`,
+`trace-step-trigger`, `trace-step-details`.
+
+## Accessibility
+
+- The header is a real button with `aria-expanded` and `aria-controls`: the
+  expansion state is audible, not only visible through the chevron.
+- Steps live in an `ol`: a screen reader announces "list of 3 items" and numbers
+  them — order matters here, it is not just a set of lines.
+- Status never travels by colour alone: the icon has its own shape and a hidden
+  label sits next to it — "implemented" / "Ready" / "error".
+- A step with details is also a button with `aria-expanded`; a step without
+  `details` stays a plain row, so Tab never lands on empty buttons.
+- While `busy`, the container carries `aria-busy="true"` — assistive technology
+  waits for the update to finish before reading the list.

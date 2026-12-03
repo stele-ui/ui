@@ -10,27 +10,27 @@ import {
   PopoverTrigger,
 } from "./popover";
 
-/** Kobalte вешает слушатель pointerdown на документ через setTimeout(0). */
+/** Kobalte hangs the listener pointdown on the document via SetTimeout(0). */
 const nextTick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe("Popover", () => {
-  it("открывается по триггеру и закрывается по Escape", async () => {
+  it("Opens the trigger and closes the Escape", async () => {
     render(() => (
       <Popover>
-        <PopoverTrigger>Настройки</PopoverTrigger>
+        <PopoverTrigger>Settings</PopoverTrigger>
         <PopoverContent>
-          <PopoverTitle>Вид таблицы</PopoverTitle>
-          <PopoverDescription>Плотность строк и видимые колонки.</PopoverDescription>
+          <PopoverTitle>Type of table</PopoverTitle>
+          <PopoverDescription>The density of the lines and the visible columns.</PopoverDescription>
         </PopoverContent>
       </Popover>
     ));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
-    const trigger = screen.getByRole("button", { name: "Настройки" });
+    const trigger = screen.getByRole("button", { name: "Settings" });
     fireEvent.click(trigger);
 
-    const content = await screen.findByRole("dialog", { name: "Вид таблицы" });
+    const content = await screen.findByRole("dialog", { name: "Type of table" });
     expect(content).toHaveAttribute("data-slot", "popover-content");
     expect(content.className).toContain("shadow-popover");
     expect(trigger).toHaveAttribute("aria-expanded", "true");
@@ -39,50 +39,50 @@ describe("Popover", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
-  it("закрывается своей кнопкой и кликом мимо", async () => {
+  it("Closes with his button and clicks past", async () => {
     render(() => (
       <div>
         <Popover defaultOpen>
-          <PopoverTrigger>Открыть</PopoverTrigger>
+          <PopoverTrigger>Open</PopoverTrigger>
           <PopoverContent>
-            <PopoverTitle>Панель</PopoverTitle>
-            <PopoverClose>Готово</PopoverClose>
+            <PopoverTitle>Panel</PopoverTitle>
+            <PopoverClose>Done</PopoverClose>
           </PopoverContent>
         </Popover>
-        <button type="button">Снаружи</button>
+        <button type="button">Outside</button>
       </div>
     ));
 
-    await screen.findByRole("dialog", { name: "Панель" });
-    fireEvent.click(screen.getByRole("button", { name: "Готово" }));
+    await screen.findByRole("dialog", { name: "Panel" });
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
-  it("закрывается кликом по внешнему элементу", async () => {
+  it("Closes by click by external element", async () => {
     render(() => (
       <div>
         <Popover defaultOpen>
-          <PopoverTrigger>Открыть</PopoverTrigger>
+          <PopoverTrigger>Open</PopoverTrigger>
           <PopoverContent>
-            <PopoverTitle>Внешний клик</PopoverTitle>
+            <PopoverTitle>External click</PopoverTitle>
           </PopoverContent>
         </Popover>
-        <button type="button">Снаружи</button>
+        <button type="button">Outside</button>
       </div>
     ));
 
-    await screen.findByRole("dialog", { name: "Внешний клик" });
+    await screen.findByRole("dialog", { name: "External click" });
     await nextTick();
 
-    fireEvent.pointerDown(screen.getByRole("button", { name: "Снаружи" }));
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Outside" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
-  it("позволяет переопределить класс и пробрасывает атрибуты", async () => {
+  it("allows the class to be re-defined and drops attributes", async () => {
     render(() => (
       <Popover defaultOpen>
         <PopoverContent class="custom-popover" data-testid="popover">
-          <PopoverTitle>Классы</PopoverTitle>
+          <PopoverTitle>Classes</PopoverTitle>
         </PopoverContent>
       </Popover>
     ));
@@ -92,13 +92,13 @@ describe("Popover", () => {
     expect(content.className).toContain("duration-fast");
   });
 
-  it("собирает шапку из заголовка и описания", async () => {
+  it("Collects the hat from the title and description", async () => {
     render(() => (
       <Popover defaultOpen>
         <PopoverContent>
           <PopoverHeader data-testid="header">
-            <PopoverTitle>Вид таблицы</PopoverTitle>
-            <PopoverDescription>Плотность строк и видимые колонки.</PopoverDescription>
+            <PopoverTitle>Type of table</PopoverTitle>
+            <PopoverDescription>The density of the lines and the visible columns.</PopoverDescription>
           </PopoverHeader>
         </PopoverContent>
       </Popover>
@@ -107,23 +107,23 @@ describe("Popover", () => {
     const header = await screen.findByTestId("header");
     expect(header).toHaveAttribute("data-slot", "popover-header");
     expect(header.className).toContain("flex-col");
-    // Доступное имя панели по-прежнему приходит из заголовка внутри шапки.
-    expect(await screen.findByRole("dialog", { name: "Вид таблицы" })).toBeInTheDocument();
+    // The panel’s available name still comes from the title inside the hat.
+    expect(await screen.findByRole("dialog", { name: "Type of table" })).toBeInTheDocument();
   });
 
-  it("подставляет aria-label='Закрыть' для PopoverClose без текста", async () => {
+  it("♪ ♪ ♪ ♪ Aria-label ♪='Close' for PopoverClose without text", async () => {
     render(() => (
       <Popover defaultOpen>
         <PopoverContent>
-          <PopoverTitle>Без текста</PopoverTitle>
+          <PopoverTitle>No text</PopoverTitle>
           <PopoverClose />
         </PopoverContent>
       </Popover>
     ));
 
-    await screen.findByRole("dialog", { name: "Без текста" });
-    const closeBtn = screen.getByRole("button", { name: "Закрыть" });
+    await screen.findByRole("dialog", { name: "No text" });
+    const closeBtn = screen.getByRole("button", { name: "Close" });
     expect(closeBtn).toHaveAttribute("data-slot", "popover-close");
-    expect(closeBtn).toHaveAttribute("aria-label", "Закрыть");
+    expect(closeBtn).toHaveAttribute("aria-label", "Close");
   });
 });

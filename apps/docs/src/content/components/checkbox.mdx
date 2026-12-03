@@ -1,0 +1,131 @@
+---
+title: Checkbox
+group: forms
+description: "Stele UI checkbox: a 16px box with a 4px radius, a lucide check or dash, an indeterminate state, and Field wiring through id and aria-describedby."
+keywords: [checkbox, check box, solidjs checkbox, stele ui, forms]
+status: stable
+since: 0.1.0
+---
+
+A checkbox for independent statements: consent, a subscription, a row marker. The
+box is 16px with a 4px radius — the same corner as `input` and `button`.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  Checkbox,
+  CheckboxControl,
+  CheckboxIndicator,
+  CheckboxLabel,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="checkbox" />
+
+```tsx
+import { Checkbox, CheckboxControl, CheckboxIndicator, CheckboxLabel } from "@stele-ui/ui";
+
+<Checkbox defaultChecked>
+  <CheckboxControl>
+    <CheckboxIndicator />
+  </CheckboxControl>
+  <CheckboxLabel>I accept the publishing terms</CheckboxLabel>
+</Checkbox>;
+```
+
+The root is a row, not a column: the box sits on the left, everything else to its
+right. Put the label and the hint in their own block so the description lands
+under the text instead of beside it.
+
+```tsx
+<Checkbox>
+  <CheckboxControl>
+    <CheckboxIndicator />
+  </CheckboxControl>
+  <div class="grid gap-1">
+    <CheckboxLabel>Product news</CheckboxLabel>
+    <CheckboxDescription>Releases and API changes.</CheckboxDescription>
+  </div>
+</Checkbox>
+```
+
+Inside `<Field>` the checkbox picks up `id`, `aria-describedby` and
+`aria-invalid` on its own.
+
+## States and functional specification
+
+| State | How to reach it | What you see |
+| --- | --- | --- |
+| Unchecked (`data-state="unchecked"`) | the default | a `--input` hairline border on the card background |
+| Checked (`data-state="checked"`) | `checked` / `defaultChecked` | a `--primary` fill and a `--primary-foreground` check |
+| Indeterminate (`data-indeterminate`) | `indeterminate` | a dash instead of the check — the meaning is not colour-only |
+| Invalid (`data-invalid`, `aria-invalid`) | `invalid` or `<Field invalid>` | `border-destructive` frame on `CheckboxControl` plus `CheckboxErrorMessage` text |
+| Disabled (`data-disabled`) | `disabled` or `<Field disabled>` | 50% opacity, clicks ignored |
+
+Indeterminate is for a parent box that means “not everything is selected”: the
+form value stays `checked` or `unchecked`, so the dash never replaces the label.
+
+* **Base behaviour**: controlled and uncontrolled modes, `indeterminate`
+  mixed state, native `<form>` submission via a hidden `<input type="checkbox">`,
+  and error border highlighting via `data-[invalid]:border-destructive`.
+* **Stele UI additions**:
+  * six-part compound anatomy with built-in `CheckboxLabel`,
+    `CheckboxDescription`, and `CheckboxErrorMessage`;
+  * automatic `<Field>` wiring (`id`, `disabled`, `invalid`, `aria-describedby`);
+  * normalized `data-state="checked" | "unchecked"` on both the root and the box.
+
+## Anatomy and parts
+
+| Part | Element | `data-slot` | Purpose |
+| --- | --- | --- | --- |
+| `Checkbox` | `<div>` | `checkbox` | Checkbox root (`data-state="checked" \| "unchecked"`) |
+| `CheckboxControl` | `<div>` + `<input type="checkbox">` | `checkbox-control` | The 16×16px box; a hidden `input` inside carries the role and value |
+| `CheckboxIndicator` | `<div>` | `checkbox-indicator` | The `Check` icon, or `Minus` when indeterminate |
+| `CheckboxLabel` | `<label>` | `checkbox-label` | The caption; clicking it toggles the box |
+| `CheckboxDescription` | `<div>` | `checkbox-description` | A hint that joins `aria-describedby` |
+| `CheckboxErrorMessage` | `<div role="alert">` | `checkbox-error` | Error text, visible only when `invalid` |
+
+## API
+
+### Exports
+
+* **Components**: `Checkbox`, `CheckboxControl`, `CheckboxIndicator`, `CheckboxLabel`, `CheckboxDescription`, `CheckboxErrorMessage`.
+* **Types**: `CheckboxProps`, `CheckboxControlProps`, `CheckboxIndicatorProps`, `CheckboxLabelProps`, `CheckboxDescriptionProps`, `CheckboxErrorMessageProps`.
+
+### `Checkbox` Props (`CheckboxProps`)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `checked` | `boolean` | — | Controlled state |
+| `defaultChecked` | `boolean` | `false` | Initial state in uncontrolled mode |
+| `indeterminate` | `boolean` | `false` | Mixed state: a dash instead of the check |
+| `onChange` | `(checked: boolean) => void` | — | Fires on toggle |
+| `invalid` | `boolean` | `field?.invalid() ?? false` | `aria-invalid` on the `<input>`, `data-invalid` and `border-destructive` frame |
+| `disabled` | `boolean` | `field?.disabled() ?? false` | Blocks interaction |
+| `required` | `boolean` | `false` | The box must be checked to submit |
+| `name` | `string` | — | Form field name |
+| `value` | `string` | `"on"` | Form field value |
+| `id` | `string` | `field?.controlId` | Hidden `<input>` id — what `label[for]` points at |
+| `class` | `string` | — | Extra root classes, applied last |
+
+All child parts (`CheckboxControl`, `CheckboxIndicator`, `CheckboxLabel`, `CheckboxDescription`, `CheckboxErrorMessage`) accept `class?: string` and the standard attributes of their element.
+`aria-label`, `aria-labelledby` and `aria-describedby` on `Checkbox` address the hidden `<input>`: that is the element carrying the role, the accessible name and the form value.
+
+## Accessibility
+
+* Kobalte builds the markup: the visible part is a `div`, while the `checkbox`
+  role, focus and form value live on the hidden `<input>` inside
+  `CheckboxControl`.
+* Keyboard: `Space` toggles, `Tab` moves on. The theme's focus ring highlights
+  the box through `has-[:focus-visible]`.
+* The label binds to the `<input>` via `label[for]`, so the name is announced and
+  a click on the text toggles the box.
+* `CheckboxDescription` and `CheckboxErrorMessage` register their ids in
+  `aria-describedby` themselves; the error also carries `role="alert"`.
+* A lone checkbox is not a choice between options. For mutually exclusive values
+  use `RadioGroup`; for “applies immediately” use `Switch`.

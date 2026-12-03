@@ -3,54 +3,54 @@ import { describe, expect, it } from "vitest";
 import { Stat } from "./stat";
 
 describe("Stat", () => {
-  it("рендерит подпись, значение и дельту", () => {
+  it("renders signature, meaning and delta", () => {
     const { container } = render(() => (
-      <Stat label="Визиты" value={42} delta={4.2} deltaLabel="за неделю" />
+      <Stat label="Visits" value={42} delta={4.2} deltaLabel="during the week" />
     ));
 
-    expect(screen.getByText("Визиты")).toHaveAttribute("data-slot", "stat-label");
+    expect(screen.getByText("Visits")).toHaveAttribute("data-slot", "stat-label");
     expect(screen.getByText("42")).toHaveAttribute("data-slot", "stat-value");
-    expect(container.querySelector("[data-slot=stat-delta]")).toHaveTextContent("+4,2 %");
-    expect(screen.getByText("за неделю")).toBeInTheDocument();
+    expect(container.querySelector("[data-slot=stat-delta]")).toHaveTextContent("+4.2 %");
+    expect(screen.getByText("during the week")).toBeInTheDocument();
   });
 
-  it("помечает рост и падение стрелкой и словом, а не только цветом", () => {
-    const { unmount } = render(() => <Stat label="Установки" value={10} delta={2} />);
+  it("“Calls up and down with a arrow and a word, not just a color", () => {
+    const { unmount } = render(() => <Stat label="Installations" value={10} delta={2} />);
     const growth = document.querySelector("[data-slot=stat-delta]");
     expect(growth).toHaveAttribute("data-trend", "up");
     expect(growth?.className).toContain("text-success");
-    expect(screen.getByText("рост")).toBeInTheDocument();
+    expect(screen.getByText("increase")).toBeInTheDocument();
     unmount();
 
-    render(() => <Stat label="Ошибки" value={10} delta={-3} />);
+    render(() => <Stat label="Errors" value={10} delta={-3} />);
     const drop = document.querySelector("[data-slot=stat-delta]");
     expect(drop).toHaveAttribute("data-trend", "down");
     expect(drop?.className).toContain("text-danger");
     expect(drop).toHaveTextContent("−3 %");
-    expect(screen.getByText("падение")).toBeInTheDocument();
+    expect(screen.getByText("decrease")).toBeInTheDocument();
   });
 
-  it("позволяет переопределить тон, когда рост — это плохо", () => {
-    render(() => <Stat label="Время ответа" value="120 мс" delta={8} tone="muted" />);
+  it("allows you to re-shape when growth is bad", () => {
+    render(() => <Stat label="Response time" value="120 ms" delta={8} tone="muted" />);
 
     const delta = document.querySelector("[data-slot=stat-delta]");
     expect(delta).toHaveAttribute("data-trend", "up");
     expect(delta?.className).toContain("text-muted-foreground");
   });
 
-  it("принимает класс снаружи, подсказку и произвольные атрибуты", () => {
+  it("takes class outside, clue and arbitrary attributes", () => {
     const { container } = render(() => (
       <Stat
-        label="Конверсия"
+        label="Conversion"
         value="3,4 %"
-        hint="По данным за месяц"
+        hint="Monthly data"
         class="custom"
         data-testid="stat"
       />
     ));
 
     expect(container.querySelector("[data-slot=stat]")?.className).toContain("custom");
-    expect(screen.getByText("По данным за месяц")).toHaveAttribute("data-slot", "stat-hint");
+    expect(screen.getByText("Monthly data")).toHaveAttribute("data-slot", "stat-hint");
     expect(screen.getByTestId("stat")).toHaveAttribute("data-slot", "stat");
   });
 });

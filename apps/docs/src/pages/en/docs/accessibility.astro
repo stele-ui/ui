@@ -1,0 +1,21 @@
+---
+import AccessibilityGuide from "../../../components/pages/AccessibilityGuide.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { ACCESSIBILITY } from "../../../lib/content/accessibility";
+import { fillTemplate } from "../../../lib/i18n";
+import { COUNTS } from "../../../lib/nav";
+
+/* ────────────────────────────────────────────────────────────────────────────
+   /en/docs/accompaniability — English
+
+   The same component as the Russian route, with language `en`: texts, tables
+   And the signatures are taken from the English half of the dictionary of the page.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+const t = ACCESSIBILITY.en;
+const description = fillTemplate(t.metaDescription, { total: COUNTS.total });
+---
+
+<BaseLayout title={t.metaTitle} description={description} locale="en">
+  <AccessibilityGuide locale="en" />
+</BaseLayout>

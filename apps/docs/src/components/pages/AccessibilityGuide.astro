@@ -1,0 +1,120 @@
+---
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import { ACCESSIBILITY } from "../../lib/content/accessibility";
+import { fillTemplate, type Locale } from "../../lib/i18n";
+import { GUIDE_PATHS, localizedHref } from "../../lib/nav";
+import Prose from "../Prose.astro";
+
+/* ────────────────────────────────────────────────────────────────────────────
+   ESTABLISHMENT
+
+   One mark in two languages `lib/content/accessibility.ts`,
+   The table is drawn from the data: rows are cells arrays, in
+   which are allowed `<code>`, so the keyboard map, the state dictionary, and
+   Couples of contrasts are in one place and do not move around with the text.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ACCESSIBILITY[locale];
+
+/** Substrate addresses `{theming}`, `{components}` etc. */
+const links: Record<string, string> = Object.fromEntries(
+  Object.entries(GUIDE_PATHS).map(([id, path]) => [id, localizedHref(path, locale)]),
+);
+
+const fill = (value: string) => fillTemplate(value, links);
+
+const headings = Object.entries(t.headings).map(([id, text]) => ({ depth: 2, slug: id, text }));
+---
+
+<DocsLayout headings={headings} locale={locale}>
+  <Prose locale={locale}>
+    <h1>{t.title}</h1>
+    <p class="text-base text-muted-foreground" set:html={fill(t.intro)} />
+
+    <h2 id="approach">{t.headings.approach}</h2>
+    <ul>
+      {t.approach.map((item) => <li set:html={fill(item)} />)}
+    </ul>
+
+    <h2 id="keyboard">{t.headings.keyboard}</h2>
+    <p set:html={fill(t.keyboard.lead)} />
+    <table>
+      <thead>
+        <tr>{t.keyboard.columns.map((column) => <th>{column}</th>)}</tr>
+      </thead>
+      <tbody>
+        {
+          t.keyboard.rows.map((row) => (
+            <tr>
+              <td><kbd set:html={fill(row[0])} /></td>
+              <td set:html={fill(row[1])} />
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    <p set:html={fill(t.keyboard.note)} />
+
+    <h2 id="focus">{t.headings.focus}</h2>
+    <p set:html={fill(t.focus.lead)} />
+    <pre><code class="mono">{fill(t.focus.snippet)}</code></pre>
+    <p set:html={fill(t.focus.note)} />
+
+    <h2 id="aria">{t.headings.aria}</h2>
+    <p set:html={fill(t.aria.lead)} />
+    <table>
+      <thead>
+        <tr>{t.aria.columns.map((column) => <th>{column}</th>)}</tr>
+      </thead>
+      <tbody>
+        {
+          t.aria.rows.map((row) => (
+            <tr>
+              {row.map((cell) => (
+                <td set:html={fill(cell)} />
+              ))}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    <p set:html={fill(t.aria.note)} />
+
+    <h2 id="contrast">{t.headings.contrast}</h2>
+    <p set:html={fill(t.contrast.lead)} />
+    <table>
+      <thead>
+        <tr>{t.contrast.columns.map((column) => <th>{column}</th>)}</tr>
+      </thead>
+      <tbody>
+        {
+          t.contrast.rows.map((row) => (
+            <tr>
+              <td set:html={fill(row[0])} />
+              <td class="mono">{row[1]}</td>
+              <td class="mono">{row[2]}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    <p set:html={fill(t.contrast.note)} />
+
+    <h2 id="color-independence">{t.headings.colorIndependence}</h2>
+    <p set:html={fill(t.colorIndependence)} />
+
+    <h2 id="motion">{t.headings.motion}</h2>
+    <p set:html={fill(t.motion)} />
+
+    <h2 id="testing">{t.headings.testing}</h2>
+    <p set:html={fill(t.testing.lead)} />
+    <pre><code class="mono">{fill(t.testing.snippet)}</code></pre>
+    <p set:html={fill(t.testing.note)} />
+    <p set:html={fill(t.testing.seeAlso)} />
+  </Prose>
+</DocsLayout>

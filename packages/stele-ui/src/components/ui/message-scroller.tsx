@@ -11,51 +11,51 @@ import { ArrowDown } from "lucide-solid";
 import { cn } from "../../lib/cn";
 import { Button } from "./button";
 
-/** Обработчик прокрутки вешается на область, а не на корень: корень не скроллится. */
+/** The scroller is hanging on the area, not the root: the root is not hidden. */
 export type MessageScrollerScrollHandler = (
   event: Event & { currentTarget: HTMLDivElement; target: Element },
 ) => void;
 
 export type MessageScrollerProps = Omit<ComponentProps<"div">, "onScroll"> & {
-  /** Содержимое ленты: `Message`, `Marker`, `Trace`. */
+  /** The contents of the tape: `Message`, `Marker`, `Trace`. */
   children?: JSX.Element;
   /**
-   * Новые сообщения, пока пользователь читает историю. Без пропа компонент
-   * считает новые сообщения сам — по добавленным в ленту узлам.
+   * New messages while user reads history
+   * Considers the new messages themselves, by the node added to the tape.
    */
   newMessageCount?: number;
-  /** Идёт генерация: у области выставляется `aria-busy`. */
+  /** Generated: area `aria-busy`. */
   busy?: boolean;
-  /** Подгрузка истории вверх: вызывается при подходе к верхней границе. */
+  /** Uploading: Called when approaching the upper boundary. */
   onLoadMore?: () => void | Promise<void>;
-  /** Насколько близко к низу считается «пользователь внизу». */
+  /** How close to the bottom is the bottom user. */
   stickThreshold?: number;
-  /** Порог срабатывания подгрузки истории от верхней границы. */
+  /** The threshold for the activation of the history load from the upper limit. */
   loadMoreThreshold?: number;
-  /** Подпись кнопки возврата к последним сообщениям. */
+  /** Signature of the return button to the latest reports. */
   scrollButtonLabel?: string;
-  /** Классы области прокрутки: фон, скругление, отступы. */
+  /** Rolling areas: background, rounding, retreats. */
   viewportClass?: string;
-  /** Прокрутка области: внешний обработчик вызывается после внутренней логики. */
+  /** Swing area: The external processor is called after internal logic. */
   onScroll?: MessageScrollerScrollHandler;
   "aria-label"?: string;
   "aria-labelledby"?: string;
-  /** Область прокрутки должна быть достижима с клавиатуры — по умолчанию `0`. */
+  /** The scroll area should be achievable from the keyboard — default `0`. */
   tabIndex?: number;
 };
 
 /**
- * Лента сообщений с «прилипанием» к низу.
+ * The message tape with the “adhesion“ to the bottom.
  *
- * Автоскролл включается только тогда, когда пользователь уже внизу: если он
- * ушёл читать историю, лента не дёргается, а копит счётчик новых сообщений и
- * показывает кнопку возврата. Подгрузка истории вверх сохраняет точку чтения:
- * высота добавленного контента прибавляется к `scrollTop`.
+ * Auto scroll only goes on when the user is already downstairs: if it is
+ * I went to read history, the tape doesn’t move, and I’m saving up a new message counter and
+ * shows the return button. Uploading history saves the reading point:
+ * the height of added content added to `scrollTop`.
  *
  * @example
  * ```tsx
  * <MessageScroller busy={generating} onLoadMore={loadOlder} class="h-[32rem]">
- *   <Message role="assistant">Привет</Message>
+ *   <Message role="assistant">Hey</Message>
  * </MessageScroller>
  * ```
  */
@@ -84,15 +84,15 @@ export function MessageScroller(props: MessageScrollerProps) {
   const [loading, setLoading] = createSignal(false);
 
   /**
-   * Пользователь ушёл читать историю. Одного расстояния до низа мало: пока
-   * ответ печатается по слову, лента растёт и расстояние снова попадает в
-   * порог — тогда автопрокрутка возвращает человека вниз, хотя он этого не
-   * просил. Поэтому «прилипание» выключается осознанным движением вверх и
-   * включается обратно только у нижней границы.
+   * The user has gone to read history. One distance to the bottom is not enough:
+   * The answer is word-printed, the tape grows and the distance goes back to the
+   * The threshold is then the motorclip brings the person down, although it’s not that
+   * So the “coax“ is turned off by conscious movement up and
+   * only back on at the bottom.
    */
   let scrolledAway = false;
 
-  /** Точка чтения до вставки истории: нужна, чтобы вернуть её на место. */
+  /** The reading point before the story is inserted: you need it back to square one. */
   let anchor: { scrollHeight: number; scrollTop: number } | null = null;
 
   const stickThreshold = () => local.stickThreshold ?? 24;
@@ -102,7 +102,7 @@ export function MessageScroller(props: MessageScrollerProps) {
   const scrollToBottom = (behavior: ScrollBehavior = "auto") => {
     const element = viewport;
     if (!element) return;
-    // jsdom и старые движки не знают scrollTo — пишем scrollTop напрямую.
+    // jsdom and old engines don’t know scrollto, write scrolltop directly.
     if (behavior === "smooth" && typeof element.scrollTo === "function") {
       element.scrollTo({ top: element.scrollHeight, behavior });
       return;
@@ -110,7 +110,7 @@ export function MessageScroller(props: MessageScrollerProps) {
     element.scrollTop = element.scrollHeight;
   };
 
-  /** Можно ли догонять низ: только если человек не отлистал историю вручную. */
+  /** Can we catch up with the bottom? Only if the man hasn’t left the story by hand. */
   const shouldFollow = () => !scrolledAway && atBottom();
 
   const loadMore = async () => {
@@ -141,7 +141,7 @@ export function MessageScroller(props: MessageScrollerProps) {
     local.onScroll?.(event);
   };
 
-  /** Намерение важнее арифметики: колесо и клавиши вверх гасят слежение. */
+  /** The intention is more important than arithmetic: the wheel and the keys are up and up and up and the tracking. */
   const markScrolledAway = (event: Event) => {
     if (event instanceof WheelEvent && event.deltaY >= 0) return;
     if (event.type === "keydown") {
@@ -163,7 +163,7 @@ export function MessageScroller(props: MessageScrollerProps) {
     const inner = content;
     if (!element || !inner) return;
 
-    // Стартуем у последнего сообщения: лента открывается на актуальном.
+    // Let’s start at the last message: the tape opens up on the current.
     scrollToBottom();
 
     element.addEventListener("wheel", markScrolledAway, { passive: true });
@@ -174,7 +174,7 @@ export function MessageScroller(props: MessageScrollerProps) {
     });
 
     const observer = new MutationObserver((records) => {
-      // Подгрузка истории вверх: сообщения не «новые», а позицию чтения надо вернуть.
+      // Uploading history: not “new“ messages, but the reading position needs to be returned.
       if (anchor) {
         const height = element.scrollHeight - anchor.scrollHeight;
         element.scrollTop = anchor.scrollTop + height;
@@ -197,7 +197,7 @@ export function MessageScroller(props: MessageScrollerProps) {
     observer.observe(inner, { childList: true, subtree: true, characterData: true });
     onCleanup(() => observer.disconnect());
 
-    // Высота ленты растёт и без мутаций — например, когда догрузилась картинка.
+    // The height of the tape grows without mutations, for example when the picture gets loaded.
     if (typeof ResizeObserver !== "undefined") {
       const resizeObserver = new ResizeObserver(() => {
         if (shouldFollow()) element.scrollTop = element.scrollHeight;
@@ -208,9 +208,9 @@ export function MessageScroller(props: MessageScrollerProps) {
   });
 
   const buttonLabel = () => {
-    const base = local.scrollButtonLabel ?? "К последним сообщениям";
+    const base = local.scrollButtonLabel ?? "Latest reports";
     const count = newCount();
-    return count > 0 ? `${base}, новых: ${count}` : base;
+    return count > 0 ? `${base}, new: ${count}` : base;
   };
 
   return (
@@ -230,8 +230,8 @@ export function MessageScroller(props: MessageScrollerProps) {
         aria-labelledby={local["aria-labelledby"]}
         tabIndex={local.tabIndex ?? 0}
         class={cn(
-          // overscroll-contain: прокрутка ленты не «протекает» на страницу.
-          // Кольцо фокуса не снимаем: область доступна с клавиатуры (стрелки, PageUp).
+          // Overscroll-contain: Rolling the tape does not “trip“ onto the page.
+          // Focus ring not removed: area available from keyboard (guns, PageUp).
           "min-h-0 flex-1 overflow-y-auto overscroll-contain",
           local.viewportClass,
         )}
@@ -244,8 +244,8 @@ export function MessageScroller(props: MessageScrollerProps) {
 
       <Show when={!atBottom()}>
         <div class="pointer-events-none absolute inset-x-0 bottom-0">
-          {/* Тень-подсказка у края: текст растворяется, а не режется кнопкой.
-              Считается от фона страницы — область прокрутки красят тем же. */}
+          {/* Shadow tip at the edge: text is dissolved, not cut with a button.
+              The page background is counted as the same as the scrolling area. */}
           <div
             class="h-scroll-fade w-full bg-linear-to-t from-(--scroll-fade-color) to-transparent"
             aria-hidden="true"

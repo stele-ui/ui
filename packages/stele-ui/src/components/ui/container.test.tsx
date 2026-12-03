@@ -3,10 +3,10 @@ import { describe, expect, it } from "vitest";
 import { Container } from "./container";
 
 describe("Container", () => {
-  it("рендерит содержимое и центрирует его полями 10px", () => {
+  it("renders the contents and center it in the 10px fields", () => {
     render(() => (
       <Container data-testid="container">
-        <p>Компоненты</p>
+        <p>Components</p>
       </Container>
     ));
 
@@ -14,10 +14,10 @@ describe("Container", () => {
     expect(container).toHaveAttribute("data-slot", "container");
     expect(container.className).toContain("mx-auto");
     expect(container.className).toContain("px-2.5");
-    expect(screen.getByText("Компоненты")).toBeInTheDocument();
+    expect(screen.getByText("Components")).toBeInTheDocument();
   });
 
-  it("переключает ширину вариантом size", () => {
+  it("Switches width to size", () => {
     render(() => (
       <>
         <Container size="narrow" data-testid="narrow" />
@@ -31,13 +31,13 @@ describe("Container", () => {
     expect(screen.getByTestId("wide").className).toContain("max-w-full");
   });
 
-  it("позволяет переопределить класс снаружи", () => {
+  it("allows the class to be re-defined from the outside", () => {
     render(() => <Container class="custom" data-testid="container" />);
     expect(screen.getByTestId("container").className).toContain("custom");
   });
 
-  it("пробрасывает произвольные атрибуты", () => {
-    render(() => <Container aria-label="Рабочая область" data-testid="container" />);
-    expect(screen.getByTestId("container")).toHaveAttribute("aria-label", "Рабочая область");
+  it("Throws away arbitrary attributes", () => {
+    render(() => <Container aria-label="Work Area" data-testid="container" />);
+    expect(screen.getByTestId("container")).toHaveAttribute("aria-label", "Work Area");
   });
 });

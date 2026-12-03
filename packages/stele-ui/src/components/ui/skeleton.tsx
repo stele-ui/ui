@@ -3,18 +3,18 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 /**
- * Заглушка загрузки. Пульсация — единственный сигнал «здесь будет контент»,
- * поэтому она гасится при `prefers-reduced-motion`: статичный блок читается
- * спокойнее, чем мигающий.
+ * The plug is the only signal for “there will be content“,
+ * So she’s going to lose her temper `prefers-reduced-motion`: Statistical block reads
+ * It’s more peaceful than a blinking one.
  */
 export const skeletonVariants = cva("", {
   variants: {
     variant: {
-      /** Прямоугольник под картинку, график, медиа: высоту задаёт потребитель. */
+      /** A triangle to the image, graph, media: the height is set by the consumer. */
       block: "h-4 w-full rounded-xs bg-muted animate-pulse motion-reduce:animate-none",
-      /** Строка текста: корень — колонка строк, каждая ровно в строку 14/20px. */
+      /** Line: root is a column of lines, each one exactly in line 14/20px. */
       text: "flex w-full flex-col",
-      /** Круг под аватар. */
+      /** A circle under the avatar. */
       circle: "size-10 shrink-0 rounded-full bg-muted animate-pulse motion-reduce:animate-none",
     },
   },
@@ -24,9 +24,9 @@ export const skeletonVariants = cva("", {
 });
 
 /**
- * Строка текста — слот высотой в строку `text-sm` (14px/20px) с полосой
- * внутри. Полоса ниже строки: между соседними полосами остаётся просвет,
- * поэтому абзац читается как абзац, а не как сплошной прямоугольник.
+ * Line of text — a row-high `text-sm` (14px/20px) with strip
+ * The lane below the line: between the adjacent strips, there is a clearance,
+ * So the paragraph is read as a paragraph, not as a full rectangle.
  */
 const LINE_CLASS = "flex h-5 w-full items-center";
 const BAR_CLASS = "h-3 w-full rounded-xs bg-muted animate-pulse motion-reduce:animate-none";
@@ -34,21 +34,21 @@ const BAR_CLASS = "h-3 w-full rounded-xs bg-muted animate-pulse motion-reduce:an
 export type SkeletonProps = ComponentProps<"div"> &
   VariantProps<typeof skeletonVariants> & {
     class?: string;
-    /** Сколько строк рисовать в варианте `text`. Последняя строка короче — так силуэт похож на абзац. */
+    /** How many lines to draw in the version `text`The last line is shorter — so silhouette is like a paragraph. */
     lines?: number;
   };
 
 /**
- * Скелетон: показывает структуру контента, пока он грузится.
+ * Skelton: Shows the structure of content while it’s loaded.
  *
- * Метрика важнее украшения: строка варианта `text` занимает ровно 20px —
- * столько же, сколько строка текста 14px/20px. Поэтому абзац из трёх строк
- * и его заглушка совпадают по высоте, и в момент подстановки данных вёрстка
- * не прыгает. По той же причине у колонки нет `gap`: просвет даёт не отступ,
- * а разница между строкой и полосой.
+ * Metrique is more important than jewelry: `text` takes exactly 20px
+ * The number of lines is the same as the line of 14px/20px
+ * and its plugs match up to the height, and at the moment the data is set up the screw
+ * For the same reason, the column doesn’t have a `gap`: The light does not give way,
+ * And the difference between the line and the stripe.
  *
- * Разметка помечена `aria-hidden="true"` целиком — скринридеру шум от
- * заглушек не нужен, он получит готовый контент и `aria-busy` контейнера.
+ * Marked `aria-hidden="true"` Total — A Screen Reader of Noise
+ * No need for the plugs, he’ll get the content ready and `aria-busy` A container.
  *
  * @example
  * ```tsx
@@ -61,7 +61,7 @@ export type SkeletonProps = ComponentProps<"div"> &
 export function Skeleton(props: SkeletonProps) {
   const [local, rest] = splitProps(props, ["class", "variant", "lines"]);
 
-  // Многострочность имеет смысл только у текста: круг и блок — одиночные.
+  // Multi-structurality only makes sense in the text: the circle and block are single.
   const lines = () => (local.variant === "text" ? Math.max(1, Math.trunc(local.lines ?? 1)) : 1);
 
   return (

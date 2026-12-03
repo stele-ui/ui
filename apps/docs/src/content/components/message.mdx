@@ -1,0 +1,106 @@
+---
+title: Message
+group: ai
+description: A Stele UI conversation message: user, assistant and system roles, avatar, author, time and action slots, capped at 75ch.
+keywords: [message, chat message, conversation, solidjs message, tailwind message, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A message is one row of the feed: an avatar and a content column. The role is
+read from the surface, not from a coloured accent — the user gets a `bg-tag`
+pill, the model reply a card with a hairline border, a system line muted text.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  Message,
+  MessageAction,
+  MessageActions,
+  MessageAuthor,
+  MessageAvatar,
+  MessageContent,
+  MessageHeader,
+  MessageTime,
+  useMessage,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="message" />
+
+```tsx
+import { Bubble, Message, MessageAuthor, MessageAvatar, MessageContent, MessageHeader } from "@stele-ui/ui";
+
+<Message role="user">
+  <MessageAvatar>YO</MessageAvatar>
+  <MessageContent>
+    <MessageHeader>
+      <MessageAuthor>You</MessageAuthor>
+      <MessageTime datetime="2026-11-29T12:04:00Z">12:04</MessageTime>
+    </MessageHeader>
+    <Bubble>Why does Solid update DOM faster?</Bubble>
+  </MessageContent>
+</Message>;
+```
+
+`MessageContent` is capped at `max-w-[75ch]`, so a long reply stays a readable
+line instead of a full-width field. The bubble takes its surface from the message
+role, which is why the example above is already `filled` without an explicit
+variant.
+
+## Variants
+
+| Role | Bubble surface | Position | What it is |
+| --- | --- | --- | --- |
+| `user` | `bg-tag` | Right | User message |
+| `assistant` | `bg-card` + `border-border` | Left | Model reply |
+| `system` | No background, muted text | Left | Service note |
+
+The side is overridden with `align` (`start` / `end`), the surface with an
+explicit `variant` on `Bubble`.
+
+`MessageActions` keeps a constant height (`h-7`) and on wide screens (`md+`) is
+hidden by opacity only (`md:opacity-0`), appearing on hover and when focused
+(`md:group-hover/message:opacity-100`, `md:focus-within:opacity-100`): the
+message never changes height on hover and the feed below it does not jump.
+
+## API
+
+| Component / hook | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `Message` | `role` | `MessageRole` (`"user" \| "assistant" \| "system"`) | `"assistant"` | Message author (`data-role`) |
+| `Message` | `align` | `MessageAlign` (`"start" \| "end"`) | from the role | Which side to pin the message to |
+| `Message` | `aria-label` | `string` | "User message" etc. | Accessible name |
+| `MessageAvatar` | `aria-hidden` | `boolean` | `true` | The avatar is decorative: the header names the author |
+| `MessageTime` | `datetime` | `string` | — | Machine time for `<time>` |
+| `MessageActions` | `aria-label` | `string` | "Actions with communication" | Name of the action group (`role="group"`) |
+| `MessageAction` | `aria-label` | `string` | — | Required name for an icon button |
+| `MessageAction` | `pressed` | `boolean` | — | Rating state through `aria-pressed` |
+| `useMessage()` | — | `() => { role: Accessor<MessageRole>; align: Accessor<MessageAlign> }` | `assistant` / `start` outside `Message` | Hook reading the current message context |
+| any | `class` | `string` | — | Classes, applied last |
+
+Exported types: `MessageRole`, `MessageAlign`, `MessageProps`,
+`MessageAvatarProps`, `MessageContentProps`, `MessageHeaderProps`,
+`MessageAuthorProps`, `MessageTimeProps`, `MessageActionsProps`,
+`MessageActionProps`. Markup slots: `message`, `message-avatar`,
+`message-content`, `message-header`, `message-author`, `message-time`,
+`message-actions`, `message-action`.
+
+## Accessibility
+
+- The root is an `article` with an accessible name from the role: a screen reader
+  announces "User message" before the text, so the author is never a
+  guess.
+- The author name and time sit in the header, the time inside `time`, so the
+  machine date survives a change of on-screen format.
+- Actions form a named group; on wide screens it appears on hover, and
+  `focus-within` brings it back for keyboard users.
+- Action buttons are icon-only, so `aria-label` is required by the types: a
+  nameless button simply will not compile.
+- The rating travels through `aria-pressed`, not colour: the on state is audible
+  and visible in the dark theme.

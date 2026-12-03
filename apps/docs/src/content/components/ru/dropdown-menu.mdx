@@ -1,0 +1,108 @@
+---
+title: DropdownMenu
+group: overlays
+description: Соберите действия под одной кнопкой. В меню можно добавить подменю, флажки, разделители и подсказки с горячими клавишами.
+keywords: [меню, dropdown, выпадающее меню, solidjs dropdown menu, tailwind menu, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Соберите действия под одной кнопкой, например «Скопировать», «Переименовать» и «Удалить».
+Для настроек добавьте флажки или выбор одного варианта. Kobalte управляет фокусом и
+позволяет перейти к пункту по первым буквам.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="dropdown-menu" />
+
+```tsx
+<DropdownMenu>
+  <DropdownMenuTrigger>Действия</DropdownMenuTrigger>
+  <DropdownMenuContent class="w-56">
+    <DropdownMenuGroup>
+      <DropdownMenuLabel>Компонент</DropdownMenuLabel>
+      <DropdownMenuItem onSelect={copy}>
+        Скопировать имя
+        <DropdownMenuShortcut>⌘C</DropdownMenuShortcut>
+      </DropdownMenuItem>
+    </DropdownMenuGroup>
+    <DropdownMenuSeparator />
+    <DropdownMenuItem disabled>Архивировать</DropdownMenuItem>
+  </DropdownMenuContent>
+</DropdownMenu>
+```
+
+## Варианты
+
+| Вариант | Часть | Когда использовать |
+| --- | --- | --- |
+| Обычный пункт | `DropdownMenuItem` | Команда меню |
+| Опасный пункт | `DropdownMenuItem variant="destructive"` | Удаление и другие необратимые действия |
+| С отступом | `DropdownMenuItem inset` | Строка без галочки: текст встаёт на одну вертикаль с соседними |
+| Флажок | `DropdownMenuCheckboxItem` + `DropdownMenuItemIndicator` | Независимые переключатели: сетка, линейка, перенос строк |
+| Радио-группа | `DropdownMenuRadioGroup` + `DropdownMenuRadioItem` | Взаимоисключающий выбор: плотность, масштаб, режим |
+| Подменю | `DropdownMenuSub` + `DropdownMenuSubTrigger` + `DropdownMenuSubContent` | Вложенный уровень: экспорт, «Открыть в…» |
+| Разделитель | `DropdownMenuSeparator` | Граница между смысловыми группами |
+| Горячая клавиша | `DropdownMenuShortcut` | Подсказка справа от пункта |
+
+Размещайте `DropdownMenuLabel` внутри `DropdownMenuGroup`.
+Kobalte связывает группу с меткой через `aria-labelledby`, вне группы примитив
+бросает ошибку. Длинный список прокручивается внутри панели — высоту ограничивает
+свободное место вокруг якоря.
+
+## API
+
+| Часть | `data-slot` | Назначение |
+| --- | --- | --- |
+| `DropdownMenu` | — | Корень: `open`, `defaultOpen`, `onOpenChange`, `placement`, `gutter`, `modal` |
+| `DropdownMenuTrigger` | `dropdown-menu-trigger` | Кнопка открытия |
+| `DropdownMenuPortal` | — | Портал в `document.body` |
+| `DropdownMenuContent` | `dropdown-menu-content` | Панель меню вместе с порталом |
+| `DropdownMenuGroup` | `dropdown-menu-group` | Смысловая группа пунктов |
+| `DropdownMenuLabel` | `dropdown-menu-label` | Заголовок группы (`inset`) |
+| `DropdownMenuItem` | `dropdown-menu-item` | Пункт меню: `variant`, `inset`, `onSelect`, `disabled` |
+| `DropdownMenuCheckboxItem` | `dropdown-menu-checkbox-item` | Пункт-флажок: `checked`, `onChange`, `disabled` |
+| `DropdownMenuItemIndicator` | `dropdown-menu-item-indicator` | Галочка выбранного пункта |
+| `DropdownMenuRadioGroup` | `dropdown-menu-radio-group` | Группа радиопунктов: `value`, `onChange` |
+| `DropdownMenuRadioItem` | `dropdown-menu-radio-item` | Радиопункт: `value`, `disabled` |
+| `DropdownMenuSeparator` | `dropdown-menu-separator` | Разделитель, роль `separator` |
+| `DropdownMenuShortcut` | `dropdown-menu-shortcut` | Подсказка клавиши |
+| `DropdownMenuSub` | — | Контейнер подменю |
+| `DropdownMenuSubTrigger` | `dropdown-menu-sub-trigger` | Пункт, раскрывающий подменю (`inset`) |
+| `DropdownMenuSubContent` | `dropdown-menu-sub-content` | Панель подменю в отдельном портале |
+
+| Часть / проп | Тип | По умолчанию |
+| --- | --- | --- |
+| `DropdownMenuTrigger.variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"outline"` |
+| `DropdownMenuTrigger.size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"md"` |
+| `DropdownMenuItem.variant` | `"default" \| "destructive"` | `"default"` |
+| `DropdownMenuItem.inset` | `boolean` | `false` |
+| `DropdownMenuLabel.inset` | `boolean` | `false` |
+| `DropdownMenuSubTrigger.inset` | `boolean` | `false` |
+
+## Доступность
+
+* Роли `menu` и `menuitem`; флажки — `menuitemcheckbox`, радио — `menuitemradio`
+  с `aria-checked`, недоступные пункты — `aria-disabled` и `data-disabled`.
+* Клавиатура: `↑` / `↓` — по пунктам, `Home` / `End` — к краям, буква —
+  typeahead по названию, `→` — открыть подменю, `←` — вернуться, `Escape` —
+  закрыть, `Enter` и `Space` — выбрать. Выбор срабатывает и мышью, и с клавиатуры.
+* Подменю открывается с задержкой 100 мс: курсор успевает проехать пункт, не
+  раскрывая вложенный уровень.
+* Фокус возвращается на триггер после закрытия. Меню внутри `Dialog` остаётся
+  верхним слоем (`z-(--z-popover)` выше `z-(--z-overlay)`) и не прячется от
+  скринридера.
+* Появление панели — смена прозрачности, движение не анимируется.

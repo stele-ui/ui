@@ -1,0 +1,263 @@
+---
+title: Combobox
+group: forms
+description: "A Stele UI field with a filtered list: type to search, an empty state, groups, and multi-select with chips."
+keywords: [combobox, autocomplete, search field, filtered list, solidjs combobox, tailwind, forms, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A text field with a suggestion list: type “Mos” and Moscow is what remains. The
+list filters as you type, focus stays in the field, and the active option is
+announced to screen readers through `aria-activedescendant`.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxControl,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxItemIndicator,
+  ComboboxItemLabel,
+  ComboboxListbox,
+  ComboboxTrigger,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="combobox" />
+
+```tsx
+import { createSignal } from "solid-js";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxControl,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxItemIndicator,
+  ComboboxItemLabel,
+  ComboboxListbox,
+  ComboboxTrigger,
+  Field,
+  FieldDescription,
+  FieldLabel,
+} from "@stele-ui/ui";
+
+type City = { name: string; region: string };
+
+const CITIES: City[] = [
+  { name: "Moscow", region: "Central" },
+  { name: "Murmansk", region: "North-West" },
+];
+
+const [city, setCity] = createSignal<City | null>(null);
+
+<Field>
+  <FieldLabel>City</FieldLabel>
+  <Combobox
+    options={CITIES}
+    optionValue="name"
+    optionTextValue="name"
+    placeholder="Start typing a name"
+    allowsEmptyCollection
+    value={city()}
+    onChange={setCity}
+    itemComponent={(props) => (
+      <ComboboxItem item={props.item}>
+        <ComboboxItemLabel>{props.item.rawValue.name}</ComboboxItemLabel>
+        <ComboboxItemIndicator />
+      </ComboboxItem>
+    )}
+  >
+    <ComboboxControl>
+      <ComboboxInput aria-label="City" />
+      <ComboboxTrigger />
+    </ComboboxControl>
+    <ComboboxContent>
+      <ComboboxEmpty>No such city in the list</ComboboxEmpty>
+      <ComboboxListbox />
+    </ComboboxContent>
+  </Combobox>
+  <FieldDescription>Filters as you type</FieldDescription>
+</Field>;
+```
+
+How it differs from `Select`:
+
+* **It is a text field.** Focus, `aria-describedby` and `aria-invalid` live on the
+  `<input>`, while the border belongs to `ComboboxControl`. Typing is always
+  available: the list filters by `optionTextValue`.
+* **Three props describe text.** `optionValue` is the form value,
+  `optionTextValue` the search text, `optionLabel` what lands in the field after
+  a pick. The kit defaults `optionLabel` to `optionTextValue`; otherwise the
+  field would show `String(option)`.
+* **The empty state needs `allowsEmptyCollection`.** Without it Kobalte closes
+  the list as soon as the filter matches nothing, leaving `ComboboxEmpty` with
+  nowhere to render.
+
+## Sizes and parts
+
+| Control `size` | Height | Class |
+| --- | --- | --- |
+| `sm` | 28px | `min-h-control-sm` |
+| `md` | 36px | `min-h-control-md` |
+| `lg` | 44px | `min-h-control-lg` |
+
+The height is a minimum: with `multiple` the selected values share the box, so
+the field grows downwards instead of pushing the trigger out of the border.
+
+| Part | `data-slot` | Purpose |
+| --- | --- | --- |
+| `Combobox` | `combobox` | root: `options`, `value`, `onChange`, `placeholder`, `multiple`, `defaultFilter` |
+| `ComboboxControl` | `combobox-control` | the `controlSurface` box; takes `size` and a render prop with the selected values |
+| `ComboboxInput` | `combobox-input` | the `<input role="combobox">`, without a border of its own |
+| `ComboboxTrigger` | `combobox-trigger` | the toggle button; renders `ComboboxIcon` when it has no children |
+| `ComboboxIcon` | `combobox-icon` | the chevron; replace it with your own content |
+| `ComboboxContent` | `combobox-content` | the portal and popover surface |
+| `ComboboxListbox` | `combobox-listbox` | the `<ul role="listbox">`; accepts `scrollRef` and `scrollToItem` |
+| `ComboboxEmpty` | `combobox-empty` | the empty filter state |
+| `ComboboxSection` | `combobox-section` | an option section (`<li role="presentation">`) |
+| `ComboboxGroup` | `combobox-group` | an option group wrapping its children in `ComboboxGroupLabel` |
+| `ComboboxGroupLabel` | `combobox-group-label` | a group heading |
+| `ComboboxItem` | `combobox-item` | an option (`<li role="option">`) |
+| `ComboboxItemLabel` | `combobox-item-label` | the main option label (`aria-labelledby`) |
+| `ComboboxItemDescription` | `combobox-item-description` | the secondary note under the label (`aria-describedby`) |
+| `ComboboxItemIndicator` | `combobox-item-indicator` | the check mark for a selected option |
+
+### Filtering
+
+By default the filter looks for a case-insensitive substring
+(`defaultFilter: "contains"`). `"startsWith"`, `"endsWith"` and a custom
+`(option, inputValue) => boolean` are also available.
+
+### Empty state
+
+`ComboboxEmpty` renders only when filtering leaves no options in the collection —
+the state comes from Kobalte context, so you never count it yourself.
+
+```tsx
+<ComboboxContent>
+  <ComboboxEmpty>Nothing found</ComboboxEmpty>
+  <ComboboxListbox />
+</ComboboxContent>
+```
+
+### Multi-select
+
+Multi-select is Kobalte's own `multiple` prop: the list stays open and the
+selected values are yours to render. `@kobalte/core@0.13.14` ships no
+`Tag`/`TagList` parts, so the kit invents none: chips are built in the
+`ComboboxControl` render prop, which hands over `selectedOptions`, `remove` and
+`clear`. The chip cross is the `X` icon from `lucide-solid` with its own
+`aria-label`.
+
+```tsx
+<Combobox<City>
+  multiple
+  options={CITIES}
+  optionValue="name"
+  optionTextValue="name"
+  placeholder="Add cities"
+  allowsEmptyCollection
+  value={route()}
+  onChange={setRoute}
+  itemComponent={(props) => (
+    <ComboboxItem item={props.item}>
+      <ComboboxItemLabel>{props.item.rawValue.name}</ComboboxItemLabel>
+      <ComboboxItemIndicator />
+    </ComboboxItem>
+  )}
+>
+  <ComboboxControl<City>>
+    {(state) => (
+      <>
+        <For each={state.selectedOptions()}>
+          {(item) => (
+            <span class="flex items-center gap-1 rounded-xs bg-tag px-2 py-0.5 text-sm text-tag-foreground">
+              {item.name}
+              <button
+                type="button"
+                aria-label={`Remove ${item.name}`}
+                onClick={() => state.remove(item)}
+              >
+                <X class="size-3.5" aria-hidden="true" />
+              </button>
+            </span>
+          )}
+        </For>
+        <ComboboxInput aria-label="Trip route" class="min-w-24" />
+        <ComboboxTrigger />
+      </>
+    )}
+  </ComboboxControl>
+  <ComboboxContent>
+    <ComboboxEmpty>No such city in the list</ComboboxEmpty>
+    <ComboboxListbox />
+  </ComboboxContent>
+</Combobox>
+```
+
+As with `Select`, spell the option type out with `multiple`
+(`<Combobox<City> multiple>`): in the Kobalte 0.13 types `value` is one prop for
+single and multi selection, and an array of values reads as a single option
+without the hint.
+
+## API
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `options` | `Array<Option \| OptGroup>` | — | the option or group list, required |
+| `optionValue` | `keyof Option \| (option) => string` | — | option value for the form |
+| `optionTextValue` | `keyof Option \| (option) => string` | — | text used for search and filtering |
+| `optionLabel` | `keyof Option \| (option) => string` | = `optionTextValue` | text placed into the field |
+| `optionDisabled` | `keyof Option \| (option) => boolean` | — | marks an option as disabled |
+| `optionGroupChildren` | `keyof OptGroup \| (group) => Option[]` | — | key or getter for child options of a group |
+| `defaultFilter` | `"contains" \| "startsWith" \| "endsWith" \| (option, input) => boolean` | `"contains"` | filtering rule |
+| `allowsEmptyCollection` | `boolean` | `false` | keep the list open when nothing matches |
+| `itemComponent` | `(props: { item }) => JSX.Element` | — | item markup; without it the list is empty |
+| `sectionComponent` | `(props: { section }) => JSX.Element` | — | group heading markup |
+| `value` / `defaultValue` | `Option \| null` (or `Option[]` with `multiple`) | — | controlled and initial value |
+| `onChange` | `(value) => void` | — | value change |
+| `onInputChange` | `(value: string) => void` | — | input text change |
+| `placeholder` | `JSX.Element` | — | hint inside the field |
+| `multiple` | `boolean` | `false` | select several options |
+| `disabled` | `boolean` | `false` | blocks interaction: on the root or through `<Field disabled>` |
+| `invalid` | `boolean` | `false` | error: the field and its border are marked invalid |
+| `size` (`ComboboxControl`) | `"sm" \| "md" \| "lg"` | `"md"` | control frame size (`comboboxControlVariants`) |
+| `scrollRef` (`ComboboxListbox`) | `Accessor<HTMLElement \| undefined>` | — | reference to a custom scrollable element |
+| `scrollToItem` (`ComboboxListbox`) | `(key: string) => void` | — | scroll to an item key when virtualising |
+| `class` | `string` | — | classes for the part, applied last |
+
+`class` on `ComboboxControl` controls the field width (`w-full` by default), on
+`ComboboxInput` the width of the input itself, on `ComboboxContent` the list
+surface. Kobalte matches the list width to the field (`sameWidth`).
+
+## Accessibility
+
+* The field is an `<input role="combobox">` with `aria-expanded`, `aria-controls`,
+  `aria-autocomplete="list"` and `aria-activedescendant`: focus stays in the
+  field, the active option is announced instead of taking focus.
+* The list is a `<ul role="listbox">` with an `aria-label`, options are
+  `<li role="option">` with `aria-selected`; Kobalte announces the match count
+  through a live region.
+* Keyboard: `ArrowDown` opens the list and walks down, `ArrowUp` walks up, `Home`
+  and `End` jump to the edges, `Enter` selects the active option, `Escape` closes
+  the list, a second `Escape` clears the input, `Tab` closes the list and commits
+  the selected value. Typing filters the list as you go.
+* Inside `<Field>` the field takes the field id (what `<FieldLabel>` points at),
+  `aria-invalid` and the `aria-describedby` of the hint and the error; the border
+  and the disabled flag reach `ComboboxControl` as `data-` attributes.
+* The focus ring is drawn by the field border (`focus-within`) — the `<input>`
+  inside has its own ring suppressed, otherwise the control would look like two
+  borders.
+* An option label binds to the option through `aria-labelledby` and its note
+  through `aria-describedby`; the selected option is marked with a check.

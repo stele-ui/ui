@@ -3,8 +3,8 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 /**
- * Смысловой блок страницы. `scroll-mt-header` компенсирует sticky-шапку
- * 56px: при переходе по якорю заголовок не уезжает под неё.
+ * A smashing piece of the page. `scroll-mt-header` He compensates for stikky-shoe
+ * 56px: When crossing the anchor, the headline does not go under it.
  */
 export const sectionVariants = cva("scroll-mt-header", {
   variants: {
@@ -22,20 +22,20 @@ export const sectionVariants = cva("scroll-mt-header", {
 
 export type SectionProps = ComponentProps<"section"> &
   VariantProps<typeof sectionVariants> & {
-    /** Заголовок блока. Если не задан — шапка не рендерится, дети идут как есть. */
+    /** The block’s heading. If it’s not given, the hat doesn’t get ahold of it, the kids go as they are. */
     title?: string;
-    /** Пояснение под заголовком. */
+    /** Description under the heading. */
     description?: string;
-    /** Действия справа от заголовка (кнопка, ссылка, переключатель). */
+    /** Actions to the right of the heading (button, link, switch). */
     actions?: JSX.Element;
   };
 
 /**
- * Секция страницы: вертикальные отступы из шкалы, якорь и опциональная шапка.
+ * Page section: vertical retreats, anchor and an option hat.
  *
  * @example
  * ```tsx
- * <Section id="api" title="API" description="Пропсы компонента">
+ * <Section id="api" title="API" description="Component props">
  *   <PropsTable />
  * </Section>
  * ```
@@ -50,9 +50,9 @@ export function Section(props: SectionProps) {
     "children",
   ]);
 
-  // Секция с заголовком становится ориентиром для скринридера: связываем её с
-  // собственным `h2` через `aria-labelledby`, иначе `<section>` в дереве
-  // доступности безымянная и по разделам не перейти.
+  // The section with the title becomes a screenrider reference: connect it to
+  // Your own `h2` through `aria-labelledby`, or else `<section>` in wood
+  // The accessibility is unnamed and not cross section by section.
   const titleId = createUniqueId();
 
   return (
@@ -79,11 +79,11 @@ export type SectionHeaderProps = ComponentProps<"div"> & {
   title?: string;
   description?: string;
   actions?: JSX.Element;
-  /** id заголовка — по нему `Section` ссылается на шапку из `aria-labelledby`. */
+  /** Id Heading — It `Section` refers to the hat from `aria-labelledby`. */
   titleId?: string;
 };
 
-/** Шапка секции: заголовок и описание слева, действия справа. */
+/** Section hat: title and description on the left, action on the right. */
 export function SectionHeader(props: SectionHeaderProps) {
   const [local, rest] = splitProps(props, [
     "class",
@@ -123,7 +123,7 @@ export function SectionHeader(props: SectionHeaderProps) {
 
 export type SectionTitleProps = ComponentProps<"h2">;
 
-/** Заголовок секции — `h2` 20px: ступень ниже `h1` страницы, но выше текста. */
+/** Section heading — `h2` 20px: step below `h1` Pages, but above text. */
 export function SectionTitle(props: SectionTitleProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -140,7 +140,7 @@ export function SectionTitle(props: SectionTitleProps) {
 
 export type SectionDescriptionProps = ComponentProps<"p">;
 
-/** Приглушённое описание секции. */
+/** The muffled section description. */
 export function SectionDescription(props: SectionDescriptionProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (

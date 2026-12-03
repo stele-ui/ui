@@ -1,0 +1,25 @@
+---
+import ComponentsCatalog from "../../../../components/pages/ComponentsCatalog.astro";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import { CATALOG } from "../../../../lib/content/catalog";
+import { fillTemplate } from "../../../../lib/i18n";
+import { COUNTS } from "../../../../lib/nav";
+
+/* ────────────────────────────────────────────────────────────────────────────
+   /en/docs/components - English version
+
+   Same catalogue as the Russian route, with the language `en`The difference is shown in
+   Cards: English page component - link and English
+   description from his hat, others with a soon mark and a reference to Russian
+   No link leads to an address that doesn’t exist.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+const t = CATALOG.en;
+const description = fillTemplate(t.metaDescription, {
+  total: COUNTS.total,
+});
+---
+
+<BaseLayout title={t.metaTitle} description={description} locale="en">
+  <ComponentsCatalog locale="en" />
+</BaseLayout>

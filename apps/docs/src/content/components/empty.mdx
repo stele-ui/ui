@@ -1,0 +1,87 @@
+---
+title: Empty
+group: feedback
+description: Empty state with an icon, a meaningful title, an explanation and an action. The default copy says what will appear here and what to do about it.
+keywords: [empty, empty state, placeholder, no data, solidjs empty, tailwind empty, stele ui]
+status: stable
+since: 0.1.0
+---
+
+An empty spot in an interface is an answer too: what will appear here and what
+to do about it. That is why the block ships meaningful default copy instead of
+“No data”.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Empty } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="empty" />
+
+```tsx
+import { Inbox } from "lucide-solid";
+import { Button, Empty } from "@stele-ui/ui";
+
+<Empty
+  icon={<Inbox />}
+  title="No requests yet"
+  description="Send the first one — it will show up here with its status and history."
+  action={<Button variant="primary">Create request</Button>}
+/>;
+```
+
+## Sizes
+
+| Size | Padding | Where it fits |
+| --- | --- | --- |
+| `md` | `px-6 py-12` | a whole page or a large panel |
+| `sm` | `px-4 py-8` | empty space inside a card, table or popover |
+
+The title and the description are optional, and the block never goes silent
+without them: the built-in defaults in code are `"No data yet"`
+(“Nothing here yet”) and `"New data will appear here when available."`
+(“As soon as there is data, it will appear here.”). Pass the `title` and
+`description` props to override them for an English UI. Copy like “No data” is
+useless — it explains neither what happened nor what to do next.
+
+## API
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `icon` | `JSX.Element` | — | icon or illustration above the title |
+| `title` | `JSX.Element` | `"No data yet"` (“Nothing here yet”) | state title; pass `title` to localize |
+| `description` | `JSX.Element` | `"New data will appear here when available."` (“As soon as there is data, it will appear here.”) | what will appear here; pass `description` to localize |
+| `action` | `JSX.Element` | — | button or link that leads out of the empty state |
+| `size` | `"sm" \| "md"` | `"md"` | compact or full size |
+| `announce` | `boolean` | `false` | announce the state to screen readers (`role="status"`) |
+| `role` | `string` | — | custom ARIA role; wins over `announce` |
+| `class` | `string` | — | extra classes, applied last |
+
+The description is capped at `max-w-md` and balanced across lines: a long
+sentence does not stretch across the whole panel.
+
+Module exports: `Empty`, the `emptyVariants` generator, and the `EmptyProps`
+type.
+
+Markup attributes: `data-slot="empty"`, `empty-icon`, `empty-text`,
+`empty-title`, `empty-description`, and `empty-action`.
+
+## Accessibility
+
+* By default the block stays silent for screen readers: a static empty state is
+  part of the markup, not an event, and there is no point reading it out on
+  every page load.
+* Turn `announce` on where the emptiness arrived with a request after the first
+  render — a filter matched nothing, a list emptied after a delete. The block
+  then carries `role="status"` and is announced once, when it appears.
+* The icon is marked `aria-hidden="true"` — it never replaces text.
+* A dashed hairline border and the `surface` background separate the empty state
+  from the content without making it look like a failure: this is a state, not a
+  crash.
+* The action is a real button or link: keyboard handling and the focus ring work
+  the same way as everywhere else in the kit.

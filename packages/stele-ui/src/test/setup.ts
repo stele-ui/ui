@@ -6,8 +6,8 @@ afterEach(() => {
   cleanup();
 });
 
-// jsdom не реализует часть Web API, на которые опираются примитивы Kobalte,
-// Corvu, Embla и собственные компоненты кита.
+// jsdom does not implement part of the Web API that is based on the Kobalte primitives,
+// Corvu, Embla and its own library components.
 if (!("ResizeObserver" in globalThis)) {
   class ResizeObserverStub {
     observe() {}
@@ -17,9 +17,9 @@ if (!("ResizeObserver" in globalThis)) {
   globalThis.ResizeObserver = ResizeObserverStub as unknown as typeof ResizeObserver;
 }
 
-// Embla (carousel), scroll-area и тени-подсказки смотрят на видимость узлов.
-// Приведение через `as unknown as` — намеренно: у jsdom-заглушки нет смысла
-// повторять все члены интерфейса, которые в тестах всё равно не читаются.
+// Embla (carousel), scroll-area and clue shadows look at the appearance of the nodes.
+// Introduction through `as unknown as` - intentionally: jsdom plug doesn’t make sense
+// repeat all the interface members that are not read in the tests.
 if (!("IntersectionObserver" in globalThis)) {
   class IntersectionObserverStub {
     observe() {}
@@ -47,7 +47,7 @@ if (typeof window !== "undefined") {
     })) as unknown as typeof window.matchMedia;
   }
   if (!("PointerEvent" in window)) {
-    // @ts-expect-error — полифил для jsdom
+    // @ts-expect-error — jsdom PointerEvent polyfill
     window.PointerEvent = MouseEvent;
   }
 }

@@ -21,26 +21,26 @@ import {
 import { Dialog, DialogContent, DialogTitle } from "./dialog";
 
 /**
- * Kobalte не поддерживает `defaultOpen` у контекстного меню: оно всегда
- * раскрывается событием `contextmenu` от своей области.
+ * Kobalte does not support `defaultOpen` The context menu: It’s always
+ * Undiscovered by event `contextmenu` from your own field.
  */
 async function openMenu() {
-  fireEvent.contextMenu(screen.getByText("Область предпросмотра"));
+  fireEvent.contextMenu(screen.getByText("Pre-view area"));
   return screen.findByRole("menu");
 }
 
-/** Активный пункт меню — тот, что помечен data-highlighted. */
+/** An active menu item is the one marked with data-hyghlighted. */
 function highlighted() {
   return document.querySelector("[role^='menuitem'][data-highlighted]");
 }
 
 describe("ContextMenu", () => {
-  it("раскрывается правым кликом и закрывается по Escape", async () => {
+  it("Opened by right click and closed on Escape", async () => {
     render(() => (
       <ContextMenu>
-        <ContextMenuTrigger>Область предпросмотра</ContextMenuTrigger>
+        <ContextMenuTrigger>Pre-view area</ContextMenuTrigger>
         <ContextMenuContent>
-          <ContextMenuItem>Копировать</ContextMenuItem>
+          <ContextMenuItem>Copy</ContextMenuItem>
         </ContextMenuContent>
       </ContextMenu>
     ));
@@ -51,7 +51,7 @@ describe("ContextMenu", () => {
     expect(menu).toHaveAttribute("data-slot", "context-menu-content");
     expect(menu.className).toContain("shadow-popover");
     expect(menu.className).toContain("z-(--z-popover)");
-    expect(screen.getByText("Область предпросмотра")).toHaveAttribute(
+    expect(screen.getByText("Pre-view area")).toHaveAttribute(
       "data-slot",
       "context-menu-trigger",
     );
@@ -60,19 +60,19 @@ describe("ContextMenu", () => {
     await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
   });
 
-  it("раскрывается с клавиатуры по Shift+F10", async () => {
+  it("Opened from the Shift+F10 keyboard", async () => {
     render(() => (
       <ContextMenu>
-        <ContextMenuTrigger>Область предпросмотра</ContextMenuTrigger>
+        <ContextMenuTrigger>Pre-view area</ContextMenuTrigger>
         <ContextMenuContent>
-          <ContextMenuItem>Копировать</ContextMenuItem>
+          <ContextMenuItem>Copy</ContextMenuItem>
         </ContextMenuContent>
       </ContextMenu>
     ));
 
-    const trigger = screen.getByText("Область предпросмотра");
+    const trigger = screen.getByText("Pre-view area");
 
-    // Область обязана быть фокусируемой: иначе до Shift+F10 в браузере не добраться.
+    // The area has to be focused: otherwise, the default is not reached by the Shift+F10 in the browser.
     expect(trigger).toHaveAttribute("tabindex", "0");
     trigger.focus();
     expect(document.activeElement).toBe(trigger);
@@ -85,14 +85,14 @@ describe("ContextMenu", () => {
     expect(await screen.findByRole("menu")).toBeInTheDocument();
   });
 
-  it("ходит стрелками, Home и End и ищет по первой букве", async () => {
+  it("He’s got a gunman, Home and End, looking for the first letter", async () => {
     render(() => (
       <ContextMenu>
-        <ContextMenuTrigger>Область предпросмотра</ContextMenuTrigger>
+        <ContextMenuTrigger>Pre-view area</ContextMenuTrigger>
         <ContextMenuContent>
-          <ContextMenuItem>Копировать</ContextMenuItem>
-          <ContextMenuItem>Дублировать</ContextMenuItem>
-          <ContextMenuItem>Архивировать</ContextMenuItem>
+          <ContextMenuItem>Copy</ContextMenuItem>
+          <ContextMenuItem>Do</ContextMenuItem>
+          <ContextMenuItem>Archive</ContextMenuItem>
         </ContextMenuContent>
       </ContextMenu>
     ));
@@ -100,37 +100,37 @@ describe("ContextMenu", () => {
     const menu = await openMenu();
 
     fireEvent.keyDown(menu, { key: "ArrowDown" });
-    await waitFor(() => expect(highlighted()).toHaveTextContent("Копировать"));
+    await waitFor(() => expect(highlighted()).toHaveTextContent("Copy"));
 
     fireEvent.keyDown(menu, { key: "ArrowDown" });
-    await waitFor(() => expect(highlighted()).toHaveTextContent("Дублировать"));
+    await waitFor(() => expect(highlighted()).toHaveTextContent("Do"));
 
     fireEvent.keyDown(menu, { key: "End" });
-    await waitFor(() => expect(highlighted()).toHaveTextContent("Архивировать"));
+    await waitFor(() => expect(highlighted()).toHaveTextContent("Archive"));
 
     fireEvent.keyDown(menu, { key: "Home" });
-    await waitFor(() => expect(highlighted()).toHaveTextContent("Копировать"));
+    await waitFor(() => expect(highlighted()).toHaveTextContent("Copy"));
 
-    // Typeahead работает при фокусе на панели — в браузере она получает его при открытии.
+    // The timeahead works when it’s focused on the panel, and in the browser, it gets it when it opens.
     menu.focus();
-    fireEvent.keyDown(menu, { key: "Д" });
-    await waitFor(() => expect(highlighted()).toHaveTextContent("Дублировать"));
+    fireEvent.keyDown(menu, { key: "D" });
+    await waitFor(() => expect(highlighted()).toHaveTextContent("Do"));
   });
 
-  it("выбирает пункт мышью и не выбирает disabled", async () => {
+  it("Selects the point with mouse and does not choose disabled", async () => {
     const onSelect = vi.fn();
     const onDisabledSelect = vi.fn();
 
     render(() => (
       <ContextMenu>
-        <ContextMenuTrigger>Область предпросмотра</ContextMenuTrigger>
+        <ContextMenuTrigger>Pre-view area</ContextMenuTrigger>
         <ContextMenuContent>
           <ContextMenuItem onSelect={onSelect}>
-            Копировать
+            Copy
             <ContextMenuShortcut>⌘C</ContextMenuShortcut>
           </ContextMenuItem>
           <ContextMenuItem disabled onSelect={onDisabledSelect}>
-            Архивировать
+            Archive
           </ContextMenuItem>
         </ContextMenuContent>
       </ContextMenu>
@@ -138,10 +138,10 @@ describe("ContextMenu", () => {
 
     await openMenu();
 
-    fireEvent.pointerUp(screen.getByRole("menuitem", { name: /Копировать/ }), { button: 0 });
+    fireEvent.pointerUp(screen.getByRole("menuitem", { name: /Copy/ }), { button: 0 });
     expect(onSelect).toHaveBeenCalledTimes(1);
 
-    const disabled = screen.getByRole("menuitem", { name: "Архивировать" });
+    const disabled = screen.getByRole("menuitem", { name: "Archive" });
     expect(disabled).toHaveAttribute("aria-disabled", "true");
     fireEvent.pointerUp(disabled, { button: 0 });
     expect(onDisabledSelect).not.toHaveBeenCalled();
@@ -149,22 +149,22 @@ describe("ContextMenu", () => {
     expect(screen.getByText("⌘C")).toHaveAttribute("data-slot", "context-menu-shortcut");
   });
 
-  it("переключает флажок и радио-группу", async () => {
+  it("Switches the flag and the radio group", async () => {
     const [checked, setChecked] = createSignal(false);
     const [zoom, setZoom] = createSignal("100");
 
     render(() => (
       <ContextMenu>
-        <ContextMenuTrigger>Область предпросмотра</ContextMenuTrigger>
+        <ContextMenuTrigger>Pre-view area</ContextMenuTrigger>
         <ContextMenuContent>
           <ContextMenuCheckboxItem checked={checked()} onChange={setChecked}>
             <ContextMenuItemIndicator>
               <span aria-hidden="true">✓</span>
             </ContextMenuItemIndicator>
-            Показывать сетку
+            Show Grid
           </ContextMenuCheckboxItem>
           <ContextMenuGroup>
-            <ContextMenuLabel>Масштаб</ContextMenuLabel>
+            <ContextMenuLabel>Scale</ContextMenuLabel>
             <ContextMenuRadioGroup value={zoom()} onChange={setZoom}>
               <ContextMenuRadioItem value="100">100 %</ContextMenuRadioItem>
               <ContextMenuRadioItem value="200">200 %</ContextMenuRadioItem>
@@ -176,7 +176,7 @@ describe("ContextMenu", () => {
 
     await openMenu();
 
-    const checkbox = screen.getByRole("menuitemcheckbox", { name: "Показывать сетку" });
+    const checkbox = screen.getByRole("menuitemcheckbox", { name: "Show Grid" });
     fireEvent.pointerUp(checkbox, { button: 0 });
     await waitFor(() => expect(checkbox).toHaveAttribute("aria-checked", "true"));
 
@@ -188,17 +188,17 @@ describe("ContextMenu", () => {
       "false",
     );
 
-    expect(screen.getByText("Масштаб")).toHaveAttribute("data-slot", "context-menu-label");
+    expect(screen.getByText("Scale")).toHaveAttribute("data-slot", "context-menu-label");
   });
 
-  it("отделяет группы разделителем", async () => {
+  it("Segregates groups by the divider", async () => {
     render(() => (
       <ContextMenu>
-        <ContextMenuTrigger>Область предпросмотра</ContextMenuTrigger>
+        <ContextMenuTrigger>Pre-view area</ContextMenuTrigger>
         <ContextMenuContent>
-          <ContextMenuItem>Копировать</ContextMenuItem>
+          <ContextMenuItem>Copy</ContextMenuItem>
           <ContextMenuSeparator />
-          <ContextMenuItem>Удалить</ContextMenuItem>
+          <ContextMenuItem>Delete</ContextMenuItem>
         </ContextMenuContent>
       </ContextMenu>
     ));
@@ -210,15 +210,15 @@ describe("ContextMenu", () => {
     );
   });
 
-  it("раскрывает подменю", async () => {
+  it("Opens the switch", async () => {
     render(() => (
       <ContextMenu>
-        <ContextMenuTrigger>Область предпросмотра</ContextMenuTrigger>
+        <ContextMenuTrigger>Pre-view area</ContextMenuTrigger>
         <ContextMenuContent>
           <ContextMenuSub>
-            <ContextMenuSubTrigger icon={<span>↗</span>}>Экспорт</ContextMenuSubTrigger>
+            <ContextMenuSubTrigger icon={<span>↗</span>}>Exports</ContextMenuSubTrigger>
             <ContextMenuSubContent>
-              <ContextMenuItem icon={<span>↧</span>}>В PNG</ContextMenuItem>
+              <ContextMenuItem icon={<span>↧</span>}>In PNG</ContextMenuItem>
             </ContextMenuSubContent>
           </ContextMenuSub>
         </ContextMenuContent>
@@ -228,24 +228,24 @@ describe("ContextMenu", () => {
     const menu = await openMenu();
 
     fireEvent.keyDown(menu, { key: "ArrowDown" });
-    await waitFor(() => expect(highlighted()).toHaveTextContent("Экспорт"));
+    await waitFor(() => expect(highlighted()).toHaveTextContent("Exports"));
 
     fireEvent.keyDown(highlighted() as Element, { key: "ArrowRight" });
 
     await waitFor(() => expect(screen.getAllByRole("menu")).toHaveLength(2));
-    const item = screen.getByRole("menuitem", { name: "В PNG" });
+    const item = screen.getByRole("menuitem", { name: "In PNG" });
     expect(item).toHaveAttribute("data-slot", "context-menu-item");
     expect(menu).not.toContainElement(item);
   });
 
-  it("позволяет переопределить класс и пробрасывает атрибуты", async () => {
+  it("allows the class to be re-defined and drops attributes", async () => {
     render(() => (
       <ContextMenu>
         <ContextMenuTrigger class="custom-area" data-testid="area">
-          Область предпросмотра
+          Pre-view area
         </ContextMenuTrigger>
         <ContextMenuContent class="custom-menu" data-testid="menu">
-          <ContextMenuItem class="custom-item">Пункт</ContextMenuItem>
+          <ContextMenuItem class="custom-item">Item</ContextMenuItem>
         </ContextMenuContent>
       </ContextMenu>
     ));
@@ -255,25 +255,25 @@ describe("ContextMenu", () => {
     const menu = await openMenu();
     expect(menu).toHaveAttribute("data-testid", "menu");
     expect(menu.className).toContain("custom-menu");
-    expect(screen.getByText("Пункт").className).toContain("custom-item");
+    expect(screen.getByText("Item").className).toContain("custom-item");
   });
 
-  it("не проваливается под подложку диалога", async () => {
+  it("does not fail to be a subtly dialogue", async () => {
     render(() => (
       <Dialog defaultOpen>
         <DialogContent>
-          <DialogTitle>Диалог с контекстным меню</DialogTitle>
+          <DialogTitle>Context menu dialog</DialogTitle>
           <ContextMenu>
-            <ContextMenuTrigger>Область предпросмотра</ContextMenuTrigger>
+            <ContextMenuTrigger>Pre-view area</ContextMenuTrigger>
             <ContextMenuContent>
-              <ContextMenuItem>Копировать</ContextMenuItem>
+              <ContextMenuItem>Copy</ContextMenuItem>
             </ContextMenuContent>
           </ContextMenu>
         </DialogContent>
       </Dialog>
     ));
 
-    const dialog = await screen.findByRole("dialog", { name: "Диалог с контекстным меню" });
+    const dialog = await screen.findByRole("dialog", { name: "Context menu dialog" });
     expect(dialog.className).toContain("z-(--z-overlay)");
 
     const menu = await openMenu();
@@ -282,16 +282,16 @@ describe("ContextMenu", () => {
     expect(menu.closest('[aria-hidden="true"]')).toBeNull();
   });
 
-  it("поддерживает опасный вариант и отступ под иконку", async () => {
+  it("Supports the dangerous option and the iconic retreat", async () => {
     render(() => (
       <ContextMenu>
-        <ContextMenuTrigger>Область предпросмотра</ContextMenuTrigger>
+        <ContextMenuTrigger>Pre-view area</ContextMenuTrigger>
         <ContextMenuContent>
           <ContextMenuItem variant="destructive" data-testid="danger">
-            Удалить
+            Delete
           </ContextMenuItem>
           <ContextMenuItem inset data-testid="inset">
-            С отступом
+            With retreat
           </ContextMenuItem>
         </ContextMenuContent>
       </ContextMenu>
@@ -308,21 +308,21 @@ describe("ContextMenu", () => {
     expect(inset).toHaveAttribute("data-inset", "");
   });
 
-  it("поддерживает inset у ContextMenuLabel и ContextMenuSubTrigger", async () => {
+  it("Supports inset at ContextMenuLabel and ContextMenuSubTrigger", async () => {
     render(() => (
       <ContextMenu>
-        <ContextMenuTrigger>Область предпросмотра</ContextMenuTrigger>
+        <ContextMenuTrigger>Pre-view area</ContextMenuTrigger>
         <ContextMenuContent>
           <ContextMenuGroup>
             <ContextMenuLabel inset data-testid="inset-label">
-              Раздел
+              Section
             </ContextMenuLabel>
             <ContextMenuSub>
               <ContextMenuSubTrigger inset data-testid="inset-sub">
-                Ещё
+                More
               </ContextMenuSubTrigger>
               <ContextMenuSubContent>
-                <ContextMenuItem>Пункт</ContextMenuItem>
+                <ContextMenuItem>Item</ContextMenuItem>
               </ContextMenuSubContent>
             </ContextMenuSub>
           </ContextMenuGroup>

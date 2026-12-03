@@ -1,0 +1,69 @@
+---
+title: Section
+group: navigation
+description: Разделите страницу на смысловые блоки с заголовками. Ссылки на разделы учитывают закреплённую шапку, а отступы остаются одинаковыми.
+keywords: [секция, section, solidjs layout, tailwind section, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Используйте `Section`, чтобы дать части страницы заголовок и ссылку на неё. Класс
+`scroll-mt-header` учитывает высоту закреплённой шапки 56 px, чтобы при переходе заголовок
+оставался виден.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import { Section, SectionHeader, SectionTitle, SectionDescription } from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="section" />
+
+## Варианты
+
+| `spacing` | Вертикальные отступы |
+| --- | --- |
+| `none` | 0 — секция внутри карточки или слоя |
+| `sm` | 24px |
+| `md` | 40px (по умолчанию) |
+| `lg` | 64px — разделы лендинга |
+
+Заголовок и описание необязательны: секция без них рендерит только содержимое.
+Действия справа сворачиваются под заголовок на узком экране — кнопки не
+выдавливают текст.
+
+## API
+
+| Компонент / Экспорт | Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- | --- |
+| `Section` | `id` | `string` | — | Якорь `<section data-slot="section">` для ссылок и оглавления (`SectionProps`) |
+| `Section` | `spacing` | `"none" \| "sm" \| "md" \| "lg"` | `"md"` | Вертикальные отступы (`0 / 24 / 40 / 64px`) |
+| `Section` | `title` | `string` | — | Заголовок автошапки; связывает `<section>` с `<h2>` через `aria-labelledby` |
+| `Section` | `description` | `string` | — | Пояснение под заголовком в автошапке |
+| `Section` | `actions` | `JSX.Element` | — | Действия справа от заголовка в автошапке |
+| `Section` | `class` | `string` | — | Дополнительные классы секции |
+| `SectionHeader` | `title` | `string` | — | Заголовок внутри `<div data-slot="section-header">` (`SectionHeaderProps`) |
+| `SectionHeader` | `description` | `string` | — | Пояснение под заголовком в шапке |
+| `SectionHeader` | `actions` | `JSX.Element` | — | Слот действий `<div data-slot="section-actions">` справа от заголовка |
+| `SectionHeader` | `titleId` | `string` | — | `id` заголовка `SectionTitle` для связки с `aria-labelledby` секции |
+| `SectionHeader` | `children` | `JSX.Element` | — | Произвольное содержимое колонки заголовка `<div data-slot="section-heading">` |
+| `SectionTitle` | `children`, `class` | `JSX.Element`, `string` | — | Заголовок `<h2 data-slot="section-title">` 20px (`SectionTitleProps`) |
+| `SectionDescription` | `children`, `class` | `JSX.Element`, `string` | — | Описание `<p data-slot="section-description">` шириной до `70ch` (`SectionDescriptionProps`) |
+| `sectionVariants` | — | `cva` | — | Генератор классов вертикальных отступов секции |
+
+Слоты разметки (`data-slot`): `section` (корень `<section>`), `section-header` (контейнер шапки), `section-heading` (левая колонка с заголовком, описанием и `children`), `section-title` (`<h2>`), `section-description` (`<p>`), `section-actions` (правый блок действий).
+
+## Доступность
+
+- Секция — настоящий `<section>`, а её заголовок связан с ней через
+  `aria-labelledby`: раздел попадает в список ориентиров скринридера, а не
+  остаётся безымянным.
+- Заголовок рендерится как `h2` — ступень ниже `h1` страницы и выше текста.
+- Якорный `id` вместе с `scroll-margin-top` делает переходы по оглавлению
+  предсказуемыми — и в тёмной теме, и на мобильном.
+- Без `title`, `description` и `actions` шапка не рендерится: пустых заголовков
+  в дереве доступности не остаётся.

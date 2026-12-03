@@ -1,0 +1,95 @@
+---
+title: Carousel
+group: data
+description: Листайте изображения и карточки мышью, свайпом или стрелками на клавиатуре. Слайды размечены для скринридера.
+keywords: [карусель, carousel, слайдер, embla, solidjs carousel, свайп, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Используйте карусель для галереи или подборки карточек. Слайды можно листать свайпом,
+кнопками или клавишами со стрелками, когда фокус внутри карусели. Компонент использует
+`embla-carousel-solid`. Скринридер объявляет позицию слайда, например «2 из 5».
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselPrevious,
+  CarouselNext,
+  CarouselDots,
+  CarouselStatus,
+} from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="carousel" />
+
+## Варианты
+
+| Часть | Что делает |
+| --- | --- |
+| `Carousel` | Корень (`data-slot="carousel"`, `data-orientation`): `role="region"`, `aria-roledescription="carousel"`, опции Embla, ориентация и клавиатура |
+| `CarouselContent` | Область просмотра (`data-slot="carousel-content"`) и лента (`data-slot="carousel-track"`): `overflow-hidden` и опора для Embla |
+| `CarouselItem` | Слайд (`data-slot="carousel-item"`): `role="group"`, `aria-roledescription="slide"`, подпись «N из M» |
+| `CarouselPrevious` / `CarouselNext` | Стрелки (`data-slot="carousel-previous"` / `"carousel-next"`) за областью просмотра (`-left-12` / `-right-12` или `-top-12` / `-bottom-12`); на границе ленты кнопка `disabled` |
+| `CarouselDots` | Точки-переключатели (`data-slot="carousel-dots"` / `"carousel-dot"`): кликабельная площадь 32×32px (`size-icon-btn`), сама точка 8px (`size-2`) |
+| `CarouselStatus` | `aria-live`-строка «Слайд N из M» для скринридера (`data-slot="carousel-status"`) |
+
+Опции Embla передаются пропом `opts`, а ось прокрутки выбирается пропом
+`orientation="horizontal" | "vertical"` (по умолчанию `"horizontal"`):
+
+```tsx
+<Carousel opts={{ align: "start", loop: true }} orientation="horizontal" label="Принципы кита">
+  …
+</Carousel>
+```
+
+При `orientation="vertical"` в Embla автоматически передаётся `axis: "y"`,
+трек получает `-mt-4 flex-col`, слайды — `pt-4`, а стрелки встают сверху и
+снизу (`-top-12` / `-bottom-12`) с поворотом `rotate-90`.
+
+Стрелки стоят **за** областью просмотра: слайд выровнен по
+левому краю, и стрелка поверх него закрывала бы начало строки. Поэтому карусели
+нужен запас по ширине (или высоте в вертикальном режиме) — не меньше 48px с
+каждой стороны: либо ограничьте размер самой карусели (`max-w-md` и уже), либо
+дайте отступ контейнеру. Если запас неудобен, положение стрелок
+переопределяется классом: `class="left-3"` вернёт их внутрь — тогда следите,
+чтобы содержимое слайда начиналось после них.
+
+## API
+
+Экспортируются компоненты `Carousel`, `CarouselContent`, `CarouselItem`,
+`CarouselPrevious`, `CarouselNext`, `CarouselDots`, `CarouselStatus` и типы
+`CarouselOptions`, `CarouselOrientation`, `CarouselProps`,
+`CarouselContentProps`, `CarouselItemProps`, `CarouselDotsProps`,
+`CarouselButtonProps`, `CarouselStatusProps`.
+
+| Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `opts` | `CarouselOptions` | — | `loop`, `align`, `slidesToScroll` и остальные опции Embla |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Ось прокрутки карусели (`data-orientation`) |
+| `label` | `string` | `"Карусель"` | Доступное имя области |
+| `class` | `string` | — | Классы поверх стилей компонента |
+
+`CarouselPrevious` и `CarouselNext` принимают `label` (`CarouselButtonProps`) —
+своё доступное имя вместо «Предыдущий слайд» / «Следующий слайд».
+
+## Доступность
+
+* Корень — `region` с `aria-roledescription="carousel"`; слайды — `group` с
+  `aria-roledescription="slide"` и `aria-label` вида «1 из 3».
+* Стрелки `←` / `→` (в горизонтальном режиме) или `↑` / `↓` (в вертикальном
+  режиме) переключают слайды, когда фокус внутри карусели; на экране те же
+  действия доступны кнопкам с подписями.
+* Точки — настоящие `<button>` размером 32×32px (`size-icon-btn`) с
+  `aria-label="Слайд N"` и `aria-current="true"` на активной.
+* `CarouselStatus` объявляет смену слайда через `aria-live="polite"`.
+* Карусель учитывает `prefers-reduced-motion`: скорость перелистывания
+  настраивается опциями Embla (`duration`), анимации интерфейса гасятся темой.

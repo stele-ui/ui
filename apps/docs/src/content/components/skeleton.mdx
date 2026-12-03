@@ -1,0 +1,77 @@
+---
+title: Skeleton
+group: feedback
+description: Loading placeholder with block, text and circle variants. A text line takes exactly one 14px/20px line box, so the layout never jumps when data arrives.
+keywords: [skeleton, placeholder, loading, shimmer, solidjs skeleton, tailwind skeleton, stele ui]
+status: stable
+since: 0.1.0
+---
+
+The silhouette of content while it loads. Metrics come first here: a
+placeholder has to take the same space as the real text, otherwise the page
+jerks the moment the data lands.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Skeleton } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="skeleton" />
+
+```tsx
+import { Skeleton } from "@stele-ui/ui";
+
+<div class="flex items-start gap-3">
+  <Skeleton variant="circle" />
+  <Skeleton variant="text" lines={3} class="flex-1" />
+</div>;
+```
+
+A `text` line is a 20px slot (`h-5`) with a bar inside — exactly what one line
+of 14px/20px text takes. There is no gap between the lines: the breathing room
+comes from the difference between the slot and the bar, so a three-line
+paragraph and its placeholder match to the pixel.
+
+## Variants
+
+| Variant | What it draws | Where it fits |
+| --- | --- | --- |
+| `block` | a `w-full h-4` rectangle | media, charts, any block |
+| `text` | a column of 20px lines | paragraphs and captions |
+| `circle` | a 40 × 40 circle | avatars, user icons |
+
+`text` accepts `lines`: when `lines > 1`, several lines stack up inside a
+transparent root container and the last line is shortened to `w-2/3`, so the
+silhouette looks like a paragraph rather than a solid rectangle. With
+`lines={1}` the single line takes `w-full`. The height of `block` is up to you:
+`<Skeleton variant="block" class="h-32" />`.
+
+## API
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `"block" \| "text" \| "circle"` | `"block"` | placeholder shape |
+| `lines` | `number` | `1` | number of lines in the `text` variant |
+| `class` | `string` | — | extra classes, applied last |
+
+Module exports: `Skeleton`, the `skeletonVariants` generator, and the
+`SkeletonProps` type.
+
+Markup attributes: `data-slot="skeleton"`, plus `data-slot="skeleton-line"` and
+`data-slot="skeleton-bar"` inside the `text` variant.
+
+## Accessibility
+
+* The whole root is marked `aria-hidden="true"`: screen readers do not need the
+  noise of placeholders — they will get the real content.
+* Give the loading container `aria-busy="true"` and a text status (`Spinner` or
+  `role="status"`) so the wait is announced.
+* The pulse is dropped under `prefers-reduced-motion`: a static block reads
+  calmer than a blinking one.
+* The placeholder never imitates interaction: it takes no focus and does not
+  react to hover.

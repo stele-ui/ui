@@ -1,44 +1,44 @@
 import { splitProps, type ComponentProps, type JSX } from "solid-js";
 import type { VariantProps } from "class-variance-authority";
-// Corvu отдаёт ящик только экспортом по умолчанию — именованного `Drawer` в пакете нет.
+// Corvu only gives the box to the default export--named `Drawer` No, it’s not in the bag.
 import CorvuDrawer from "@corvu/drawer";
 import { cn } from "../../lib/cn";
 import { buttonVariants } from "./button";
 
 /**
- * BottomSheetDialog Stele UI — нижняя панель на `@corvu/drawer`: её можно тянуть мышью и
- * пальцем, она сопротивляется («резинка») и закрывается свайпом вниз. На
- * широком экране выглядит как модалка снизу: та же подложка, тень
- * `shadow-overlay` и hairline-граница, что у диалога.
+ * BottomShetDialog Stele UI — Lower Panel `@corvu/drawer`: It can be pulled by a mouse and
+ * With a finger, she resists (“resin“ and closes with a syringe down
+ * The wide screen looks like a model from below: same substrate, shadow
+ * `shadow-overlay` And the hairline border that dialogue has.
  *
- * Corvu управляет сдвигом при перетаскивании и закрытии. Стартовый CSS-сдвиг
- * скрывает панель до её первого измерения. При `prefers-reduced-motion`
- * тема убирает пространственные переходы.
+ * Corvu controls the shift during the drag and closing
+ * The panel is hidden until its first dimension `prefers-reduced-motion`
+ * The theme removes spatial transitions.
  *
  * @example
  * ```tsx
  * <Drawer>
- *   <DrawerTrigger>Корзина</DrawerTrigger>
+ *   <DrawerTrigger>The basket</DrawerTrigger>
  *   <DrawerContent>
  *     <DrawerHeader>
- *       <DrawerTitle>Корзина</DrawerTitle>
+ *       <DrawerTitle>The basket</DrawerTitle>
  *     </DrawerHeader>
  *   </DrawerContent>
  * </Drawer>
  * ```
  */
 
-/** Корень ящика: `open`, `initialOpen`, `onOpenChange`, `snapPoints`, `side`. */
+/** Box root: `open`, `initialOpen`, `onOpenChange`, `snapPoints`, `side`. */
 export const Drawer = CorvuDrawer;
 export type DrawerProps = ComponentProps<typeof Drawer>;
 
-/** Портал в `document.body`. */
+/** Portal at `document.body`. */
 export const DrawerPortal = CorvuDrawer.Portal;
 
 export type DrawerTriggerProps = ComponentProps<typeof CorvuDrawer.Trigger> &
   VariantProps<typeof buttonVariants> & { class?: string };
 
-/** Кнопка, открывающая ящик. */
+/** The button opening the box. */
 export function DrawerTrigger(props: DrawerTriggerProps) {
   const [local, rest] = splitProps(props, ["class", "variant", "size"]);
 
@@ -55,7 +55,7 @@ export function DrawerTrigger(props: DrawerTriggerProps) {
   );
 }
 
-/** Затемнение под ящиком. */
+/** The blackout under the drawer. */
 export function DrawerOverlay(props: ComponentProps<typeof CorvuDrawer.Overlay>) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -64,8 +64,8 @@ export function DrawerOverlay(props: ComponentProps<typeof CorvuDrawer.Overlay>)
       data-slot="drawer-overlay"
       class={cn(
         "fixed inset-0 z-(--z-overlay) bg-overlay transition-opacity duration-slow ease-out starting:opacity-0",
-        // Corvu оставляет диалог открытым до завершения сдвига панели.
-        // Подложка должна начать исчезать одновременно с ней.
+        // Corvu leaves the dialog open until the panel shift is completed.
+        // The substrate must start disappearing at the same time as it.
         "data-closing:opacity-0 data-closed:opacity-0",
         local.class,
       )}
@@ -76,7 +76,7 @@ export function DrawerOverlay(props: ComponentProps<typeof CorvuDrawer.Overlay>)
 
 export type DrawerContentProps = ComponentProps<typeof CorvuDrawer.Content>;
 
-/** Содержимое ящика вместе с порталом, подложкой и «ручкой». */
+/** The contents of the box are with the portal, the substrate and the pen. */
 export function DrawerContent(props: DrawerContentProps) {
   const [local, rest] = splitProps(props, ["class", "children"]);
 
@@ -91,17 +91,17 @@ export function DrawerContent(props: DrawerContentProps) {
           "data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:max-h-[calc(100dvh-3rem)] data-[side=top]:rounded-b-lg data-[side=top]:border-b",
           "data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-80 data-[side=left]:max-w-[calc(100vw-3rem)] data-[side=left]:rounded-r-lg data-[side=left]:border-r",
           "data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-80 data-[side=right]:max-w-[calc(100vw-3rem)] data-[side=right]:rounded-l-lg data-[side=right]:border-l",
-          // При первом рендере Corvu ещё не знает размер панели и задаёт ей
-          // нулевой transform. Отдельный translate предотвращает этот скачок.
+          // At the first rent, Corvu doesn’t know the size of the panel yet and asks her
+          // 0 transform. A separate transfer prevents this leap.
           "data-[side=bottom]:starting:translate-y-full data-[side=top]:starting:-translate-y-full",
           "data-[side=right]:starting:translate-x-full data-[side=left]:starting:-translate-x-full",
           "transition-transform duration-slow ease-out",
-          // Corvu доигрывает закрытие по `transitionend` и без него оставляет
-          // панель смонтированной. При `prefers-reduced-motion` тема гасит
-          // transform в переходах, поэтому уход подстраховываем прозрачностью:
-          // тема оставляет её в списке переходов, событие доходит, ящик
-          // размонтируется вместе с подложкой. При обычном движении правило
-          // выключено (`motion-reduce:`), и панель уезжает сдвигом, как раньше.
+          // Corvu plays the closing by `transitionend` And leaves them without him
+          // The panel is mounted `prefers-reduced-motion` The subject is out
+          // Transform in transitions, so exit is protected by transparency:
+          // The subject leaves it on the list of crossings, the event comes up, the box
+          // Unmounted with substrate
+          // off (set(`motion-reduce:`), And the panel is moving away with a shift like it used to be.
           "data-closing:motion-reduce:opacity-0",
           local.class,
         )}
@@ -115,8 +115,8 @@ export function DrawerContent(props: DrawerContentProps) {
 }
 
 /**
- * «Ручка» перетаскивания. Визуальная подсказка, а не элемент управления:
- * тянуть можно за любое место панели, поэтому от скринридера её прячем.
+ * “Hand“ of drag. Visual clue, not control:
+ * You can pull it anywhere in the panel, so we’re hiding it from the screenr.
  */
 export function DrawerHandle(props: ComponentProps<"div">) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -137,15 +137,15 @@ export function DrawerHandle(props: ComponentProps<"div">) {
 export type DrawerCloseProps = Omit<ComponentProps<"button">, "onClick"> &
   VariantProps<typeof buttonVariants> & {
     class?: string;
-    /** Вызывается перед закрытием. */
+    /** Call before closing. */
     onClick?: JSX.EventHandler<HTMLButtonElement, MouseEvent>;
   };
 
 /**
- * Кнопка, закрывающая ящик.
+ * A button closing the box.
  *
- * Своя кнопка вместо `Drawer.Close`: Corvu подставляет `aria-label="close"`,
- * из-за чего текстовое «Закрыть» озвучивалось бы по-английски.
+ * My button instead of my own `Drawer.Close`: Corvu is setting up `aria-label="close"`,
+ * The text “Close“ would be spoken in English.
  */
 export function DrawerClose(props: DrawerCloseProps) {
   const [local, rest] = splitProps(props, ["class", "variant", "size", "aria-label", "onClick"]);
@@ -155,7 +155,7 @@ export function DrawerClose(props: DrawerCloseProps) {
     <button
       data-slot="drawer-close"
       type="button"
-      aria-label={local["aria-label"] ?? (props.children === undefined ? "Закрыть" : undefined)}
+      aria-label={local["aria-label"] ?? (props.children === undefined ? "Close" : undefined)}
       onClick={(event) => {
         local.onClick?.(event);
         context.setOpen(false);
@@ -169,7 +169,7 @@ export function DrawerClose(props: DrawerCloseProps) {
   );
 }
 
-/** Шапка ящика. */
+/** The hat of the box. */
 export function DrawerHeader(props: ComponentProps<"div">) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -178,7 +178,7 @@ export function DrawerHeader(props: ComponentProps<"div">) {
   );
 }
 
-/** Подвал ящика: действия прижаты к нижнему краю. */
+/** Box basement: action pressed to the bottom edge. */
 export function DrawerFooter(props: ComponentProps<"div">) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -191,7 +191,7 @@ export function DrawerFooter(props: ComponentProps<"div">) {
   );
 }
 
-/** Заголовок ящика: доступное имя панели. */
+/** Box title: The name of the panel is available. */
 export function DrawerTitle(props: ComponentProps<typeof CorvuDrawer.Label>) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -204,7 +204,7 @@ export function DrawerTitle(props: ComponentProps<typeof CorvuDrawer.Label>) {
   );
 }
 
-/** Описание ящика. */
+/** Box description. */
 export function DrawerDescription(props: ComponentProps<typeof CorvuDrawer.Description>) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -217,7 +217,7 @@ export function DrawerDescription(props: ComponentProps<typeof CorvuDrawer.Descr
   );
 }
 
-// Существующие импорты и селекторы Drawer продолжают работать через тот же примитив.
+// Existing Drawer imports and selections continue to operate through the same primitive.
 export const BottomSheetDialog = Drawer;
 export const BottomSheetDialogPortal = DrawerPortal;
 export const BottomSheetDialogTrigger = DrawerTrigger;

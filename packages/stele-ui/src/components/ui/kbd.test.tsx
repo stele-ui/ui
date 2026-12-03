@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { Kbd, KbdGroup } from "./kbd";
 
 describe("Kbd", () => {
-  it("рендерит сочетание клавиш", () => {
+  it("Resend the keyboard combination", () => {
     render(() => (
-      <KbdGroup aria-label="Горячая клавиша">
+      <KbdGroup aria-label="Hot Key">
         <Kbd>Ctrl</Kbd>
         <Kbd>K</Kbd>
       </KbdGroup>
@@ -13,10 +13,10 @@ describe("Kbd", () => {
 
     expect(screen.getByText("Ctrl")).toHaveAttribute("data-slot", "kbd");
     expect(screen.getByText("K")).toHaveAttribute("data-slot", "kbd");
-    expect(screen.getByLabelText("Горячая клавиша")).toHaveAttribute("data-slot", "kbd-group");
+    expect(screen.getByLabelText("Hot Key")).toHaveAttribute("data-slot", "kbd-group");
   });
 
-  it("держит моноширинный кегль и нижнюю грань", () => {
+  it("♪ holding a mono-strinded keg and the bottom line ♪", () => {
     render(() => <Kbd>Enter</Kbd>);
 
     const key = screen.getByText("Enter");
@@ -26,7 +26,7 @@ describe("Kbd", () => {
     expect(key.className).toContain("text-sm");
   });
 
-  it("принимает класс снаружи", () => {
+  it("He takes classes outside", () => {
     render(() => (
       <Kbd class="custom" data-testid="key">
         Esc

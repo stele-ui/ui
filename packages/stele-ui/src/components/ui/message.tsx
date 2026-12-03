@@ -8,10 +8,10 @@ import {
 import { cn } from "../../lib/cn";
 import { Button, type ButtonProps } from "./button";
 
-/** Кто автор сообщения: пользователь, модель или система. */
+/** Who is the author of the message: user, model or system. */
 export type MessageRole = "user" | "assistant" | "system";
 
-/** Куда прижато сообщение: к левому краю ленты или к правому. */
+/** Where the message is held, to the left edge of the tape or to the right. */
 export type MessageAlign = "start" | "end";
 
 type MessageContextValue = {
@@ -20,14 +20,14 @@ type MessageContextValue = {
 };
 
 /**
- * Контекст сообщения. Части (`MessageContent`, `Bubble`) читают его, чтобы
- * не дублировать проп `role` в каждой строке разметки.
+ * Context of the communication(`MessageContent`, `Bubble`) Read it so that
+ * do not duplicate missing `role` in each line of markings.
  */
 const MessageContext = createContext<MessageContextValue>();
 
 /**
- * Роль и выравнивание текущего сообщения. Вне `Message` считается, что это
- * ответ модели, прижатый влево, — так части работают и по отдельности.
+ * Role and equalisation of the current message `Message` It’s supposed to be
+ * The model’s response, which is pressed to the left, is that the parts work separately.
  */
 export function useMessage(): MessageContextValue {
   return (
@@ -39,32 +39,32 @@ export function useMessage(): MessageContextValue {
 }
 
 const ROLE_LABELS: Record<MessageRole, string> = {
-  user: "Сообщение пользователя",
-  assistant: "Сообщение ассистента",
-  system: "Системное сообщение",
+  user: "User message",
+  assistant: "Assistant’s message",
+  system: "System message",
 };
 
 export type MessageProps = Omit<ComponentProps<"article">, "role"> & {
-  /** Автор сообщения: задаёт выравнивание, поверхность пузыря и подпись для скринридера. */
+  /** Messagewriter: Sets the leveling, bubble surface and signature for the screenr. */
   role?: MessageRole;
-  /** Переопределение выравнивания: `start` — влево, `end` — вправо. */
+  /** Redefinition of equalization: `start` - to the left, `end` - Right. */
   align?: MessageAlign;
 };
 
 /**
- * Сообщение диалога: строка с аватаром и колонкой содержимого.
+ * Dialogue message: Line with avatar and column of contents.
  *
- * Роль не рисуется цветом-акцентом — она выражается ступенью серого
- * (пользователь — `bg-tag`, ассистент — `bg-card` с hairline-границей)
- * плюс подписью в шапке сообщения.
+ * The role is not drawn by the color-occent; it is expressed by the gray step
+ * (user — `bg-tag`, - Yes, assistant `bg-card` with the hairline border)
+ * plus the signature in the message hat.
  *
  * @example
  * ```tsx
  * <Message role="user">
- *   <MessageAvatar>Р</MessageAvatar>
+ *   <MessageAvatar>R</MessageAvatar>
  *   <MessageContent>
- *     <MessageHeader><MessageAuthor>Вы</MessageAuthor><MessageTime>12:04</MessageTime></MessageHeader>
- *     <Bubble>Как работает Solid?</Bubble>
+ *     <MessageHeader><MessageAuthor>You</MessageAuthor><MessageTime>12:04</MessageTime></MessageHeader>
+ *     <Bubble>How does Solid work?</Bubble>
  *   </MessageContent>
  * </Message>
  * ```
@@ -95,8 +95,8 @@ export function Message(props: MessageProps) {
 export type MessageAvatarProps = ComponentProps<"div">;
 
 /**
- * Слот аватара: квадрат 32px с hairline-границей. По умолчанию скрыт от
- * скринридера — автора называет шапка сообщения; переопределяется `aria-hidden`.
+ * Avatar Slot: square 32px with a hairline border
+ * screenrider - author calls the message hat; redefined `aria-hidden`.
  */
 export function MessageAvatar(props: MessageAvatarProps) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -116,8 +116,8 @@ export function MessageAvatar(props: MessageAvatarProps) {
 export type MessageContentProps = ComponentProps<"div">;
 
 /**
- * Колонка содержимого: шапка, пузырь, действия. Ширина ограничена 75ch —
- * длинная строка ответа остаётся читаемой.
+ * Column of contents: cap, bubble, action. The width is limited to 75ch -
+ * The long line of the answer remains read.
  */
 export function MessageContent(props: MessageContentProps) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -137,7 +137,7 @@ export function MessageContent(props: MessageContentProps) {
 
 export type MessageHeaderProps = ComponentProps<"div">;
 
-/** Шапка сообщения: имя автора, время, служебные метки. */
+/** The author &apos; s name, time, office tags. */
 export function MessageHeader(props: MessageHeaderProps) {
   const [local, rest] = splitProps(props, ["class"]);
   const message = useMessage();
@@ -156,7 +156,7 @@ export function MessageHeader(props: MessageHeaderProps) {
 
 export type MessageAuthorProps = ComponentProps<"span">;
 
-/** Имя автора сообщения. */
+/** The author’s name. */
 export function MessageAuthor(props: MessageAuthorProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -170,7 +170,7 @@ export function MessageAuthor(props: MessageAuthorProps) {
 
 export type MessageTimeProps = ComponentProps<"time">;
 
-/** Время отправки: моноширинные цифры, приглушённый цвет. */
+/** Time of dispatch: mono-wide numbers, muffled colour. */
 export function MessageTime(props: MessageTimeProps) {
   const [local, rest] = splitProps(props, ["class"]);
   return (
@@ -185,13 +185,13 @@ export function MessageTime(props: MessageTimeProps) {
 export type MessageActionsProps = ComponentProps<"div">;
 
 /**
- * Панель действий под сообщением. На широком экране проявляется на hover и
- * на фокусе внутри — клавиатурный пользователь видит её всегда, когда она
- * ему нужна.
+ * The message board. On a wide screen, it appears on the hover and
+ * on the focus inside -- the keyboard user sees it always when she’s
+ * He needs to.
  *
- * Высота панели постоянна (`h-7`), а на `md+` скрывается только прозрачность:
- * так при наведении курсора сообщение не вырастает на 28px и лента под ним
- * не дёргается. На узком экране панель видна всегда — там hover нет.
+ * The panel is always high(`h-7`), a) at `md+` Only transparency is hidden:
+ * So when you’re pointing the clavicle, the message doesn’t grow on 28px and the tape below it
+ * The panel is always visible on the narrow screen, no, no.
  */
 export function MessageActions(props: MessageActionsProps) {
   const [local, rest] = splitProps(props, ["class", "aria-label"]);
@@ -199,7 +199,7 @@ export function MessageActions(props: MessageActionsProps) {
     <div
       data-slot="message-actions"
       role="group"
-      aria-label={local["aria-label"] ?? "Действия с сообщением"}
+      aria-label={local["aria-label"] ?? "Actions with communication"}
       class={cn(
         "flex h-7 items-center gap-0.5",
         "transition-opacity duration-fast ease-out",
@@ -212,13 +212,13 @@ export function MessageActions(props: MessageActionsProps) {
 }
 
 export type MessageActionProps = Omit<ButtonProps, "aria-label" | "size" | "variant"> & {
-  /** Доступное имя действия: «Копировать», «Повторить», «Хороший ответ». */
+  /** Action name available: “Copie“, “Return“, “Good answer“. */
   "aria-label": string;
-  /** Состояние переключателя: оценка, закрепление, подписка. */
+  /** Switch condition: evaluation, fixation, subscription. */
   pressed?: boolean;
 };
 
-/** Кнопка действия: копировать, повторить, оценить. Иконка обязательна, текст — нет. */
+/** Action button: copy, repeat, evaluate. Iconka is mandatory, text is not. */
 export function MessageAction(props: MessageActionProps) {
   const [local, rest] = splitProps(props, ["class", "pressed", "aria-label"]);
   return (

@@ -31,18 +31,18 @@ export type ButtonGroupProps = Omit<ComponentProps<"div">, "role"> &
   };
 
 /**
- * Склейка кнопок в один контрол: общая рамка без удвоения и скругления только
- * по краям.
+ * One-control button stick: common frame without doubling and rounding only
+ * On the edges.
  *
- * Внутри — обычные `Button`: группа не навязывает им варианты, а лишь снимает
- * лишние границы. Склейка идёт отрицательным отступом (`-ml-px` / `-mt-px`) у
- * всех детей, кроме первого, — тогда соседние рамки ложатся одна на другую и
- * шов остаётся ровно 1px. Скругления снимаются не у «средних», а у краёв
- * (`not(:first-child)` / `not(:last-child)`): так правило не спорит с радиусом
- * самой кнопки и не зависит от порядка классов в собранном CSS.
+ * Inside — Normal `Button`: the group does not impose options on them, but only withdraws
+ * The sticker is a negative retreat(`-ml-px` / `-mt-px`) y
+ * all children except the first — then the neighbouring framework lies on the other and
+ * The stitch is exactly 1px. The roundings are not taken from the “medium“ but from the “R“
+ * (`not(:first-child)` / `not(:last-child)`): so rule is not disputed with radius
+ * The button itself is independent of the order of classes in the CSS collected.
  *
- * Наведение и фокус поднимают кнопку по `z-index`, иначе соседняя рамка
- * перекрывает подсветку.
+ * The orientation and focus are raised `z-index`, or the next frame
+ * He’s covering the lighting.
  */
 export function ButtonGroup(props: ButtonGroupProps) {
   const [local, rest] = splitProps(props, ["class", "orientation"]);
@@ -64,13 +64,13 @@ export function ButtonGroup(props: ButtonGroupProps) {
 
 export type ButtonGroupSeparatorProps = ComponentProps<"div"> & { class?: string };
 
-/** Hairline между кнопками разных смысловых групп. Ось берётся у группы. */
+/** The narline between the buttons of different groups of meaning. */
 export function ButtonGroupSeparator(props: ButtonGroupSeparatorProps) {
   const group = useContext(ButtonGroupContext);
   const [local, rest] = splitProps(props, ["class"]);
 
-  // Разделитель идёт поперёк раскладки: в строке он вертикальный, в колонке —
-  // горизонтальный.
+  // The divider goes forward: in a row it is vertical, in a column -
+  // Horizontal.
   const horizontal = () => group?.orientation() === "vertical";
 
   return (
@@ -90,7 +90,7 @@ export function ButtonGroupSeparator(props: ButtonGroupSeparatorProps) {
 
 export type ButtonGroupTextProps = ComponentProps<"div"> & { class?: string };
 
-/** Текстовая плашка внутри ряда кнопок: «или», единицы измерения, счётчик. */
+/** Text sheet inside a series of buttons: “or“, units of measure, meter. */
 export function ButtonGroupText(props: ButtonGroupTextProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -98,8 +98,8 @@ export function ButtonGroupText(props: ButtonGroupTextProps) {
     <div
       data-slot="button-group-text"
       class={cn(
-        // Плашка не кликабельна и не должна выглядеть кнопкой: ступень `muted`
-        // отличает её от соседних `bg-card`.
+        // The cap is not clickable and should not look like a button: step `muted`
+        // It’s different from the neighbors `bg-card`.
         "inline-flex items-center gap-2 rounded-md border border-border bg-muted px-4",
         "font-sans text-sm text-muted-foreground",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",

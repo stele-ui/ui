@@ -1,0 +1,105 @@
+---
+title: Input
+group: forms
+description: Добавьте однострочное поле для имени, почты или поискового запроса. Внутри Field поле само связывается с подсказкой и ошибкой.
+keywords: [поле ввода, input, solidjs input, tailwind input, форма, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Добавьте однострочное поле для имени, почты или поискового запроса. Высота по умолчанию —
+36 px, цвет рамки задаёт `--input`. Внутри `Field` поле автоматически получает `id`,
+`aria-describedby` и `aria-invalid`.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import { Input } from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="input" />
+
+```tsx
+import { Field, FieldDescription, FieldError, FieldLabel, Input } from "@stele-ui/ui";
+
+<Field invalid={!email().includes("@")}>
+  <FieldLabel>Рабочая почта</FieldLabel>
+  <Input type="email" placeholder="you@example.com" autocomplete="email" />
+  <FieldDescription>Адрес в домене компании — на него придёт приглашение.</FieldDescription>
+  <FieldError>В адресе не хватает «@»</FieldError>
+</Field>;
+```
+
+`FieldError` показывается, только когда внутри есть текст, поэтому в разметке
+можно смело оставлять его пустым.
+
+## Размеры
+
+| `size` | Высота | Класс | Где уместен |
+| --- | --- | --- | --- |
+| `sm` | 28px | `h-control-sm px-2.5` | фильтры над таблицей, плотные панели |
+| `md` | 36px | `h-control-md px-3` | обычные формы, значение по умолчанию |
+| `lg` | 44px | `h-control-lg px-3.5` | посадочные страницы, формы в одну колонку |
+
+Тип поля задаётся нативным `type`: `text`, `email`, `password`, `search`,
+`number`, `file`. У файлового поля внутренняя кнопка прозрачная и высотой 28px —
+рамка остаётся одна, поле не выглядит собранным из двух контролов.
+
+## Функциональная спецификация
+
+* **Базовое поведение**: нативный `<input>` с общей поверхностью
+  `controlSurface`, поддержкой всех стандартных типов ввода, стилизацией
+  внутренней кнопки `type="file"` и подсветкой ошибки по `aria-invalid`.
+* **Особенности Stele UI**:
+  * три размера высоты в `inputVariants` (`sm` — 28px, `md` — 36px, `lg` — 44px)
+    вместо одного фиксированного размера;
+  * автоматическая связка с контекстом `<Field>` через `useField()` и
+    `mergeDescribedBy()`: поле само подхватывает `id`, `disabled`,
+    `aria-invalid` и склеивает внешний `aria-describedby` с id отрисованных
+    `<FieldDescription>` и `<FieldError>`.
+* **Слоты и атрибуты состояния**:
+  * `data-slot="input"` на `<input>`;
+  * `aria-invalid="true"` — переключает границу на `border-destructive`;
+  * `disabled` — включает `disabled:cursor-not-allowed disabled:opacity-50`;
+  * `:focus-visible` — кольцо фокуса темы 2px плюс граница `focus-visible:border-ring`.
+
+## API
+
+### Экспорты
+
+| Экспорт | Вид | Элемент / `data-slot` | Описание |
+| --- | --- | --- | --- |
+| `Input` | компонент | `<input data-slot="input">` | Однострочное поле ввода |
+| `inputVariants` | `cva` | — | Готовые классы поля для каждого значения `size` |
+| `InputProps` | тип | — | `Omit<ComponentProps<"input">, "size"> & VariantProps<typeof inputVariants> & { class?: string }` |
+
+### Пропсы `Input` (`InputProps`)
+
+| Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Высота и горизонтальные отступы поля |
+| `id` | `string` | `field?.controlId` | `id` элемента; внутри `<Field>` подставляется сам |
+| `disabled` | `boolean` | `field?.disabled() ?? false` | Блокировка: курсор `not-allowed`, прозрачность 50 % |
+| `aria-invalid` | `boolean \| "true" \| "false"` | `field?.invalid() \|\| undefined` | Признак ошибки валидации и рамка `border-destructive` |
+| `aria-describedby` | `string` | из `<Field>` | Дополнительные id описаний; склеиваются с подсказкой и ошибкой поля |
+| `placeholder` | `string` | — | Подсказка цветом `text-muted-foreground` |
+| `class` | `string` | — | Дополнительные классы, применяются последними |
+
+Остальные пропсы (`type`, `name`, `value`, `onInput`, `autocomplete`, `ref`,
+`aria-*`, `data-*`) уходят на нативный `<input>`.
+
+## Доступность
+
+* Поле — настоящий `<input>`: работают автозаполнение, мобильная клавиатура и
+  менеджеры паролей.
+* Имя берётся из `<FieldLabel>` (или любого `<label for>`); если видимой метки
+  нет, задайте `aria-label`.
+* Ошибка приходит двумя сигналами: `aria-invalid="true"` и красная рамка
+  `--destructive`. Одного цвета мало — рядом должен быть текст `FieldError`.
+* Подсказка и ошибка попадают в `aria-describedby`, только когда отрисованы:
+  «висячих» id не бывает.
+* Фокус рисует базовый слой темы — кольцо 2px, плюс рамка меняет цвет на `--ring`.

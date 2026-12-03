@@ -1,0 +1,56 @@
+---
+title: Separator
+group: navigation
+description: Разделите группы пунктов или блоки страницы линией толщиной 1 px. Разделитель может быть горизонтальным или вертикальным.
+keywords: [разделитель, separator, solidjs separator, tailwind divider, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Отделите соседние блоки или группы меню линией толщиной 1 px. Цвет разделителя берётся из
+`--border` и меняется вместе с темой.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import { Separator } from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="separator" />
+
+## Варианты
+
+| Проп | Значения | Смысл |
+| --- | --- | --- |
+| `orientation` | `horizontal`, `vertical` | Ось линии |
+| `decorative` | `boolean` | Убрать роль и оставить только линию |
+
+Вертикальный разделитель по умолчанию растянут по строке (`self-stretch`).
+Если задаёте свою высоту, добавьте `self-center` — иначе линия прижмётся к
+верхнему краю строки и не встанет по центру текста.
+
+## API
+
+| Проп / Экспорт | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Ось разделителя (`h-px w-full` или `h-full w-px self-stretch`) |
+| `decorative` | `boolean` | `false` | Ставит `role="none"` вместо `role="separator"` и убирает `aria-orientation` |
+| `class` | `string` | — | Классы линии: высота, отступы |
+| `SeparatorProps` | тип | — | Тип пропсов `Separator` (`ComponentProps<"div">` + `orientation`, `decorative`) |
+
+Корень рендерит `<div data-slot="separator">`.
+
+## Доступность
+
+- Смысловая линия — `role="separator"`, у вертикальной ещё и
+  `aria-orientation="vertical"`; горизонтальная ориентация — значение по
+  умолчанию, её дублировать не нужно.
+- Разделитель не фокусируется и в Tab-порядок не попадает: это не управляющий
+  элемент. Тянуть за линию — задача `resizable`.
+- Линия только для вида — ставьте `decorative`: скринридер не объявит лишнюю
+  границу.
+- Разделитель ничего не сообщает о состоянии: статус несут текст и иконка.

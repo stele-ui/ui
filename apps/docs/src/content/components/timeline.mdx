@@ -1,0 +1,67 @@
+---
+title: Timeline
+group: data
+description: A vertical event feed: a dot, a border-border line, a label-mono date, a title and a description with the event's tone.
+keywords: [timeline, events, history, chronology, solidjs timeline, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A vertical event feed: a dot on a shared line, a date in a technical caption
+(`label-mono`), a title and a description. The line is a `border-l` of zero
+width, i.e. exactly a 1px hairline without "halftones" on retina.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Timeline, TimelineItem } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="timeline" />
+
+## Variants
+
+| Part | What it does |
+| --- | --- |
+| `Timeline` | The `<ol>` root (`data-slot="timeline"`): event order matters, hence an ordered list |
+| `TimelineItem` | An event (`data-slot="timeline-item"`): date (`timeline-date`), title (`timeline-title`), description (`timeline-description`), rail (`timeline-rail`) and dot (`timeline-marker`) |
+| `tone` | The dot colour: `default`, `success`, `warning`, `danger` |
+
+```tsx
+<Timeline aria-label="Project history">
+  <TimelineItem date="March 12, 2026" datetime="2026-03-12" title="0.1.0 release" tone="success">
+    The first public release.
+  </TimelineItem>
+</Timeline>
+```
+
+## API
+
+Exports `Timeline`, `TimelineItem`, `timelineMarkerVariants` and types
+`TimelineProps`, `TimelineItemProps`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `date` | `string` | — | The event date or time |
+| `datetime` | `string` | — | A machine-readable date for the `datetime` attribute |
+| `title` | `JSX.Element` | — | The event title |
+| `tone` | `default \| success \| warning \| danger` | `default` | The dot colour |
+| `children` | `JSX.Element` | — | The event description |
+| `class` | `string` | — | Classes on top of the component styles |
+
+## Accessibility
+
+* The feed is an `<ol>` and the events are `<li>`s: a screen reader announces both
+  the count and the order.
+* The date is wrapped in `<time>`; when `datetime` is set, machines read the date
+  unambiguously while people see the familiar form.
+* The line and the dot are marked `aria-hidden="true"` — they are decoration; the
+  text and the order carry the meaning.
+* The dot's tone is duplicated by the event's wording: "Contrast check" stays
+  clear without the yellow colour.
+* The line is trimmed on the first and last event (`group-first` and `group-last`),
+  so the feed neither starts nor ends in empty space.

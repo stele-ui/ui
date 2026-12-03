@@ -1,0 +1,68 @@
+---
+import { stripLocale, translate, type Locale } from "../lib/i18n";
+import { pathWithoutBase } from "../lib/nav";
+
+/* ────────────────────────────────────────────────────────────────────────────
+   The MDX-ConTENT shall be in accordance with the requirements of the Regulation
+
+   Class `.prose-stele` Hits the printer’s office on a naked TML from MDX: Astro not
+   Adds classes, and the plagina typography is not in the library
+   `styles/prose.css` and connected from `styles/global.css`.
+
+   The script below is finished with the headings `#`It’s online and written
+   So that Astro takes him to a client bandit, not to do the assembly:
+   on the server `document` No, the job that usually does
+   `rehype-autolink-headings`, they’re doing 20 lines without any new addiction.
+
+   The sign of the link depends on the language of the page. In the script, it is not sewn: dictionary
+   Lives in a gang, and the language of the page is only known in a browser
+   signature arrives at the mark(`data-anchor-label`), and the script is set in
+   The title is reproduced in the text.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+interface Props {
+  class?: string;
+  /** Page language; default is from address. */
+  locale?: Locale;
+}
+
+const { class: className = "", locale: localeProp } = Astro.props;
+
+const { locale: detected } = stripLocale(pathWithoutBase(Astro.url.pathname));
+const locale = localeProp ?? detected;
+const anchorLabel = translate(locale, "toc.anchor");
+---
+
+<div data-docs-content data-anchor-label={anchorLabel} class:list={["prose-stele", className]}>
+  <slot />
+</div>
+
+<script>
+  (() => {
+    const root = document.querySelector("[data-docs-content]");
+    if (!(root instanceof HTMLElement)) return;
+
+    const template = root.dataset.anchorLabel ?? "";
+
+    for (const heading of root.querySelectorAll("h2[id], h3[id], h4[id]")) {
+      if (heading.querySelector("[data-anchor]")) continue;
+
+      const label = (heading.textContent ?? "").trim();
+      const anchor = document.createElement("a");
+      anchor.href = `#${heading.id}`;
+      anchor.dataset.anchor = "";
+      anchor.className = "heading-anchor";
+      anchor.setAttribute("aria-label", template.replace("{label}", label));
+      anchor.textContent = "#";
+      heading.append(" ", anchor);
+    }
+
+    for (const table of root.querySelectorAll(":scope > table")) {
+      if (table.parentElement?.classList.contains("prose-table-wrap")) continue;
+      const wrapper = document.createElement("div");
+      wrapper.className = "prose-table-wrap";
+      table.replaceWith(wrapper);
+      wrapper.append(table);
+    }
+  })();
+</script>

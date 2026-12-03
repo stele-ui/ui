@@ -1,0 +1,98 @@
+---
+title: DatePicker
+group: forms
+description: Date selection: a trigger button in the shared control surface and a popover with the calendar. Range bounds, busy days, a footer with "Today" and "Clear".
+keywords: [date picker, date selection, calendar, date, solidjs date picker, tailwind, stele ui]
+status: stable
+since: 0.1.0
+---
+
+The date is picked from a calendar instead of being typed, so a typo is
+impossible. The trigger looks like a regular field and opens a popover with the
+calendar.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { DatePicker } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="date-picker" />
+
+```tsx
+import { Field, FieldDescription, FieldLabel, DatePicker } from "@stele-ui/ui";
+
+<Field>
+  <FieldLabel>Shipping date</FieldLabel>
+  <DatePicker
+    value={shipping()}
+    onValueChange={(date) => setShipping(date?.toString() ?? null)}
+    minValue="2026-05-01"
+  />
+  <FieldDescription>Past dates are unavailable.</FieldDescription>
+</Field>;
+```
+
+The value is a `@internationalized/date` object or an ISO string (`CalendarValue`,
+normalized by `toDateValue`); `onValueChange` receives an object, or `null` after
+a reset. The module exports `DatePicker`, `datePickerVariants` and the
+`DatePickerProps` and `DatePickerLabels` types.
+
+## Slots and options
+
+| Slot (`data-slot`) | Element | Purpose |
+| --- | --- | --- |
+| `date-picker-trigger` | `<button>` | trigger button with `controlSurface`, `datePickerVariants` and `data-placeholder` |
+| `date-picker-value` | `<span>` | formatted date or placeholder text (`min-w-0 truncate`) |
+| `date-picker-content` | `<div>` in `Portal` | popover containing the calendar and footer |
+| `date-picker-today` | `<button>` | "Today" button in the popover footer |
+| `date-picker-clear` | `<button>` | "Clear" button in the popover footer |
+
+The popover is built on the `@kobalte/core/popover` primitive: focus moves inside,
+`Esc` and an outside click close it, and focus returns to the trigger. The
+calendar inside is the same `Calendar`, so the month and year pickers, the arrows
+and the keyboard work exactly as they do there. Built-in labels are English;
+`labels`, `placeholder` and `locale` translate them. If today falls outside
+`minValue` / `maxValue` or matches `isDateUnavailable`, the "Today" button
+(`data-slot="date-picker-today"`) is automatically disabled and will not commit
+an unavailable date.
+
+## API
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `CalendarValue \| null` (`DateValue \| string \| null`) | — | selected date (controlled) |
+| `defaultValue` | `CalendarValue \| null` (`DateValue \| string \| null`) | — | initial date |
+| `onValueChange` | `(value: DateValue \| null) => void` | — | a date was picked or cleared |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | trigger height (28 / 36 / 44 px, `datePickerVariants`) |
+| `invalid` | `boolean` | `false` | error state: sets `aria-invalid="true"` and highlights the trigger border |
+| `disabled` | `boolean` | `false` | disables the field (or inherited from `<Field disabled>`) |
+| `placeholder` | `string` | `"Select a date"` | text shown while no date is picked (`data-placeholder`) |
+| `clearable` | `boolean` | `true` | whether to render the footer with "Today" and "Clear" |
+| `locale` | `string` | `"en-US"` | locale for the trigger caption and calendar |
+| `weekStartsOn` | `CalendarWeekStart` | `"mon"` | first day of the week |
+| `minValue` / `maxValue` | `CalendarValue` | — | range bounds |
+| `isDateUnavailable` | `(date: DateValue) => boolean` | — | custom day availability rules (also guards the "Today" button) |
+| `labels` | `DatePickerLabels` (`{ today?, clear?, previousMonth?, nextMonth?, month?, year? }`) | English labels | footer button captions and header labels forwarded to `<Calendar />` |
+| `contentClass` | `string` | — | classes for the popover (`data-slot="date-picker-content"`) |
+| `class` | `string` | — | classes for the trigger (`data-slot="date-picker-trigger"`) |
+
+The trigger carries `aria-haspopup="dialog"`, an empty value is marked with
+`data-placeholder` and painted with `text-muted-foreground`. A long date is
+truncated with an ellipsis instead of spilling out of the button.
+
+## Accessibility
+
+* It is a button, not a text field: a date cannot be typed with a typo. For manual
+  input use `Input type="date"`.
+* Keyboard: `Enter` and `Space` open the calendar, `Esc` closes it and returns
+  focus to the trigger; inside, the arrows, `PageUp`/`PageDown`, `Home` and `End`
+  work.
+* Inside `<Field>` the trigger gets `id`, `aria-describedby` and `aria-invalid`,
+  and the field label becomes its accessible name.
+* The caption is formatted by `Intl` (through `@internationalized/date`), so the
+  date reads the way the locale expects.

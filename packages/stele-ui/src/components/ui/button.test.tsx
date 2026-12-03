@@ -3,52 +3,52 @@ import { describe, expect, it, vi } from "vitest";
 import { Button } from "./button";
 
 describe("Button", () => {
-  it("рендерит кнопку с текстом и типом по умолчанию", () => {
-    render(() => <Button>Сохранить</Button>);
-    const button = screen.getByRole("button", { name: "Сохранить" });
+  it("Resends the text button and default type", () => {
+    render(() => <Button>Save</Button>);
+    const button = screen.getByRole("button", { name: "Save" });
     expect(button).toBeInTheDocument();
     expect(button).toHaveAttribute("type", "button");
     expect(button).toHaveAttribute("data-slot", "button");
   });
 
-  it("вызывает onClick по клику", async () => {
+  it("calls onClick by click", async () => {
     const onClick = vi.fn();
-    render(() => <Button onClick={onClick}>Жми</Button>);
-    screen.getByRole("button", { name: "Жми" }).click();
+    render(() => <Button onClick={onClick}>Push it</Button>);
+    screen.getByRole("button", { name: "Push it" }).click();
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it("не вызывает onClick в состоянии disabled", () => {
+  it("does not cause onClick in disabled state", () => {
     const onClick = vi.fn();
     render(() => (
       <Button disabled onClick={onClick}>
-        Нельзя
+        You can’t
       </Button>
     ));
-    const button = screen.getByRole("button", { name: "Нельзя" });
+    const button = screen.getByRole("button", { name: "You can’t" });
     expect(button).toBeDisabled();
     button.click();
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  it("применяет варианты и позволяет переопределить классы снаружи", () => {
+  it("Applys options and allows the classes to be re-defined from the outside", () => {
     render(() => (
       <Button variant="primary" size="lg" class="custom-class">
-        Ок
+        Okay
       </Button>
     ));
-    const button = screen.getByRole("button", { name: "Ок" });
+    const button = screen.getByRole("button", { name: "Okay" });
     expect(button.className).toContain("bg-primary");
     expect(button.className).toContain("h-control-lg");
     expect(button.className).toContain("custom-class");
   });
 
-  it("пробрасывает произвольные атрибуты", () => {
+  it("Throws away arbitrary attributes", () => {
     render(() => (
-      <Button aria-label="Закрыть" data-testid="x">
+      <Button aria-label="Close" data-testid="x">
         ×
       </Button>
     ));
-    expect(screen.getByTestId("x")).toHaveAttribute("aria-label", "Закрыть");
+    expect(screen.getByTestId("x")).toHaveAttribute("aria-label", "Close");
   });
 });

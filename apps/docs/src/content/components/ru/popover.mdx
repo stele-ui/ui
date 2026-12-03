@@ -1,0 +1,95 @@
+---
+title: Popover
+group: overlays
+description: Покажите небольшую панель рядом с кнопкой или ссылкой. Её можно закрыть клавишей Escape или щелчком вне панели.
+keywords: [поповер, popover, всплывающая панель, solidjs popover, tailwind popover, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Откройте небольшую панель рядом с кнопкой или ссылкой, например для фильтров. С остальной
+страницей по-прежнему можно взаимодействовать. Чтобы закрыть панель, нажмите `Escape` или
+щёлкните снаружи.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import {
+  Popover,
+  PopoverClose,
+  PopoverContent,
+  PopoverDescription,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="popover" />
+
+```tsx
+<Popover placement="bottom-start">
+  <PopoverTrigger>Вид таблицы</PopoverTrigger>
+  <PopoverContent>
+    <PopoverTitle>Вид таблицы</PopoverTitle>
+    <PopoverDescription>Плотность строк и видимые колонки.</PopoverDescription>
+    <PopoverClose variant="primary">Применить</PopoverClose>
+  </PopoverContent>
+</Popover>
+```
+
+## Варианты
+
+| Вариант | Как включить | Когда использовать |
+| --- | --- | --- |
+| Снизу по центру | по умолчанию | Короткая панель под кнопкой |
+| Снизу слева | `placement="bottom-start"` | Панель шире триггера: настройки, форма |
+| Сверху | `placement="top"` | Триггер у нижнего края экрана |
+| По ширине якоря | `sameWidth` | Панель-продолжение триггера: селект, комбобокс |
+
+Отступ от якоря задаёт `gutter`, сдвиг вдоль него — `shift`, разворот при
+нехватке места — `flip`.
+
+## API
+
+| Часть | `data-slot` | Назначение |
+| --- | --- | --- |
+| `Popover` | — | Корень: `open`, `defaultOpen`, `onOpenChange`, `placement`, `gutter`, `flip`, `sameWidth` |
+| `PopoverTrigger` | `popover-trigger` | Кнопка открытия |
+| `PopoverAnchor` | — | Дополнительный якорь, если панель привязана не к триггеру |
+| `PopoverPortal` | — | Портал в `document.body` |
+| `PopoverContent` | `popover-content` | Панель вместе с порталом |
+| `PopoverHeader` | `popover-header` | Шапка: заголовок и описание одним блоком |
+| `PopoverTitle` | `popover-title` | Заголовок панели |
+| `PopoverDescription` | `popover-description` | Описание под заголовком |
+| `PopoverClose` | `popover-close` | Кнопка закрытия |
+
+| Часть / проп | Тип | По умолчанию |
+| --- | --- | --- |
+| `Popover.placement` | `Placement` | `"bottom"` |
+| `Popover.gutter` | `number` | `8` |
+| `Popover.flip` | `boolean` | `true` |
+| `Popover.sameWidth` | `boolean` | `false` |
+| `PopoverTrigger.variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"outline"` |
+| `PopoverTrigger.size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"md"` |
+| `PopoverClose.variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"outline"` |
+| `PopoverClose.size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"sm"` |
+
+Положение панели настраивается пропсами Kobalte Popper на корневом компоненте.
+`placement`, `gutter`, `shift`, `flip`, `slide`, `sameWidth`, `overlap`. Ширина
+панели по умолчанию 288px (`w-72`), переопределяется классом.
+
+## Доступность
+
+* Содержимое получает роль `dialog` и связывается с заголовком и описанием через
+  `aria-labelledby` / `aria-describedby`; у триггера появляются `aria-expanded`
+  и `aria-controls`.
+* `Escape` и клик мимо закрывают панель. Фокус не запирается: уйти на страницу
+  табом — нормальное поведение, поповер немодальный.
+* `PopoverClose` даёт явный выход из формы внутри панели: без него слой
+  закрывается только клавиатурой или кликом мимо.
+* Панель не двигается при появлении — меняется только прозрачность, поэтому
+  `prefers-reduced-motion` на читаемость не влияет.

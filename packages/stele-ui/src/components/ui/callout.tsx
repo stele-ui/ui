@@ -3,16 +3,16 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 /**
- * Варианты врезки. Отличие от `Alert` — в интонации: здесь нет рамки по
- * кругу, нет заливки статусным цветом и нет иконки по умолчанию. Врезка
- * не перебивает поток текста, а лишь помечает, что дальше — ремарка.
+ * The options are the boxes `Alert` - in tone: there is no framework for
+ * The circle, no fill in status color and no default icon
+ * It does not interrupt the flow of text, but only notes that the next step is a recognition.
  */
 export const calloutVariants = cva(
   [
     "grid w-full grid-cols-[0px_1fr] items-start gap-y-1",
     "rounded-r-md border-l-2 bg-surface px-4 py-3 text-sm text-foreground",
-    // Колонка иконки появляется только вместе с иконкой — иначе текст
-    // уезжал бы вправо на пустом месте.
+    // The icon column only appears with the icon — otherwise the text
+    // I’d go right in the empty space.
     "has-[>[data-slot=callout-icon]]:grid-cols-[1rem_1fr]",
     "has-[>[data-slot=callout-icon]]:gap-x-3",
   ].join(" "),
@@ -37,16 +37,16 @@ export type CalloutProps = ComponentProps<"aside"> &
   };
 
 /**
- * Врезка в тексте: левая граница 2px, фон `surface`, радиус только справа.
+ * Box in text: left line 2px, background `surface`, radius only on the right.
  *
- * Роль `note` — «раздел, побочный по отношению к основному тексту»: так
- * скринридер понимает, что это ремарка, а не срочное сообщение.
+ * Role `note` - “a section side by side with the main text“: so
+ * The screenr realizes it’s a recognition, not an emergency message.
  *
  * @example
  * ```tsx
  * <Callout>
- *   <CalloutTitle>Как считается лимит</CalloutTitle>
- *   <CalloutDescription>Учитываются только активные задачи за последние 30 дней.</CalloutDescription>
+ *   <CalloutTitle>As considered limit</CalloutTitle>
+ *   <CalloutDescription>Only active tasks over the past 30 days are considered.</CalloutDescription>
  * </Callout>
  * ```
  */
@@ -66,7 +66,7 @@ export function Callout(props: CalloutProps) {
 
 export type CalloutIconProps = ComponentProps<"span">;
 
-/** Необязательная иконка-маркер. Цвет — акцент варианта. */
+/** It’s a non-binding icon marker, color is the focus of the option. */
 export function CalloutIcon(props: CalloutIconProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -87,12 +87,12 @@ export function CalloutIcon(props: CalloutIconProps) {
 export type CalloutTitleProps = ComponentProps<"p">;
 
 /**
- * Заголовок врезки.
+ * The title of the box.
  *
- * `m-0` обязателен: части — это `<p>`, а потребитель почти всегда держит их
- * в типографике страницы (`.prose-stele p`, prose у Tailwind), где у абзаца
- * есть вертикальные отступы. Без сброса заголовок и текст разъезжались бы на
- * 24px, и врезка перестала бы быть плотным блоком.
+ * `m-0` Mandatory: parts are `<p>`, and the consumer almost always holds them
+ * in the printing press(`.prose-stele p`, see table at Tailwind) where the paragraph
+ * There are vertical derogations. Without throwing the title and text would be spread to
+ * 24px, and the cut wouldn’t be a tight block.
  */
 export function CalloutTitle(props: CalloutTitleProps) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -111,7 +111,7 @@ export function CalloutTitle(props: CalloutTitleProps) {
 
 export type CalloutDescriptionProps = ComponentProps<"p">;
 
-/** Текст врезки: приглушённый, чтобы не спорить с основным содержимым. `m-0` — см. `CalloutTitle`. */
+/** Text of the box: muffled to avoid arguing with the main contents. `m-0` - See also the “Background“ of the “Background“ Act, para. `CalloutTitle`. */
 export function CalloutDescription(props: CalloutDescriptionProps) {
   const [local, rest] = splitProps(props, ["class"]);
 

@@ -1,0 +1,17 @@
+---
+import { getCollection } from "astro:content";
+import ComponentReference from "../../../components/pages/ComponentReference.astro";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("componentsRu");
+  return entries.map(({ id }) => ({ params: { id }, props: { id } }));
+}
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+
+<ComponentReference id={id} locale="ru" />

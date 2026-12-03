@@ -1,0 +1,114 @@
+---
+title: Sidebar
+group: navigation
+description: Stele UI sidebar: state in context, icon, offcanvas and none modes, mobile slide-over with a scrim behind it.
+keywords: [sidebar, solidjs sidebar, tailwind sidebar, stele ui, navigation, offcanvas]
+status: stable
+since: 0.1.0
+---
+
+An application sidebar: header, groups of items, footer and the content beside
+it. State lives in the `SidebarProvider` context, so the trigger in the header
+and the panel itself never pass props to each other.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  SidebarProvider,
+  Sidebar,
+  SidebarHeader,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarSeparator,
+  SidebarTrigger,
+  SidebarInset,
+  useSidebar,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="sidebar" />
+
+## Variants
+
+| `collapsible` | Behaviour when collapsed |
+| --- | --- |
+| `icon` | Shrinks to 52px, labels visually hide via `sr-only`, icons stay |
+| `offcanvas` | Slides off the edge, content takes the full width |
+| `none` | Never collapses on a wide screen |
+
+The collapsing mode applies only while the sidebar is collapsed (`data-state="collapsed"`): as long as it
+is expanded (`data-state="expanded"`), `data-collapsible` is omitted and group headings and item labels are in place. In `icon` mode the
+`<span>` label inside `SidebarMenuButton` gets `sr-only`, so screen readers always announce the item name, while the `title` tooltip is populated from `title`, `tooltip` or the item's text content.
+
+| Part | `data-slot` | Purpose |
+| --- | --- | --- |
+| `SidebarProvider` | `sidebar-provider` | State context and root flex shell (`min-h-svh`) |
+| `Sidebar` | `sidebar` (and `sidebar-backdrop` on the mobile scrim) | `<aside>` panel with `data-state`, `data-collapsible`, `data-mobile` |
+| `SidebarTrigger` | `sidebar-trigger` | Button that expands or collapses the sidebar |
+| `SidebarHeader` | `sidebar-header` | Sidebar header (`56px`, bottom border) |
+| `SidebarContent` | `sidebar-content` | Scrollable middle section |
+| `SidebarFooter` | `sidebar-footer` | Sidebar footer (pinned to the bottom, top border) |
+| `SidebarGroup` | `sidebar-group` | Logical group of items |
+| `SidebarGroupLabel` | `sidebar-group-label` | Group heading (`label-mono`, hidden in `icon` mode) |
+| `SidebarMenu` | `sidebar-menu` | `<ul>` menu list |
+| `SidebarMenuItem` | `sidebar-menu-item` | `<li>` menu item |
+| `SidebarMenuButton` | `sidebar-menu-button` | Menu item button or link (`href`) |
+| `SidebarSeparator` | `sidebar-separator` | Horizontal `1px` divider (`role="separator"`) |
+| `SidebarInset` | `sidebar-inset` | Main content area `<main>` next to the sidebar |
+
+The height comes from the viewport by default: `SidebarProvider` carries
+`min-h-svh`, so at the root of an app the sidebar fills the screen right away.
+When the sidebar lives inside a shell with its own height — a demo frame, a
+dialog, a nested block — drop the minimum with `min-h-0`, otherwise `min-h-svh`
+will stretch that shell:
+
+```tsx
+<div class="h-[360px] overflow-hidden">
+  <SidebarProvider collapsible="icon" class="min-h-0">
+    …
+  </SidebarProvider>
+</div>
+```
+
+On mobile (below 768px by default) the sidebar carries `data-mobile` and always slides over the content with a `data-slot="sidebar-backdrop"` button behind it;
+`collapsible` does not apply there.
+
+## API
+
+| Component | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `SidebarProvider` | `defaultOpen` | `boolean` | `true` | Whether the sidebar is open on first render |
+| `SidebarProvider` | `open` / `onOpenChange` | `boolean` / `(open: boolean) => void` | — | Controlled state |
+| `SidebarProvider` | `collapsible` | `"icon" \| "offcanvas" \| "none"` | `"offcanvas"` | Collapsing mode |
+| `SidebarProvider` | `mobileBreakpoint` | `number` | `768` | Window width (px) where the mobile mode starts |
+| `Sidebar` | `side` | `"start" \| "end"` | `"start"` | Which edge the sidebar sits on |
+| `Sidebar` | `aria-label` | `string` | `"Side panel"` | Accessible name of the `<aside>` region |
+| `SidebarMenuButton` | `href` | `string` | — | Renders a link `<a>` instead of a `<button>` |
+| `SidebarMenuButton` | `active` | `boolean` | `false` | `bg-tag` highlight and `aria-current="page"` |
+| `SidebarMenuButton` | `tooltip` | `string` | — | Explicit tooltip text (`title`) |
+
+## Accessibility
+
+- The panel is an `<aside aria-label>` with its state in `data-state`
+  (`expanded` / `collapsed`), the active collapse mode in `data-collapsible` (`icon` / `offcanvas` / `none`) and a `data-mobile` attribute on narrow screens; the content beside it is `<main>` (`SidebarInset`), so page regions
+  are marked up without extra roles.
+- `SidebarTrigger` I am a real button name ♪ Turn menu ♪ or ♪ Turn menu ♪
+  and carrying `aria-expanded` synced with `open()` on desktop and `openMobile()` on mobile. Rename it with `aria-label` for another locale.
+- On mobile the scrim (`data-slot="sidebar-backdrop"`) is a “close menu” button rather than a `div` with a
+  handler: the sidebar closes on tap and from the keyboard.
+- Menu items are links when `href` is set and buttons otherwise; the active item
+  carries `aria-current="page"` and is highlighted with `bg-tag`.
+- Once the sidebar is down to icons (`data-collapsible="icon"`), `<span>` labels are visually hidden with `sr-only` (rather than `display: none`), so screen readers always announce the item label. The mouse `title` tooltip is resolved from `title`, `tooltip` or the button's text content.
+- `useSidebar()` exposes `open`, `setOpen`, `toggle`, `openMobile`,
+  `setOpenMobile`, `isMobile` and `collapsible` — enough for custom triggers
+  anywhere in the subtree.

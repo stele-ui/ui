@@ -3,10 +3,10 @@ import { describe, expect, it } from "vitest";
 import { Section, SectionDescription, SectionHeader, SectionTitle } from "./section";
 
 describe("Section", () => {
-  it("рендерит секцию с якорем и отступом под sticky-шапку", () => {
+  it("renders section with anchor and retreat to stiky hat", () => {
     render(() => (
-      <Section id="api" title="API" description="Пропсы компонента">
-        <p>Таблица</p>
+      <Section id="api" title="API" description="Component props">
+        <p>Table</p>
       </Section>
     ));
 
@@ -15,44 +15,44 @@ describe("Section", () => {
     expect(section).toHaveAttribute("id", "api");
     expect(section).toHaveAttribute("data-slot", "section");
     expect(section!.className).toContain("scroll-mt-header");
-    expect(screen.getByText("Таблица")).toBeInTheDocument();
+    expect(screen.getByText("Table")).toBeInTheDocument();
   });
 
-  it("рендерит заголовок ступенью h2 и описание", () => {
-    render(() => <Section title="Варианты" description="Шесть вариантов кнопки" />);
+  it("renders the heading of the h2 step and description", () => {
+    render(() => <Section title="Variants" description="Six options for the button" />);
 
-    expect(screen.getByRole("heading", { name: "Варианты", level: 2 })).toBeInTheDocument();
-    expect(screen.getByText("Шесть вариантов кнопки").className).toContain("text-muted-foreground");
+    expect(screen.getByRole("heading", { name: "Variants", level: 2 })).toBeInTheDocument();
+    expect(screen.getByText("Six options for the button").className).toContain("text-muted-foreground");
   });
 
-  it("без заголовка и описания шапку не рендерит", () => {
-    render(() => <Section data-testid="section">Только содержимое</Section>);
+  it("No title or description of hat is rendezvous", () => {
+    render(() => <Section data-testid="section">Content only</Section>);
 
     expect(screen.getByTestId("section")).toBeInTheDocument();
     expect(screen.queryByRole("heading")).not.toBeInTheDocument();
   });
 
-  it("собирается вручную из частей и принимает внешний класс", () => {
+  it("is collected manually from parts and takes an external class", () => {
     render(() => (
       <Section class="custom" data-testid="section">
         <SectionHeader>
-          <SectionTitle>Доступность</SectionTitle>
-          <SectionDescription>Клавиатура и ARIA</SectionDescription>
+          <SectionTitle>Accessibility</SectionTitle>
+          <SectionDescription>Keyboard and ARIA</SectionDescription>
         </SectionHeader>
       </Section>
     ));
 
     expect(screen.getByTestId("section").className).toContain("custom");
-    expect(screen.getByRole("heading", { name: "Доступность" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Accessibility" })).toBeInTheDocument();
   });
 
-  it("пробрасывает произвольные атрибуты", () => {
-    render(() => <Section aria-label="Раздел документации" data-testid="section" />);
-    expect(screen.getByTestId("section")).toHaveAttribute("aria-label", "Раздел документации");
+  it("Throws away arbitrary attributes", () => {
+    render(() => <Section aria-label="Documentation section" data-testid="section" />);
+    expect(screen.getByTestId("section")).toHaveAttribute("aria-label", "Documentation section");
   });
 
-  it("связывает секцию с заголовком через aria-labelledby", () => {
-    render(() => <Section title="API" description="Пропсы компонента" data-testid="section" />);
+  it("connects section to title via aria-labelledby", () => {
+    render(() => <Section title="API" description="Component props" data-testid="section" />);
 
     const section = screen.getByTestId("section");
     const heading = screen.getByRole("heading", { name: "API" });
@@ -62,8 +62,8 @@ describe("Section", () => {
     expect(heading).toHaveAttribute("id", labelledBy!);
   });
 
-  it("не подписывает секцию без заголовка", () => {
-    render(() => <Section data-testid="section">Только содержимое</Section>);
+  it("does not sign the section without the title", () => {
+    render(() => <Section data-testid="section">Content only</Section>);
     expect(screen.getByTestId("section")).not.toHaveAttribute("aria-labelledby");
   });
 });

@@ -5,31 +5,31 @@ import { Input } from "./input";
 import { Field } from "./field";
 
 describe("Label", () => {
-  it("рендерит метку и связывает её с контролом через for", () => {
+  it("renders the mark and connect it to the sub-wreck through the pen", () => {
     render(() => (
       <>
-        <Label for="nickname">Ник</Label>
+        <Label for="nickname">Nick</Label>
         <Input id="nickname" />
       </>
     ));
 
-    const label = screen.getByText("Ник");
+    const label = screen.getByText("Nick");
     expect(label).toHaveAttribute("data-slot", "label");
     expect(label).toHaveAttribute("for", "nickname");
-    // Связь через for даёт контролу доступное имя — это и есть смысл метки.
-    expect(screen.getByRole("textbox", { name: "Ник" })).toBeInTheDocument();
+    // The connection through the fort gives the counterol an accessible name -- that’s the meaning of the tag.
+    expect(screen.getByRole("textbox", { name: "Nick" })).toBeInTheDocument();
   });
 
-  it("внутри Field автоматически получает for и id и приглушается при disabled", () => {
+  it("In Field automatically receives for and id and is muffled at disabled", () => {
     render(() => (
       <Field disabled>
-        <Label>Логин</Label>
+        <Label>Login</Label>
         <Input />
       </Field>
     ));
 
-    const label = screen.getByText("Логин");
-    const input = screen.getByRole("textbox", { name: "Логин" });
+    const label = screen.getByText("Login");
+    const input = screen.getByRole("textbox", { name: "Login" });
 
     expect(label).toHaveAttribute("for", input.id);
     expect(label.id).toContain("-label");
@@ -38,16 +38,16 @@ describe("Label", () => {
     expect(input).toBeDisabled();
   });
 
-  it("позволяет переопределить классы и пробрасывает произвольные атрибуты", () => {
+  it("allows classes to be re-defined and throws arbitrary attributes", () => {
     render(() => (
-      <Label class="custom-class" data-testid="label" title="подсказка">
-        Подпись
+      <Label class="custom-class" data-testid="label" title="clue">
+        Signature
       </Label>
     ));
 
     const label = screen.getByTestId("label");
     expect(label.className).toContain("custom-class");
     expect(label.className).toContain("text-sm");
-    expect(label).toHaveAttribute("title", "подсказка");
+    expect(label).toHaveAttribute("title", "clue");
   });
 });

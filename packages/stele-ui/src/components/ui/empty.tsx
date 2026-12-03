@@ -3,9 +3,9 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 /**
- * Пустое состояние — это не «дырка» в интерфейсе, а объяснение: что здесь
- * появится и что для этого сделать. Поэтому фон `surface`, пунктирная
- * hairline-рамка и мягкая подача вместо крика.
+ * A void state is not a hole in the interface, but an explanation: what is here
+ * So the background is going to be there `surface`, the dotted
+ * HARLINE-LINE AND STEERING AS A SHORT.
  */
 export const emptyVariants = cva(
   [
@@ -25,44 +25,44 @@ export const emptyVariants = cva(
   },
 );
 
-/** Текст по умолчанию: осмысленный, а не «No data» — иначе пустое состояние бесполезно. */
-const DEFAULT_TITLE = "Пока ничего нет";
-const DEFAULT_DESCRIPTION = "Как только появятся данные, они отобразятся здесь.";
+/** The default text: meaningful rather than “No data“ is otherwise useless. */
+const DEFAULT_TITLE = "No data yet";
+const DEFAULT_DESCRIPTION = "New data will appear here when available.";
 
 export type EmptyProps = Omit<ComponentProps<"div">, "children" | "title"> &
   VariantProps<typeof emptyVariants> & {
     class?: string;
-    /** Иконка или иллюстрация над заголовком. */
+    /** Icon or illustration above the title. */
     icon?: JSX.Element;
-    /** Заголовок. По умолчанию — осмысленная фраза, а не заглушка. */
+    /** Heading: default is a meaningful phrase, not a plug. */
     title?: JSX.Element;
-    /** Пояснение: что произойдёт дальше. */
+    /** Description: What happens next? */
     description?: JSX.Element;
-    /** Действие: кнопка или ссылка, которая выводит из пустоты. */
+    /** Action: A button or a link that comes out of the void. */
     action?: JSX.Element;
     /**
-     * Объявить состояние скринридеру (`role="status"`). Включайте только для
-     * пустоты, которая появилась асинхронно после загрузки: у статичного блока
-     * live-region превращается в шум — на странице с четырьмя пустыми
-     * состояниями скринридер прочитает все четыре.
+     * Declare the condition of the screenr (`role="status"`) Please only include for
+     * the void that appeared asynchronously after loading: at the static block
+     * Live-region becomes noise -- on page four empty
+     * The screenr will read all four.
      */
     announce?: boolean;
   };
 
 /**
- * Пустое состояние со слотами «иконка → заголовок → описание → действие».
+ * A void state with slots “icon    ♪ title ♪ description ♪ action.
  *
- * По умолчанию блок молчит для скринридера: статичная пустота — часть
- * разметки, а не событие. Если состояние приехало запросом уже после
- * отрисовки, включите `announce` — тогда блок получит `role="status"`.
+ * By default, the block is silent for the screenr: static void - part
+ * If the condition came by request after
+ * Paintings, turn on `announce` - Then the block will get `role="status"`.
  *
  * @example
  * ```tsx
  * <Empty
  *   icon={<Inbox />}
- *   title="Заявок пока нет"
- *   description="Отправьте первую заявку — она появится здесь."
- *   action={<Button variant="primary">Создать заявку</Button>}
+ *   title="No application yet"
+ *   description="Send the first application, she’ll be here."
+ *   action={<Button variant="primary">Create Application</Button>}
  * />
  * ```
  */
@@ -81,7 +81,7 @@ export function Empty(props: EmptyProps) {
   return (
     <div
       data-slot="empty"
-      // Явная роль сильнее пропа: `role="note"` остаётся возможным и с `announce`.
+      // The obvious role is stronger than the missing: `role="note"` still possible and c `announce`.
       role={local.role ?? (local.announce ? "status" : undefined)}
       class={cn(emptyVariants({ size: local.size }), local.class)}
       {...rest}
@@ -106,8 +106,8 @@ export function Empty(props: EmptyProps) {
         >
           {local.title ?? DEFAULT_TITLE}
         </div>
-        {/* `m-0`: пояснение — это `<p>`, и без сброса оно подхватывает отступы
-            абзаца из типографики страницы-хозяина, разъезжаясь с заголовком. */}
+        {/* `m-0`: explanation is `<p>`, and without dumping it captures the retreats
+            The items from the printer’s page, leaving the title. */}
         <p data-slot="empty-description" class="m-0 max-w-md text-balance text-sm text-muted-foreground">
           {local.description ?? DEFAULT_DESCRIPTION}
         </p>

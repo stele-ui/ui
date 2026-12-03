@@ -12,26 +12,26 @@ import {
   CommandShortcut,
 } from "./command";
 
-/** Фильтруемая палитра: два раздела, ключевые слова и недоступный пункт. */
+/** Filtered palette: two sections, key words and an inaccessible paragraph. */
 function CommandFixture(props: { onSelect?: (value: string) => void }) {
   return (
     <Command>
-      <CommandInput placeholder="Найти компонент…" />
+      <CommandInput placeholder="Find the component..." />
       <CommandList>
-        <CommandEmpty>Ничего не найдено</CommandEmpty>
-        <CommandGroup heading="Оверлеи">
-          <CommandItem keywords={["dialog", "модалка"]} onSelect={props.onSelect}>
-            Диалог
+        <CommandEmpty>Nothing found</CommandEmpty>
+        <CommandGroup heading="Overlays">
+          <CommandItem keywords={["dialog", "Modular"]} onSelect={props.onSelect}>
+            Dialog
             <CommandShortcut>⌘D</CommandShortcut>
           </CommandItem>
-          <CommandItem keywords={["dropdown", "меню"]} onSelect={props.onSelect}>
-            Выпадающее меню
+          <CommandItem keywords={["dropdown", "menu"]} onSelect={props.onSelect}>
+            Dropdown menu
           </CommandItem>
         </CommandGroup>
         <CommandSeparator />
-        <CommandGroup heading="Формы">
-          <CommandItem keywords={["input", "поле"]} disabled onSelect={props.onSelect}>
-            Поле ввода
+        <CommandGroup heading="Forms">
+          <CommandItem keywords={["input", "Field"]} disabled onSelect={props.onSelect}>
+            Induction field
           </CommandItem>
         </CommandGroup>
       </CommandList>
@@ -41,63 +41,63 @@ function CommandFixture(props: { onSelect?: (value: string) => void }) {
 
 const input = () => screen.getByRole("combobox") as HTMLInputElement;
 
-/** Видимые пункты списка: скрытые не находятся по роли. */
+/** Visible items on the list: The hidden are not part of the list. */
 const options = () => screen.queryAllByRole("option");
 
 describe("Command", () => {
-  it("рендерит поле поиска и список с ролью listbox", () => {
+  it("renders search field and list with a list of the Listbox", () => {
     render(() => <CommandFixture />);
 
     expect(input()).toHaveAttribute("aria-expanded", "true");
     expect(input()).toHaveAttribute("aria-autocomplete", "list");
-    expect(screen.getByRole("listbox", { name: "Список команд" })).toHaveAttribute(
+    expect(screen.getByRole("listbox", { name: "Command List" })).toHaveAttribute(
       "data-slot",
       "command-list",
     );
     expect(options()).toHaveLength(3);
-    expect(screen.getByRole("group", { name: "Оверлеи" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Overlays" })).toBeInTheDocument();
     expect(screen.getByRole("separator")).toHaveAttribute("data-slot", "command-separator");
   });
 
-  it("фильтрует по названию и по ключевым словам", async () => {
+  it("filter by name and key words", async () => {
     render(() => <CommandFixture />);
 
-    fireEvent.input(input(), { target: { value: "меню" } });
+    fireEvent.input(input(), { target: { value: "menu" } });
     await waitFor(() => expect(options()).toHaveLength(1));
-    expect(screen.getByRole("option", { name: /Выпадающее меню/ })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: /Dropdown menu/ })).toBeInTheDocument();
 
-    // Ключевое слово на английском: «dialog» находит «Диалог».
+    // Key word in English: “dialog“ finds “dialogue“.
     fireEvent.input(input(), { target: { value: "dialog" } });
     await waitFor(() => expect(options()).toHaveLength(1));
-    expect(screen.getByRole("option", { name: /Диалог/ })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: /Dialog/ })).toBeInTheDocument();
   });
 
-  it("понимает нечёткий запрос", async () => {
+  it("Understands the unclear request", async () => {
     render(() => <CommandFixture />);
 
-    // «длг» — подпоследовательность символов «Диалог».
-    fireEvent.input(input(), { target: { value: "длг" } });
+    // “Dl“ is a sub-order of the “Dialog“ characters.
+    fireEvent.input(input(), { target: { value: "dlg" } });
 
     await waitFor(() => expect(options()).toHaveLength(1));
-    expect(screen.getByRole("option", { name: /Диалог/ })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: /Dialog/ })).toBeInTheDocument();
   });
 
-  it("показывает пустое состояние и прячет пустые группы", async () => {
+  it("Shows empty state and hides empty groups", async () => {
     render(() => <CommandFixture />);
 
-    fireEvent.input(input(), { target: { value: "зебра" } });
+    fireEvent.input(input(), { target: { value: "Zebras" } });
 
     await waitFor(() => expect(options()).toHaveLength(0));
-    expect(screen.getByText("Ничего не найдено")).toHaveAttribute("data-slot", "command-empty");
-    expect(screen.queryByRole("group", { name: "Оверлеи" })).not.toBeInTheDocument();
+    expect(screen.getByText("Nothing found")).toHaveAttribute("data-slot", "command-empty");
+    expect(screen.queryByRole("group", { name: "Overlays" })).not.toBeInTheDocument();
     expect(screen.queryByRole("separator")).not.toBeInTheDocument();
   });
 
-  it("ходит стрелками, Home и End и выбирает по Enter", async () => {
+  it("He goes by arrow, Home and End and picks on Enter", async () => {
     const onSelect = vi.fn();
     render(() => <CommandFixture onSelect={onSelect} />);
 
-    expect(screen.getByRole("option", { name: /Диалог/ })).toHaveAttribute(
+    expect(screen.getByRole("option", { name: /Dialog/ })).toHaveAttribute(
       "aria-selected",
       "true",
     );
@@ -105,16 +105,16 @@ describe("Command", () => {
 
     fireEvent.keyDown(input(), { key: "ArrowDown" });
     await waitFor(() =>
-      expect(screen.getByRole("option", { name: /Выпадающее меню/ })).toHaveAttribute(
+      expect(screen.getByRole("option", { name: /Dropdown menu/ })).toHaveAttribute(
         "aria-selected",
         "true",
       ),
     );
 
-    // End ведёт к последнему доступному пункту: disabled «Поле ввода» пропускается.
+    // End leads to the last available point: Disabled “field of entry“ is passed.
     fireEvent.keyDown(input(), { key: "End" });
     await waitFor(() =>
-      expect(screen.getByRole("option", { name: /Выпадающее меню/ })).toHaveAttribute(
+      expect(screen.getByRole("option", { name: /Dropdown menu/ })).toHaveAttribute(
         "aria-selected",
         "true",
       ),
@@ -122,37 +122,37 @@ describe("Command", () => {
 
     fireEvent.keyDown(input(), { key: "Home" });
     await waitFor(() =>
-      expect(screen.getByRole("option", { name: /Диалог/ })).toHaveAttribute(
+      expect(screen.getByRole("option", { name: /Dialog/ })).toHaveAttribute(
         "aria-selected",
         "true",
       ),
     );
 
     fireEvent.keyDown(input(), { key: "Enter" });
-    expect(onSelect).toHaveBeenCalledWith("Диалог");
+    expect(onSelect).toHaveBeenCalledWith("Dialog");
   });
 
-  it("пропускает disabled-пункты при навигации", async () => {
+  it("misses disable points when navigation", async () => {
     const onSelect = vi.fn();
     render(() => (
       <Command>
         <CommandInput />
         <CommandList>
-          <CommandItem onSelect={onSelect}>Первый</CommandItem>
+          <CommandItem onSelect={onSelect}>First</CommandItem>
           <CommandItem disabled onSelect={onSelect}>
-            Недоступный
+            Unaffordable
           </CommandItem>
-          <CommandItem onSelect={onSelect}>Третий</CommandItem>
+          <CommandItem onSelect={onSelect}>Third</CommandItem>
         </CommandList>
       </Command>
     ));
 
-    const disabled = screen.getByRole("option", { name: "Недоступный" });
+    const disabled = screen.getByRole("option", { name: "Unaffordable" });
     expect(disabled).toHaveAttribute("aria-disabled", "true");
 
     fireEvent.keyDown(input(), { key: "ArrowUp" });
     await waitFor(() =>
-      expect(screen.getByRole("option", { name: "Третий" })).toHaveAttribute(
+      expect(screen.getByRole("option", { name: "Third" })).toHaveAttribute(
         "aria-selected",
         "true",
       ),
@@ -163,25 +163,25 @@ describe("Command", () => {
     expect(onSelect).not.toHaveBeenCalled();
   });
 
-  it("выбирает пункт кликом и наведением", async () => {
+  it("Selects a point by click and click", async () => {
     const onSelect = vi.fn();
     render(() => <CommandFixture onSelect={onSelect} />);
 
-    const item = screen.getByRole("option", { name: /Выпадающее меню/ });
+    const item = screen.getByRole("option", { name: /Dropdown menu/ });
     fireEvent.pointerMove(item);
     await waitFor(() => expect(item).toHaveAttribute("aria-selected", "true"));
 
     fireEvent.click(item);
-    expect(onSelect).toHaveBeenCalledWith("Выпадающее меню");
+    expect(onSelect).toHaveBeenCalledWith("Dropdown menu");
   });
 
-  it("позволяет переопределить класс и пробрасывает атрибуты", () => {
+  it("allows the class to be re-defined and drops attributes", () => {
     render(() => (
       <Command class="custom-command" data-testid="command">
         <CommandInput class="custom-input" wrapperClass="custom-wrapper" data-testid="input" />
         <CommandList class="custom-list" data-testid="list">
-          <CommandItem class="custom-item" value="Пункт" data-testid="item">
-            Пункт
+          <CommandItem class="custom-item" value="Item" data-testid="item">
+            Item
           </CommandItem>
         </CommandList>
       </Command>
@@ -195,66 +195,66 @@ describe("Command", () => {
     );
     expect(screen.getByTestId("list").className).toContain("custom-list");
     expect(screen.getByTestId("item").className).toContain("custom-item");
-    expect(screen.getByText("Пункт")).toHaveAttribute("data-slot", "command-item");
+    expect(screen.getByText("Item")).toHaveAttribute("data-slot", "command-item");
   });
 
-  it("работает в модальном окне и закрывается по Escape", async () => {
+  it("Works in a mode window and closes on Escape", async () => {
     render(() => (
-      <CommandDialog defaultOpen description="Быстрые действия с проектом">
-        <CommandInput placeholder="Найти команду…" />
+      <CommandDialog defaultOpen description="Quick action with project">
+        <CommandInput placeholder="Find a team..." />
         <CommandList>
-          <CommandItem>Открыть настройки</CommandItem>
+          <CommandItem>Open Settings</CommandItem>
         </CommandList>
       </CommandDialog>
     ));
 
-    const dialog = await screen.findByRole("dialog", { name: "Командная палитра" });
+    const dialog = await screen.findByRole("dialog", { name: "Command palette" });
     expect(dialog).toHaveAttribute("data-slot", "dialog-content");
-    expect(dialog).toHaveAccessibleDescription("Быстрые действия с проектом");
-    expect(screen.getByPlaceholderText("Найти команду…")).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: "Открыть настройки" })).toBeInTheDocument();
+    expect(dialog).toHaveAccessibleDescription("Quick action with project");
+    expect(screen.getByPlaceholderText("Find a team...")).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Open Settings" })).toBeInTheDocument();
 
     fireEvent.keyDown(document, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
-  it("поддерживает управляемый запрос value и onValueChange в Command", async () => {
+  it("Supports the managed vale and onValueChange request in the Common", async () => {
     const onValueChange = vi.fn();
     render(() => (
-      <Command value="меню" onValueChange={onValueChange}>
+      <Command value="menu" onValueChange={onValueChange}>
         <CommandInput />
         <CommandList>
-          <CommandItem>Диалог</CommandItem>
-          <CommandItem>Выпадающее меню</CommandItem>
+          <CommandItem>Dialog</CommandItem>
+          <CommandItem>Dropdown menu</CommandItem>
         </CommandList>
       </Command>
     ));
 
-    expect(input().value).toBe("меню");
+    expect(input().value).toBe("menu");
     expect(options()).toHaveLength(1);
-    expect(screen.getByRole("option", { name: "Выпадающее меню" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Dropdown menu" })).toBeInTheDocument();
 
-    fireEvent.input(input(), { target: { value: "диалог" } });
-    expect(onValueChange).toHaveBeenCalledWith("диалог");
+    fireEvent.input(input(), { target: { value: "dialogue" } });
+    expect(onValueChange).toHaveBeenCalledWith("dialogue");
   });
 
-  it("поддерживает title, description и showCloseButton в CommandDialog", async () => {
+  it("Supports the title, description and showCloseButton in CommonDialog", async () => {
     render(() => (
       <CommandDialog
         defaultOpen
-        title="Быстрый переход"
-        description="Поиск по страницам и действиям"
+        title="Rapid transition"
+        description="Searching for pages and actions"
         showCloseButton
       >
         <CommandInput />
         <CommandList>
-          <CommandItem>Главная</CommandItem>
+          <CommandItem>Home</CommandItem>
         </CommandList>
       </CommandDialog>
     ));
 
-    const dialog = await screen.findByRole("dialog", { name: "Быстрый переход" });
-    expect(dialog).toHaveAccessibleDescription("Поиск по страницам и действиям");
-    expect(screen.getByRole("button", { name: "Закрыть" })).toBeInTheDocument();
+    const dialog = await screen.findByRole("dialog", { name: "Rapid transition" });
+    expect(dialog).toHaveAccessibleDescription("Searching for pages and actions");
+    expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
   });
 });

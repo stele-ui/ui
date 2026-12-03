@@ -1,0 +1,80 @@
+---
+title: StatusDot
+group: feedback
+description: Status dot with online, offline, busy and away states, the status word in aria-label, optional pulse and three sizes. Colour is always backed by words.
+keywords: [status dot, presence, online, offline, busy, solidjs status, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Someone’s presence or a process state in a single dot: online, busy, away. A
+word is always there — visible or at least exposed to screen readers, because
+colour alone cannot carry a status.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { StatusDot } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="status-dot" />
+
+```tsx
+import { StatusDot } from "@stele-ui/ui";
+
+<StatusDot status="online" showLabel />;
+<StatusDot status="busy" pulse label="Recording" />;
+```
+
+## States and sizes
+
+| Status | Dot colour | Default label |
+| --- | --- | --- |
+| `online` | `success` | `"Online"` (“Online”) |
+| `offline` | `muted-foreground` | `"Offline"` (“Offline”) |
+| `busy` | `destructive` | `"Busy"` (“Busy”) |
+| `away` | `warning` | `"Away"` (“Away”) |
+
+| Size | Box |
+| --- | --- |
+| `sm` | 8px |
+| `md` | 10px |
+| `lg` | 12px |
+
+To localize the interface, override the default status wording (`"Online"`,
+`"Offline"`, `"Busy"`, `"Away"`) by passing the `label` prop (for example,
+`label="Online"`). The `pulse` prop adds a pulsing halo — a sign of work in
+progress (“recording”, “connecting”), not another status.
+
+## API
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `status` | `"online" \| "offline" \| "busy" \| "away"` | `"offline"` | state |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | dot size |
+| `label` | `string` | `"Online"` / `"Offline"` / `"Busy"` / `"Away"` (“Online” / “Offline” / “Busy” / “Away”) | wording, also the accessible name; pass `label` to localize |
+| `pulse` | `boolean` | `false` | pulsing halo |
+| `showLabel` | `boolean` | `false` | show the text next to the dot |
+| `class` | `string` | — | extra classes, applied last |
+
+Module exports: `StatusDot`, the `statusDotVariants` generator, and types
+`StatusDotStatus`, `StatusDotProps`.
+
+Markup attributes: `data-slot="status-dot"`, `status-dot-indicator`,
+`status-dot-pulse` (when `pulse` is enabled), `status-dot-core`, and
+`status-dot-label` (when `showLabel` is enabled).
+
+## Accessibility
+
+* The dot is `role="img"` with an `aria-label`: a screen reader hears “Online”,
+  “Busy”, “Away” instead of guessing from a shade of colour.
+* `showLabel` renders the same wording as visible text. Treat it as required
+  wherever the dot stands alone: member lists, user cards, profile headers.
+* The pulse is disabled under `prefers-reduced-motion` and marked
+  `aria-hidden="true"`: it is a decorative layer.
+* The dot itself does not announce a status that changes in real time — wrap it
+  in a container with `aria-live="polite"`.

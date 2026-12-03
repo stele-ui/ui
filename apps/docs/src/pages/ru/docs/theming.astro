@@ -1,0 +1,11 @@
+---
+import ThemingGuide from "../../../components/pages/ThemingGuide.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { THEMING } from "../../../lib/content/theming";
+
+const t = THEMING.ru;
+---
+
+<BaseLayout title={t.metaTitle} description={t.metaDescription} locale="ru">
+  <ThemingGuide locale="ru" />
+</BaseLayout>

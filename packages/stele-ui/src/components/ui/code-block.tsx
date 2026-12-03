@@ -3,27 +3,25 @@ import { Check, Copy } from "lucide-solid";
 import { cn } from "../../lib/cn";
 
 /**
- * Окно кода — поверхность следует теме
- * документа через отдельную группу токенов `--code-*` в `theme.css`
- * (светлая палитра GitHub Light в `:root` и тёмная GitHub Dark в `.dark`).
- * В разметке — только `bg-(--code-bg)`, `text-(--code-text)` и т. п.
+ * The code window follows the active theme through the `--code-*` tokens.
+ * Syntax colors use GitHub Light and GitHub Dark palettes.
  */
 
 export type CodeBlockProps = ComponentProps<"div"> & {
-  /** Исходный код. Передаётся строкой, переносы и отступы сохраняются. */
+  /** Source code. Transferred by string, transfer and retreats are retained. */
   code: string;
-  /** Имя файла в «табе» шапки. */
+  /** The file name in the Taba hat. */
   filename?: string;
-  /** Язык: попадает в `data-language` для внешней подсветки. */
+  /** Language: Into `data-language` for external lighting. */
   language?: string;
-  /** Нумерация строк. */
+  /** Numbering of lines. */
   showLineNumbers?: boolean;
-  /** Кнопка копирования. По умолчанию есть. */
+  /** Copy button. By default, there is. */
   copyable?: boolean;
   class?: string;
 };
 
-/** Копирование: Clipboard API, а на http и в старых браузерах — запасной путь. */
+/** Copying: Clipboard API, and on http and in old browsers, the back path. */
 async function writeToClipboard(text: string): Promise<boolean> {
   try {
     if (navigator.clipboard?.writeText) {
@@ -31,7 +29,7 @@ async function writeToClipboard(text: string): Promise<boolean> {
       return true;
     }
   } catch {
-    // Падение Clipboard API — не повод не скопировать: пробуем ниже.
+    // The fall of the Clipboard API is no reason not to copy: let’s try below.
   }
 
   try {
@@ -50,7 +48,7 @@ async function writeToClipboard(text: string): Promise<boolean> {
 }
 
 /**
- * Окно кода: три точки, имя файла, кнопка копирования, горизонтальный скролл.
+ * Code window: three dots, file name, copy button, horizontal snuck.
  *
  * @example
  * ```tsx
@@ -123,7 +121,7 @@ export function CodeBlock(props: CodeBlockProps) {
             type="button"
             data-slot="code-block-copy"
             data-copied={copied() ? "true" : undefined}
-            aria-label={copied() ? "Скопировано" : "Скопировать код"}
+            aria-label={copied() ? "Copied" : "Copy Code"}
             class={cn(
               "ml-auto inline-flex size-6 shrink-0 items-center justify-center rounded-xs",
               "text-(--code-muted) transition-colors duration-fast ease-out",
@@ -137,7 +135,7 @@ export function CodeBlock(props: CodeBlockProps) {
             </Show>
           </button>
           <span role="status" class="sr-only">
-            {copied() ? "Код скопирован" : ""}
+            {copied() ? "Code copied" : ""}
           </span>
         </Show>
       </div>
@@ -146,7 +144,7 @@ export function CodeBlock(props: CodeBlockProps) {
         data-slot="code-block-body"
         class="overflow-x-auto px-4 py-3.5 text-sm leading-[1.7]"
         tabindex="0"
-        aria-label={local.filename ? `Код файла ${local.filename}` : "Код"}
+        aria-label={local.filename ? `File Code ${local.filename}` : "Code"}
       >
         <Show
           when={local.showLineNumbers}

@@ -9,7 +9,7 @@ import {
   CarouselPrevious,
 } from "./carousel";
 
-// jsdom не знает IntersectionObserver, а Embla обращается к нему при инициализации.
+// jsdom doesn’t know IntersectionObserver, and Embla calls on it when it initializes.
 if (!("IntersectionObserver" in globalThis)) {
   class IntersectionObserverStub {
     observe() {}
@@ -24,11 +24,11 @@ if (!("IntersectionObserver" in globalThis)) {
 
 function renderCarousel() {
   return render(() => (
-    <Carousel label="Галерея компонентов">
+    <Carousel label="Component gallery">
       <CarouselContent>
-        <CarouselItem>Первый</CarouselItem>
-        <CarouselItem>Второй</CarouselItem>
-        <CarouselItem>Третий</CarouselItem>
+        <CarouselItem>First</CarouselItem>
+        <CarouselItem>Second</CarouselItem>
+        <CarouselItem>Third</CarouselItem>
       </CarouselContent>
       <CarouselPrevious />
       <CarouselNext />
@@ -38,66 +38,66 @@ function renderCarousel() {
 }
 
 describe("Carousel", () => {
-  it("объявляет себя каруселью с доступным именем", () => {
+  it("Declares himself a carousel with an accessible name", () => {
     const { container } = renderCarousel();
 
-    const region = screen.getByRole("region", { name: "Галерея компонентов" });
+    const region = screen.getByRole("region", { name: "Component gallery" });
     expect(region).toHaveAttribute("data-slot", "carousel");
     expect(region).toHaveAttribute("aria-roledescription", "carousel");
     expect(container.querySelector("[data-slot=carousel-content]")).not.toBeNull();
   });
 
-  it("подписывает слайды «N из M»", () => {
+  it("Signed “N from M“ slides", () => {
     const { container } = renderCarousel();
 
     const slides = container.querySelectorAll("[data-slot=carousel-item]");
     expect(slides).toHaveLength(3);
-    expect(screen.getByRole("group", { name: "1 из 3" })).toHaveAttribute(
+    expect(screen.getByRole("group", { name: "1 of 3" })).toHaveAttribute(
       "aria-roledescription",
       "slide",
     );
-    expect(screen.getByRole("group", { name: "3 из 3" })).toHaveTextContent("Третий");
+    expect(screen.getByRole("group", { name: "3 of 3" })).toHaveTextContent("Third");
   });
 
-  it("даёт стрелки и точки переключения", () => {
+  it("gives arrows and switch points", () => {
     renderCarousel();
 
-    expect(screen.getByRole("button", { name: "Предыдущий слайд" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Следующий слайд" })).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /^Слайд \d$/ })).toHaveLength(3);
-    expect(screen.getByRole("button", { name: "Слайд 1" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "Previous slide" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Next slide" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /Slide \d$/ })).toHaveLength(3);
+    expect(screen.getByRole("button", { name: "Slide 1" })).toHaveAttribute(
       "aria-current",
       "true",
     );
 
-    // Клик по стрелке не должен ломать разметку, даже если Embla не смогла
-    // сдвинуться в jsdom без размеров.
-    fireEvent.click(screen.getByRole("button", { name: "Следующий слайд" }));
+    // The click on the arrow shouldn’t break the mark, even if Embla couldn’t
+    // Move to jsdom without dimensions.
+    fireEvent.click(screen.getByRole("button", { name: "Next slide" }));
     expect(screen.getByRole("region")).toBeInTheDocument();
   });
 
-  it("принимает класс снаружи и произвольные атрибуты", () => {
+  it("takes class from the outside and arbitrary attributes", () => {
     const { container } = render(() => (
-      <Carousel class="custom" data-testid="carousel" label="Слайды" />
+      <Carousel class="custom" data-testid="carousel" label="Slides" />
     ));
 
     expect(container.querySelector("[data-slot=carousel]")?.className).toContain("custom");
-    expect(screen.getByTestId("carousel")).toHaveAttribute("aria-label", "Слайды");
+    expect(screen.getByTestId("carousel")).toHaveAttribute("aria-label", "Slides");
   });
 
-  it("поддерживает вертикальную ориентацию", () => {
+  it("Supports vertical orientation", () => {
     const { container } = render(() => (
-      <Carousel orientation="vertical" label="Вертикальная лента">
+      <Carousel orientation="vertical" label="Vertical tape">
         <CarouselContent>
-          <CarouselItem>Слайд А</CarouselItem>
-          <CarouselItem>Слайд Б</CarouselItem>
+          <CarouselItem>Slide A</CarouselItem>
+          <CarouselItem>Slide B</CarouselItem>
         </CarouselContent>
         <CarouselPrevious />
         <CarouselNext />
       </Carousel>
     ));
 
-    const root = screen.getByRole("region", { name: "Вертикальная лента" });
+    const root = screen.getByRole("region", { name: "Vertical tape" });
     expect(root).toHaveAttribute("data-orientation", "vertical");
 
     const track = container.querySelector("[data-slot=carousel-track]");

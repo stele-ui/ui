@@ -1,0 +1,101 @@
+---
+title: Attachment
+group: ai
+description: Stele UI attachment: a file, image or audio item with preview, size, type, upload progress and a labelled remove button.
+keywords: [attachment, file, upload, progress, image preview, solidjs attachment, stele ui]
+status: stable
+since: 0.1.0
+---
+
+An attachment shows a file before it is sent and inside a message: a preview
+picked by MIME type, the file name, size and short type. While the upload runs
+you see a progress bar; if it fails, you get an icon and the label `"Error"`
+("Error"), not just a red border.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  Attachment,
+  AttachmentInfo,
+  AttachmentMedia,
+  AttachmentProgress,
+  formatBytes,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="attachment" />
+
+```tsx
+import { Attachment } from "@stele-ui/ui";
+
+<Attachment
+  name="report.pdf"
+  type="application/pdf"
+  size={1468006}
+  onRemove={() => drop("report.pdf")}
+/>;
+```
+
+The card fills the width it is given, and a long file name is truncated with an
+ellipsis — the full text stays in the hover tooltip. In a narrow column that
+matters more than it sounds: one attachment otherwise stretches the whole feed.
+
+## Variants
+
+The `state` prop changes both the look and the markup:
+
+| `state` | What you see | Markup |
+| --- | --- | --- |
+| `done` (default) | Preview, name, size, type | `data-state="done"`, hidden `"File upload"` ("File uploaded") label |
+| `uploading` | Progress bar (and percentage when `progress` is set) | `data-state="uploading"`, `aria-busy="true"` on the card, hidden `"File upload"` ("File is uploading") label |
+| `error` | `CircleAlert` icon and the word `"Error"` ("Error") | `data-state="error"`, `border-danger` frame, hidden `"Could not download file"` ("Failed to upload file") label |
+
+Without the `progress` prop the bar switches to indeterminate mode and omits the
+percentage label so `"0 %"` is never shown next to a pulsing indeterminate bar.
+
+For images, pass `src` together with `type="image/*"` to get a thumbnail cropped
+to a 40×40 square instead of an icon. The preview description defaults to the
+file name; an empty `alt` makes the thumbnail decorative — use that when the name
+already sits next to it and repeating it in speech adds nothing.
+
+## API
+
+| Component | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `Attachment` | `name` | `string` | — | File name: label and accessible name of the remove button |
+| `Attachment` | `size` | `number` | — | Size in bytes, rendered human-readable |
+| `Attachment` | `type` | `string` | — | MIME type: picks the preview and the short type |
+| `Attachment` | `state` | `AttachmentState` (`"uploading" \| "done" \| "error"`) | `"done"` | Upload state (`data-state`) |
+| `Attachment` | `progress` | `number` | — | Progress 0–100; without it the bar is indeterminate and hides the percentage text |
+| `Attachment` | `src` | `string` | — | Preview source for images |
+| `Attachment` | `alt` | `string` | file name | Preview description; empty string makes it decorative |
+| `Attachment` | `onRemove` | `() => void` | — | The remove button only appears together with it |
+| `Attachment` | `removeLabel` | `string` | `Delete <name>` | Accessible name of the remove button |
+| `AttachmentMedia` | `type` / `src` / `alt` | `string` | — | Preview as a separate part: icon or thumbnail |
+| `AttachmentInfo` | `name` / `size` / `type` | `string` / `number` / `string` | — | Name and metadata as a separate part |
+| `AttachmentProgress` | `value` / `label` | `number` / `string` | — / `"File upload"` | Progress bar on the Kobalte primitive |
+| any | `class` | `string` | — | Classes, applied last |
+
+`formatBytes(1468006)` → `1.4 MB`. The function and types `AttachmentProps`,
+`AttachmentMediaProps`, `AttachmentInfoProps`, `AttachmentProgressProps`,
+`AttachmentState` are exported. Markup slots: `attachment`, `attachment-media`,
+`attachment-info`, `attachment-name`, `attachment-meta`, `attachment-error`,
+`attachment-remove`, `attachment-progress`.
+
+## Accessibility
+
+- Remove is a button named "Remove report.pdf", not an unnamed cross: a screen
+  reader's control list says what exactly is being removed.
+- Progress is a Kobalte primitive with `role="progressbar"`, `aria-valuenow` and
+  the label "Loading the report.pdf file"; the percentage is duplicated as text, so
+  it survives without a screen reader.
+- The state is read as words: "File upload", "File upload", "Unable
+  load file". The border colour decides nothing.
+- The bar width animates through `transition-[width]`, so
+  `prefers-reduced-motion: reduce` switches the animation off instead of making
+  it flicker.

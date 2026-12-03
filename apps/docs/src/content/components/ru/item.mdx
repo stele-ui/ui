@@ -1,0 +1,74 @@
+---
+title: Item
+group: navigation
+description: Соберите строку списка из иконки, заголовка и действия. Подойдёт для файлов, настроек и других списков с дополнительной информацией.
+keywords: [строка списка, item, solidjs list item, tailwind list, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Разместите иконку или аватар в начале строки, заголовок и описание в середине, а дату или
+действие — в конце. Состояния выбора и недоступности задаются пропсами.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import {
+  Item,
+  ItemGroup,
+  ItemStart,
+  ItemContent,
+  ItemTitle,
+  ItemDescription,
+  ItemEnd,
+} from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="item" />
+
+## Варианты
+
+| Проп | Значения | Смысл |
+| --- | --- | --- |
+| `variant` | `default`, `muted`, `bordered` | Фон строки: без фона, `bg-surface` (`--surface`), карточка `bg-card` с тонкой рамкой |
+| `interactive` | `boolean` | Подсветка наведения (`hover:bg-accent`) и фокуса внутри строки (`focus-within:bg-accent`) |
+| `selected` | `boolean` | Выделение `bg-accent text-accent-foreground` и атрибут `data-state="selected"` |
+| `disabled` | `boolean` | Атрибуты `data-disabled` и `aria-disabled="true"`, строка гаснет (`opacity-50 pointer-events-none`) |
+
+В строке с описанием слот `ItemStart` встаёт на линию заголовка (`self-start mt-0.5`), а не по центру
+двух строк: иконка читается подписью к заголовку, а не к описанию. Заголовок `ItemTitle` обрезается в одну строку многоточием (`truncate`), описание `ItemDescription` ограничивается двумя строками (`clamp-2`), а слот `ItemEnd`
+прижат к концу строки логическим `ms-auto` и усекает вложенные значения (`[&>*]:truncate`), если
+текст не помещается.
+
+## API
+
+| Часть / Экспорт | Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- | --- |
+| `ItemGroup` | `class` | `string` | — | Список `<ul data-slot="item-group">` без маркеров с шагом `gap-0.5` (`ItemGroupProps`) |
+| `Item` | `variant` | `"default" \| "muted" \| "bordered"` | `"default"` | Фон и рамка строки `<li data-slot="item">` (`ItemProps`) |
+| `Item` | `interactive` | `boolean` | `false` | Подсветка при наведении и фокусе внутри строки |
+| `Item` | `selected` | `boolean` | `false` | Выбранное состояние (`data-state="selected"`) |
+| `Item` | `disabled` | `boolean` | `false` | Недоступное состояние (`data-disabled`, `aria-disabled="true"`) |
+| `Item` | `class` | `string` | — | Дополнительные классы строки |
+| `ItemStart` | `class` | `string` | — | Слот начала `<div data-slot="item-start">`: иконка, аватар, номер (`ItemStartProps`) |
+| `ItemContent` | `class` | `string` | — | Центральная колонка `<div data-slot="item-content">` (`flex-1 min-w-0`, `ItemContentProps`) |
+| `ItemTitle` | `class` | `string` | — | Заголовок строки `<div data-slot="item-title">` с однострочным усечением `truncate` (`ItemTitleProps`) |
+| `ItemDescription` | `class` | `string` | — | Описание `<div data-slot="item-description">` с усечением до двух строк `clamp-2` (`ItemDescriptionProps`) |
+| `ItemEnd` | `class` | `string` | — | Слот конца `<div data-slot="item-end">`, прижат через `ms-auto` (`ItemEndProps`) |
+| `itemVariants` | — | `cva` | — | Генератор классов вариантов строки `Item` |
+
+## Доступность
+
+- Список — `<ul>`, строка — `<li>`, вложенные части — `div` без ролей: для
+  скринридера строка остаётся одним пунктом списка.
+- Состояния объявлены атрибутами, а не только цветом: `data-state="selected"`,
+  `data-disabled` и `aria-disabled="true"`.
+- Строка не становится кликабельной сама. Чтобы сделать её ссылкой, положите
+  в содержимое настоящий `<a>` с классом `after:absolute after:inset-0` — тогда
+  вся строка работает как ссылка, а клавиатура и скринридер видят ссылку.
+- Подсветку `hover:bg-accent` включает `interactive`: статичные строки не мигают
+  под курсором.

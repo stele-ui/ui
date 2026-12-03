@@ -3,9 +3,9 @@ import { HoverCard as KobalteHoverCard } from "@kobalte/core/hover-card";
 import { cn } from "../../lib/cn";
 
 /**
- * HoverCard Stele UI — богатое превью по наведению: аватар, имя, описание,
- * ссылки. В отличие от `Tooltip` он держит внутри интерактив, поэтому
- * открывается с большей задержкой и не закрывается, пока курсор внутри.
+ * HomeCard Stele UI is a top-down guide: avatar, name, description, and a new one,
+ * Unlike the reference `Tooltip` He’s keeping the interactor inside, so..
+ * Opens with more delay and does not close as long as the italics is inside.
  *
  * @example
  * ```tsx
@@ -18,7 +18,7 @@ import { cn } from "../../lib/cn";
 
 export type HoverCardProps = ComponentProps<typeof KobalteHoverCard>;
 
-/** Корень превью. Задержки по умолчанию: появление 300 мс, скрытие 200 мс. */
+/** The root of the vault: default delay: 300 ms, 200 ms open. */
 export function HoverCard(props: HoverCardProps) {
   const [local, rest] = splitProps(props, ["openDelay", "closeDelay"]);
 
@@ -31,14 +31,14 @@ export function HoverCard(props: HoverCardProps) {
   );
 }
 
-/** Портал в `document.body`. */
+/** Portal at `document.body`. */
 export const HoverCardPortal = KobalteHoverCard.Portal;
 
 export type HoverCardTriggerProps = ComponentProps<typeof KobalteHoverCard.Trigger>;
 
 /**
- * Ссылка, раскрывающая превью. Оформляется как текстовая ссылка: превью
- * дополняет переход, а не заменяет его.
+ * Reference to the preveitous, to be defined as a text reference: a reference to the text: a reference to the text of the text
+ * is a complement to the transition, not a substitute.
  */
 export function HoverCardTrigger(props: HoverCardTriggerProps) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -60,10 +60,10 @@ export function HoverCardTrigger(props: HoverCardTriggerProps) {
 export type HoverCardContentProps = ComponentProps<typeof KobalteHoverCard.Content>;
 
 /**
- * Содержимое превью: карточка на `bg-popover` с тенью `shadow-popover`.
+ * Prevey contents: card on `bg-popover` With shadow `shadow-popover`.
  *
- * Без стрелки-хвостика — как у `tooltip`, `select` и `combobox`: у кита одна
- * форма всплывающей поверхности, и превью не должно выглядеть иначе.
+ * Without a tail-and-tailer-like arrow `tooltip`, `select` and `combobox`: whales have one
+ * The shape of the opening surface and the advantage should not look different.
  */
 export function HoverCardContent(props: HoverCardContentProps) {
   const [local, rest] = splitProps(props, ["class", "children"]);

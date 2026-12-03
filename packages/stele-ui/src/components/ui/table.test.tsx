@@ -13,12 +13,12 @@ import {
 
 function renderTable() {
   return render(() => (
-    <Table aria-label="Модели">
-      <TableCaption>Данные за март 2026</TableCaption>
+    <Table aria-label="Models">
+      <TableCaption>March 2026 data</TableCaption>
       <TableHeader>
         <TableRow>
-          <TableHead>Модель</TableHead>
-          <TableHead class="text-right">Голоса</TableHead>
+          <TableHead>Model</TableHead>
+          <TableHead class="text-right">Voices</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -33,7 +33,7 @@ function renderTable() {
       </TableBody>
       <TableFooter>
         <TableRow>
-          <TableCell>Итого</TableCell>
+          <TableCell>Total</TableCell>
           <TableCell class="mono">2 064</TableCell>
         </TableRow>
       </TableFooter>
@@ -42,11 +42,11 @@ function renderTable() {
 }
 
 describe("Table", () => {
-  it("рендерит разметку таблицы с шапкой, телом и подвалом", () => {
+  it("Re-deletion of the table with hat, body and basement", () => {
     renderTable();
 
-    expect(screen.getByRole("table", { name: "Модели" })).toHaveAttribute("data-slot", "table");
-    expect(screen.getByRole("columnheader", { name: "Модель" })).toHaveAttribute(
+    expect(screen.getByRole("table", { name: "Models" })).toHaveAttribute("data-slot", "table");
+    expect(screen.getByRole("columnheader", { name: "Model" })).toHaveAttribute(
       "data-slot",
       "table-head",
     );
@@ -54,11 +54,11 @@ describe("Table", () => {
       "data-slot",
       "table-cell",
     );
-    expect(screen.getByText("Данные за март 2026")).toHaveAttribute("data-slot", "table-caption");
-    expect(screen.getByText("Итого").closest("tfoot")).toHaveAttribute("data-slot", "table-footer");
+    expect(screen.getByText("March 2026 data")).toHaveAttribute("data-slot", "table-caption");
+    expect(screen.getByText("Total").closest("tfoot")).toHaveAttribute("data-slot", "table-footer");
   });
 
-  it("держит шапку 44px, строки 56px и hairline-разделители", () => {
+  it("has a 44px hat, lines 56px and hailine dividers", () => {
     const { container } = renderTable();
 
     const head = container.querySelector("[data-slot=table-head]");
@@ -74,7 +74,7 @@ describe("Table", () => {
     expect(cell?.className).toContain("border-border");
   });
 
-  it("подсвечивает выделенную строку через data-state", () => {
+  it("Lights the selected line through the data-state", () => {
     const { container } = renderTable();
 
     const [selected, plain] = container.querySelectorAll("tbody [data-slot=table-row]");
@@ -82,12 +82,12 @@ describe("Table", () => {
     expect(plain?.className).toContain("data-[state=selected]:bg-surface");
   });
 
-  it("принимает класс снаружи и произвольные атрибуты", () => {
+  it("takes class from the outside and arbitrary attributes", () => {
     const { container } = render(() => (
-      <Table class="custom" data-testid="table" aria-label="Пустая" />
+      <Table class="custom" data-testid="table" aria-label="Empty" />
     ));
 
     expect(container.querySelector("[data-slot=table]")?.className).toContain("custom");
-    expect(screen.getByTestId("table")).toHaveAttribute("aria-label", "Пустая");
+    expect(screen.getByTestId("table")).toHaveAttribute("aria-label", "Empty");
   });
 });

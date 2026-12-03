@@ -1,0 +1,102 @@
+---
+title: Sheet
+group: overlays
+description: Sheet for Stele UI on Kobalte Dialog: slides in from any edge, sizes itself to the content and respects prefers-reduced-motion.
+keywords: [sheet, side panel, drawer, solidjs sheet, tailwind sheet, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A panel that slides in from any edge for filters, navigation, or activity logs.
+Choose the side and size independently. Focus stays inside the open panel.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="sheet" />
+
+```tsx
+<Sheet>
+  <SheetTrigger>Filters</SheetTrigger>
+  <SheetContent side="right" size="half">
+    <SheetHeader>
+      <SheetTitle>Task filters</SheetTitle>
+      <SheetDescription>Narrow the list by status and label.</SheetDescription>
+    </SheetHeader>
+    <SheetFooter>
+      <SheetClose variant="primary">Apply</SheetClose>
+    </SheetFooter>
+  </SheetContent>
+</Sheet>
+```
+
+## Variants
+
+| Variant | How to enable | When to use |
+| --- | --- | --- |
+| Right | `side="right"` (default) | Filters, record details, a cart |
+| Left | `side="left"` | Navigation and a table of contents |
+| Bottom | `side="bottom"` | Activity feeds, quick actions, mobile screens |
+| Top | `side="top"` | Search, announcements, banners |
+| Without close button | `showCloseButton={false}` | A panel whose only action lives in the footer |
+
+By default, `size="content"` fits the content. On screens at least 768 px wide,
+`size="half"` takes 50% and `size="wide"` takes 80% of the width for left
+and right panels, or of the height for top and bottom panels. Both percentage
+sizes fill the screen at narrower widths.
+
+## API
+
+| Part | `data-slot` | Purpose |
+| --- | --- | --- |
+| `Sheet` | — | Root: `open`, `defaultOpen`, `onOpenChange`, `modal` |
+| `SheetTrigger` | `sheet-trigger` | Opens the panel |
+| `SheetPortal` | — | Portal into `document.body` |
+| `SheetOverlay` | `sheet-overlay` | `bg-overlay` scrim |
+| `SheetContent` | `sheet-content` | Panel with its portal and scrim |
+| `SheetHeader` | `sheet-header` | Header: title and description |
+| `SheetFooter` | `sheet-footer` | Footer: actions pinned to the bottom |
+| `SheetTitle` | `sheet-title` | Title; the accessible name of the panel |
+| `SheetDescription` | `sheet-description` | Description of the panel |
+| `SheetClose` | `sheet-close` | Closes the panel |
+
+| Part / prop | Type | Default |
+| --- | --- | --- |
+| `SheetContent.side` | `"top" \| "right" \| "bottom" \| "left"` | `"right"` |
+| `SheetContent.size` | `"content" \| "half" \| "wide"` | `"content"` |
+| `SheetContent.showCloseButton` | `boolean` | `true` |
+| `SheetTrigger.variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"outline"` |
+| `SheetTrigger.size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"md"` |
+| `SheetClose.variant` | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"outline"` |
+| `SheetClose.size` | `"sm" \| "md" \| "lg" \| "icon" \| "icon-sm" \| "icon-lg"` | `"md"` |
+
+The edge and size are available in `data-side` and `data-size`.
+
+## Accessibility
+
+* Role `dialog` with `aria-modal="true"`; focus stays inside the panel and returns
+  to the trigger on close.
+* Closing works from `Escape`, a click on the scrim and the `SheetClose` button —
+  every input method has its own way out.
+* The entrance is a slide on `duration-slow` (`transition-transform`). Under
+  `prefers-reduced-motion` the theme drops transform from the transition list, so
+  the panel fades in on the spot: content is available at once and nothing
+  "travels" across the screen.
+* The title is required for the accessible name. If there is nothing to describe,
+  drop the relation explicitly: pass `aria-describedby={undefined}` to `SheetContent`.

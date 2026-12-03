@@ -6,18 +6,18 @@ function Demo(props: { orientation?: "horizontal" | "vertical" }) {
   return (
     <Resizable orientation={props.orientation} class="h-40" data-testid="resizable">
       <ResizablePanel initialSize={0.3} minSize={0.2}>
-        Список
+        List
       </ResizablePanel>
       <ResizableHandle />
       <ResizablePanel initialSize={0.7} maxSize={0.8}>
-        Содержимое
+        Content
       </ResizablePanel>
     </Resizable>
   );
 }
 
 describe("Resizable", () => {
-  it("рендерит панели и разделитель с ARIA-контрактом", () => {
+  it("renders panel and ARIA contract divider", () => {
     render(() => <Demo />);
 
     const handle = screen.getByRole("separator");
@@ -29,7 +29,7 @@ describe("Resizable", () => {
     expect(document.querySelectorAll('[data-slot="resizable-panel"]')).toHaveLength(2);
   });
 
-  it("меняет размер стрелками с клавиатуры", () => {
+  it("changes the size of the arrows from the keyboard", () => {
     render(() => <Demo />);
 
     const handle = screen.getByRole("separator");
@@ -39,7 +39,7 @@ describe("Resizable", () => {
     expect(Number(handle.getAttribute("aria-valuenow"))).toBeGreaterThan(0.3);
   });
 
-  it("сбрасывает размеры двойным кликом", () => {
+  it("drops the dimensions with a double click", () => {
     render(() => <Demo />);
 
     const handle = screen.getByRole("separator");
@@ -53,34 +53,34 @@ describe("Resizable", () => {
     expect(Number(handle.getAttribute("aria-valuenow"))).toBeCloseTo(0.3, 5);
   });
 
-  it("поддерживает вертикальную ориентацию", () => {
+  it("Supports vertical orientation", () => {
     render(() => <Demo orientation="vertical" />);
 
     expect(screen.getByRole("separator")).toHaveAttribute("aria-orientation", "vertical");
     expect(screen.getByTestId("resizable")).toHaveAttribute("data-orientation", "vertical");
   });
 
-  it("позволяет переопределить класс снаружи и пробрасывает атрибуты", () => {
+  it("allows the class to be re-defined from the outside and throws out attributes", () => {
     render(() => (
-      <Resizable class="custom" aria-label="Редактор и превью" data-testid="resizable">
-        <ResizablePanel class="custom-panel">Слева</ResizablePanel>
+      <Resizable class="custom" aria-label="Editor and Prove" data-testid="resizable">
+        <ResizablePanel class="custom-panel">Left</ResizablePanel>
         <ResizableHandle class="custom-handle" data-testid="handle" />
-        <ResizablePanel>Справа</ResizablePanel>
+        <ResizablePanel>Right drawer</ResizablePanel>
       </Resizable>
     ));
 
     expect(screen.getByTestId("resizable").className).toContain("custom");
-    expect(screen.getByTestId("resizable")).toHaveAttribute("aria-label", "Редактор и превью");
+    expect(screen.getByTestId("resizable")).toHaveAttribute("aria-label", "Editor and Prove");
     expect(screen.getByTestId("handle").className).toContain("custom-handle");
     expect(document.querySelector(".custom-panel")).not.toBeNull();
   });
 
-  it("рендерит плашку-ручку при withHandle", () => {
+  it("renders the pen cap at the withhandle", () => {
     render(() => (
       <Resizable>
-        <ResizablePanel>Слева</ResizablePanel>
+        <ResizablePanel>Left</ResizablePanel>
         <ResizableHandle withHandle />
-        <ResizablePanel>Справа</ResizablePanel>
+        <ResizablePanel>Right drawer</ResizablePanel>
       </Resizable>
     ));
 

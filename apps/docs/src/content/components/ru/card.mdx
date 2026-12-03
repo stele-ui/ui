@@ -1,0 +1,101 @@
+---
+title: Card
+group: foundation
+description: Соберите содержимое в карточку с заголовком, описанием и кнопками. Рамку можно показывать всегда или только при наведении.
+keywords: [карточка, card, контейнер, поверхность, solidjs card, tailwind card, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Карточка выделяет блок на странице собственным фоном `bg-card`, например в списке проектов
+или на панели отчётов. Скругление — 4 px. Рамку толщиной 1 px можно оставить прозрачной,
+показывать при наведении или держать видимой.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardAction,
+  CardContent,
+  CardFooter,
+} from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="card" />
+
+Составные части не обязательны: `Card` — обычный `<div>`, в него поместится
+что угодно. `CardHeader`, `CardContent` и `CardFooter` нужны ради одинаковых
+отступов (16px) и типографики заголовка.
+
+## Варианты
+
+| Вариант | Рамка | Когда использовать |
+| --- | --- | --- |
+| `plain` | прозрачная (`border-transparent`), по умолчанию | Блок на фоне страницы или внутри другой панели |
+| `hover` | проявляется при наведении (`hover:border-border-hover`) | Сетки кликабельных карточек |
+| `bordered` | постоянная `border-border` | Панель, форма, блок настроек |
+
+## Функциональная спецификация
+
+* **Базовое поведение**: составной контейнер из семи частей (`Card`,
+  `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`,
+  `CardFooter`). При наличии `CardAction` внутри `CardHeader` шапка сама
+  перестраивается в двухколоночную сетку через
+  `has-data-[slot=card-action]:grid-cols-[1fr_auto]`, прижимая действие в правый
+  верхний угол на высоту заголовка и описания.
+* **Особенности Stele UI**:
+  * три варианта поведения рамки в `cardVariants` (`plain`, `hover`, `bordered`);
+  * отсутствие декоративных теней: иерархия строится ступенью серого (`bg-card`
+    на фоне `bg-background`), а тень зарезервирована за всплывающими слоями;
+  * единый внутренний шаг отступов 16px (`p-4`, у тела и подвала `p-4 pt-0`).
+
+## Анатомия и части
+
+| Компонент | Элемент | `data-slot` | Описание |
+| --- | --- | --- | --- |
+| `Card` | `<div>` | `card` | Поверхность карточки; принимает `variant` |
+| `CardHeader` | `<div>` | `card-header` | Шапка: сетка под заголовок, описание и действие |
+| `CardTitle` | `<h3>` | `card-title` | Заголовок: 14px/700, letter-spacing 0.02em |
+| `CardDescription` | `<p>` | `card-description` | Приглушённое описание: `text-muted-foreground` |
+| `CardAction` | `<div>` | `card-action` | Действие в правом верхнем углу шапки |
+| `CardContent` | `<div>` | `card-content` | Тело карточки |
+| `CardFooter` | `<div>` | `card-footer` | Подвал: действия, ссылки, метаданные |
+
+## API
+
+### Экспорты
+
+* **Компоненты**: `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter`.
+* **Варианты `cva`**: `cardVariants`.
+* **Типы**: `CardProps`, `CardHeaderProps`, `CardTitleProps`, `CardDescriptionProps`, `CardActionProps`, `CardContentProps`, `CardFooterProps`.
+
+### Пропсы
+
+| Компонент | Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- | --- |
+| `Card` | `variant` | `"plain" \| "hover" \| "bordered"` | `"plain"` | Когда видна рамка карточки |
+| `Card` | `class` | `string` | — | Дополнительные классы корневого `<div>`, сливаются через `cn()` |
+| `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter` | `class` | `string` | — | Дополнительные классы соответствующей части |
+
+Остальные HTML-атрибуты (`id`, `aria-*`, `data-*`, `ref`) пробрасываются на соответствующий DOM-элемент.
+
+## Доступность
+
+* Карточка не интерактивна: она не получает фокус и не имеет роли. Если
+  кликабельна вся карточка, положите внутрь настоящую ссылку или кнопку и
+  растяните её — `onClick` на `<div>` клавиатуре ничего не даёт.
+* `CardTitle` — `<h3>`. Уровень заголовка выбирается местом в структуре
+  страницы, пропа `as` у компонента нет. Нужен `h2` — возьмите обычный элемент
+  с теми же классами:
+  `<h2 class="text-sm font-bold tracking-[0.02em] text-card-foreground">`.
+  Заголовок первого уровня на странице остаётся один.
+* `CardAction` позиционируется сеткой, а не абсолютом: при увеличенном кегле он
+  не наезжает на заголовок.

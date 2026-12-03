@@ -5,24 +5,24 @@ import { Bold } from "lucide-solid";
 import { Toggle } from "./toggle";
 
 describe("Toggle", () => {
-  it("рендерит кнопку-переключатель с доступным именем", () => {
+  it("Refends the switch button with an accessible name", () => {
     render(() => (
-      <Toggle aria-label="Жирный">
+      <Toggle aria-label="Fat">
         <Bold />
       </Toggle>
     ));
 
-    const toggle = screen.getByRole("button", { name: "Жирный" });
+    const toggle = screen.getByRole("button", { name: "Fat" });
     expect(toggle).toHaveAttribute("data-slot", "toggle");
     expect(toggle).toHaveAttribute("aria-pressed", "false");
     expect(toggle).toHaveAttribute("data-state", "off");
   });
 
-  it("переключается по клику и сообщает новое состояние", () => {
+  it("Switches click and gives a new state", () => {
     const onChange = vi.fn();
-    render(() => <Toggle aria-label="Жирный" onChange={onChange} />);
+    render(() => <Toggle aria-label="Fat" onChange={onChange} />);
 
-    const toggle = screen.getByRole("button", { name: "Жирный" });
+    const toggle = screen.getByRole("button", { name: "Fat" });
     fireEvent.click(toggle);
 
     expect(onChange).toHaveBeenCalledWith(true);
@@ -34,15 +34,15 @@ describe("Toggle", () => {
     expect(toggle).toHaveAttribute("data-state", "off");
   });
 
-  it("работает в контролируемом режиме и держит data-state синхронно с pressed", () => {
+  it("It works in controlled mode and keeps the data-state in synchronous with pressed", () => {
     const [pressed, setPressed] = createSignal(false);
     const onChange = vi.fn();
-    render(() => <Toggle aria-label="Жирный" pressed={pressed()} onChange={onChange} />);
+    render(() => <Toggle aria-label="Fat" pressed={pressed()} onChange={onChange} />);
 
-    const toggle = screen.getByRole("button", { name: "Жирный" });
+    const toggle = screen.getByRole("button", { name: "Fat" });
     expect(toggle).toHaveAttribute("data-state", "off");
 
-    // Клик вызывает onChange, но без обновления сигнала pressed атрибут data-state не должен рассинхронизироваться.
+    // The click calls onChange, but without updating the signal, the data-state attribute should not be intermingled.
     fireEvent.click(toggle);
     expect(onChange).toHaveBeenCalledWith(true);
     expect(toggle).toHaveAttribute("data-state", "off");
@@ -51,9 +51,9 @@ describe("Toggle", () => {
     expect(toggle).toHaveAttribute("data-state", "on");
   });
 
-  it("применяет варианты и позволяет переопределить классы", () => {
+  it("Applys options and allows classes to be re-defined", () => {
     render(() => (
-      <Toggle aria-label="Жирный" variant="outline" size="sm" class="custom-class" data-testid="t" />
+      <Toggle aria-label="Fat" variant="outline" size="sm" class="custom-class" data-testid="t" />
     ));
 
     const toggle = screen.getByTestId("t");
@@ -62,24 +62,24 @@ describe("Toggle", () => {
     expect(toggle.className).toContain("custom-class");
   });
 
-  it("отличает включённое состояние от наведения рамкой", () => {
-    render(() => <Toggle aria-label="Жирный" variant="outline" data-testid="t" />);
+  it("The current is the same as the frame", () => {
+    render(() => <Toggle aria-label="Fat" variant="outline" data-testid="t" />);
 
-    // Наведение и включённое состояние делят одну ступень серого
-    // (`--tag-bg` === `--accent`), поэтому у включённого есть ещё и рамка.
+    // The orientation and state of play divide one step of gray
+    // (`--tag-bg` === `--accent`), so the player also has a frame.
     expect(screen.getByTestId("t").className).toContain("data-pressed:border-ring");
   });
 
-  it("иконочный размер совпадает по высоте с обычной кнопкой", () => {
-    render(() => <Toggle aria-label="Жирный" size="icon" data-testid="t" />);
+  it("The iconic dimension is the same as the normal button", () => {
+    render(() => <Toggle aria-label="Fat" size="icon" data-testid="t" />);
     expect(screen.getByTestId("t").className).toContain("size-control-md");
   });
 
-  it("недоступен в состоянии disabled", () => {
+  it("not available in disabled state", () => {
     const onChange = vi.fn();
-    render(() => <Toggle aria-label="Жирный" disabled onChange={onChange} />);
+    render(() => <Toggle aria-label="Fat" disabled onChange={onChange} />);
 
-    const toggle = screen.getByRole("button", { name: "Жирный" });
+    const toggle = screen.getByRole("button", { name: "Fat" });
     expect(toggle).toBeDisabled();
     fireEvent.click(toggle);
     expect(onChange).not.toHaveBeenCalled();

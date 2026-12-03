@@ -1,0 +1,68 @@
+---
+title: Resizable
+group: navigation
+description: Stele UI resizable panels on @corvu/resizable: role=separator, arrow keys, min/max limits and double-click reset.
+keywords: [resizable, split view, panels, solidjs resizable, tailwind split view, stele ui, corvu]
+status: stable
+since: 0.1.0
+---
+
+Resizable panels — an editor and a preview, a list and its content. Behaviour
+comes from `@corvu/resizable`: the separator, the keyboard, the limits and the
+collapse.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Resizable, ResizablePanel, ResizableHandle } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="resizable" />
+
+## Variants
+
+| Prop | Values | Meaning |
+| --- | --- | --- |
+| `orientation` | `horizontal`, `vertical` | Axis the panels are split along |
+| `initialSize` | `number` | Starting share of a panel, 0 to 1 |
+| `minSize` / `maxSize` | `number` | Limits a panel can travel between |
+| `collapsible` / `collapsedSize` | `boolean` / `number` | Panel collapses to `collapsedSize` when dragged far enough |
+| `withHandle` | `boolean` | Centered grip badge (`data-slot="resizable-handle-grip"`) with a `GripVertical` icon on the separator |
+| `sizes` / `onSizesChange` | `number[]` | Controlled sizes of every panel |
+
+The separator is a 1px line, and its hit area extends by 4px on each side (9px in total), so a
+mouse does not have to aim. With `withHandle`, a centered grip badge is rendered on top of the line (rotated by 90° when `orientation="vertical"`).
+
+## API
+
+| Component | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `Resizable` | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Split axis |
+| `Resizable` | `initialSizes` | `number[]` | — | Panel shares on first render |
+| `Resizable` | `sizes` / `onSizesChange` | `number[]` / `(sizes: number[]) => void` | — | Controlled mode |
+| `Resizable` | `keyboardDelta` | `number` | `0.1` | Arrow key step |
+| `ResizablePanel` | `initialSize` | `number` | `0.5` | Starting share of one panel |
+| `ResizablePanel` | `minSize` / `maxSize` | `number` | `0` / `1` | Minimum and maximum share of a panel |
+| `ResizablePanel` | `collapsible` | `boolean` | `false` | Allow collapsing the panel when dragged past `minSize` |
+| `ResizablePanel` | `collapsedSize` | `number` | `0` | Size while collapsed |
+| `ResizableHandle` | `withHandle` | `boolean` | `false` | Show the centered `resizable-handle-grip` badge with a `GripVertical` icon |
+| `ResizableHandle` | `title` | `string` | `"Pull it to change the size. Double click is drop."` | Tooltip on the separator |
+| `ResizableHandle` | `onDblClick` | `(event: MouseEvent) => void` | resets proportions | Double-click handler (runs alongside the reset to baseline sizes) |
+
+## Accessibility
+
+- The separator is a `<button role="separator">` with `aria-orientation`,
+  `aria-controls` pointing at the neighbouring panel and the current value in
+  `aria-valuenow`; the travel limits are `aria-valuemin` and `aria-valuemax`.
+- Keyboard: arrows along the split axis resize by `keyboardDelta` (0.1 by
+  default), `Alt` plus an arrow gives a finer step.
+- Double-clicking the separator restores the starting proportions — the ones
+  from the first render, before any dragging.
+- The separator highlights on hover and while dragging (`data-dragging`), and
+  focus is drawn with the single focus ring of the kit.
+- With `collapsible` a panel collapses only when dragged deliberately — an
+  accidental move never swallows the content.

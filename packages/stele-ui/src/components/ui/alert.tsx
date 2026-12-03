@@ -3,17 +3,17 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 /**
- * Варианты `Alert`. Акцент статуса живёт в CSS-переменной `--alert-accent`:
- * её читает иконка, поэтому цвет задаётся в одном месте, а не расползается
- * по разметке частей.
+ * Variants `Alert`The focus of status lives in CSS-shift `--alert-accent`:
+ * It’s a icon reading, so the color is set in one place, not spreads
+ * - I’m not sure.
  *
- * Раскладка — сетка «иконка | контент | действие». Колонка иконки сжимается
- * в ноль, когда иконки нет (иначе слева оставался бы пустой отступ), а
- * `gap-x-3` включается только вместе с иконкой: без неё отступ не нужен.
+ * Setup - Iconcet | content | The icon column is compressed
+ * when there is no icon,
+ * `gap-x-3` only with the icon: without it, no retreat is necessary.
  *
- * Корень — контейнер запроса (`@container`): в узкой колонке действие уходит
- * под текст (`@max-[22rem]` у `AlertAction`). Иначе кнопка шириной в пол-экрана
- * выдавливала бы заголовок в столбик по одному слову.
+ * root — request container(`@container`): in a narrow column, the action is withdrawn
+ * under text (continued(`@max-[22rem]` y `AlertAction`)Otherwise, the button is half-screen wide
+ * I’d put a title in a column with one word.
  */
 export const alertVariants = cva(
   [
@@ -40,8 +40,8 @@ export const alertVariants = cva(
 );
 
 /**
- * Срочные варианты получают `role="alert"` и озвучиваются немедленно.
- * Информационные — `role="status"`: они не должны перебивать пользователя.
+ * Urgent options received `role="alert"` and they’re speaking immediately.
+ * Information — `role="status"`: they should not interrupt the user.
  */
 const URGENT_VARIANTS = new Set<string>(["warning", "destructive"]);
 
@@ -51,18 +51,18 @@ export type AlertProps = ComponentProps<"div"> &
   };
 
 /**
- * Блок сообщения: статус, заголовок, пояснение и действие.
+ * Message block: status, title, explanation and action.
  *
- * Цвет здесь — только подкрепление: смысл несут иконка (`AlertIcon`),
- * заголовок и текст. Тот же блок без иконки остаётся читаемым.
+ * Color here is only reinforcement: the icon is the meaning(`AlertIcon`),
+ * The title and text. The same block without icon is still readable.
  *
  * @example
  * ```tsx
  * <Alert variant="warning">
  *   <AlertIcon><TriangleAlert /></AlertIcon>
- *   <AlertTitle>Место заканчивается</AlertTitle>
- *   <AlertDescription>Осталось 8% — освободите диск.</AlertDescription>
- *   <AlertAction><Button size="sm">Освободить</Button></AlertAction>
+ *   <AlertTitle>Place ends</AlertTitle>
+ *   <AlertDescription>8% left, release the disk.</AlertDescription>
+ *   <AlertAction><Button size="sm">Release</Button></AlertAction>
  * </Alert>
  * ```
  */
@@ -82,7 +82,7 @@ export function Alert(props: AlertProps) {
 
 export type AlertIconProps = ComponentProps<"span">;
 
-/** Слот иконки: 16px, цвет акцента варианта. По умолчанию скрыта от скринридеров. */
+/** Icon stratum: 16px, the color of the option. By default, it’s hidden from the screenriders. */
 export function AlertIcon(props: AlertIconProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -102,7 +102,7 @@ export function AlertIcon(props: AlertIconProps) {
 
 export type AlertTitleProps = ComponentProps<"div">;
 
-/** Заголовок сообщения — единственная жирная строка блока. */
+/** The message title is the only fat line in the block. */
 export function AlertTitle(props: AlertTitleProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -117,7 +117,7 @@ export function AlertTitle(props: AlertTitleProps) {
 
 export type AlertDescriptionProps = ComponentProps<"div">;
 
-/** Пояснение под заголовком: приглушённый текст, вторая строка. */
+/** Description under heading: muffled text, second line. */
 export function AlertDescription(props: AlertDescriptionProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -133,12 +133,12 @@ export function AlertDescription(props: AlertDescriptionProps) {
 export type AlertActionProps = ComponentProps<"div">;
 
 /**
- * Действие в правом верхнем углу. Отступ слева задаётся здесь, а не гэпом
- * сетки: иначе в раскладке без иконки между текстом и действием появлялась
- * бы двойная пустота.
+ * The action in the upper right corner
+ * Grid: otherwise, in a space without icon between text and action,
+ * I’d like to double-empty.
  *
- * В контейнере уже 22rem действие переезжает под описание и выравнивается по
- * левому краю — так текст остаётся широкой колонкой, а не «лентой».
+ * In a container, already 22rem, action moves to description and levels
+ * The left side is a broad column, not a “Lint.“
  */
 export function AlertAction(props: AlertActionProps) {
   const [local, rest] = splitProps(props, ["class"]);

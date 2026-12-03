@@ -20,24 +20,24 @@ import {
   DropdownMenuTrigger,
 } from "./dropdown-menu";
 
-/** Открывает меню и возвращает панель. Kobalte открывает меню по pointerdown. */
+/** Opens the menu and returns the panel. Kobalte opens the menu on pointerdown. */
 async function openMenu() {
-  fireEvent.pointerDown(screen.getByRole("button", { name: "Действия" }), { button: 0 });
+  fireEvent.pointerDown(screen.getByRole("button", { name: "Actions" }), { button: 0 });
   return screen.findByRole("menu");
 }
 
-/** Активный пункт меню — тот, что помечен data-highlighted. */
+/** An active menu item is the one marked with data-hyghlighted. */
 function highlighted() {
   return document.querySelector('[role="menuitem"][data-highlighted], [role="menuitemcheckbox"][data-highlighted], [role="menuitemradio"][data-highlighted]');
 }
 
 describe("DropdownMenu", () => {
-  it("открывается по клику и закрывается по Escape", async () => {
+  it("Opens click and closes on Escape", async () => {
     render(() => (
       <DropdownMenu>
-        <DropdownMenuTrigger>Действия</DropdownMenuTrigger>
+        <DropdownMenuTrigger>Actions</DropdownMenuTrigger>
         <DropdownMenuContent>
-          <DropdownMenuItem>Копировать</DropdownMenuItem>
+          <DropdownMenuItem>Copy</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     ));
@@ -53,13 +53,13 @@ describe("DropdownMenu", () => {
     await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
   });
 
-  it("ходит стрелками, Home и End", async () => {
+  it("He’s a gunman, Home and End", async () => {
     render(() => (
       <DropdownMenu defaultOpen>
         <DropdownMenuContent>
-          <DropdownMenuItem>Копировать</DropdownMenuItem>
-          <DropdownMenuItem>Дублировать</DropdownMenuItem>
-          <DropdownMenuItem>Архивировать</DropdownMenuItem>
+          <DropdownMenuItem>Copy</DropdownMenuItem>
+          <DropdownMenuItem>Do</DropdownMenuItem>
+          <DropdownMenuItem>Archive</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     ));
@@ -67,47 +67,47 @@ describe("DropdownMenu", () => {
     const menu = await screen.findByRole("menu");
 
     fireEvent.keyDown(menu, { key: "ArrowDown" });
-    await waitFor(() => expect(highlighted()).toHaveTextContent("Копировать"));
+    await waitFor(() => expect(highlighted()).toHaveTextContent("Copy"));
 
     fireEvent.keyDown(menu, { key: "ArrowDown" });
-    await waitFor(() => expect(highlighted()).toHaveTextContent("Дублировать"));
+    await waitFor(() => expect(highlighted()).toHaveTextContent("Do"));
 
     fireEvent.keyDown(menu, { key: "End" });
-    await waitFor(() => expect(highlighted()).toHaveTextContent("Архивировать"));
+    await waitFor(() => expect(highlighted()).toHaveTextContent("Archive"));
 
     fireEvent.keyDown(menu, { key: "Home" });
-    await waitFor(() => expect(highlighted()).toHaveTextContent("Копировать"));
+    await waitFor(() => expect(highlighted()).toHaveTextContent("Copy"));
 
     fireEvent.keyDown(menu, { key: "ArrowUp" });
-    await waitFor(() => expect(highlighted()).toHaveTextContent("Архивировать"));
+    await waitFor(() => expect(highlighted()).toHaveTextContent("Archive"));
   });
 
-  it("находит пункт по первой букве", async () => {
+  it("Finds the first letter paragraph", async () => {
     render(() => (
       <DropdownMenu defaultOpen>
         <DropdownMenuContent>
-          <DropdownMenuItem>Копировать</DropdownMenuItem>
-          <DropdownMenuItem>Дублировать</DropdownMenuItem>
-          <DropdownMenuItem>Архивировать</DropdownMenuItem>
+          <DropdownMenuItem>Copy</DropdownMenuItem>
+          <DropdownMenuItem>Do</DropdownMenuItem>
+          <DropdownMenuItem>Archive</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     ));
 
     const menu = await screen.findByRole("menu");
-    // В браузере панель получает фокус при открытии; в jsdom фокусируем вручную.
+    // In the browser, the panel is focused when opening; in jsdom, focus manually.
     menu.focus();
 
-    fireEvent.keyDown(menu, { key: "Д" });
-    await waitFor(() => expect(highlighted()).toHaveTextContent("Дублировать"));
+    fireEvent.keyDown(menu, { key: "D" });
+    await waitFor(() => expect(highlighted()).toHaveTextContent("Do"));
   });
 
-  it("выбирает пункт мышью и с клавиатуры", async () => {
+  it("Selects the mouse and keyboard point", async () => {
     const onSelect = vi.fn();
     render(() => (
       <DropdownMenu defaultOpen>
         <DropdownMenuContent>
           <DropdownMenuItem onSelect={onSelect}>
-            Копировать
+            Copy
             <DropdownMenuShortcut>⌘C</DropdownMenuShortcut>
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -123,20 +123,20 @@ describe("DropdownMenu", () => {
     expect(screen.getByText("⌘C")).toHaveAttribute("data-slot", "dropdown-menu-shortcut");
   });
 
-  it("не выбирает disabled-пункт", async () => {
+  it("does not choose a disabled point", async () => {
     const onSelect = vi.fn();
     render(() => (
       <DropdownMenu defaultOpen>
         <DropdownMenuContent>
           <DropdownMenuItem disabled onSelect={onSelect}>
-            Архивировать
+            Archive
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     ));
 
     await screen.findByRole("menu");
-    const item = screen.getByRole("menuitem", { name: "Архивировать" });
+    const item = screen.getByRole("menuitem", { name: "Archive" });
 
     expect(item).toHaveAttribute("aria-disabled", "true");
     expect(item).toHaveAttribute("data-disabled");
@@ -145,7 +145,7 @@ describe("DropdownMenu", () => {
     expect(onSelect).not.toHaveBeenCalled();
   });
 
-  it("переключает флажок и радио-группу", async () => {
+  it("Switches the flag and the radio group", async () => {
     const [checked, setChecked] = createSignal(false);
     const [density, setDensity] = createSignal("compact");
 
@@ -156,12 +156,12 @@ describe("DropdownMenu", () => {
             <DropdownMenuItemIndicator>
               <span aria-hidden="true">✓</span>
             </DropdownMenuItemIndicator>
-            Показывать сетку
+            Show Grid
           </DropdownMenuCheckboxItem>
           <DropdownMenuSeparator />
           <DropdownMenuRadioGroup value={density()} onChange={setDensity}>
-            <DropdownMenuRadioItem value="compact">Компактно</DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="normal">Обычно</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="compact">Compact</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="normal">Usually</DropdownMenuRadioItem>
           </DropdownMenuRadioGroup>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -169,33 +169,33 @@ describe("DropdownMenu", () => {
 
     await screen.findByRole("menu");
 
-    const checkbox = screen.getByRole("menuitemcheckbox", { name: "Показывать сетку" });
+    const checkbox = screen.getByRole("menuitemcheckbox", { name: "Show Grid" });
     expect(checkbox).toHaveAttribute("aria-checked", "false");
 
     fireEvent.pointerUp(checkbox, { button: 0 });
     await waitFor(() => expect(checkbox).toHaveAttribute("aria-checked", "true"));
     expect(checkbox).toHaveAttribute("data-checked");
 
-    const normal = screen.getByRole("menuitemradio", { name: "Обычно" });
+    const normal = screen.getByRole("menuitemradio", { name: "Usually" });
     fireEvent.pointerUp(normal, { button: 0 });
 
     await waitFor(() => expect(normal).toHaveAttribute("aria-checked", "true"));
-    expect(screen.getByRole("menuitemradio", { name: "Компактно" })).toHaveAttribute(
+    expect(screen.getByRole("menuitemradio", { name: "Compact" })).toHaveAttribute(
       "aria-checked",
       "false",
     );
   });
 
-  it("отделяет группы разделителем и заголовком", async () => {
+  it("Segregates groups by partition and title", async () => {
     render(() => (
       <DropdownMenu defaultOpen>
         <DropdownMenuContent>
           <DropdownMenuGroup>
-            <DropdownMenuLabel>Файл</DropdownMenuLabel>
-            <DropdownMenuItem>Открыть</DropdownMenuItem>
+            <DropdownMenuLabel>File</DropdownMenuLabel>
+            <DropdownMenuItem>Open</DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuItem>Удалить</DropdownMenuItem>
+          <DropdownMenuItem>Delete</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     ));
@@ -203,18 +203,18 @@ describe("DropdownMenu", () => {
     await screen.findByRole("menu");
 
     expect(screen.getByRole("separator")).toHaveAttribute("data-slot", "dropdown-menu-separator");
-    expect(screen.getByText("Файл")).toHaveAttribute("data-slot", "dropdown-menu-label");
+    expect(screen.getByText("File")).toHaveAttribute("data-slot", "dropdown-menu-label");
   });
 
-  it("раскрывает подменю с клавиатуры", async () => {
+  it("Opens the keyboard switch", async () => {
     render(() => (
       <DropdownMenu defaultOpen>
         <DropdownMenuContent>
-          <DropdownMenuItem>Копировать</DropdownMenuItem>
+          <DropdownMenuItem>Copy</DropdownMenuItem>
           <DropdownMenuSub>
-            <DropdownMenuSubTrigger>Экспорт</DropdownMenuSubTrigger>
+            <DropdownMenuSubTrigger>Exports</DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
-              <DropdownMenuItem>В PNG</DropdownMenuItem>
+              <DropdownMenuItem>In PNG</DropdownMenuItem>
             </DropdownMenuSubContent>
           </DropdownMenuSub>
         </DropdownMenuContent>
@@ -225,22 +225,22 @@ describe("DropdownMenu", () => {
 
     fireEvent.keyDown(menu, { key: "ArrowDown" });
     fireEvent.keyDown(menu, { key: "ArrowDown" });
-    await waitFor(() => expect(highlighted()).toHaveTextContent("Экспорт"));
+    await waitFor(() => expect(highlighted()).toHaveTextContent("Exports"));
 
     fireEvent.keyDown(highlighted() as Element, { key: "ArrowRight" });
 
     await waitFor(() => expect(screen.getAllByRole("menu")).toHaveLength(2));
-    const item = screen.getByRole("menuitem", { name: "В PNG" });
+    const item = screen.getByRole("menuitem", { name: "In PNG" });
     expect(item).toHaveAttribute("data-slot", "dropdown-menu-item");
     expect(menu).not.toContainElement(item);
   });
 
-  it("позволяет переопределить класс и пробрасывает атрибуты", async () => {
+  it("allows the class to be re-defined and drops attributes", async () => {
     render(() => (
       <DropdownMenu defaultOpen>
         <DropdownMenuContent class="custom-menu" data-testid="menu">
           <DropdownMenuItem class="custom-item" data-testid="item">
-            Пункт
+            Item
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -254,40 +254,40 @@ describe("DropdownMenu", () => {
     expect(item.className).toContain("rounded-md");
   });
 
-  it("не проваливается под подложку диалога", async () => {
+  it("does not fail to be a subtly dialogue", async () => {
     render(() => (
       <Dialog defaultOpen>
         <DialogContent>
-          <DialogTitle>Диалог с меню</DialogTitle>
+          <DialogTitle>menu dialog</DialogTitle>
           <DropdownMenu>
-            <DropdownMenuTrigger>Действия</DropdownMenuTrigger>
+            <DropdownMenuTrigger>Actions</DropdownMenuTrigger>
             <DropdownMenuContent>
-              <DropdownMenuItem>Дублировать</DropdownMenuItem>
+              <DropdownMenuItem>Do</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </DialogContent>
       </Dialog>
     ));
 
-    const dialog = await screen.findByRole("dialog", { name: "Диалог с меню" });
+    const dialog = await screen.findByRole("dialog", { name: "menu dialog" });
     expect(dialog.className).toContain("z-(--z-overlay)");
 
     const menu = await openMenu();
 
     expect(menu.className).toContain("z-(--z-popover)");
-    // Меню — верхний слой: диалог не должен прятать его от скринридера.
+    // The menu is the top layer: the dialogue should not hide it from the screen reader.
     expect(menu.closest('[aria-hidden="true"]')).toBeNull();
   });
 
-  it("поддерживает опасный вариант и отступ под иконку", async () => {
+  it("Supports the dangerous option and the iconic retreat", async () => {
     render(() => (
       <DropdownMenu defaultOpen>
         <DropdownMenuContent>
           <DropdownMenuItem variant="destructive" data-testid="danger">
-            Удалить проект
+            Remove Project
           </DropdownMenuItem>
           <DropdownMenuItem inset data-testid="inset">
-            С отступом
+            With retreat
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -297,26 +297,26 @@ describe("DropdownMenu", () => {
     expect(danger.className).toContain("text-destructive");
     expect(danger).toHaveAttribute("data-variant", "destructive");
 
-    // `inset` сдвигает текст на место галочки — строки в меню выравниваются.
+    // `inset` The text is moved to the location of the checkbox, and the lines in the menu are levelled.
     const inset = screen.getByTestId("inset");
     expect(inset.className).toContain("pl-8");
     expect(inset).toHaveAttribute("data-inset", "");
   });
 
-  it("поддерживает inset у DropdownMenuLabel и DropdownMenuSubTrigger", async () => {
+  it("Supports inset for DropdownMenuLabel and DropdownMenuSubTrigger", async () => {
     render(() => (
       <DropdownMenu defaultOpen>
         <DropdownMenuContent>
           <DropdownMenuGroup>
             <DropdownMenuLabel inset data-testid="inset-label">
-              Раздел
+              Section
             </DropdownMenuLabel>
             <DropdownMenuSub>
               <DropdownMenuSubTrigger inset data-testid="inset-sub">
-                Ещё
+                More
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent>
-                <DropdownMenuItem>Пункт</DropdownMenuItem>
+                <DropdownMenuItem>Item</DropdownMenuItem>
               </DropdownMenuSubContent>
             </DropdownMenuSub>
           </DropdownMenuGroup>

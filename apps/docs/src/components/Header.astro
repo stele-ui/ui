@@ -1,0 +1,154 @@
+---
+import { MobileNav } from "../components/MobileNav";
+import { SearchDialog } from "../components/SearchDialog";
+import { ThemeToggle } from "../components/ThemeToggle";
+import GithubIcon from "../components/GithubIcon.astro";
+import { localeEntries } from "../lib/content/entries";
+import { LOCALE_META, languageForLocale, translator, type Locale } from "../lib/i18n";
+import { buildNavGroups, headerNav, localizedHref, pathWithoutBase } from "../lib/nav";
+import { REPOSITORY_HTTP, SITE_VERSION } from "../lib/site";
+
+interface Props {
+  locale: Locale;
+  pagePath: string;
+}
+
+const { locale, pagePath } = Astro.props;
+const language = languageForLocale(locale);
+const t = translator(locale);
+
+const { documentedIds, options } = await localeEntries(locale);
+
+const groups = buildNavGroups(documentedIds, options);
+
+const base = import.meta.env.BASE_URL;
+// `base` We take it right away: when we’re going to the sub-roll, the path begins with `/stele-ui`,
+// and without normalization, no menu item would be considered active.
+const current = pathWithoutBase(Astro.url.pathname, base);
+
+const isActive = (href: string) => {
+  const normalized = pathWithoutBase(href, base);
+  if (normalized === "/") return current === "/";
+  return current === normalized || current.startsWith(`${normalized}/`);
+};
+
+const links = headerNav(locale);
+const homeHref = localizedHref("/", locale);
+const languages = ["canonical", "ru"] as const;
+---
+
+<header
+  data-print="hide"
+  class="sticky top-0 z-(--z-header) w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80"
+>
+  <div class="container-page flex h-header items-center gap-2 sm:gap-3">
+    <a
+      href={homeHref}
+      class="flex shrink-0 items-center gap-2 rounded-xs"
+      aria-label={t("site.home")}
+      data-i18n-attr="aria-label:site.home"
+    >
+      <span
+        class="flex size-6 items-center justify-center rounded-xs bg-foreground text-background"
+        aria-hidden="true"
+      >
+        <svg viewBox="0 0 32 32" class="size-4" role="presentation">
+          <rect x="6" y="7" width="20" height="3" rx="1" fill="currentColor"></rect>
+          <rect x="6" y="15" width="20" height="3" rx="1" fill="currentColor"></rect>
+          <rect x="6" y="23" width="12" height="3" rx="1" fill="currentColor"></rect>
+        </svg>
+      </span>
+      <span class="whitespace-nowrap text-sm font-bold tracking-tight">Stele UI</span>
+      <span class="label-mono hidden lg:inline">v{SITE_VERSION}</span>
+    </a>
+
+    <nav
+      class="ml-1 hidden min-w-0 items-center gap-0.5 md:flex lg:ml-2"
+      aria-label={t("nav.sections")}
+      data-i18n-attr="aria-label:nav.sections"
+    >
+      {
+        links.map((link) => (
+          <a
+            href={link.href}
+            data-i18n={link.id ? `guide.${link.id}.label` : undefined}
+            aria-current={isActive(link.href) ? "page" : undefined}
+            class:list={[
+              "shrink-0 whitespace-nowrap rounded-md px-2 py-1.5 text-sm transition-colors duration-fast lg:px-2.5",
+              isActive(link.href)
+                ? "bg-secondary font-medium text-secondary-foreground"
+                : "text-muted-foreground hover:bg-accent hover:text-foreground",
+            ]}
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="ml-auto flex shrink-0 items-center gap-1">
+      <SearchDialog locale={locale} client:load />
+    </div>
+
+    <div class="flex shrink-0 items-center gap-1">
+      <a
+        href={REPOSITORY_HTTP}
+        class="icon-btn hidden sm:inline-flex"
+        aria-label={t("nav.repo")}
+        data-i18n-attr="aria-label:nav.repo"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <GithubIcon class="size-4" />
+      </a>
+      <nav aria-label={t("lang.group")} class="inline-flex shrink-0 items-center rounded-md border border-border">
+        {languages.map((targetLocale) => {
+          const code = languageForLocale(targetLocale);
+          const { name } = LOCALE_META[targetLocale];
+          const selected = code === language;
+          const destination = localizedHref(pagePath, targetLocale);
+          const classes = "inline-flex h-control-sm min-w-8 items-center justify-center rounded-xs px-1.5 text-sm font-medium uppercase";
+          return selected ? (
+            <span lang={code} aria-current="true" title={name} class:list={[classes, "bg-secondary text-secondary-foreground"]}>
+              <span class="sr-only">{name}</span>
+              <span aria-hidden="true">{code}</span>
+            </span>
+          ) : (
+            <a href={destination} lang={code} hreflang={code} data-doc-language={code} aria-label={name} title={name} class:list={[classes, "text-muted-foreground hover:bg-accent hover:text-accent-foreground"]}>
+              {code}
+            </a>
+          );
+        })}
+      </nav>
+      <ThemeToggle locale={locale} client:load />
+      <MobileNav
+        groups={groups}
+        links={links}
+        path={current}
+        locale={locale}
+        repoHref={REPOSITORY_HTTP}
+        version={SITE_VERSION}
+        client:load
+      />
+    </div>
+  </div>
+</header>
+
+<script>
+  import { LANGUAGE_STORAGE_KEY } from "../lib/i18n";
+
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element) || event.defaultPrevented) return;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+    const link = event.target.closest<HTMLAnchorElement>("a[data-doc-language]");
+    const language = link?.dataset.docLanguage;
+    if (language !== "en" && language !== "ru") return;
+
+    try {
+      localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+    } catch {
+      // The link provides navigation even when storage is disabled.
+    }
+  });
+</script>

@@ -1,0 +1,75 @@
+---
+title: Item
+group: navigation
+description: A list row with start, content and end slots, selected and disabled states, and hover highlight on bg-accent.
+keywords: [list item, item, solidjs list item, tailwind list, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A list row: an icon or avatar at the start, a title with a description in the
+middle, metadata or an action at the end. This is layout, not a widget —
+states are switched on with props.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import {
+  Item,
+  ItemGroup,
+  ItemStart,
+  ItemContent,
+  ItemTitle,
+  ItemDescription,
+  ItemEnd,
+} from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="item" />
+
+## Variants
+
+| Prop | Values | Meaning |
+| --- | --- | --- |
+| `variant` | `default`, `muted`, `bordered` | Row background: none, `bg-surface` (`--surface`), or `bg-card` with a hairline border |
+| `interactive` | `boolean` | Hover (`hover:bg-accent`) and `focus-within:bg-accent` highlight |
+| `selected` | `boolean` | `bg-accent text-accent-foreground` plus `data-state="selected"` |
+| `disabled` | `boolean` | `data-disabled` and `aria-disabled="true"`, the row fades (`opacity-50 pointer-events-none`) |
+
+In a row with a description the `ItemStart` slot lines up with the title (`self-start mt-0.5`) rather than
+centring between two lines: the icon reads as a label for the title, not for the
+description. `ItemTitle` truncates on a single line with an ellipsis (`truncate`), `ItemDescription` is clamped to two lines (`clamp-2`), and the `ItemEnd` slot is pushed to the end of the row with a logical
+`ms-auto` and truncates inner children (`[&>*]:truncate`) when the value does not fit.
+
+## API
+
+| Part / Export | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `ItemGroup` | `class` | `string` | — | `<ul data-slot="item-group">` list without markers and a `gap-0.5` step (`ItemGroupProps`) |
+| `Item` | `variant` | `"default" \| "muted" \| "bordered"` | `"default"` | Background and border of `<li data-slot="item">` (`ItemProps`) |
+| `Item` | `interactive` | `boolean` | `false` | Hover and focus-within highlight |
+| `Item` | `selected` | `boolean` | `false` | Selected state (`data-state="selected"`) |
+| `Item` | `disabled` | `boolean` | `false` | Disabled state (`data-disabled`, `aria-disabled="true"`) |
+| `Item` | `class` | `string` | — | Additional row classes |
+| `ItemStart` | `class` | `string` | — | Start slot `<div data-slot="item-start">`: icon, avatar, number (`ItemStartProps`) |
+| `ItemContent` | `class` | `string` | — | Middle column `<div data-slot="item-content">` (`flex-1 min-w-0`, `ItemContentProps`) |
+| `ItemTitle` | `class` | `string` | — | Row title `<div data-slot="item-title">` with single-line `truncate` (`ItemTitleProps`) |
+| `ItemDescription` | `class` | `string` | — | Secondary line `<div data-slot="item-description">` with two-line `clamp-2` (`ItemDescriptionProps`) |
+| `ItemEnd` | `class` | `string` | — | End slot `<div data-slot="item-end">`, pushed to the end via `ms-auto` (`ItemEndProps`) |
+| `itemVariants` | — | `cva` | — | Variant class generator for `Item` |
+
+## Accessibility
+
+- The list is a `<ul>`, a row is an `<li>`, inner parts are role-less `div`s: a
+  screen reader still reads the row as one list item.
+- States are declared with attributes, not colour alone: `data-state="selected"`,
+  `data-disabled` and `aria-disabled="true"`.
+- A row does not become clickable by itself. To make it a link, put a real `<a>`
+  with `after:absolute after:inset-0` inside the content — the whole row then
+  works as a link, while the keyboard and screen reader still see a link.
+- The `hover:bg-accent` highlight is opt-in through `interactive`, so static rows
+  do not flicker under the cursor.

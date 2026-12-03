@@ -10,14 +10,14 @@ import {
 } from "./switch";
 import { Field, FieldDescription, FieldError, FieldLabel } from "./field";
 
-/** Разметка тумблера: трек + бегунок + подпись. */
+/** Tumble marking: track + Runner + signature. */
 function Notifications(props: { label?: string; description?: string }) {
   return (
     <Switch>
       <SwitchControl>
         <SwitchThumb />
       </SwitchControl>
-      <SwitchLabel>{props.label ?? "Уведомления"}</SwitchLabel>
+      <SwitchLabel>{props.label ?? "Notifications"}</SwitchLabel>
       {props.description ? (
         <SwitchDescription>{props.description}</SwitchDescription>
       ) : null}
@@ -26,10 +26,10 @@ function Notifications(props: { label?: string; description?: string }) {
 }
 
 describe("Switch", () => {
-  it("рендерит переключатель с доступным именем и частями по data-slot", () => {
+  it("Resends the switch with an accessible name and parts by data-slot", () => {
     render(() => <Notifications />);
 
-    const control = screen.getByRole("switch", { name: "Уведомления" });
+    const control = screen.getByRole("switch", { name: "Notifications" });
     const root = control.closest("[data-slot='switch']");
 
     expect(root).not.toBeNull();
@@ -39,10 +39,10 @@ describe("Switch", () => {
     expect(document.querySelector("[data-slot='switch-thumb']")).not.toBeNull();
   });
 
-  it("переключается по клику и меняет data-state на on/off", () => {
+  it("Switches by click and changes the data-state to on/off", () => {
     render(() => <Notifications />);
 
-    const control = screen.getByRole("switch", { name: "Уведомления" });
+    const control = screen.getByRole("switch", { name: "Notifications" });
     const root = control.closest("[data-slot='switch']");
     const track = document.querySelector("[data-slot='switch-control']");
 
@@ -56,10 +56,10 @@ describe("Switch", () => {
     expect(root).toHaveAttribute("data-state", "off");
   });
 
-  it("переключается кликом по треку", () => {
+  it("Switches by click on track", () => {
     render(() => <Notifications />);
 
-    const control = screen.getByRole("switch", { name: "Уведомления" });
+    const control = screen.getByRole("switch", { name: "Notifications" });
     const track = document.querySelector("[data-slot='switch-control']") as HTMLElement;
 
     fireEvent.click(track);
@@ -68,28 +68,28 @@ describe("Switch", () => {
     expect(track).toHaveAttribute("data-state", "on");
   });
 
-  it("включается по defaultChecked", () => {
+  it("is active", () => {
     render(() => (
       <Switch defaultChecked>
         <SwitchControl />
-        <SwitchLabel>Автозапуск</SwitchLabel>
+        <SwitchLabel>Autostart</SwitchLabel>
       </Switch>
     ));
 
-    const control = screen.getByRole("switch", { name: "Автозапуск" });
+    const control = screen.getByRole("switch", { name: "Autostart" });
     expect(control).toBeChecked();
     expect(control.closest("[data-slot='switch']")).toHaveAttribute("data-state", "on");
   });
 
-  it("не переключается, пока контролируемый проп не обновлён", () => {
+  it("Doesn’t switch until the controlled is up to date", () => {
     render(() => (
       <Switch checked={false} onChange={() => {}}>
         <SwitchControl />
-        <SwitchLabel>Автозапуск</SwitchLabel>
+        <SwitchLabel>Autostart</SwitchLabel>
       </Switch>
     ));
 
-    const control = screen.getByRole("switch", { name: "Автозапуск" });
+    const control = screen.getByRole("switch", { name: "Autostart" });
     const root = control.closest("[data-slot='switch']");
 
     fireEvent.click(control);
@@ -98,61 +98,61 @@ describe("Switch", () => {
     expect(root).toHaveAttribute("data-state", "off");
   });
 
-  it("принимает фокус и переключается по Space", () => {
+  it("Accepts focus and changes on Space", () => {
     render(() => <Notifications />);
 
-    const control = screen.getByRole("switch", { name: "Уведомления" });
+    const control = screen.getByRole("switch", { name: "Notifications" });
     const track = document.querySelector("[data-slot='switch-control']") as HTMLElement;
 
     control.focus();
     expect(control).toHaveFocus();
 
-    // В браузере Space обрабатывает сам `<input>`; Kobalte дублирует обработчик
-    // на треке, поэтому в jsdom зовём его напрямую.
+    // Space handles it in the browser `<input>`; Kobalte duplicates the processor
+    // On the track, so we call it jsdom directly.
     fireEvent.keyDown(track, { key: " " });
     expect(control).toBeChecked();
   });
 
-  it("отдаёт состояние в onChange", () => {
+  it("gives a fortune to onChange", () => {
     const onChange = vi.fn();
     render(() => (
       <Switch onChange={onChange}>
         <SwitchControl />
-        <SwitchLabel>Автозапуск</SwitchLabel>
+        <SwitchLabel>Autostart</SwitchLabel>
       </Switch>
     ));
 
-    fireEvent.click(screen.getByRole("switch", { name: "Автозапуск" }));
+    fireEvent.click(screen.getByRole("switch", { name: "Autostart" }));
 
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledWith(true);
   });
 
-  it("недоступен для переключения в состоянии disabled", () => {
+  it("not available for switching in disabled state", () => {
     render(() => (
       <Switch disabled>
         <SwitchControl />
-        <SwitchLabel>Автозапуск</SwitchLabel>
+        <SwitchLabel>Autostart</SwitchLabel>
       </Switch>
     ));
 
-    const control = screen.getByRole("switch", { name: "Автозапуск" });
+    const control = screen.getByRole("switch", { name: "Autostart" });
     expect(control).toBeDisabled();
 
     fireEvent.click(control);
     expect(control).not.toBeChecked();
   });
 
-  it("помечает ошибку через aria-invalid и показывает текст ошибки", () => {
+  it("Marks error through aria-invalid and shows text of error", () => {
     render(() => (
       <Switch invalid>
         <SwitchControl />
-        <SwitchLabel>Автозапуск</SwitchLabel>
-        <SwitchErrorMessage>Недоступно в демо-режиме</SwitchErrorMessage>
+        <SwitchLabel>Autostart</SwitchLabel>
+        <SwitchErrorMessage>Unaccessible in Demo Mode</SwitchErrorMessage>
       </Switch>
     ));
 
-    const control = screen.getByRole("switch", { name: "Автозапуск" });
+    const control = screen.getByRole("switch", { name: "Autostart" });
     const track = document.querySelector("[data-slot='switch-control']");
     const error = screen.getByRole("alert");
 
@@ -163,49 +163,49 @@ describe("Switch", () => {
     expect(error.className).toContain("text-destructive");
   });
 
-  it("позволяет переопределить класс и пробрасывает произвольные атрибуты", () => {
+  it("allows the class to be re-defined and throws arbitrary attributes", () => {
     render(() => (
-      <Switch class="custom-class" data-testid="notify" aria-label="Уведомления">
+      <Switch class="custom-class" data-testid="notify" aria-label="Notifications">
         <SwitchControl />
       </Switch>
     ));
 
     const root = screen.getByTestId("notify");
     expect(root.className).toContain("custom-class");
-    expect(screen.getByRole("switch", { name: "Уведомления" })).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "Notifications" })).toBeInTheDocument();
   });
 
-  it("внутри Field получает id, описание и признак ошибки", () => {
+  it("In Field receives id, description and error", () => {
     render(() => (
       <Field invalid>
-        <FieldLabel>Автозапуск</FieldLabel>
+        <FieldLabel>Autostart</FieldLabel>
         <Switch>
           <SwitchControl />
         </Switch>
-        <FieldDescription>Стартует вместе с системой</FieldDescription>
-        <FieldError>Недостаточно прав</FieldError>
+        <FieldDescription>Starts with the system</FieldDescription>
+        <FieldError>Not enough rights</FieldError>
       </Field>
     ));
 
-    const control = screen.getByRole("switch", { name: "Автозапуск" });
+    const control = screen.getByRole("switch", { name: "Autostart" });
     const describedBy = control.getAttribute("aria-describedby") ?? "";
 
     expect(control).toHaveAttribute("aria-invalid", "true");
-    expect(describedBy.split(" ")).toContain(screen.getByText("Стартует вместе с системой").id);
+    expect(describedBy.split(" ")).toContain(screen.getByText("Starts with the system").id);
     expect(describedBy.split(" ")).toContain(screen.getByRole("alert").id);
-    expect(screen.getByText("Автозапуск")).toHaveAttribute("for", control.id);
+    expect(screen.getByText("Autostart")).toHaveAttribute("for", control.id);
   });
 
-  it("красит бегунок токенами, а не фиксированным светлым кругом", () => {
+  it("Paints the runner with currents, not a fixed light circle", () => {
     render(() => (
-      <Switch defaultChecked aria-label="Уведомления">
+      <Switch defaultChecked aria-label="Notifications">
         <SwitchControl />
       </Switch>
     ));
 
     const thumb = document.querySelector('[data-slot="switch-thumb"]');
-    // Пара `--foreground` / `--primary-foreground` переворачивается вместе с
-    // темой: `bg-card` в тёмной теме сливался с выключенным треком.
+    // Pair `--foreground` / `--primary-foreground` turned with
+    // theme: `bg-card` In the dark, he was dangling with the track off.
     expect(thumb?.className).toContain("bg-foreground");
     expect(thumb?.className).toContain("data-checked:bg-primary-foreground");
     expect(thumb?.className).not.toContain("bg-card");

@@ -18,12 +18,12 @@ import {
 type Country = { code: string; name: string };
 
 const COUNTRIES: Country[] = [
-  { code: "ru", name: "Россия" },
-  { code: "de", name: "Германия" },
-  { code: "jp", name: "Япония" },
+  { code: "ru", name: "Russia" },
+  { code: "de", name: "Germany" },
+  { code: "jp", name: "Japan" },
 ];
 
-/** Типовой список — ровно то, что показывает демо в доке. */
+/** The model list is exactly what demo shows in the dock. */
 function Countries(props: {
   onChange?: (value: Country | null) => void;
   disabled?: boolean;
@@ -38,7 +38,7 @@ function Countries(props: {
       options={COUNTRIES}
       optionValue="code"
       optionTextValue="name"
-      placeholder="Выберите страну"
+      placeholder="Select Country"
       onChange={props.onChange}
       disabled={props.disabled}
       invalid={props.invalid}
@@ -65,17 +65,17 @@ function Countries(props: {
   );
 }
 
-/** Открывает список мышью так же, как это делает Kobalte: выбор идёт по pointerup. */
+/** Opens the list to mouse the same way Kobalte does: the choice is based on the pointerup. */
 function openByPointer(trigger: HTMLElement) {
   fireEvent.pointerDown(trigger, { pointerId: 1, pointerType: "mouse", button: 0 });
 }
 
 describe("Select", () => {
-  it("рендерит триггер с доступным именем и плейсхолдером", () => {
+  it("renders trigger with an accessible name and playholdr", () => {
     render(() => <Countries />);
 
-    // Пустое значение Kobalte объявляет именем триггера — плейсхолдером.
-    const trigger = screen.getByRole("button", { name: "Выберите страну" });
+    // The empty value of Kobalte declares the trigger as a playholdr.
+    const trigger = screen.getByRole("button", { name: "Select Country" });
     expect(trigger).toHaveAttribute("data-slot", "select-trigger");
     expect(trigger).toHaveAttribute("aria-haspopup", "listbox");
     expect(trigger).toHaveAttribute("aria-expanded", "false");
@@ -86,11 +86,11 @@ describe("Select", () => {
     expect(value?.className).toContain("data-placeholder:text-muted-foreground");
   });
 
-  it("открывает список и выбирает пункт", async () => {
+  it("Opens the list and selects the item", async () => {
     const onChange = vi.fn();
     render(() => <Countries onChange={onChange} />);
 
-    const trigger = screen.getByRole("button", { name: "Выберите страну" });
+    const trigger = screen.getByRole("button", { name: "Select Country" });
     openByPointer(trigger);
 
     const listbox = await screen.findByRole("listbox");
@@ -98,17 +98,17 @@ describe("Select", () => {
     expect(trigger.getAttribute("aria-controls")).toBe(listbox.id);
     expect(within(listbox).getAllByRole("option")).toHaveLength(COUNTRIES.length);
 
-    const option = within(listbox).getByRole("option", { name: "Япония" });
+    const option = within(listbox).getByRole("option", { name: "Japan" });
     fireEvent.pointerUp(option, { pointerId: 1, pointerType: "mouse" });
 
     await waitFor(() => expect(onChange).toHaveBeenCalledTimes(1));
     expect(onChange.mock.calls[0]?.[0]).toStrictEqual(COUNTRIES[2]);
-    // После выбора триггер показывает значение и объявляет его именем.
-    expect(screen.getByRole("button", { name: "Япония" })).toBeInTheDocument();
+    // After choosing the trigger, it shows the meaning and declares it as a name.
+    expect(screen.getByRole("button", { name: "Japan" })).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
   });
 
-  it("выбирает пункт с клавиатуры", async () => {
+  it("Selects keyboard point", async () => {
     const onChange = vi.fn();
     render(() => <Countries onChange={onChange} />);
 
@@ -116,7 +116,7 @@ describe("Select", () => {
     fireEvent.keyDown(trigger, { key: "ArrowDown" });
 
     await screen.findByRole("listbox");
-    // Фокус клавиатурного открытия Kobalte ставит на первый пункт.
+    // The keyboard opening focus of Kobalte is on the first point.
     const option = document.activeElement as HTMLElement;
     expect(option).toHaveAttribute("role", "option");
 
@@ -126,7 +126,7 @@ describe("Select", () => {
     expect(onChange.mock.calls[0]?.[0]).toStrictEqual(COUNTRIES[0]);
   });
 
-  it("не открывается в состоянии disabled", () => {
+  it("does not open in disabled state", () => {
     render(() => <Countries disabled />);
 
     const trigger = screen.getByRole("button");
@@ -137,12 +137,12 @@ describe("Select", () => {
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });
 
-  it("позволяет переопределить классы и пробрасывает произвольные атрибуты", async () => {
+  it("allows classes to be re-defined and throws arbitrary attributes", async () => {
     render(() => (
       <Countries
         rootClass="root-class"
         triggerClass="custom-class"
-        aria-label="Страна"
+        aria-label="Country"
         data-testid="country"
       />
     ));
@@ -150,7 +150,7 @@ describe("Select", () => {
     const trigger = screen.getByTestId("country");
     expect(trigger.className).toContain("custom-class");
     expect(trigger.className).toContain("h-control-md");
-    expect(trigger).toHaveAttribute("aria-label", "Страна");
+    expect(trigger).toHaveAttribute("aria-label", "Country");
     expect(document.querySelector('[data-slot="select"]')?.className).toContain("root-class");
 
     openByPointer(trigger);
@@ -158,13 +158,13 @@ describe("Select", () => {
     expect(listbox).toHaveAttribute("data-slot", "select-listbox");
   });
 
-  it("поддерживает группы пунктов", async () => {
+  it("Supports the clusters of items", async () => {
     const onChange = vi.fn();
     render(() => (
       <Select
         options={[
-          { region: "Европа", items: [{ code: "de", name: "Германия" }] },
-          { region: "Азия", items: [{ code: "jp", name: "Япония" }] },
+          { region: "Europe", items: [{ code: "de", name: "Germany" }] },
+          { region: "Asia", items: [{ code: "jp", name: "Japan" }] },
         ]}
         optionValue="code"
         optionTextValue="name"
@@ -180,7 +180,7 @@ describe("Select", () => {
           <SelectGroup>{sectionProps.section.rawValue.region}</SelectGroup>
         )}
       >
-        <SelectTrigger aria-label="Страна">
+        <SelectTrigger aria-label="Country">
           <SelectValue<Country>>{(state) => state.selectedOption().name}</SelectValue>
           <SelectIcon />
         </SelectTrigger>
@@ -193,19 +193,19 @@ describe("Select", () => {
     openByPointer(screen.getByRole("button"));
     const listbox = await screen.findByRole("listbox");
 
-    const groupLabel = within(listbox).getByText("Европа");
+    const groupLabel = within(listbox).getByText("Europe");
     expect(groupLabel).toHaveAttribute("data-slot", "select-group-label");
     expect(groupLabel.parentElement).toHaveAttribute("data-slot", "select-group");
 
-    fireEvent.pointerUp(within(listbox).getByRole("option", { name: "Япония" }), {
+    fireEvent.pointerUp(within(listbox).getByRole("option", { name: "Japan" }), {
       pointerId: 1,
       pointerType: "mouse",
     });
     await waitFor(() => expect(onChange).toHaveBeenCalledTimes(1));
-    expect(onChange.mock.calls[0]?.[0]).toStrictEqual({ code: "jp", name: "Япония" });
+    expect(onChange.mock.calls[0]?.[0]).toStrictEqual({ code: "jp", name: "Japan" });
   });
 
-  it("поддерживает выбор нескольких значений", async () => {
+  it("Supports the selection of multiple values", async () => {
     const onChange = vi.fn();
     render(() => (
       <Select
@@ -221,7 +221,7 @@ describe("Select", () => {
           </SelectItem>
         )}
       >
-        <SelectTrigger aria-label="Страны">
+        <SelectTrigger aria-label="Countries">
           <SelectValue<Country>>
             {(state) => state.selectedOptions().map((country) => country.name).join(", ")}
           </SelectValue>
@@ -236,7 +236,7 @@ describe("Select", () => {
     openByPointer(screen.getByRole("button"));
     const listbox = await screen.findByRole("listbox");
 
-    fireEvent.pointerUp(within(listbox).getByRole("option", { name: "Россия" }), {
+    fireEvent.pointerUp(within(listbox).getByRole("option", { name: "Russia" }), {
       pointerId: 1,
       pointerType: "mouse",
     });
@@ -244,10 +244,10 @@ describe("Select", () => {
     expect(onChange.mock.calls[0]?.[0]).toStrictEqual([COUNTRIES[0]]);
   });
 
-  it("внутри Field получает id, описание и признак ошибки", () => {
+  it("In Field receives id, description and error", () => {
     render(() => (
       <Field invalid>
-        <FieldLabel>Страна</FieldLabel>
+        <FieldLabel>Country</FieldLabel>
         <Select
           options={COUNTRIES}
           optionValue="code"
@@ -266,29 +266,29 @@ describe("Select", () => {
             <SelectListbox />
           </SelectContent>
         </Select>
-        <FieldDescription>Гражданство из паспорта</FieldDescription>
-        <FieldError>Страна не выбрана</FieldError>
+        <FieldDescription>Nationality from passport</FieldDescription>
+        <FieldError>No country selected</FieldError>
       </Field>
     ));
 
     const trigger = screen.getByRole("button");
     const describedBy = trigger.getAttribute("aria-describedby") ?? "";
 
-    expect(trigger).toHaveAttribute("id", screen.getByText("Страна").getAttribute("for"));
+    expect(trigger).toHaveAttribute("id", screen.getByText("Country").getAttribute("for"));
     expect(trigger).toHaveAttribute("aria-invalid", "true");
     expect(trigger).toHaveAttribute("data-invalid");
-    expect(describedBy.split(" ")).toContain(screen.getByText("Гражданство из паспорта").id);
+    expect(describedBy.split(" ")).toContain(screen.getByText("Nationality from passport").id);
     expect(describedBy.split(" ")).toContain(screen.getByRole("alert").id);
   });
 
-  it("внутри `<Field>` триггер носит имя метки, а не только значение", () => {
-    // `aria-labelledby` от Kobalte перебивает нативный `label[for]`, поэтому
-    // без склейки с id метки скринридер объявляет только выбранное значение
-    // и поле остаётся безымянным. Проверяем именно доступное имя, а не
-    // совпадение id: раньше тест смотрел на `id` и дефект не ловил.
+  it("Inside `<Field>` Trigger has a label name, not just a value", () => {
+    // `aria-labelledby` Kobalte interrupts the nasal `label[for]`, so
+    // The screenr only declares the selected value
+    // And the field is left nameless
+    // match id: used to look at the test `id` And did not catch any defect.
     render(() => (
       <Field>
-        <FieldLabel>Страна</FieldLabel>
+        <FieldLabel>Country</FieldLabel>
         <Select<Country>
           options={COUNTRIES}
           optionValue="code"
@@ -310,11 +310,11 @@ describe("Select", () => {
       </Field>
     ));
 
-    // Имя = метка поля + текущее значение, как у нативного `<select>`.
-    expect(screen.getByRole("button", { name: "Страна Россия" })).toBeInTheDocument();
+    // Name = field mark + Current value as per `<select>`.
+    expect(screen.getByRole("button", { name: "Country Russia" })).toBeInTheDocument();
   });
 
-  it("принимает размер триггера и держит шкалу кита", () => {
+  it("Accepts the size of the trigger and holds the library scale", () => {
     render(() => (
       <Select<Country>
         options={COUNTRIES}
@@ -326,7 +326,7 @@ describe("Select", () => {
           </SelectItem>
         )}
       >
-        <SelectTrigger size="sm" aria-label="Страна">
+        <SelectTrigger size="sm" aria-label="Country">
           <SelectValue<Country>>{(state) => state.selectedOption().name}</SelectValue>
         </SelectTrigger>
         <SelectContent>
@@ -335,34 +335,34 @@ describe("Select", () => {
       </Select>
     ));
 
-    // 28px — та же ступень, что у `Input size="sm"`.
-    expect(screen.getByRole("button", { name: /Страна/ }).className).toContain("h-control-sm");
+    // 28px is the same step as y `Input size="sm"`.
+    expect(screen.getByRole("button", { name: /Country/ }).className).toContain("h-control-sm");
   });
 
-  it("гасит кольцо фокуса на списке: признак фокуса — подсвеченный пункт", async () => {
-    render(() => <Countries aria-label="Страна" />);
+  it("The focus ring on the list is going out: the focus sign is a lit point", async () => {
+    render(() => <Countries aria-label="Country" />);
 
-    fireEvent.pointerDown(screen.getByRole("button", { name: /Страна/ }), {
+    fireEvent.pointerDown(screen.getByRole("button", { name: /Country/ }), {
       button: 0,
       ctrlKey: false,
     });
     const listbox = await screen.findByRole("listbox");
 
-    // Kobalte переносит фокус на сам `<ul>`; общее правило темы нарисовало бы
-    // вокруг поповера кадр 2px цветом `--ring` — в светлой теме чёрный.
+    // Kobalte moves the focus to the focus itself `<ul>`; the general rule of the topic would draw
+    // ♪ round the front of the frame 2px in color ♪ `--ring` - on the bright topic black.
     expect(listbox.className).toContain("outline-none");
     expect(listbox.tabIndex).toBe(0);
   });
 
-  it("подсвечивает триггер в состоянии invalid вне Field и рендерит SelectSeparator", () => {
+  it("Lights the trigger in the invalid state outside Field and rendezvous SelectSeparchor", () => {
     render(() => (
       <div>
-        <Countries invalid aria-label="Страна" />
+        <Countries invalid aria-label="Country" />
         <SelectSeparator class="custom-sep" data-testid="sep" />
       </div>
     ));
 
-    const trigger = screen.getByRole("button", { name: /Страна/ });
+    const trigger = screen.getByRole("button", { name: /Country/ });
     expect(trigger).toHaveAttribute("data-invalid");
     expect(trigger.className).toContain("data-invalid:border-destructive");
 

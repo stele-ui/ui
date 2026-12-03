@@ -13,11 +13,11 @@ import { cn } from "../../lib/cn";
 import { mergeDescribedBy, useField } from "./field";
 
 /**
- * Атрибуты, которые Kobalte навешивает только на скрытый `<input>`.
+ * Attributes that Kobalte only hangs on the hidden `<input>`.
  *
- * Переключатель — это `<input type="checkbox" role="switch">`, спрятанный в
- * треке: он держит роль, доступное имя и значение для формы, а трек рисует
- * `SwitchControl`. Поэтому корень передаёт значения вниз контекстом.
+ * The switch is `<input type="checkbox" role="switch">`, hidden in
+ * Track: it holds a role, a name and a value for shape, and the track draws
+ * `SwitchControl`So the root transmits values down to context.
  */
 type SwitchInputProps = {
   id?: string;
@@ -26,9 +26,9 @@ type SwitchInputProps = {
   "aria-describedby"?: string;
 };
 
-/** Связка корня с частями: нормализованное состояние и доступное имя контрола. */
+/** Link root to parts: normalized state and available name of the counterol. */
 type SwitchControlContextValue = {
-  /** `on` / `off` — так тумблер читается в общем словаре состояний кита. */
+  /** `on` / `off` - so Tumbler reads in the common dictionary of the library’s state. */
   state: Accessor<"on" | "off">;
   input: Accessor<SwitchInputProps>;
 };
@@ -36,16 +36,16 @@ type SwitchControlContextValue = {
 const SwitchControlContext = createContext<SwitchControlContextValue>();
 
 export type SwitchProps = ComponentProps<typeof KobalteSwitch> & {
-  /** Ошибка контрола: `aria-invalid` на `<input>` и `validationState="invalid"`. */
+  /** Countercolor error: `aria-invalid` as at `<input>` and `validationState="invalid"`. */
   invalid?: boolean;
   class?: string;
 };
 
 /**
- * Тумблер Stele UI: трек 36×20, бегунок 14px, `data-state="on" | "off"`.
+ * Stele UI Tumbler: track 36×20, runner 14px, `data-state="on" | "off"`.
  *
- * Внутри `<Field>` сам получает id контрола, `aria-describedby` и признак
- * ошибки.
+ * Inside `<Field>` He gets his own id counterol, `aria-describedby` and sign
+ * mistakes.
  *
  * @example
  * ```tsx
@@ -53,7 +53,7 @@ export type SwitchProps = ComponentProps<typeof KobalteSwitch> & {
  *   <SwitchControl>
  *     <SwitchThumb />
  *   </SwitchControl>
- *   <SwitchLabel>Показывать черновики</SwitchLabel>
+ *   <SwitchLabel>Show Drafts</SwitchLabel>
  * </Switch>
  * ```
  */
@@ -73,17 +73,17 @@ export function Switch(props: SwitchProps) {
     "aria-invalid",
   ]);
 
-  // Зеркало состояния: Kobalte сообщает о переключении только через `onChange`,
-  // а `data-state` нужен снаружи — в общем словаре состояний кита.
+  // Status mirror: Kobalte only reports the switch via `onChange`,
+  // a `data-state` The whole dictional of the library’s state.
   const [checked, setChecked] = createSignal(local.defaultChecked ?? local.checked ?? false);
 
   createEffect(() => {
-    // Контролируемый проп сильнее зеркала: как только он появился или
-    // изменился, подтягиваемся к нему.
+    // Controlled is so much stronger than the mirror: once it appeared or
+    // Changed, drawn to him.
     if (local.checked !== undefined) setChecked(local.checked);
   });
 
-  /** Ошибка приходит пропом, `aria-invalid` или из `<Field>` — ведём к одному признаку. */
+  /** The mistake comes in blank, `aria-invalid` or from `<Field>` - we’re on the same page. */
   const invalid = (): boolean => {
     if (local.invalid !== undefined) return local.invalid;
     if (local["aria-invalid"] === true || local["aria-invalid"] === "true") return true;
@@ -93,7 +93,7 @@ export function Switch(props: SwitchProps) {
   const control: SwitchControlContextValue = {
     state: () => (checked() ? "on" : "off"),
     input: () => ({
-      // id контрола, а не обёртки: на него смотрит `label[for]` из `Field`.
+      // id counterlock, not wrappers: he’s looking at `label[for]` from `Field`.
       id: local.id ?? field?.controlId,
       "aria-label": local["aria-label"],
       "aria-labelledby": local["aria-labelledby"],
@@ -107,15 +107,15 @@ export function Switch(props: SwitchProps) {
         data-slot="switch"
         data-state={control.state()}
         class={cn("group/switch flex items-center gap-2", local.class)}
-        // Контролируемый режим задаёт именно проп: `checked` уходит в Kobalte
-        // как значение, `defaultChecked` — как стартовое.
+        // The monitored mode is the one that is missing: `checked` Goes to Kobalte
+        // as a value, `defaultChecked` - like a starter.
         checked={local.checked}
         defaultChecked={local.defaultChecked}
         disabled={local.disabled ?? field?.disabled()}
         validationState={invalid() ? "invalid" : "valid"}
         onChange={(value) => {
-          // В контролируемом режиме Kobalte сам значение не меняет — иначе
-          // `data-state` разъехался бы с реальным состоянием.
+          // In controlled mode, Kobalte does not change the value itself; otherwise
+          // `data-state` I’d be leaving with real fortune.
           setChecked(local.checked ?? value);
           local.onChange?.(value);
         }}
@@ -130,8 +130,8 @@ export type SwitchControlProps = ComponentProps<typeof KobalteSwitch.Control> & 
 };
 
 /**
- * Трек тумблера. Внутри — бегунок и скрытый `<input>`: без него у контрола
- * не было бы ни роли `switch`, ни значения в форме.
+ * The track of the Tumblera, inside the runner and the hidden `<input>`: without it at the counterlock
+ * I’m not gonna play a role `switch`, no shape value.
  */
 export function SwitchControl(props: SwitchControlProps) {
   const control = useContext(SwitchControlContext);
@@ -145,7 +145,7 @@ export function SwitchControl(props: SwitchControlProps) {
         "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border border-input bg-muted",
         "transition-colors duration-slow ease-out motion-reduce:transition-none",
         "hover:border-border-hover",
-        // Кольцо фокуса носит скрытый `<input>`, поэтому подсвечиваем трек.
+        // The trick ring wears a hidden one `<input>`, so we light the track.
         "has-focus-visible:border-ring",
         "data-checked:border-primary data-checked:bg-primary",
         "data-invalid:border-destructive",
@@ -154,7 +154,7 @@ export function SwitchControl(props: SwitchControlProps) {
       )}
       {...rest}
     >
-      {/* Бегунок: свой по умолчанию, либо тот, что собрал потребитель. */}
+      {/* Runner: your default, or the one the consumer gathered. */}
       <Show when={local.children} fallback={<SwitchThumb />}>
         {local.children}
       </Show>
@@ -168,14 +168,14 @@ export type SwitchThumbProps = ComponentProps<typeof KobalteSwitch.Thumb> & {
 };
 
 /**
- * Бегунок тумблера: круг 14px, уезжает на 16px вправо — ровно настолько,
- * чтобы зазор до краёв трека остался одинаковым (3px с обеих сторон).
+ * The tumble runner: a circle of 14px, leaving 16px to the right -- exactly that way,
+ * The gap between the tracks and the track is the same (3px on both sides).
  *
- * Цвет — от состояния трека, а не «всегда светлый»: в светлой теме бегунок
- * тёмный на светлом треке и белый на чёрном, в тёмной — наоборот. Пара
- * `--foreground` / `--primary-foreground` переворачивается вместе с темой,
- * поэтому оба состояния читаются в обеих темах. У shadcn бегунок всегда
- * `bg-background`: в тёмной теме он сливался с выключенным треком.
+ * Color — From the state of the track, not “always bright“: The bright theme of the runner
+ * Dark on the bright track and white on black, dark on the opposite side
+ * `--foreground` / `--primary-foreground` Turns over with the theme,
+ * So both states are read in both subjects
+ * `bg-background`: in the dark, it was dangling with the track off.
  */
 export function SwitchThumb(props: SwitchThumbProps) {
   const [local, rest] = splitProps(props, ["class"]);
@@ -199,7 +199,7 @@ export type SwitchLabelProps = ComponentProps<typeof KobalteSwitch.Label> & {
   class?: string;
 };
 
-/** Подпись тумблера: клик по ней переключает состояние. */
+/** Tumbler signature: it is a click that changes state. */
 export function SwitchLabel(props: SwitchLabelProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -216,7 +216,7 @@ export type SwitchDescriptionProps = ComponentProps<typeof KobalteSwitch.Descrip
   class?: string;
 };
 
-/** Пояснение под подписью. Попадает в `aria-describedby` автоматически. */
+/** A description signed `aria-describedby` automatically. */
 export function SwitchDescription(props: SwitchDescriptionProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -234,8 +234,8 @@ export type SwitchErrorMessageProps = ComponentProps<typeof KobalteSwitch.ErrorM
 };
 
 /**
- * Текст ошибки. Kobalte показывает его только при `validationState="invalid"`,
- * поэтому пустой абзац в разметке не висит.
+ * The text of the error. Kobalte only shows it at the time of the error `validationState="invalid"`,
+ * So the empty paragraph isn’t hanging.
  */
 export function SwitchErrorMessage(props: SwitchErrorMessageProps) {
   const [local, rest] = splitProps(props, ["class"]);

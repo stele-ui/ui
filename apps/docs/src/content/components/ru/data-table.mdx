@@ -1,0 +1,103 @@
+---
+title: DataTable
+group: data
+description: Передайте данные и описание столбцов, чтобы получить таблицу с сортировкой, страницами и выбором строк. На узком экране строки станут карточками.
+keywords: [таблица данных, data table, tanstack table, solidjs table, сортировка, пагинация, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Передайте данные и настройте столбцы. Сортировку, выбор строк, страницы и заглушку
+загрузки обеспечивает `DataTable` на базе `@tanstack/solid-table`. На экранах уже 768 px
+строки выглядят как карточки, а скринридер по-прежнему связывает значения с заголовками
+столбцов.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import {
+  DataTable,
+  createDataTableColumns,
+  dataTableFeatures,
+  type DataTableColumn,
+  type DataTableFeatures,
+  type DataTableProps,
+} from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="data-table" />
+
+## Варианты
+
+| Возможность | Как включить |
+| --- | --- |
+| Сортировка | Любая колонка с `accessorKey` сортируется по клику на заголовок (`data-slot="data-table-sort"`); состояние уходит в `aria-sort` |
+| Выбор строк | `selectable` — колонка чекбоксов, в шапке «выбрать все» с indeterminate |
+| Пагинация | `pageSize` (по умолчанию 10, реактивно синхронизируется при смене пропа); `pageSize={0}` отключает подвал (`data-slot="data-table-pagination"`), одна страница — только счётчик строк |
+| Пустое состояние | `emptyMessage` — текст вместо строк, когда данных нет |
+| Загрузка | `loading` и `loadingRows` — скелетон вместо строк |
+| Мобильная раскладка | Автоматически: `max-md:` карточки + `max-md:sr-only` на `thead`, подпись ячейки берётся из строкового `header` или `columnDef.meta.label` |
+
+```tsx
+const columns: DataTableColumn<Model>[] = [
+  { accessorKey: "name", header: "Модель" },
+  {
+    accessorKey: "votes",
+    header: () => <span>Голоса</span>,
+    meta: { label: "Голоса" },
+    cell: (info) => <span class="mono">{info.getValue() as number}</span>,
+  },
+];
+```
+
+Для вывода типов из модели данных есть хелпер `createDataTableColumns<Model>()` —
+это тот же `createColumnHelper` из TanStack, уже связанный с набором
+возможностей кита (`dataTableFeatures`). Если `header` колонки задан функцией,
+передайте текстовое название в `meta: { label: "..." }` — оно попадёт в
+мобильную подпись ячейки (`data-slot="data-table-cell-label"`) и атрибут
+`data-label` на `<td data-slot="table-cell">`.
+
+## API
+
+Экспортируются компонент `DataTable`, хелпер `createDataTableColumns`,
+константа `dataTableFeatures` и типы `DataTableProps`, `DataTableColumn`,
+`DataTableFeatures`. Слоты разметки: `data-slot="data-table"`, `table-caption`
+(при заданном `caption`), `data-table-sort`, `data-table-row`,
+`data-table-cell-label`, `data-table-pagination` (а также слоты базовой `Table`).
+
+| Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `data` | `TData[]` | — | Строки; смена ссылки пересчитывает модель |
+| `columns` | `DataTableColumn<TData>[]` | — | Описание колонок TanStack |
+| `pageSize` | `number` | `10` | Строк на странице, `0` — без пагинации; динамическое изменение пропа реактивно обновляет размер страницы |
+| `selectable` | `boolean` | `false` | Колонка чекбоксов выбора строк |
+| `loading` | `boolean` | `false` | Скелетон вместо строк |
+| `loadingRows` | `number` | `3` | Сколько строк-заглушек рисовать |
+| `emptyMessage` | `string` | `"Ничего не найдено"` | Текст пустого состояния |
+| `caption` | `string` | — | Подпись таблицы (`<TableCaption data-slot="table-caption">`) |
+| `getRowId` | `(row: TData) => string` | индекс | Идентификатор строки: выбор переживает сортировку |
+| `getRowLabel` | `(row: TData) => string` | `Строку N` | Доступное имя чекбокса строки |
+| `onSelectionChange` | `(rows: TData[]) => void` | — | Текущий выбор строк |
+| `class` | `string` | — | Классы поверх стилей компонента |
+
+Корневой `div` (`DataTableProps`) также принимает стандартные HTML-атрибуты
+(`id`, `data-testid`, `aria-*`).
+
+## Доступность
+
+* Заголовок сортируемой колонки — настоящая `<button data-slot="data-table-sort">`:
+  работает Enter и пробел, направление читается из `aria-sort` (`ascending` /
+  `descending` / `none`).
+* Чекбоксы — примитив `@kobalte/core/checkbox`: `input type="checkbox"` с
+  `aria-label`, в шапке — неопределённое состояние через `indeterminate`.
+* Выделенная строка помечается `data-state="selected"`, а не только цветом.
+* Смена страницы и сортировки не сбрасывает выбор: строки адресуются
+  `getRowId`.
+* Мобильные карточки показывают подпись колонки из `header` или
+  `columnDef.meta.label` в элементе `data-slot="data-table-cell-label"` (и
+  атрибуте `data-label` ячейки), а `thead` остаётся в дереве доступности —
+  данные не теряются ни визуально, ни для скринридера.

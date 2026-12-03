@@ -1,0 +1,72 @@
+---
+title: Marker
+group: ai
+description: A mark in the Stele UI conversation feed: start of chat, model switch, tool step — with an icon, a hairline and the right markup role.
+keywords: [marker, separator, chat divider, conversation, solidjs marker, stele ui]
+status: stable
+since: 0.1.0
+---
+
+A marker splits the message stream: the start of a conversation, a model switch,
+a tool step. It is not a reply and not a card — a thin line between them.
+
+## Installation
+
+<InstallationLink />
+
+```tsx
+import { Marker } from "@stele-ui/ui";
+```
+
+## Usage
+
+<Preview client:only="solid" name="marker" />
+
+```tsx
+import { Sparkles } from "lucide-solid";
+import { Marker } from "@stele-ui/ui";
+
+<Marker icon={<Sparkles />} label="Commencement of dialogue">
+  Commencement of dialogue
+</Marker>;
+```
+
+## Variants
+
+| `variant` | Markup | When to use |
+| --- | --- | --- |
+| `separator` (default) | `role="separator"`, hairline on both sides | Purely navigational note |
+| `note` | Plain text, `text-sm text-muted-foreground` | A note that carries meaning |
+
+The difference is not cosmetic. `role="separator"` takes the content out of the
+reading flow, so the label is duplicated into `aria-label`; all that matters is
+where the boundary lies. When the note means more than that, use `note` and it is
+read as an ordinary line.
+
+The separator label is set in `label-mono whitespace-nowrap`: caps and letter
+spacing instead of a smaller size, because the kit never goes below 14px. In the
+`note` variant text wrapping is enabled (`text-center`) so a long service note
+does not cause horizontal scrolling on narrow screens.
+
+## API
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `"separator" \| "note"` | `"separator"` | Look of the mark and its markup role (`data-variant`) |
+| `icon` | `JSX.Element` | — | Icon before the label, sized to `size-4` |
+| `label` | `string` | text children | Accessible name of the separator |
+| `children` | `JSX.Element` | — | Label of the mark |
+| `class` | `string` | — | Classes, applied last |
+
+`markerVariants` and `MarkerProps` are exported. Markup slots: `marker`,
+`marker-label`, `marker-icon`.
+
+## Accessibility
+
+- `separator` gets `role="separator"` and `aria-orientation="horizontal"` — it is
+  a landmark in the feed, not a list item.
+- Some screen readers skip nested text inside a separator, so the name is set
+  explicitly: through `label` or from string children.
+- The icon is marked `aria-hidden="true"`: the label names the event.
+- The marker is not focusable: it does nothing, and an extra Tab stop in the feed
+  only gets in the way.

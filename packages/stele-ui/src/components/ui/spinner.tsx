@@ -4,9 +4,9 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 /**
- * Размеры индикатора. Вращение гасится при `prefers-reduced-motion`:
- * дуга остаётся видимой, но перестаёт крутиться — иначе интерфейс
- * превращается в источник раздражения.
+ * The indicator size `prefers-reduced-motion`:
+ * The arc remains visible but stops spinning - otherwise the interface
+ * It turns into a source of irritation.
  */
 export const spinnerVariants = cva("", {
   variants: {
@@ -29,23 +29,23 @@ export const spinnerVariants = cva("", {
 export type SpinnerProps = ComponentProps<"span"> &
   VariantProps<typeof spinnerVariants> & {
     class?: string;
-    /** Текст для скринридера. По умолчанию — «Загрузка». */
+    /** Text for the screenr. By default, “Dump.“ */
     label?: string;
   };
 
 /**
- * Индикатор ожидания. Несёт `role="status"`, поэтому появление спиннера
- * озвучивается, а не остаётся немой анимацией.
+ * Wait indicator `role="status"`, so the spinner shows up
+ * It’s not just a silent animation.
  *
  * @example
  * ```tsx
- * <Spinner size="sm" label="Сохраняем изменения" />
+ * <Spinner size="sm" label="Keep the Change" />
  * ```
  */
 export function Spinner(props: SpinnerProps) {
   const [local, rest] = splitProps(props, ["class", "size", "variant", "label"]);
 
-  const label = () => local.label ?? "Загрузка";
+  const label = () => local.label ?? "Loading";
 
   return (
     <span
@@ -79,7 +79,7 @@ export function Spinner(props: SpinnerProps) {
           <span />
         </span>
       </Show>
-      {/* Текстовая копия для случаев, когда aria-label не доходит: role=status читает содержимое. */}
+      {/* Text copy for cases where aria-label is not available: Role=state reads content. */}
       <span class="sr-only">{label()}</span>
     </span>
   );

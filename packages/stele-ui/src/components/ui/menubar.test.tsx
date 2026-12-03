@@ -18,15 +18,15 @@ import {
   MenubarTrigger,
 } from "./menubar";
 
-/** Открывает меню строки по её триггеру. Kobalte открывает меню по pointerdown. */
+/** Opens the menu on its trigger. Kobalte opens the menu on pointerdown. */
 async function openMenu(name: string) {
   fireEvent.pointerDown(screen.getByRole("menuitem", { name }), { button: 0 });
   return screen.findByRole("menu");
 }
 
 /**
- * Активный пункт открытого меню. Ищем внутри панели: у строки меню свои
- * элементы с ролью `menuitem`, и они тоже получают `data-highlighted`.
+ * Open menu active item. Search inside the panel: the menu line has its own
+ * elements with a role `menuitem`, And they get it, too `data-highlighted`.
  */
 function highlighted() {
   return document.querySelector(
@@ -40,28 +40,28 @@ function MenubarFixture() {
   return (
     <Menubar>
       <MenubarMenu>
-        <MenubarTrigger>Файл</MenubarTrigger>
+        <MenubarTrigger>File</MenubarTrigger>
         <MenubarContent>
           <MenubarItem>
-            Новый файл
+            New File
             <MenubarShortcut>⌘N</MenubarShortcut>
           </MenubarItem>
-          <MenubarItem>Открыть…</MenubarItem>
+          <MenubarItem>Open...</MenubarItem>
           <MenubarSeparator />
-          <MenubarItem disabled>Восстановить</MenubarItem>
+          <MenubarItem disabled>Re-establish</MenubarItem>
         </MenubarContent>
       </MenubarMenu>
       <MenubarMenu>
-        <MenubarTrigger>Вид</MenubarTrigger>
+        <MenubarTrigger>View</MenubarTrigger>
         <MenubarContent>
           <MenubarCheckboxItem checked={wordWrap()} onChange={setWordWrap}>
             <MenubarItemIndicator>
               <span aria-hidden="true">✓</span>
             </MenubarItemIndicator>
-            Перенос строк
+            Transfer of lines
           </MenubarCheckboxItem>
           <MenubarSub>
-            <MenubarSubTrigger>Масштаб</MenubarSubTrigger>
+            <MenubarSubTrigger>Scale</MenubarSubTrigger>
             <MenubarSubContent>
               <MenubarItem>100 %</MenubarItem>
             </MenubarSubContent>
@@ -73,95 +73,95 @@ function MenubarFixture() {
 }
 
 describe("Menubar", () => {
-  it("рендерит строку меню и раскрывает меню по триггеру", async () => {
+  it("Resends the menu line and opens the menu by trigger", async () => {
     render(() => <MenubarFixture />);
 
     expect(screen.getByRole("menubar")).toHaveAttribute("data-slot", "menubar");
-    expect(screen.getByRole("menuitem", { name: "Файл" })).toHaveAttribute(
+    expect(screen.getByRole("menuitem", { name: "File" })).toHaveAttribute(
       "data-slot",
       "menubar-trigger",
     );
 
-    const menu = await openMenu("Файл");
+    const menu = await openMenu("File");
     expect(menu).toHaveAttribute("data-slot", "menubar-content");
     expect(menu.className).toContain("shadow-popover");
     expect(menu.className).toContain("z-(--z-popover)");
   });
 
-  it("переключает меню стрелками влево и вправо", async () => {
+  it("Switches menus to left and right", async () => {
     render(() => <MenubarFixture />);
 
-    const menu = await openMenu("Файл");
+    const menu = await openMenu("File");
     menu.focus();
 
     fireEvent.keyDown(menu, { key: "ArrowRight" });
 
     await waitFor(() =>
-      expect(screen.getByRole("menuitem", { name: "Вид" })).toHaveAttribute("data-expanded"),
+      expect(screen.getByRole("menuitem", { name: "View" })).toHaveAttribute("data-expanded"),
     );
-    expect(screen.getByRole("menuitemcheckbox", { name: "Перенос строк" })).toBeInTheDocument();
+    expect(screen.getByRole("menuitemcheckbox", { name: "Transfer of lines" })).toBeInTheDocument();
 
     const next = screen.getByRole("menu");
     next.focus();
     fireEvent.keyDown(next, { key: "ArrowLeft" });
 
     await waitFor(() =>
-      expect(screen.getByRole("menuitem", { name: "Файл" })).toHaveAttribute("data-expanded"),
+      expect(screen.getByRole("menuitem", { name: "File" })).toHaveAttribute("data-expanded"),
     );
   });
 
-  it("ходит стрелками, Home/End и ищет по первой букве", async () => {
+  it("He’s going around shooting, Home/End looking for the first letter", async () => {
     render(() => <MenubarFixture />);
 
-    const menu = await openMenu("Файл");
+    const menu = await openMenu("File");
 
     fireEvent.keyDown(menu, { key: "ArrowDown" });
-    await waitFor(() => expect(highlighted()).toHaveTextContent("Новый файл"));
+    await waitFor(() => expect(highlighted()).toHaveTextContent("New File"));
 
-    // End ведёт к последнему доступному пункту: disabled-пункт пропускается.
+    // End leads to the last available point: Disabled point is passed.
     fireEvent.keyDown(menu, { key: "End" });
-    await waitFor(() => expect(highlighted()).toHaveTextContent("Открыть"));
+    await waitFor(() => expect(highlighted()).toHaveTextContent("Open"));
 
     menu.focus();
-    fireEvent.keyDown(menu, { key: "Н" });
-    await waitFor(() => expect(highlighted()).toHaveTextContent("Новый файл"));
+    fireEvent.keyDown(menu, { key: "n" });
+    await waitFor(() => expect(highlighted()).toHaveTextContent("New File"));
   });
 
-  it("выбирает пункт и не выбирает disabled", async () => {
+  it("Selects a paragraph and does not choose to choose a paragraph", async () => {
     const onSelect = vi.fn();
     const onDisabledSelect = vi.fn();
 
     render(() => (
       <Menubar>
         <MenubarMenu>
-          <MenubarTrigger>Правка</MenubarTrigger>
+          <MenubarTrigger>Edit</MenubarTrigger>
           <MenubarContent>
-            <MenubarItem onSelect={onSelect}>Отменить</MenubarItem>
+            <MenubarItem onSelect={onSelect}>Cancel</MenubarItem>
             <MenubarItem disabled onSelect={onDisabledSelect}>
-              Повторить
+              Retry
             </MenubarItem>
           </MenubarContent>
         </MenubarMenu>
       </Menubar>
     ));
 
-    await openMenu("Правка");
+    await openMenu("Edit");
 
-    fireEvent.pointerUp(screen.getByRole("menuitem", { name: "Отменить" }), { button: 0 });
+    fireEvent.pointerUp(screen.getByRole("menuitem", { name: "Cancel" }), { button: 0 });
     expect(onSelect).toHaveBeenCalledTimes(1);
 
-    const disabled = screen.getByRole("menuitem", { name: "Повторить" });
+    const disabled = screen.getByRole("menuitem", { name: "Retry" });
     expect(disabled).toHaveAttribute("aria-disabled", "true");
     fireEvent.pointerUp(disabled, { button: 0 });
     expect(onDisabledSelect).not.toHaveBeenCalled();
   });
 
-  it("переключает галочку и раскрывает подменю", async () => {
+  it("Switches the tick and opens the switch", async () => {
     render(() => <MenubarFixture />);
 
-    await openMenu("Вид");
+    await openMenu("View");
 
-    const checkbox = screen.getByRole("menuitemcheckbox", { name: "Перенос строк" });
+    const checkbox = screen.getByRole("menuitemcheckbox", { name: "Transfer of lines" });
     expect(checkbox).toHaveAttribute("aria-checked", "true");
 
     fireEvent.pointerUp(checkbox, { button: 0 });
@@ -170,7 +170,7 @@ describe("Menubar", () => {
     const menu = screen.getByRole("menu");
     menu.focus();
     fireEvent.keyDown(menu, { key: "ArrowDown" });
-    await waitFor(() => expect(highlighted()).toHaveTextContent("Масштаб"));
+    await waitFor(() => expect(highlighted()).toHaveTextContent("Scale"));
 
     fireEvent.keyDown(highlighted() as Element, { key: "ArrowRight" });
     await waitFor(() => expect(screen.getAllByRole("menu")).toHaveLength(2));
@@ -180,18 +180,18 @@ describe("Menubar", () => {
     );
   });
 
-  it("отделяет группы разделителем и пробрасывает класс с атрибутами", async () => {
+  it("Separate groups by a divider and drop the class with attributes", async () => {
     render(() => (
       <Menubar class="custom-menubar" data-testid="menubar">
         <MenubarMenu>
-          <MenubarTrigger>Файл</MenubarTrigger>
+          <MenubarTrigger>File</MenubarTrigger>
           <MenubarContent class="custom-content" data-testid="content">
             <MenubarItem class="custom-item" data-testid="item">
-              Новый файл
+              New File
               <MenubarShortcut>⌘N</MenubarShortcut>
             </MenubarItem>
             <MenubarSeparator />
-            <MenubarItem>Открыть…</MenubarItem>
+            <MenubarItem>Open...</MenubarItem>
           </MenubarContent>
         </MenubarMenu>
       </Menubar>
@@ -201,7 +201,7 @@ describe("Menubar", () => {
     expect(menubar.className).toContain("custom-menubar");
     expect(menubar.className).toContain("h-control-md");
 
-    const menu = await openMenu("Файл");
+    const menu = await openMenu("File");
     expect(menu).toHaveAttribute("data-testid", "content");
     expect(menu.className).toContain("custom-content");
     expect(screen.getByTestId("item").className).toContain("custom-item");
@@ -209,24 +209,24 @@ describe("Menubar", () => {
     expect(screen.getByText("⌘N")).toHaveAttribute("data-slot", "menubar-shortcut");
   });
 
-  it("поддерживает опасный вариант и отступ под иконку", async () => {
+  it("Supports the dangerous option and the iconic retreat", async () => {
     render(() => (
       <Menubar>
         <MenubarMenu>
-          <MenubarTrigger>Файл</MenubarTrigger>
+          <MenubarTrigger>File</MenubarTrigger>
           <MenubarContent>
             <MenubarItem variant="destructive" data-testid="danger">
-              Удалить проект
+              Remove Project
             </MenubarItem>
             <MenubarItem inset data-testid="inset">
-              С отступом
+              With retreat
             </MenubarItem>
           </MenubarContent>
         </MenubarMenu>
       </Menubar>
     ));
 
-    fireEvent.pointerDown(screen.getByRole("menuitem", { name: "Файл" }), { button: 0 });
+    fireEvent.pointerDown(screen.getByRole("menuitem", { name: "File" }), { button: 0 });
     await screen.findByRole("menu");
 
     const danger = screen.getByTestId("danger");
@@ -238,22 +238,22 @@ describe("Menubar", () => {
     expect(inset).toHaveAttribute("data-inset", "");
   });
 
-  it("поддерживает inset у MenubarLabel и MenubarSubTrigger", async () => {
+  it("Supports inset at MenubarLabel and MenubarSubTrigger", async () => {
     render(() => (
       <Menubar>
         <MenubarMenu>
-          <MenubarTrigger>Файл</MenubarTrigger>
+          <MenubarTrigger>File</MenubarTrigger>
           <MenubarContent>
             <MenubarGroup>
               <MenubarLabel inset data-testid="inset-label">
-                Раздел
+                Section
               </MenubarLabel>
               <MenubarSub>
                 <MenubarSubTrigger inset data-testid="inset-sub">
-                  Ещё
+                  More
                 </MenubarSubTrigger>
                 <MenubarSubContent>
-                  <MenubarItem>Пункт</MenubarItem>
+                  <MenubarItem>Item</MenubarItem>
                 </MenubarSubContent>
               </MenubarSub>
             </MenubarGroup>
@@ -262,7 +262,7 @@ describe("Menubar", () => {
       </Menubar>
     ));
 
-    fireEvent.pointerDown(screen.getByRole("menuitem", { name: "Файл" }), { button: 0 });
+    fireEvent.pointerDown(screen.getByRole("menuitem", { name: "File" }), { button: 0 });
     await screen.findByRole("menu");
 
     const label = screen.getByTestId("inset-label");

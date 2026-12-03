@@ -9,11 +9,11 @@ export const inputGroupVariants = cva(
     "flex h-control-md w-full min-w-0 items-center rounded-md border border-input bg-card",
     "font-sans text-sm text-foreground transition-colors duration-base ease-out",
     "hover:border-border-hover",
-    // Фокус и ошибка красят общую рамку: кольцо и цвет — на группе, а не на
-    // вложенном поле, иначе контрол выглядел бы двумя.
+    // The focus and error are the overall frame: the ring and the color are in the group, not in the group
+    // The field is embedded, otherwise the controls would look like two.
     "has-[input:focus-visible]:border-ring",
     "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring",
-    // Ошибка приходит и с самой группы (`invalid`), и от вложенного контрола.
+    // The error comes from the group itself(`invalid`), The main reason for this is that the anti-tank is not the same as the one used for the anti-personnel industry.
     "data-invalid:border-destructive",
     "has-aria-invalid:border-destructive",
     "has-[>input:disabled]:cursor-not-allowed has-[>input:disabled]:opacity-50",
@@ -38,11 +38,11 @@ export type InputGroupProps = Omit<ComponentProps<"div">, "id"> &
   };
 
 /**
- * Поле с аддонами: иконка, единица измерения или кнопка в общей рамке.
+ * Field with addons: icon, unit of measure or button in common frame.
  *
- * Рамка здесь одна — на группе. Вложенный `Input` свою границу отдаёт
- * (`border-0 bg-transparent`), а фокус и ошибка подсвечивают общую рамку через
- * `has-[…]`: так аддон и поле выглядят одним контролом, а не двумя.
+ * The frame is here alone on the group `Input` He’s giving his border away
+ * (`border-0 bg-transparent`), and the focus and error light the overall frame through
+ * `has-[…]`: So the addon and field look like one undercut, not two.
  */
 export function InputGroup(props: InputGroupProps) {
   const field = useField();
@@ -65,8 +65,8 @@ export function InputGroup(props: InputGroupProps) {
       aria-describedby={mergeDescribedBy(local["aria-describedby"], field)}
       class={cn(
         inputGroupVariants({ size: local.size }),
-        // Контрол внутри отдаёт рамку, фон и кольцо фокуса группе и занимает
-        // всё место между аддонами.
+        // The control inside gives the frame, background and focus ring to the group and takes over
+        // The whole place between the Addons.
         "*:data-[slot=input]:h-full *:data-[slot=input]:flex-1",
         "*:data-[slot=input]:border-0 *:data-[slot=input]:bg-transparent",
         "*:data-[slot=input]:py-0 *:data-[slot=input]:leading-5 *:data-[slot=input]:disabled:opacity-100",
@@ -80,12 +80,12 @@ export function InputGroup(props: InputGroupProps) {
 
 export type InputGroupAddonProps = ComponentProps<"div"> & {
   align?: "start" | "end";
-  /** Приглушённый фон и hairline между аддоном и полем. */
+  /** The muffled background and hairline between the addon and the field. */
   divider?: boolean;
   class?: string;
 };
 
-/** Аддон слева или справа: иконка, текст, кнопка. */
+/** Addon on the left or right: icon, text, button. */
 export function InputGroupAddon(props: InputGroupAddonProps) {
   const [local, rest] = splitProps(props, ["class", "align", "divider"]);
   const isEnd = () => local.align === "end";
@@ -95,8 +95,8 @@ export function InputGroupAddon(props: InputGroupAddonProps) {
       data-slot="input-group-addon"
       data-align={local.align ?? "start"}
       class={cn(
-        // `self-stretch` растягивает аддон на высоту группы: без него
-        // разделитель (`divider`) рисовался бы короткой чёрточкой по центру.
+        // `self-stretch` It’s a big addon to the height of the group: without it
+        // Division (`divider`) would be a short hell in the center.
         "flex shrink-0 items-center gap-2 self-stretch px-3 text-muted-foreground",
         "has-[>[data-slot=input-group-button]]:px-0.5",
         "[&_svg:not([class*='size-'])]:size-4",
@@ -112,7 +112,7 @@ export function InputGroupAddon(props: InputGroupAddonProps) {
 
 export type InputGroupTextProps = ComponentProps<"span"> & { class?: string };
 
-/** Текстовая подпись аддона: «₽», «кг», «https://». */
+/** Addon text: “,“, “kg“, “,“https://». */
 export function InputGroupText(props: InputGroupTextProps) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -129,8 +129,8 @@ export type InputGroupButtonProps = ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & { class?: string };
 
 /**
- * Кнопка внутри группы. По умолчанию — призрачная и маленькая: рамку рисует
- * группа, вторая граница внутри контрола выглядела бы как разрыв.
+ * The button is inside the group. The default is ghost and small: the frame draws
+ * The group, the second line inside the counterwall would look like a tear.
  */
 export function InputGroupButton(props: InputGroupButtonProps) {
   const [local, rest] = splitProps(props, ["class", "variant", "size", "type"]);

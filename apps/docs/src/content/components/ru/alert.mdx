@@ -1,0 +1,96 @@
+---
+title: Alert
+group: feedback
+description: Сообщите об ошибке, предупреждении или результате операции прямо на странице. Можно добавить заголовок, пояснение и действие.
+keywords: [alert, алерт, сообщение, уведомление, статус, solidjs alert, tailwind alert, stele ui]
+status: stable
+since: 0.1.0
+---
+
+Разместите сообщение рядом с тем, к чему оно относится. Например, покажите ошибку рядом с
+формой или предупредите о нехватке места на странице настроек. Содержимое страницы
+остаётся доступным.
+
+## Установка
+
+<InstallationLink />
+
+```tsx
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertIcon,
+  AlertTitle,
+} from "@stele-ui/ui";
+```
+
+## Использование
+
+<Preview client:only="solid" name="alert" />
+
+```tsx
+import { TriangleAlert } from "lucide-solid";
+import { Alert, AlertDescription, AlertIcon, AlertTitle } from "@stele-ui/ui";
+
+<Alert variant="warning">
+  <AlertIcon>
+    <TriangleAlert />
+  </AlertIcon>
+  <AlertTitle>Заканчивается место на диске</AlertTitle>
+  <AlertDescription>Осталось 8% — следующие сборки могут упасть.</AlertDescription>
+</Alert>;
+```
+
+Сетка «иконка | текст | действие» подстраивается под набор слотов: без иконки
+текст прижимается к левому краю, без действия третья колонка не занимает
+ширины. Порядок частей в разметке значения не имеет.
+
+## Варианты
+
+| Вариант | Роль | Когда уместен |
+| --- | --- | --- |
+| `default` | `status` | нейтральное сообщение: сохранено, принято, обновлено |
+| `success` | `status` | действие завершилось успешно |
+| `warning` | `alert` | проблема, которая ещё не сломала работу |
+| `destructive` | `alert` | действие не выполнено, нужно вмешательство |
+
+Роль переопределяется пропом `role` — например, `role="note"` для подсказки,
+которая постоянно видна на странице и не требует немедленной реакции.
+
+В контейнере уже 22rem (узкая колонка, мобильный экран) действие переезжает
+под описание и выравнивается по левому краю. Иначе кнопка забирала бы у
+заголовка половину ширины, и текст вставал бы столбиком по одному слову.
+
+## API
+
+| Проп | Тип | По умолчанию | Описание |
+| --- | --- | --- | --- |
+| `variant` | `"default" \| "success" \| "warning" \| "destructive"` | `"default"` | статус сообщения |
+| `role` | `string` | вычисляется по варианту | переопределение ARIA-роли |
+| `class` | `string` | — | дополнительные классы, применяются последними |
+
+Части: `AlertIcon` (16px, `aria-hidden`), `AlertTitle`, `AlertDescription`,
+`AlertAction`. Иконка и действие необязательны.
+
+Экспорты модуля: компоненты `Alert`, `AlertIcon`, `AlertTitle`,
+`AlertDescription`, `AlertAction`, генератор вариантов `alertVariants` и типы
+`AlertProps`, `AlertIconProps`, `AlertTitleProps`, `AlertDescriptionProps`,
+`AlertActionProps`.
+
+Разметка помечается слотами `data-slot="alert"`, `alert-icon`, `alert-title`,
+`alert-description`, `alert-action`, а выбранный вариант отражается в
+`data-variant="default" | "success" | "warning" | "destructive"` на корневом
+элементе.
+
+## Доступность
+
+* `warning` и `destructive` несут `role="alert"` и озвучиваются немедленно.
+  Спокойные варианты — `role="status"`: они ждут паузы и не перебивают
+  пользователя.
+* Иконка помечена `aria-hidden="true"`. Смысл несут заголовок, текст и слово
+  статуса, а цвет только подкрепляет их — блок читается и в оттенках серого.
+* Статусные цвета проходят WCAG AA в обеих темах: каждая пара «текст на фоне»
+  считается в `pnpm check:contrast`.
+* Действие — настоящая `<button>` или `<a>` с доступным именем;
+  `AlertAction` только выравнивает его по правому краю.

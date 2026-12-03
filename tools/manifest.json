@@ -1,0 +1,137 @@
+{
+  "$comment": "Stele UI component catalog and groups.",
+  "groups": {
+    "foundation": {
+      "title": "Foundation",
+      "owner": "lead",
+      "components": [
+        "button",
+        "card"
+      ]
+    },
+    "forms": {
+      "title": "Forms & Inputs",
+      "owner": "agent-forms",
+      "components": [
+        "input",
+        "textarea",
+        "label",
+        "field",
+        "checkbox",
+        "radio-group",
+        "switch",
+        "select",
+        "native-select",
+        "combobox",
+        "slider",
+        "input-otp",
+        "input-group",
+        "calendar",
+        "date-picker",
+        "toggle",
+        "toggle-group",
+        "button-group"
+      ]
+    },
+    "overlays": {
+      "title": "Overlays & Menus",
+      "owner": "agent-overlays",
+      "components": [
+        "dialog",
+        "alert-dialog",
+        "sheet",
+        "drawer",
+        "popover",
+        "tooltip",
+        "hover-card",
+        "dropdown-menu",
+        "context-menu",
+        "menubar",
+        "command"
+      ]
+    },
+    "navigation": {
+      "title": "Navigation & Layout",
+      "owner": "agent-navigation",
+      "components": [
+        "tabs",
+        "breadcrumb",
+        "pagination",
+        "navigation-menu",
+        "sidebar",
+        "accordion",
+        "collapsible",
+        "scroll-area",
+        "resizable",
+        "aspect-ratio",
+        "separator",
+        "direction",
+        "typography",
+        "item",
+        "container",
+        "stack",
+        "section",
+        "page-header",
+        "theme-provider"
+      ]
+    },
+    "data": {
+      "title": "Data Display",
+      "owner": "agent-data",
+      "components": [
+        "table",
+        "data-table",
+        "badge",
+        "avatar",
+        "chart",
+        "carousel",
+        "code-block",
+        "kbd",
+        "tag",
+        "stat",
+        "timeline",
+        "description-list"
+      ]
+    },
+    "feedback": {
+      "title": "Feedback & Status",
+      "owner": "agent-feedback",
+      "components": [
+        "alert",
+        "empty",
+        "progress",
+        "skeleton",
+        "spinner",
+        "toast",
+        "meter",
+        "status-dot",
+        "callout",
+        "banner"
+      ]
+    },
+    "ai": {
+      "title": "AI & Conversation",
+      "owner": "agent-ai",
+      "components": [
+        "attachment",
+        "bubble",
+        "marker",
+        "message",
+        "message-scroller",
+        "trace",
+        "questionnaire",
+        "typing-indicator",
+        "prompt-input"
+      ]
+    }
+  },
+  "categories": [
+    "foundation",
+    "forms",
+    "overlays",
+    "navigation",
+    "data",
+    "feedback",
+    "ai"
+  ]
+}

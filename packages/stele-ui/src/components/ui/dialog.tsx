@@ -6,39 +6,39 @@ import { cn } from "../../lib/cn";
 import { buttonVariants } from "./button";
 
 /**
- * Диалог Stele UI — модальное окно на Kobalte Dialog: фокус-трап, скрытие
- * внешнего содержимого от скринридеров, возврат фокуса на триггер, закрытие
- * по Escape и по клику на подложку.
+ * Stele UI dialog is a video window on Kobalte Dialog: Focus-Trape, Open
+ * External content from the screenriders, re-focused trigger, closing
+ * Escape and a click for subterfuge.
  *
- * Внешний вид: `bg-popover`, hairline-граница, радиус 6px и единственная
- * допустимая для модалок тень `shadow-overlay`. Остальные слои кита тень не
- * используют.
+ * Appearance: `bg-popover`, hailine border, radius 6px and only
+ * A shadow allowed for model `shadow-overlay`The remaining layers of the library are not shadows
+ * They’re using it.
  *
  * @example
  * ```tsx
  * <Dialog>
- *   <DialogTrigger>Удалить</DialogTrigger>
+ *   <DialogTrigger>Delete</DialogTrigger>
  *   <DialogContent>
  *     <DialogHeader>
- *       <DialogTitle>Удалить файл?</DialogTitle>
- *       <DialogDescription>Действие необратимо.</DialogDescription>
+ *       <DialogTitle>Do you want to delete the file?</DialogTitle>
+ *       <DialogDescription>The action is irreversible.</DialogDescription>
  *     </DialogHeader>
  *     <DialogFooter>
- *       <DialogClose>Отмена</DialogClose>
+ *       <DialogClose>Cancel</DialogClose>
  *     </DialogFooter>
  *   </DialogContent>
  * </Dialog>
  * ```
  */
 
-/** Корень диалога. `open` / `defaultOpen` / `onOpenChange`, `modal` — из Kobalte. */
+/** The root of the dialogue. `open` / `defaultOpen` / `onOpenChange`, `modal` - from Kobalte. */
 export const Dialog = KobalteDialog;
 export type DialogProps = ComponentProps<typeof Dialog>;
 
-/** Портал в `document.body`: своего DOM не создаёт, нужен для выхода из stacking context. */
+/** Portal at `document.body`: His DOM is not created, it’s needed to get out of stacking cottage. */
 export const DialogPortal = KobalteDialog.Portal;
 
-/** Затемнение под модалкой. Единственный элемент кита с `bg-overlay`. */
+/** The only element of the library with `bg-overlay`. */
 export function DialogOverlay(props: ComponentProps<typeof KobalteDialog.Overlay>) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -47,8 +47,8 @@ export function DialogOverlay(props: ComponentProps<typeof KobalteDialog.Overlay
       data-slot="dialog-overlay"
       class={cn(
         "fixed inset-0 z-(--z-overlay) bg-overlay",
-        // Появление — только прозрачностью: под reduced-motion тема гасит
-        // пространственные сдвиги, но смену прозрачности оставляет.
+        // The only thing that comes out is transparency: the theme is out
+        // Spatial changes, but the change in transparency leaves.
         "transition-opacity duration-base starting:opacity-0",
         local.class,
       )}
@@ -73,13 +73,13 @@ const dialogContentVariants = cva(
 
 export type DialogContentProps = ComponentProps<typeof KobalteDialog.Content> &
   VariantProps<typeof dialogContentVariants> & {
-    /** Крестик в правом верхнем углу. По умолчанию есть — у модалки должен быть явный выход. */
+    /** The cross in the right upper corner. The default is that the module must have a clear exit. */
     showCloseButton?: boolean;
   };
 
 /**
- * Содержимое диалога вместе с порталом и подложкой: `<DialogPortal>` и
- * `<DialogOverlay>` внутри, поэтому в разметке пользователя они не нужны.
+ * The contents of the dialogue, together with the portal and substrate: `<DialogPortal>` and
+ * `<DialogOverlay>` In the inside, so you don’t need them in the user’s mark.
  */
 export function DialogContent(props: DialogContentProps) {
   const [local, rest] = splitProps(props, ["class", "children", "size", "showCloseButton"]);
@@ -92,8 +92,8 @@ export function DialogContent(props: DialogContentProps) {
       <KobalteDialog.Content
         data-slot="dialog-content"
         data-size={size()}
-        // Kobalte прячет внешний контент через aria-hidden и aria-modal не ставит —
-        // добавляем сами, иначе модальность не объявлена. Проп пользователя важнее.
+        // Kobalte hides external content through aria-hidden and aria-modal does not put--
+        // We add ourselves, otherwise the mode is not announced.
         aria-modal={context.modal() ? "true" : undefined}
         class={cn(
           dialogContentVariants({ size: size() }),
@@ -107,7 +107,7 @@ export function DialogContent(props: DialogContentProps) {
         {local.children}
         <Show when={local.showCloseButton ?? true}>
           <DialogClose
-            aria-label="Закрыть"
+            aria-label="Close"
             variant="ghost"
             size="icon-sm"
             class="absolute right-2 top-2"
@@ -123,7 +123,7 @@ export function DialogContent(props: DialogContentProps) {
 export type DialogTriggerProps = ComponentProps<typeof KobalteDialog.Trigger> &
   VariantProps<typeof buttonVariants> & { class?: string };
 
-/** Кнопка, открывающая диалог. Стилизуется вариантами `buttonVariants`. */
+/** The dialog button is stylized by options `buttonVariants`. */
 export function DialogTrigger(props: DialogTriggerProps) {
   const [local, rest] = splitProps(props, ["class", "variant", "size"]);
 
@@ -143,15 +143,15 @@ export function DialogTrigger(props: DialogTriggerProps) {
 export type DialogCloseProps = Omit<ComponentProps<"button">, "onClick"> &
   VariantProps<typeof buttonVariants> & {
     class?: string;
-    /** Вызывается перед закрытием. */
+    /** Call before closing. */
     onClick?: JSX.EventHandler<HTMLButtonElement, MouseEvent>;
   };
 
 /**
- * Кнопка, закрывающая диалог. Возврат фокуса на триггер делает Kobalte.
+ * The button closing the dialog, returning the focus to the trigger makes Kobalte.
  *
- * Своя кнопка вместо `Dialog.CloseButton`: примитив всегда проставляет
- * `aria-label`, из-за чего текстовый «Отмена» озвучивался бы как «Dismiss».
+ * My button instead of my own `Dialog.CloseButton`: Primitive always squeezes
+ * `aria-label`, and that would have made the text “Cancell“ sound like “Dismiss“.
  */
 export function DialogClose(props: DialogCloseProps) {
   const [local, rest] = splitProps(props, ["class", "variant", "size", "aria-label", "onClick"]);
@@ -161,8 +161,8 @@ export function DialogClose(props: DialogCloseProps) {
     <button
       data-slot="dialog-close"
       type="button"
-      // Имя нужно только иконке без текста: явный aria-label и текст кнопки приоритетнее.
-      aria-label={local["aria-label"] ?? (props.children === undefined ? "Закрыть" : undefined)}
+      // The name only needs to be a icon without text: the obvious aria-label and the text of the button is more of a priority.
+      aria-label={local["aria-label"] ?? (props.children === undefined ? "Close" : undefined)}
       onClick={(event) => {
         local.onClick?.(event);
         context.close();
@@ -176,7 +176,7 @@ export function DialogClose(props: DialogCloseProps) {
   );
 }
 
-/** Шапка: заголовок и описание. */
+/** Head: Heading and description. */
 export function DialogHeader(props: ComponentProps<"div">) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -190,11 +190,11 @@ export function DialogHeader(props: ComponentProps<"div">) {
 }
 
 export type DialogFooterProps = ComponentProps<"div"> & {
-  /** Кнопка закрытия в подвале. По умолчанию отключена. */
+  /** The lock button in the basement. The default is off. */
   showCloseButton?: boolean;
 };
 
-/** Подвал: действия диалога, выровненные вправо. */
+/** Basement: Dialogue actions aligned to the right. */
 export function DialogFooter(props: DialogFooterProps) {
   const [local, rest] = splitProps(props, ["class", "children", "showCloseButton"]);
 
@@ -206,13 +206,13 @@ export function DialogFooter(props: DialogFooterProps) {
     >
       {local.children}
       <Show when={local.showCloseButton ?? false}>
-        <DialogClose>Закрыть</DialogClose>
+        <DialogClose>Close</DialogClose>
       </Show>
     </div>
   );
 }
 
-/** Заголовок диалога. Kobalte связывает его с содержимым через `aria-labelledby`. */
+/** The title of the dialogue. Kobalte links it to the contents via `aria-labelledby`. */
 export function DialogTitle(props: ComponentProps<typeof KobalteDialog.Title>) {
   const [local, rest] = splitProps(props, ["class"]);
 
@@ -226,8 +226,8 @@ export function DialogTitle(props: ComponentProps<typeof KobalteDialog.Title>) {
 }
 
 /**
- * Описание диалога: связывается через `aria-describedby`. Если описания нет,
- * передайте `aria-describedby={undefined}` в `DialogContent`.
+ * Dialogue description: Connected via `aria-describedby`If there is no description,
+ * Please pass `aria-describedby={undefined}` in `DialogContent`.
  */
 export function DialogDescription(props: ComponentProps<typeof KobalteDialog.Description>) {
   const [local, rest] = splitProps(props, ["class"]);

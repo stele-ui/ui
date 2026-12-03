@@ -4,9 +4,9 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 /**
- * Полоса прогресса: 4px по умолчанию, подложка `muted`, заполнение
- * `foreground`. Толщина — вариант, а не класс на месте: у одной страницы
- * обычно несколько полос, и они должны совпадать.
+ * Progress Slide: 4px default, substrate `muted`, filling
+ * `foreground`Thickness — an option, not a class on the ground: one page
+ * Usually, there are several stripes, and they have to match.
  */
 export const progressTrackVariants = cva("w-full overflow-hidden rounded-xs bg-muted", {
   variants: {
@@ -22,9 +22,9 @@ export const progressTrackVariants = cva("w-full overflow-hidden rounded-xs bg-m
 });
 
 /**
- * ARIA-значения прогресса вычисляются из `value`/`min`/`max` примитивом
- * Kobalte, поэтому снаружи они не принимаются: иначе разметка и состояние
- * разъехались бы.
+ * ARIA Progress Indicators are derived from `value`/`min`/`max` Primitive
+ * Kobalte, therefore they are not accepted from the outside: otherwise markings and status
+ * We’d be moving out.
  */
 export type ProgressProps = Omit<
   ComponentProps<"div">,
@@ -32,30 +32,30 @@ export type ProgressProps = Omit<
 > &
   VariantProps<typeof progressTrackVariants> & {
     class?: string;
-    /** Текущее значение. */
+    /** Current value. */
     value?: number;
-    /** Нижняя граница диапазона. */
+    /** Lower range. */
     min?: number;
-    /** Верхняя граница диапазона. */
+    /** Top range. */
     max?: number;
-    /** Длительность неизвестна: полоса пульсирует, `aria-valuenow` не выставляется. */
+    /** The length is unknown: the band is pulsating, `aria-valuenow` No display. */
     indeterminate?: boolean;
-    /** Видимая подпись. Она же — доступное имя полосы. */
+    /** It’s a signature, and it’s a line name. */
     label?: string;
-    /** Показать процент справа от подписи. */
+    /** Show the percentage to the right of the signature. */
     showValue?: boolean;
-    /** Своя формулировка для `aria-valuetext`. */
+    /** The language for `aria-valuetext`. */
     getValueLabel?: (details: { value: number; min: number; max: number }) => string;
   };
 
 /**
- * Прогресс выполнения задачи: `role="progressbar"`, `aria-valuenow/min/max`
- * и корректное недетерминированное состояние, когда значение неизвестно.
+ * Progress in the implementation of the objective: `role="progressbar"`, `aria-valuenow/min/max`
+ * and a correct non-determinated state when the value is unknown.
  *
  * @example
  * ```tsx
- * <Progress value={64} label="Загрузка файла" showValue />
- * <Progress indeterminate label="Ищем обновления" />
+ * <Progress value={64} label="File upload" showValue />
+ * <Progress indeterminate label="Looking for an update" />
  * ```
  */
 export function Progress(props: ProgressProps) {
@@ -83,7 +83,7 @@ export function Progress(props: ProgressProps) {
   const valueLabel = () =>
     local.getValueLabel
       ? local.getValueLabel({ value: value(), min: min(), max: max() })
-      : `Выполнено ${percent()}%`;
+      : `${percent()}% complete`;
 
   return (
     <KobalteProgress
@@ -97,8 +97,8 @@ export function Progress(props: ProgressProps) {
       {...rest}
     >
       <Show when={local.label || local.showValue}>
-        {/* Без подписи процент прижимается к правому краю: иначе он висел бы
-            над левым краем полосы, где его никто не ждёт. */}
+        {/* Without a signature, the percentage is pressed to the right edge; otherwise it would hang
+            above the left edge of a lane where no one is waiting for him. */}
         <div
           data-slot="progress-header"
           class={cn(
@@ -114,7 +114,7 @@ export function Progress(props: ProgressProps) {
               {local.label}
             </KobalteProgress.Label>
           </Show>
-          {/* Значение уже озвучено через aria-valuetext — второй раз его читать не нужно. */}
+          {/* The meaning is already expressed through the aria-valutetext, and it is not necessary to read it for the second time. */}
           <Show when={local.showValue && !local.indeterminate}>
             <span data-slot="progress-value" aria-hidden="true" class="mono text-sm text-muted-foreground">
               {percent()}%
@@ -131,8 +131,8 @@ export function Progress(props: ProgressProps) {
           data-slot="progress-fill"
           class={cn(
             "h-full rounded-xs bg-foreground",
-            // Когда длительность неизвестна, ширину взять неоткуда: полоса
-            // занимает весь трек и пульсирует, показывая, что работа идёт.
+            // When the length is unknown, the width is nowhere to be taken:
+            // He’s taking the whole track and pulsating, showing that the work is going.
             local.indeterminate
               ? "w-full animate-pulse motion-reduce:animate-none"
               : "w-(--kb-progress-fill-width)",

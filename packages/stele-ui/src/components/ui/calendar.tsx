@@ -23,46 +23,46 @@ import {
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-solid";
 import { cn } from "../../lib/cn";
 
-/** Первый день недели. По умолчанию — понедельник, как принято в ru-RU. */
+/** First day of the week, Monday by default. */
 export type CalendarWeekStart = "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat";
 
 /**
- * Дата в API календаря: объект `@internationalized/date` или ISO-строка
- * (`"2026-05-15"`). Строка избавляет потребителя от обязательной зависимости
- * на `@internationalized/date` ради одного поля в форме.
+ * Date in API calendar: Subject `@internationalized/date` or ISO-string
+ * (`"2026-05-15"`) The line frees consumers from mandatory dependence
+ * as at `@internationalized/date` For one field in uniform.
  */
 export type CalendarValue = DateValue | string;
 
-/** Приводит строку к `DateValue`; объекты проходят насквозь. */
+/** Brings the row to `DateValue`; objects pass through. */
 export function toDateValue(value: CalendarValue | null | undefined): DateValue | null {
   if (value == null) return null;
   return typeof value === "string" ? parseDate(value) : value;
 }
 
 export type CalendarLabels = {
-  /** Доступное имя кнопки «предыдущий месяц». */
+  /** The name of the previous month button is available. */
   previousMonth?: string;
-  /** Доступное имя кнопки «следующий месяц». */
+  /** The name of the next month button is available. */
   nextMonth?: string;
-  /** Доступное имя списка месяцев. */
+  /** The names of the month list are available. */
   month?: string;
-  /** Доступное имя списка годов. */
+  /** The name of the list of years is available. */
   year?: string;
 };
 
 export type CalendarProps = Omit<ComponentProps<"div">, "onChange" | "defaultValue"> & {
-  /** Выбранная дата (controlled). */
+  /** The date chosen (controlled). */
   value?: CalendarValue | null;
-  /** Дата по умолчанию (uncontrolled). */
+  /** The default date (uncontrolled). */
   defaultValue?: CalendarValue | null;
-  /** Вызывается при выборе дня. */
+  /** Called in when you pick a day. */
   onValueChange?: (value: DateValue) => void;
-  /** Локаль форматирования подписей. */
+  /** The signature formatting local. */
   locale?: string;
   weekStartsOn?: CalendarWeekStart;
   minValue?: CalendarValue;
   maxValue?: CalendarValue;
-  /** Дополнительный запрет на конкретные дни (выходные, занятые слоты). */
+  /** Additional prohibition on specific days (exit, busy slots). */
   isDateUnavailable?: (date: DateValue) => boolean;
   disabled?: boolean;
   labels?: CalendarLabels;
@@ -70,16 +70,16 @@ export type CalendarProps = Omit<ComponentProps<"div">, "onChange" | "defaultVal
 };
 
 /**
- * Календарь Stele UI на `@internationalized/date`.
+ * Stele UI calendar on `@internationalized/date`.
  *
- * В `@kobalte/core@0.13` примитива Calendar нет, поэтому поведение написано
- * здесь: сетка `role="grid"`, «скользящий» tabindex по дням и клавиатура как
- * в нативном date picker (стрелки, PageUp/PageDown, Home/End, Shift для года).
- * Сетка всегда 6×7 — высота не прыгает при перелистывании месяца.
+ * B `@kobalte/core@0.13` Calendar’s not a primitive, so it says behavior
+ * Here: grid `role="grid"`, the “slip“ day-to-day tab and the keyboard as
+ * In the year’s number of rounds, the number of rounds used is the number of rounds used in the year.
+ * The grid is always 6x7 — not a high jump in a month’s swing.
  *
- * Месяц и год выбираются списками в шапке, стрелки листают месяц по одному.
- * Списки — нативные `<select>`: клавиатура, поиск по первой букве и мобильный
- * барабан работают без единой строки кода, а вид задаётся классами кита.
+ * The month and year are chosen by the hat lists, and the arrows are drawn one month each.
+ * Lists — Authentic `<select>`: keyboard, first-letter search and mobile
+ * The drum is running without a single code line, and the species is designed by library classes.
  */
 export function Calendar(props: CalendarProps) {
   const [local, rest] = splitProps(props, [
@@ -97,7 +97,7 @@ export function Calendar(props: CalendarProps) {
     "aria-label",
   ]);
 
-  const locale = () => local.locale ?? "ru-RU";
+  const locale = () => local.locale ?? "en-US";
   const weekStartsOn = () => local.weekStartsOn ?? "mon";
   const timeZone = getLocalTimeZone();
 
@@ -109,8 +109,8 @@ export function Calendar(props: CalendarProps) {
   );
   const [focused, setFocused] = createSignal<DateValue>(selected() ?? today(timeZone));
 
-  // Внешнее значение всегда переводит календарь на свой месяц: так работает и
-  // controlled-режим, и программная установка даты извне.
+  // External importance always translates the calendar into its month: so it works and
+  // Controlled mode, and the external date software.
   createEffect(() => {
     const value = selected();
     if (!value) return;
@@ -147,11 +147,11 @@ export function Calendar(props: CalendarProps) {
   const monthTitle = createMemo(() => monthFormatter().format(visibleMonth().toDate(timeZone)));
 
   /**
-   * Двенадцать подписей месяцев для списка — короткие, как в шапке date picker.
+   * Twelve months’ signatures for the list are short, like a Data Picker hat.
    *
-   * Список не зависит от видимого месяца и года: короткое имя месяца от года не
-   * меняется, зато стабильный набор пунктов не даёт `<select>` потерять выбор
-   * при перелистывании (пункты не пересоздаются на каждом шаге).
+   * The list is independent of the month and year visible: short name of the month from year to year not
+   * Changed, but a stable set of paragraphs doesn’t give `<select>` Lose Choice
+   * The number of places which are not re-created at each step is changed.
    */
   const monthOptions = createMemo(() => {
     const first = today(timeZone).set({ month: 1, day: 1 });
@@ -162,9 +162,9 @@ export function Calendar(props: CalendarProps) {
   });
 
   /**
-   * Годы для списка: границы `minValue`/`maxValue`, а без них — окно вокруг
-   * сегодняшнего года. Текущий год всегда в списке, иначе значение из `value`
-   * не отобразилось бы в шапке.
+   * Years for the list: boundaries `minValue`/`maxValue`, And without them, the window around
+   * This year is always on the list, otherwise the meaning of the `value`
+   * I wouldn’t have seen it in a hat.
    */
   const yearOptions = createMemo(() => {
     const now = today(timeZone).year;
@@ -194,18 +194,18 @@ export function Calendar(props: CalendarProps) {
     local.onValueChange?.(date);
   };
 
-  /** Переводит фокус на день, при необходимости перелистывая месяц. */
+  /** Translates focus for day, if necessary, by turning over a month. */
   const focusDate = (date: DateValue) => {
     setFocused(date);
     if (!isSameMonth(date, visibleMonth())) setVisibleMonth(startOfMonth(date));
-    // DOM обновляется синхронно в конце обработчика — микротаска уже видит новый месяц.
+    // DOM is updated in time at the end of the processor, and the microcar is already seeing a new month.
     queueMicrotask(() => dayRefs.get(date.toString())?.focus());
   };
 
   /**
-   * Перелистывает месяц, не забирая фокус у списка или стрелки: фокус остаётся
-   * там, где его поставил пользователь, а «скользящий» tabindex переезжает на
-   * первый день нового месяца — иначе в сетке не осталось бы tab-остановки.
+   * Turns over the month without taking the trick from the list or the arrow: the trick stays
+   * where the user has put it, and the “slip“ tabindex moves to
+   * The first day of the new month would be a tab stop.
    */
   const goToMonth = (offset: number) => {
     const target = startOfMonth(visibleMonth()).add({ months: offset });
@@ -213,7 +213,7 @@ export function Calendar(props: CalendarProps) {
     setFocused(target);
   };
 
-  /** Перелистывает на соседний год, сохраняя выбранный месяц. */
+  /** It’s going to be next year, keeping the month it’s chosen. */
   const goToYear = (year: number) => {
     const target = startOfMonth(visibleMonth()).set({ year });
     setVisibleMonth(target);
@@ -226,7 +226,7 @@ export function Calendar(props: CalendarProps) {
     setFocused(target);
   };
 
-  /** Соседний месяц существует, только если в нём есть доступные дни. */
+  /** The next month only exists if it has days available. */
   const canStep = (offset: number) => {
     const target = startOfMonth(visibleMonth()).add({ months: offset });
     const min = toDateValue(local.minValue);
@@ -296,7 +296,7 @@ export function Calendar(props: CalendarProps) {
           type="button"
           data-slot="calendar-nav"
           data-nav="previous-month"
-          aria-label={local.labels?.previousMonth ?? "Предыдущий месяц"}
+          aria-label={local.labels?.previousMonth ?? "Previous month"}
           disabled={Boolean(local.disabled) || !canStep(-1)}
           class={navButtonClass}
           onClick={() => goToMonth(-1)}
@@ -311,7 +311,7 @@ export function Calendar(props: CalendarProps) {
           <span class="relative flex items-center">
             <select
               data-slot="calendar-month"
-              aria-label={local.labels?.month ?? "Месяц"}
+              aria-label={local.labels?.month ?? "Month"}
               value={visibleMonth().month}
               disabled={local.disabled}
               class={selectClass}
@@ -330,7 +330,7 @@ export function Calendar(props: CalendarProps) {
           <span class="relative flex items-center">
             <select
               data-slot="calendar-year"
-              aria-label={local.labels?.year ?? "Год"}
+              aria-label={local.labels?.year ?? "Year"}
               value={visibleMonth().year}
               disabled={local.disabled}
               class={selectClass}
@@ -344,8 +344,8 @@ export function Calendar(props: CalendarProps) {
             />
           </span>
 
-          {/* Полная подпись месяца — доступное имя сетки и объявление смены
-              месяца: списки читаются скринридером как «сент.», «2026». */}
+          {/* Full month’s signature — a web name and a change of name
+              The list is read as “Sent.“ 2026. */}
           <span id={monthTitleId} class="sr-only" aria-live="polite">
             {monthTitle()}
           </span>
@@ -355,7 +355,7 @@ export function Calendar(props: CalendarProps) {
           type="button"
           data-slot="calendar-nav"
           data-nav="next-month"
-          aria-label={local.labels?.nextMonth ?? "Следующий месяц"}
+          aria-label={local.labels?.nextMonth ?? "Next month"}
           disabled={Boolean(local.disabled) || !canStep(1)}
           class={navButtonClass}
           onClick={() => goToMonth(1)}
@@ -366,7 +366,7 @@ export function Calendar(props: CalendarProps) {
 
       <div
         role="grid"
-        aria-label={local["aria-label"] ?? "Календарь"}
+        aria-label={local["aria-label"] ?? "Calendar"}
         aria-labelledby={local["aria-label"] ? undefined : monthTitleId}
         class="flex flex-col gap-1"
         onKeyDown={onKeyDown}
@@ -395,11 +395,11 @@ export function Calendar(props: CalendarProps) {
                   };
                   const isOutside = () => !isSameMonth(date, visibleMonth());
                   /**
-                   * Сегодняшний день подсвечиваем, только если он не выбран и не
-                   * принадлежит соседнему месяцу. Иначе две заливки спорили бы
-                   * за один и тот же фон, и исход зависел бы от порядка правил в
-                   * собранном CSS. Для скринридера сегодня — всегда
-                   * `aria-current="date"`, независимо от подсветки.
+                   * Today’s day is a candle unless it’s chosen and not chosen
+                   * It’s a month next to the other month, or two of the fillings would argue
+                   * for the same background, and the outcome would depend on the order of rules in the
+                   * CSS collected. For the screenrider today, always
+                   * `aria-current="date"`, no matter how much light you get.
                    */
                   const markToday = () =>
                     isToday(date, timeZone) && !isSelected() && !isOutside();
@@ -425,13 +425,13 @@ export function Calendar(props: CalendarProps) {
                           "hover:bg-tag hover:text-foreground",
                           "focus-visible:z-10",
                           "data-outside:text-muted-foreground",
-                          // Сегодня — рамка и вес, выбранный — инверсия: состояния
-                          // не спорят друг с другом и видны в обеих темах.
+                          // Today, the frame and weight chosen is inversion: state
+                          // They are not arguing with each other, nor are they seen in both subjects.
                           "data-today:border-border-hover data-today:font-bold data-today:text-foreground",
                           "data-selected:border-primary data-selected:bg-primary data-selected:font-bold data-selected:text-primary-foreground",
                           "data-selected:hover:bg-primary data-selected:hover:text-primary-foreground",
-                          // Занятый слот перечёркнут: цвет здесь не единственный
-                          // носитель смысла, день ещё и `disabled`.
+                          // The busy slot is crossed out: the color is not the only one
+                          // A day and a day `disabled`.
                           "data-unavailable:line-through",
                           "disabled:pointer-events-none disabled:opacity-40 disabled:line-through",
                         )}

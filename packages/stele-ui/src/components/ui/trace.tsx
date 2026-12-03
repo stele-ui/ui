@@ -11,37 +11,27 @@ import {
 import { ChevronRight, CircleAlert, CircleCheck, LoaderCircle } from "lucide-solid";
 import { cn } from "../../lib/cn";
 
-/** Состояние шага рассуждения или вызова инструмента. */
+/** Status of the reasoning or calling of the instrument. */
 export type TraceStatus = "running" | "done" | "error";
 
 const STATUS_LABELS: Record<TraceStatus, string> = {
-  running: "выполняется",
-  done: "готово",
-  error: "ошибка",
+  running: "Running",
+  done: "Done",
+  error: "Error",
 };
 
-/** Склонение существительного: 1 секунда, 2 секунды, 5 секунд. */
-function plural(count: number, forms: readonly [string, string, string]): string {
-  const mod100 = count % 100;
-  const mod10 = count % 10;
-  if (mod100 >= 11 && mod100 <= 14) return forms[2];
-  if (mod10 === 1) return forms[0];
-  if (mod10 >= 2 && mod10 <= 4) return forms[1];
-  return forms[2];
-}
-
-/** Длительность в человеческом виде: «12 секунд», «1 мин 5 с». */
+/** Human length: “12 seconds“, “1 min 5 s“. */
 export function formatDuration(ms: number): string {
-  if (ms > 0 && ms < 1000) return "< 1 с";
+  if (ms > 0 && ms < 1000) return "< 1 s";
   const seconds = Math.max(0, Math.round(ms / 1000));
-  if (seconds < 60) return `${seconds} ${plural(seconds, ["секунда", "секунды", "секунд"])}`;
+  if (seconds < 60) return `${seconds} ${seconds === 1 ? "second" : "seconds"}`;
   const minutes = Math.floor(seconds / 60);
   const rest = seconds % 60;
-  if (rest === 0) return `${minutes} ${plural(minutes, ["минута", "минуты", "минут"])}`;
-  return `${minutes} мин ${rest} с`;
+  if (rest === 0) return `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
+  return `${minutes} min ${rest} s`;
 }
 
-/** Статус шага: форма иконки различает состояния, цвет — только помогает. */
+/** Step status: Iconcoe shape is a difference between state and color only helps. */
 function TraceStatusIcon(props: { status: TraceStatus }) {
   return (
     <Switch
@@ -61,29 +51,29 @@ function TraceStatusIcon(props: { status: TraceStatus }) {
 }
 
 export type TraceProps = ComponentProps<"div"> & {
-  /** Итоговая строка. Без неё собирается из `duration`. */
+  /** The final line. Without it, it’s coming from `duration`. */
   summary?: string;
-  /** Сколько миллисекунд шли рассуждения — для строки «Размышлял N секунд». */
+  /** How many milliseconds were going on, for the line “I thought N seconds.“ */
   duration?: number;
-  /** Развёрнут ли список шагов при первом рендере. */
+  /** Whether the first line of the line of steps will be set. */
   defaultOpen?: boolean;
-  /** Управляемое состояние раскрытия. */
+  /** Controlled state of disclosure. */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** Шаги ещё выполняются: контейнер помечается `aria-busy`. */
+  /** Steps are still being taken: container marked `aria-busy`. */
   busy?: boolean;
   class?: string;
 };
 
 /**
- * Ход рассуждений модели: сворачиваемый список шагов с длительностью и
- * статусом и итоговая строка «Размышлял N секунд».
+ * Model reasoning: a rolling list of steps with duration and duration
+ * The status and the final line “Didn’t Think N Seconds.“
  *
  * @example
  * ```tsx
  * <Trace duration={12_400} busy={running} defaultOpen>
- *   <TraceStep title="Ищу в документации" status="done" duration={900} />
- *   <TraceStep title="Читаю файлы" status="running" details={<p>src/index.ts</p>} />
+ *   <TraceStep title="Looking in the files" status="done" duration={900} />
+ *   <TraceStep title="Reading Files" status="running" details={<p>src/index.ts</p>} />
  * </Trace>
  * ```
  */
@@ -105,7 +95,7 @@ export function Trace(props: TraceProps) {
   const isOpen = () => local.open ?? uncontrolled();
   const summary = () =>
     local.summary ??
-    (local.duration === undefined ? "Ход рассуждений" : `Размышлял ${formatDuration(local.duration)}`);
+    (local.duration === undefined ? "Reasoning" : `Thought for ${formatDuration(local.duration)}`);
 
   const toggle = () => {
     const next = !isOpen();
@@ -154,24 +144,24 @@ export function Trace(props: TraceProps) {
 }
 
 export type TraceStepProps = Omit<ComponentProps<"li">, "title"> & {
-  /** Что делала модель: «Ищу в документации». */
+  /** What the model did was, “I’m looking in the documentation.“ */
   title: string;
   status?: TraceStatus;
-  /** Длительность шага в миллисекундах. */
+  /** The length of the step is in milliseconds. */
   duration?: number;
-  /** Подробности шага: аргументы вызова, найденные файлы, ошибка. */
+  /** Step details: call arguments, files found, error. */
   details?: JSX.Element;
-  /** Раскрыть подробности сразу. */
+  /** I want to open the details right away. */
   defaultOpen?: boolean;
-  /** Управляемое состояние раскрытия подробностей шага. */
+  /** Controlled state of disclosure of step details. */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   class?: string;
 };
 
 /**
- * Шаг рассуждения. Переключатель появляется только тогда, когда есть что
- * раскрывать: кнопка без действия сбивает и мышь, и скринридер.
+ * The moment of reasoning, the switch only comes when there’s something
+ * Open: The button is not action-free, and it knocks down both the mouse and the screenr.
  */
 export function TraceStep(props: TraceStepProps) {
   const [local, rest] = splitProps(props, [
@@ -201,7 +191,7 @@ export function TraceStep(props: TraceStepProps) {
   const row = () => (
     <>
       <TraceStatusIcon status={status()} />
-      {/* Длинное название шага обрезается, поэтому полный текст живёт в подсказке. */}
+      {/* The long name of the step is cut off, so the full text lives in the clue. */}
       <span class="min-w-0 flex-1 truncate" title={local.title}>
         {local.title}
       </span>
@@ -236,8 +226,8 @@ export function TraceStep(props: TraceStepProps) {
           aria-expanded={open()}
           aria-controls={detailsId}
           onClick={toggle}
-          // Отступ по горизонтали тот же, что у строки без подробностей:
-          // в одном списке не должно быть двух разных левых границ.
+          // The horizontal retreat is the same as the undetailed row:
+          // There should be no two different left limits in one list.
           class="flex w-full items-center gap-2 rounded-xs py-0.5 text-left transition-colors duration-fast ease-out hover:bg-surface"
         >
           {row()}
