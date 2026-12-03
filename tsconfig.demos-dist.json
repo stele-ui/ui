@@ -4,7 +4,6 @@
     "jsx": "preserve",
     "jsxImportSource": "solid-js",
     "types": [],
-    "baseUrl": ".",
     "paths": {
       "@stele-ui/ui": ["./packages/stele-ui/dist/index.d.ts"]
     },
