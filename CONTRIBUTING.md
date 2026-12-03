@@ -40,13 +40,9 @@ node skills/stele-ui/scripts/build-reference.mjs --check
 
 ## Pull requests
 
-Branch from `main` and keep each change focused. Describe what changed and which checks you ran. Include screenshots for visual changes, including dark mode when relevant.
+Fork the repository, create a branch from `main`, and open a pull request against `main` in `stele-ui/ui`. Keep each change focused. Describe what changed and which checks you ran. Include screenshots for visual changes, including dark mode when relevant.
 
-## Publishing to npm
-
-Build and check the package before the first release. A maintainer can publish the first version of `@stele-ui/ui` from `packages/stele-ui/` with 2FA enabled. Then register the GitHub Actions workflow `publish.yml` in the npm package settings under Trusted Publishing for the `stele-ui/ui` repository. Enable the `npm publish` action in the trusted publisher settings.
-
-For subsequent releases, push a `v<version>` tag. The workflow verifies the package version, runs the checks, builds the package, and publishes it to npm.
+The project maintainer publishes npm releases.
 
 ## License
 
