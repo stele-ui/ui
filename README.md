@@ -64,9 +64,9 @@ export function SaveCard() {
 
 ## Documentation
 
-- The [documentation site source](./apps/docs/) includes live examples, API references, and accessibility guidance. Run `pnpm dev` to open it at `http://localhost:4321`.
+- The [documentation site](https://stele-ui.github.io/ui/) includes live examples, API references, and accessibility guidance.
 - Add the [Stele UI skill](./skills/stele-ui/README.md) to a compatible coding agent and ask it to compose a landing page, form, or dashboard. The skill includes working examples and a [reference of public exports](./skills/stele-ui/reference.md).
-- The [development contract](./CONTRACT.md) and [design system](./docs/DESIGN.md) describe the implementation and token conventions.
+- The [design system](./docs/DESIGN.md) documents the theme and token conventions.
 
 ## Components
 
@@ -194,17 +194,6 @@ Both `text-sm` and `text-xs` resolve to 14px. Use `label-mono` for uppercase tec
 - Focusable controls share the `:focus-visible` outline. Give icon-only buttons an accessible name and hide decorative icons with `aria-hidden="true"`.
 - Status indicators pair color with text or icons. The token checks validate contrast in both themes.
 - Reduced-motion preferences suppress spatial animation while preserving color and opacity feedback.
-
-## Development
-
-```bash
-pnpm install --frozen-lockfile
-pnpm dev
-pnpm check && pnpm typecheck && pnpm test
-pnpm build && pnpm build:docs && pnpm check:package
-```
-
-See [Contributing](./CONTRIBUTING.md) for the development and release workflow.
 
 ## Roadmap
 
