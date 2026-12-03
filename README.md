@@ -6,25 +6,17 @@ The design uses a grayscale palette, 1px borders, and 2px or 4px corner radii. I
 
 ## Installation
 
-Stele UI targets SolidJS 1.9 and Tailwind CSS v4. Install the published package from your application directory:
+Stele UI targets SolidJS 1.9 and Tailwind CSS v4. Run the command for your package manager from your application directory.
+
+```bash
+npm install @stele-ui/ui
+```
 
 ```bash
 pnpm add @stele-ui/ui
 ```
 
-To try the library before its first npm release or test changes from source, build a local archive from the repository root:
-
-```bash
-pnpm install --frozen-lockfile
-pnpm build
-pnpm -C packages/stele-ui pack
-```
-
-From your application directory, install the archive. The example assumes you cloned the repository as `stele-ui` next to your application.
-
-```bash
-pnpm add "../stele-ui/packages/stele-ui/stele-ui-ui-0.1.0.tgz"
-```
+See the installation guide for [English](https://stele-ui.github.io/ui/docs/installation/) or [Russian](https://stele-ui.github.io/ui/ru/docs/installation/).
 
 ### Configure Tailwind CSS v4
 

@@ -13,6 +13,17 @@ pnpm gen
 
 Use the pnpm version pinned in `package.json`. The documentation website runs at `http://localhost:4321`.
 
+### Test a local package archive
+
+Run these commands from the repository root after installing the workspace dependencies.
+
+```bash
+pnpm build
+pnpm -C packages/stele-ui pack
+```
+
+In a separate SolidJS application, pass the path to the generated `.tgz` file to `npm install` or `pnpm add`.
+
 ## Component changes
 
 1. Check the component ID and group in `tools/manifest.json`.

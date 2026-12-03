@@ -1,23 +1,9 @@
 ---
 import DocsLayout from "../../layouts/DocsLayout.astro";
-import { INSTALLATION } from "../../lib/content/installation";
+import { INSTALLATION, INSTALL_COMMANDS } from "../../lib/content/installation";
 import { fillTemplate, type Locale } from "../../lib/i18n";
 import { COUNTS, GUIDE_PATHS, localizedHref } from "../../lib/nav";
-import { SITE_VERSION } from "../../lib/site";
 import Prose from "../Prose.astro";
-
-/* ────────────────────────────────────────────────────────────────────────────
-   “StAFF“
-
-   One mark in two languages: step-in to the library - requirements, package,
-   The code is based on the code and the code is used in the code
-   `lib/content/installation.ts`, only language comes here.
-
-   The package archive version is consistent with the library version
-   are to be inserted in the text
-   The English version is the English version, the Russian the English version
-   Russians.
-   ──────────────────────────────────────────────────────────────────────────── */
 
 interface Props {
   locale: Locale;
@@ -34,7 +20,6 @@ const links: Record<string, string> = Object.fromEntries(
 const fill = (value: string) =>
   fillTemplate(value, {
     ...links,
-    version: SITE_VERSION,
     total: COUNTS.total,
   });
 
@@ -54,9 +39,13 @@ const headings = Object.entries(t.headings).map(([id, text]) => ({ depth: 2, slu
     </ul>
 
     <h2 id="install">{t.headings.install}</h2>
-    <pre><code class="mono">{fill(t.install.command)}</code></pre>
-    <p set:html={fill(t.install.sourceNote)} />
-    <pre><code class="mono">{fill(t.install.sourceCommand)}</code></pre>
+    <p>{t.installLead}</p>
+    {Object.entries(INSTALL_COMMANDS).map(([manager, command]) => (
+      <>
+        <h3>{manager}</h3>
+        <pre><code class="mono">{command}</code></pre>
+      </>
+    ))}
 
     <h2 id="styles">{t.headings.styles}</h2>
     <p set:html={fill(t.tokens.lead)} />

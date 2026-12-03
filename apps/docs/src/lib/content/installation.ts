@@ -1,17 +1,4 @@
-import { fillTemplate, type Locale } from "../i18n";
-
-/* ────────────────────────────────────────────────────────────────────────────
-   TEXTS OF THE “STANDING“ PROCESS
-
-   Page mark one(`components/pages/InstallationGuide.astro`), texts —
-   Here: Russian and English next to each other, so the difference is visible when corrected, and
-   Not after the reader complained.
-
-   Inside the line let’s say XML(`<code>`, `<strong>`, `<a>`) c) and substrates:
-   `{repo}` - the address of the repository, `{version}` - The library version, `{theming}` and
-   Other section names are internal links
-   She knows the language and so the address(`/docs/theming` v `/en/docs/theming`).
-   ──────────────────────────────────────────────────────────────────────────── */
+import type { Locale } from "../i18n";
 
 export type InstallationTexts = {
   metaTitle: string;
@@ -30,7 +17,7 @@ export type InstallationTexts = {
     next: string;
   };
   requirements: string[];
-  install: { command: string; sourceNote: string; sourceCommand: string };
+  installLead: string;
   tokens: { lead: string; snippet: string };
   tailwind: { lead: string; vite: string; astro: string; snippets: { vite: string; astro: string } };
   first: { lead: string; snippet: string; classLead: string; classSnippet: string };
@@ -63,15 +50,10 @@ const styles = `/* src/app.css */
 
 @source "../node_modules/@stele-ui/ui/src";`;
 
-const npmInstall = "pnpm add @stele-ui/ui";
-
-const pack = `# {sourceStep}
-pnpm install --frozen-lockfile
-pnpm build
-pnpm -C packages/stele-ui pack
-
-# {appStep}
-pnpm add "../stele-ui/packages/stele-ui/stele-ui-ui-{version}.tgz"`;
+export const INSTALL_COMMANDS = {
+  npm: "npm install @stele-ui/ui",
+  pnpm: "pnpm add @stele-ui/ui",
+};
 
 const ru: InstallationTexts = {
   metaTitle: "Установка UI-кита для SolidJS и Tailwind CSS v4",
@@ -91,19 +73,10 @@ const ru: InstallationTexts = {
     next: "Что дальше",
   },
   requirements: [
-    "<strong>Node.js 22.12+</strong> и pnpm 9 для сборки архива из исходников.",
     "<strong>SolidJS 1.9</strong> в приложении. Stele UI использует тот экземпляр <code>solid-js</code>, который установлен в вашем проекте.",
     "<strong>Tailwind CSS v4</strong> и интеграция Solid для выбранного сборщика.",
   ],
-  install: {
-    command: npmInstall,
-    sourceCommand: fillTemplate(pack, {
-      sourceStep: "В каталоге с исходниками Stele UI",
-      appStep: "В корне приложения",
-    }),
-    sourceNote:
-      "До первого релиза в npm или для проверки локальных изменений соберите архив из исходников. Пример предполагает, что репозиторий клонирован в папку <code>stele-ui</code> рядом с приложением.",
-  },
+  installLead: "В корне приложения выполните команду для вашего менеджера пакетов.",
   tokens: {
     lead:
       "Создайте <code>src/app.css</code> и импортируйте его из точки входа Vite или общего макета Astro. " +
@@ -142,7 +115,7 @@ export function SaveCard() {
   troubleshooting: [
     { title: "Компонент отображается без стилей", answer: "Проверьте, что <code>app.css</code> импортируется, Tailwind запускается при сборке, а <code>@source</code> ведёт к <code>node_modules/@stele-ui/ui/src</code> относительно этого CSS-файла." },
     { title: "В Astro кнопка видна, но обработчик не срабатывает", answer: "Поместите интерактивный компонент в Solid-файл <code>.tsx</code> и подключите его из <code>.astro</code> с директивой <code>client:load</code>." },
-    { title: "Сборщик не находит @stele-ui/ui", answer: "Убедитесь, что <code>pnpm add</code> выполнен в приложении, которое импортирует пакет. Если вы устанавливаете пакет из архива, проверьте путь к нему." },
+    { title: "Сборщик не находит @stele-ui/ui", answer: "Проверьте, что <code>@stele-ui/ui</code> указан в зависимостях приложения, из которого вы импортируете компоненты." },
   ],
   dark: {
     lead:
@@ -194,19 +167,10 @@ const en: InstallationTexts = {
     next: "Next steps",
   },
   requirements: [
-    "<strong>Node.js 22.12+</strong> and pnpm 9 to build the package archive from source.",
     "<strong>SolidJS 1.9</strong> in your app. The package declares <code>solid-js</code> as a peer dependency.",
     "<strong>Tailwind CSS v4</strong> and the Solid integration for your build tool.",
   ],
-  install: {
-    command: npmInstall,
-    sourceCommand: fillTemplate(pack, {
-      sourceStep: "In the Stele UI source checkout",
-      appStep: "In the app root",
-    }),
-    sourceNote:
-      "Before the first npm release, or to test local changes, build an archive from source. This example assumes you cloned the repository as <code>stele-ui</code> next to your app.",
-  },
+  installLead: "Run the command for your package manager from the application root.",
   tokens: {
     lead:
       "Create <code>src/app.css</code> and import it from your Vite entry point or shared Astro layout. " +
@@ -246,7 +210,7 @@ export function SaveCard() {
   troubleshooting: [
     { title: "The component renders without styles", answer: "Check that <code>app.css</code> is imported, Tailwind runs during the build, and <code>@source</code> resolves to <code>node_modules/@stele-ui/ui/src</code> from that CSS file." },
     { title: "The button renders in Astro, but its handler does not run", answer: "Put the interactive component in a Solid <code>.tsx</code> file and load it with <code>client:load</code> in your <code>.astro</code> page." },
-    { title: "The build cannot resolve @stele-ui/ui", answer: "Verify that <code>pnpm add</code> ran in the app that imports the package. If you are installing from an archive, check its path." },
+    { title: "The build cannot resolve @stele-ui/ui", answer: "Check that <code>@stele-ui/ui</code> is listed as a dependency in the application that imports the components." },
   ],
   dark: {
     lead:

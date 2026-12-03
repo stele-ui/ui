@@ -6,6 +6,12 @@ The interface uses a grayscale palette, 1px borders, 2px and 4px radii, and a 14
 
 ## Installation
 
+Run the command for your package manager from your SolidJS application directory.
+
+```bash
+npm install @stele-ui/ui
+```
+
 ```bash
 pnpm add @stele-ui/ui
 ```

@@ -9,7 +9,7 @@ Stele UI is a monochrome SolidJS UI kit for forms, menus, tables, dashboards, an
 
 ## Install
 
-Check the application's dependencies before changing anything. Use the [installation instructions](../../README.md#installation) for the published package or a local archive. Within the kit's monorepo, the documentation already uses `workspace:*`.
+Check the application's dependencies before changing anything. Use the [installation instructions](../../README.md#installation) to install `@stele-ui/ui` with the project’s package manager. Within the kit's monorepo, the documentation already uses `workspace:*`.
 
 The library targets SolidJS 1.9 and Tailwind CSS v4. Use a Solid-aware JSX build. Follow the user's instructions before changing dependencies.
 
