@@ -15,11 +15,13 @@ import { Dynamic } from "solid-js/web";
 import { cn } from "@stele-ui/ui";
 
 import { demoKey, demoSources } from "../lib/demo-sources";
+import { trackPaginationChange } from "../lib/analytics";
 import { currentLocale, translator } from "../lib/i18n";
 
 import { CodeBlock } from "./CodeBlock";
 
-const demoModules = import.meta.glob<{ default: Component }>(["../demos/*.tsx", "../demos/ru/*.tsx"]);
+type DemoProps = { onPageChange?: (page: number) => void };
+const demoModules = import.meta.glob<{ default: Component<DemoProps> }>(["../demos/*.tsx", "../demos/ru/*.tsx"]);
 
 /** Stamp instead of demo: file not available or without `export default`. */
 function Missing(props: { name: string; reason: "absent" | "empty" }) {
@@ -65,7 +67,7 @@ function Failed(props: { name: string; error: unknown; reset: () => void }) {
   );
 }
 
-type DemoComponent = Component & { preload?: () => Promise<unknown> };
+type DemoComponent = Component<DemoProps> & { preload?: () => Promise<unknown> };
 
 /** Lender components cache: The switch to Code / View does not load the cup again. */
 const lazyCache = new Map<string, DemoComponent>();
@@ -77,7 +79,7 @@ function demoComponent(key: string, name: string): DemoComponent {
   const loader = demoModules[key];
   const component: DemoComponent = loader
     ? (lazy(async () => {
-        const module = (await loader()) as { default: Component };
+        const module = await loader();
         return { default: module.default };
       }) as DemoComponent)
     : () => <Missing name={name} reason="absent" />;
@@ -194,7 +196,12 @@ export function Preview(props: PreviewProps): JSX.Element {
                 {/* `keyed` Reassembly the block when the component is changed to the component--
                     This is exactly what the “Try Again“ button does. */}
                 <Show when={active()} keyed>
-                  {(Example) => <Dynamic component={Example} />}
+                  {(Example) => (
+                    <Dynamic
+                      component={Example}
+                      onPageChange={props.name === "pagination" ? trackPaginationChange : undefined}
+                    />
+                  )}
                 </Show>
               </Suspense>
             </ErrorBoundary>

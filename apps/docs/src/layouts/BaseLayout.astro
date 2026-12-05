@@ -133,6 +133,12 @@ const schemaJson = schema ? JSON.stringify(schema).replace(/</g, "\\u003c") : nu
     )}
     <script is:inline set:html={THEME_BOOTSTRAP} />
 
+    <script>
+      import { initAnalytics } from "../lib/analytics";
+
+      initAnalytics();
+    </script>
+
     {schemaJson && <script type="application/ld+json" set:html={schemaJson} />}
 
     <slot name="head" />
